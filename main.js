@@ -529,6 +529,9 @@ function createPoolWaterNormalTexture() {
 }
 
 const skyDomeTexCache = new Map();
+const skyDomeRequested = new Set();
+const skyDomeLoader = new THREE.TextureLoader();
+
 function getSkyDomeTexture(levelId) {
   if (skyDomeTexCache.has(levelId)) return skyDomeTexCache.get(levelId);
   const c = document.createElement("canvas");
@@ -595,6 +598,30 @@ function getSkyDomeTexture(levelId) {
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   skyDomeTexCache.set(levelId, tex);
+
+  if (
+    (levelId === "level_11" || levelId === "level_178_eta" || levelId === "level_3999") &&
+    !skyDomeRequested.has(levelId)
+  ) {
+    skyDomeRequested.add(levelId);
+    skyDomeLoader.load(
+      `./assets/textures/sky_${levelId}.jpg`,
+      (photoTex) => {
+        photoTex.colorSpace = THREE.SRGBColorSpace;
+        photoTex.wrapS = THREE.RepeatWrapping;
+        photoTex.wrapT = THREE.ClampToEdgeWrapping;
+        skyDomeTexCache.set(levelId, photoTex);
+        if (typeof state !== "undefined" && state.levelId === levelId && typeof skyDomeMat !== "undefined") {
+          skyDomeMat.map = photoTex;
+          skyDomeMat.needsUpdate = true;
+        }
+      },
+      undefined,
+      () => {
+        /* keep canvas sky fallback */
+      }
+    );
+  }
   return tex;
 }
 
@@ -1348,7 +1375,7 @@ class LevelMaterialCache {
         outletMat: new THREE.MeshStandardMaterial({ color: 0xded6b5, roughness: 0.55 }),
         socketDarkMat: new THREE.MeshBasicMaterial({ color: 0x1b1a16 }),
         crownTrimMat: new THREE.MeshStandardMaterial({ color: 0x9c6e46, roughness: 0.65 }),
-        woodMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("wood_grain", 1, 1), color: 0xd9c2ab, roughness: 0.72 }),
+        woodMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("wood_grain", 1, 1), color: 0xeae0d5, roughness: 0.72, normalScale: new THREE.Vector2(0.85, 0.85) }),
         paperMat: new THREE.MeshStandardMaterial({ color: 0xeae2c8, roughness: 0.9 }),
         brassMat: new THREE.MeshStandardMaterial({ color: 0xd4a442, roughness: 0.3, metalness: 0.88 }),
         pillarBandMat: new THREE.MeshStandardMaterial({ color: 0x6e2c36, roughness: 0.72 }),
@@ -1394,14 +1421,17 @@ class LevelMaterialCache {
         }),
         rainWindowMat: new THREE.MeshStandardMaterial({
           map: createDetailTexture("rain_window", 2, 1),
-          color: 0xbad6e6,
+          color: 0xdce8f2,
           emissive: 0x162430,
-          emissiveIntensity: 0.35,
+          emissiveIntensity: 0.28,
           roughness: 0.12,
-          metalness: 0.45,
+          metalness: 0.35,
+          transparent: true,
+          opacity: 0.72,
+          normalScale: new THREE.Vector2(0.95, 0.95),
         }),
-        cubicleMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("cubicle_fabric", 2, 2), color: 0xdce4eb, roughness: 0.88 }),
-        deskWoodMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("wood_grain", 1, 1), color: 0xe6d4c0, roughness: 0.72 }),
+        cubicleMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("cubicle_fabric", 2, 2), color: 0xf0f4f8, roughness: 0.88, normalScale: new THREE.Vector2(0.85, 0.85) }),
+        deskWoodMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("wood_grain", 1, 1), color: 0xf2e8dc, roughness: 0.72, normalScale: new THREE.Vector2(0.85, 0.85) }),
         monitorScreenMat: new THREE.MeshBasicMaterial({ color: 0x2f5e73 }),
         l4OfficeChairMat: new THREE.MeshStandardMaterial({ color: 0x24282e, roughness: 0.75 }),
         l4GlassFrameMat: new THREE.MeshStandardMaterial({ color: 0x1a1d22, roughness: 0.32, metalness: 0.82 }),
@@ -1414,7 +1444,7 @@ class LevelMaterialCache {
           depthWrite: false,
         }),
         l4CurtainMat: new THREE.MeshStandardMaterial({ color: 0xdfd8c8, roughness: 0.9 }),
-        l4BlindsMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("office_blinds", 3, 1), color: 0xf4f6f8, roughness: 0.75 }),
+        l4BlindsMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("office_blinds", 3, 1), color: 0xffffff, roughness: 0.75, normalScale: new THREE.Vector2(0.9, 0.9) }),
         l4WhitePillarMat: new THREE.MeshStandardMaterial({ color: 0xf0f2f4, roughness: 0.82 }),
         vendingChassisMat: new THREE.MeshStandardMaterial({ color: 0x283645, roughness: 0.38, metalness: 0.6 }),
         vendingFrontMat: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "ALMOND H2O", "#132c3d", "#9be2ff") }),
@@ -1425,14 +1455,14 @@ class LevelMaterialCache {
         l11CrosswalkMat: new THREE.MeshBasicMaterial({ color: 0xe6e4dc, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
         l11YellowLineMat: new THREE.MeshBasicMaterial({ color: 0xe8b92c, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
         l11StorefrontGlassMat: new THREE.MeshStandardMaterial({ color: 0x263540, roughness: 0.08, metalness: 0.72, envMapIntensity: 1.8 }),
-        l11BrickTowerMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("city_brick_tower", 3, 5), color: 0xebdfd8, roughness: 0.86 }),
-        l11StripeTowerMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("city_stripe_tower", 3, 5), color: 0xf2e7dc, roughness: 0.84 }),
-        l11HollowConcreteMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("city_hollow_concrete", 2, 2), color: 0xcfd2cf, roughness: 0.92 }),
+        l11BrickTowerMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("city_brick_tower", 3, 5), color: 0xffffff, roughness: 0.86, normalScale: new THREE.Vector2(1.05, 1.05) }),
+        l11StripeTowerMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("city_stripe_tower", 3, 5), color: 0xffffff, roughness: 0.84, normalScale: new THREE.Vector2(0.95, 0.95) }),
+        l11HollowConcreteMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("city_hollow_concrete", 2, 2), color: 0xeaece9, roughness: 0.92, normalScale: new THREE.Vector2(1.0, 1.0) }),
         l11PlanterSoilMat: new THREE.MeshStandardMaterial({ color: 0x3b2d22, roughness: 0.95 }),
         l11DeadTreeMat: new THREE.MeshStandardMaterial({ color: 0x4d3c2e, roughness: 0.92 }),
-        l11LobbyFloorMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("city_hollow_concrete", 2, 2), color: 0xdcdad4, roughness: 0.72 }),
+        l11LobbyFloorMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("city_hollow_concrete", 2, 2), color: 0xf0eee8, roughness: 0.72, normalScale: new THREE.Vector2(0.85, 0.85) }),
         l11JpPlasterMat: new THREE.MeshStandardMaterial({ color: 0xe3dccb, roughness: 0.88 }),
-        l11JpRoofMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("kawara_tile", 3, 3), color: 0xd0d4da, roughness: 0.72 }),
+        l11JpRoofMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("kawara_tile", 3, 3), color: 0xf0f2f5, roughness: 0.72, normalScale: new THREE.Vector2(1.1, 1.1) }),
         poolWaterNormalTex: createPoolWaterNormalTexture(),
         l37WaterMat: new THREE.MeshStandardMaterial({
           color: 0x4fd5e0,
@@ -1467,23 +1497,25 @@ class LevelMaterialCache {
         }),
         l178eGravelMat: new THREE.MeshStandardMaterial({
           map: createDetailTexture("shirakawa_gravel", 5, 5),
-          color: 0xece8de,
+          color: 0xf8f6f0,
           roughness: 0.96,
+          normalScale: new THREE.Vector2(1.15, 1.15),
           polygonOffset: true,
           polygonOffsetFactor: -1,
           polygonOffsetUnits: -1,
         }),
         l178eMossMat: new THREE.MeshStandardMaterial({
           map: createDetailTexture("kyoto_moss", 3, 3),
-          color: 0xc2d8b4,
+          color: 0xeef5e8,
           roughness: 0.94,
+          normalScale: new THREE.Vector2(1.0, 1.0),
           polygonOffset: true,
           polygonOffsetFactor: -2,
           polygonOffsetUnits: -2,
         }),
         l178eNorenMat: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "秘  湯", "#182c4f", "#f7f3e6") }),
         l178eLightPaperMat: new THREE.MeshBasicMaterial({ color: 0xfff0cc }),
-        l178eRockMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("granite_stone", 2, 2), color: 0x62655f, roughness: 0.92 }),
+        l178eRockMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("granite_stone", 2, 2), color: 0x9fa39c, roughness: 0.92, normalScale: new THREE.Vector2(1.15, 1.15) }),
         l178eOnsenWaterMat: new THREE.MeshStandardMaterial({
           color: 0x58c7bd,
           emissive: 0x0f3b38,
@@ -1495,7 +1527,7 @@ class LevelMaterialCache {
           opacity: 0.78,
           depthWrite: false,
         }),
-        l178eStoneToroMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("granite_stone", 2, 2), color: 0xb8bcb6, roughness: 0.88 }),
+        l178eStoneToroMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("granite_stone", 2, 2), color: 0xdcded8, roughness: 0.88, normalScale: new THREE.Vector2(1.1, 1.1) }),
         l178eMapleLeafMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("kyoto_moss", 2, 2), color: 0xd95b38, roughness: 0.8 }),
         l178ePineLeafMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("kyoto_moss", 2, 2), color: 0x528858, roughness: 0.82 }),
         l178eAndonPaperMat: new THREE.MeshBasicMaterial({ color: 0xffe6b3 }),
@@ -1523,19 +1555,21 @@ class LevelMaterialCache {
         }),
         l3999LobbyTileMat: new THREE.MeshStandardMaterial({
           map: createDetailTexture("lobby_grid_tile", 6, 6),
-          color: 0xe6e2da,
+          color: 0xffffff,
           roughness: 0.42,
           metalness: 0.08,
+          normalScale: new THREE.Vector2(0.85, 0.85),
           polygonOffset: true,
           polygonOffsetFactor: -1,
           polygonOffsetUnits: -1,
         }),
         l3999CarpetMat: new THREE.MeshStandardMaterial({
           map: createDetailTexture("arcade_carpet", 4, 4),
-          color: 0xdbe6ff,
+          color: 0xffffff,
           emissive: 0x0b1230,
-          emissiveIntensity: 0.25,
+          emissiveIntensity: 0.18,
           roughness: 0.9,
+          normalScale: new THREE.Vector2(0.9, 0.9),
           polygonOffset: true,
           polygonOffsetFactor: -1,
           polygonOffsetUnits: -1,
@@ -1608,6 +1642,47 @@ class LevelMaterialCache {
       this.shared.l37WaterMat.normalMap = this.shared.poolWaterNormalTex;
       this.shared.l178eOnsenWaterMat.normalMap = this.shared.poolWaterNormalTex;
       this.shared.paradisPoolMat.normalMap = this.shared.poolWaterNormalTex;
+
+      const detailPbrBindings = [
+        [this.shared.woodMat, "wood_grain", [1, 1]],
+        [this.shared.deskWoodMat, "wood_grain", [1, 1]],
+        [this.shared.rainWindowMat, "rain_window", [2, 1]],
+        [this.shared.cubicleMat, "cubicle_fabric", [2, 2]],
+        [this.shared.l4BlindsMat, "office_blinds", [3, 1]],
+        [this.shared.l11BrickTowerMat, "city_brick_tower", [3, 5]],
+        [this.shared.l11StripeTowerMat, "city_stripe_tower", [3, 5]],
+        [this.shared.l11HollowConcreteMat, "city_hollow_concrete", [2, 2]],
+        [this.shared.l11LobbyFloorMat, "city_hollow_concrete", [2, 2]],
+        [this.shared.l11JpRoofMat, "kawara_tile", [3, 3]],
+        [this.shared.l178eGravelMat, "shirakawa_gravel", [5, 5]],
+        [this.shared.l178eMossMat, "kyoto_moss", [3, 3]],
+        [this.shared.l178eRockMat, "granite_stone", [2, 2]],
+        [this.shared.l178eStoneToroMat, "granite_stone", [2, 2]],
+        [this.shared.l178eMapleLeafMat, "kyoto_moss", [2, 2]],
+        [this.shared.l178ePineLeafMat, "kyoto_moss", [2, 2]],
+        [this.shared.l3999PalmLeafMat, "kyoto_moss", [2, 2]],
+        [this.shared.l3999LobbyTileMat, "lobby_grid_tile", [6, 6]],
+        [this.shared.l3999CarpetMat, "arcade_carpet", [4, 4]],
+      ];
+      for (const [dMat, texKind, rep] of detailPbrBindings) {
+        loadSharedPbr(
+          dMat,
+          `./assets/textures/tex_det_${texKind}.jpg`,
+          `./assets/textures/tex_det_${texKind}_nrm.jpg`,
+          `./assets/textures/tex_det_${texKind}_rgh.jpg`,
+          { repeat: rep, slotName: `det_${texKind}` }
+        );
+      }
+      this.shared.arcadeScreenMats.forEach((scrMat, scrIdx) => {
+        this._tryLoadCandidates(
+          [`./assets/textures/tex_det_arcade_screen_${scrIdx}.jpg`],
+          `det_arcade_screen_${scrIdx}`,
+          scrMat,
+          scrMat.map,
+          { total: 1, wikiLoaded: 0, proceduralFallback: 1 },
+          { isSinglePanel: true, anisotropy: maxAniso }
+        );
+      });
     }
 
     const entry = {
