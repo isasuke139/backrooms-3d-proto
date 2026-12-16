@@ -572,7 +572,7 @@ export const LEVELS = Object.freeze({
     },
     mmoInstanceMode: "shared_shard",
     environment: {
-      ceilingHeight: 3.4,
+      ceilingHeight: 3.2,
       fogColor: 0x1c1610,
       fogDensity: 0.046,
       ambientColor: 0x7d6552,
@@ -674,7 +674,7 @@ export const LEVELS = Object.freeze({
     },
     mmoInstanceMode: "shared_shard",
     environment: {
-      ceilingHeight: 3.2,
+      ceilingHeight: 2.95,
       fogColor: 0x8d9aa3,
       fogDensity: 0.018,
       ambientColor: 0xdce6ec,
@@ -879,7 +879,7 @@ export const LEVELS = Object.freeze({
     },
     mmoInstanceMode: "solo_isolated",
     environment: {
-      ceilingHeight: 4.2,
+      ceilingHeight: 5.2,
       fogColor: 0x3b6e68,
       fogDensity: 0.022,
       ambientColor: 0xc2e6df,
@@ -981,7 +981,7 @@ export const LEVELS = Object.freeze({
     },
     mmoInstanceMode: "shared_shard",
     environment: {
-      ceilingHeight: 2.85,
+      ceilingHeight: 2.75,
       fogColor: 0x261d14,
       fogDensity: 0.022,
       ambientColor: 0xd4b68c,
@@ -1083,7 +1083,7 @@ export const LEVELS = Object.freeze({
     },
     mmoInstanceMode: "shared_shard",
     environment: {
-      ceilingHeight: 5.4,
+      ceilingHeight: 6.2,
       fogColor: 0x261a3d,
       fogDensity: 0.014,
       ambientColor: 0xc2b0e8,
