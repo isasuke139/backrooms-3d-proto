@@ -4279,7 +4279,7 @@ function buildChunkGroup(chunkData) {
       const rot = prop.rotY || 0;
       const cosR = Math.cos(rot);
       const sinR = Math.sin(rot);
-      const len = prop.len || 6.0;
+      const len = prop.w || prop.len || 6.0;
       const count = Math.max(2, Math.floor(len / 1.2) + 1);
       for (let i = 0; i < count; i++) {
         const offset = -len * 0.5 + (len * i) / (count - 1);
@@ -4337,7 +4337,7 @@ function buildChunkGroup(chunkData) {
       }
     } else if (prop.kind === "L3999_TICKET_BOOTH") {
       const rot = prop.rotY || 0;
-      batch.add(getSharedBoxGeo(4.2, 1.05, 2.2, 1.5), s.arcadeCabinetMat, {
+      batch.add(getSharedBoxGeo(3.6, 1.05, 2.2, 1.5), s.arcadeCabinetMat, {
         x: prop.x,
         y: 0.525,
         z: prop.z,
@@ -4348,7 +4348,7 @@ function buildChunkGroup(chunkData) {
         y: 1.08,
         z: prop.z,
         ry: rot,
-        sx: 4.3,
+        sx: 3.7,
         sy: 0.07,
         sz: 2.3,
       });
@@ -4357,11 +4357,11 @@ function buildChunkGroup(chunkData) {
         y: 1.85,
         z: prop.z,
         ry: rot,
-        sx: 3.9,
+        sx: 3.3,
         sy: 1.5,
         sz: 1.9,
       });
-      batch.add(getSharedBoxGeo(4.4, 0.52, 2.4, 1.5), s.arcadeCabinetMat, {
+      batch.add(getSharedBoxGeo(3.8, 0.52, 2.4, 1.5), s.arcadeCabinetMat, {
         x: prop.x,
         y: 2.85,
         z: prop.z,
@@ -4372,7 +4372,7 @@ function buildChunkGroup(chunkData) {
         y: 2.62,
         z: prop.z,
         ry: rot,
-        sx: 4.46,
+        sx: 3.86,
         sy: 0.08,
         sz: 2.46,
       });
@@ -4381,7 +4381,7 @@ function buildChunkGroup(chunkData) {
         y: 3.08,
         z: prop.z,
         ry: rot,
-        sx: 4.46,
+        sx: 3.86,
         sy: 0.07,
         sz: 2.46,
       });
@@ -4706,8 +4706,8 @@ function buildChunkGroup(chunkData) {
       }
     } else if (prop.kind === "L3999_KITCHEN_COUNTER") {
       const rot = prop.rotY || 0;
-      const kw = prop.w || 5.4;
-      batch.add(getSharedBoxGeo(kw, 1.02, 1.4, 1.5), s.arcadeCabinetMat, {
+      const kw = prop.w || 4.0;
+      batch.add(getSharedBoxGeo(kw, 1.02, 1.2, 1.5), s.arcadeCabinetMat, {
         x: prop.x,
         y: 0.51,
         z: prop.z,
@@ -4720,7 +4720,7 @@ function buildChunkGroup(chunkData) {
         ry: rot,
         sx: kw + 0.12,
         sy: 0.08,
-        sz: 1.52,
+        sz: 1.32,
       });
       batch.add(SHARED_GEOS.box, s.l3999KitchenSignMat, {
         x: prop.x,
