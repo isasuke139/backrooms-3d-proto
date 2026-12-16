@@ -56,6 +56,7 @@ const ui = {
   seedInput: document.getElementById("seed-input"),
   levelSelect: document.getElementById("level-select"),
   entitiesToggle: document.getElementById("entities-toggle"),
+  spectatorToggle: document.getElementById("spectator-toggle"),
   hud: document.getElementById("hud"),
   hudBadge: document.getElementById("hud-class-badge"),
   hudLevelName: document.getElementById("hud-level-name"),
@@ -68,12 +69,14 @@ const ui = {
   hudTexStatus: document.getElementById("hud-tex-status"),
   hudKeyStatus: document.getElementById("hud-key-status"),
   hudFlashlight: document.getElementById("hud-flashlight"),
+  hudMode: document.getElementById("hud-mode"),
   hudMmoMode: document.getElementById("hud-mmo-mode"),
   hudPrompt: document.getElementById("hud-prompt"),
   hudLogs: document.getElementById("hud-logs"),
   hudAttribution: document.getElementById("hud-attribution"),
   glitchFlash: document.getElementById("glitch-flash"),
   blackoutBanner: document.getElementById("blackout-banner"),
+  spectatorBanner: document.getElementById("spectator-banner"),
   compassNeedle: document.getElementById("compass-needle"),
 };
 
@@ -1544,13 +1547,13 @@ class LevelMaterialCache {
         }),
         l3999PalmLeafMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("kyoto_moss", 2, 2), color: 0x4ca86e, roughness: 0.7 }),
         l3999SunsetGlassMat: new THREE.MeshStandardMaterial({
-          color: 0xffd1a8,
+          color: 0xffe4cc,
           emissive: 0xd9683b,
-          emissiveIntensity: 0.22,
-          roughness: 0.08,
-          metalness: 0.15,
+          emissiveIntensity: 0.08,
+          roughness: 0.06,
+          metalness: 0.12,
           transparent: true,
-          opacity: 0.24,
+          opacity: 0.16,
           depthWrite: false,
         }),
         l3999LobbyTileMat: new THREE.MeshStandardMaterial({
@@ -1964,6 +1967,7 @@ const state = {
   started: false,
   pointerLocked: false,
   entitiesEnabled: false,
+  spectatorMode: false,
   currentLevelId: "level_0",
   l1FloorNumber: 2,
   worldSeedStr: "1999",
@@ -2188,6 +2192,9 @@ function buildChunkGroup(chunkData) {
   const group = new THREE.Group();
   group.name = chunkData.key;
   group.userData = { cx: chunkData.cx, cz: chunkData.cz };
+  if (chunkData.isSkyVoid) {
+    return group;
+  }
   const batch = new ChunkInstanceBatcher();
 
   const h = levelData.environment.ceilingHeight;
@@ -2199,7 +2206,7 @@ function buildChunkGroup(chunkData) {
     chunkData.levelId === "the_hub" &&
     chunkData.props.some((p) => p.kind === "TUNNEL_ARCH");
 
-  // Floor & Ceiling (shared PlaneGeometry)
+  // Floor & Solid 3D Architectural Ceiling Slabs
   const floorMesh = new THREE.Mesh(SHARED_GEOS.plane, mats.floor);
   floorMesh.scale.set(CHUNK_WORLD_SIZE, CHUNK_WORLD_SIZE, 1);
   floorMesh.rotation.x = -Math.PI / 2;
@@ -2209,7 +2216,10 @@ function buildChunkGroup(chunkData) {
 
   const isOutdoor = Boolean(levelData.environment.isOutdoor);
   if (!hasHubArch && !isOutdoor) {
-    const wz = chunkData.subZones?.find((z) => z.kind === "warehouse" || z.kind === "courtyard");
+    const slabT = chunkData.levelId === "level_178_eta" ? 0.48 : 0.42;
+    const wz = chunkData.subZones?.find(
+      (z) => z.kind === "warehouse" || z.kind === "courtyard" || z.kind === "lightwell"
+    );
     if (wz) {
       const cMinX = originX;
       const cMaxX = originX + CHUNK_WORLD_SIZE;
@@ -2225,17 +2235,111 @@ function buildChunkGroup(chunkData) {
         const sw = x1 - x0;
         const sd = z1 - z0;
         if (sw <= 0.05 || sd <= 0.05) continue;
-        const cStrip = new THREE.Mesh(getSharedWorldPlaneGeo(sw, sd, 3.0), mats.ceiling);
-        cStrip.rotation.x = Math.PI / 2;
-        cStrip.position.set((x0 + x1) * 0.5, h, (z0 + z1) * 0.5);
-        group.add(cStrip);
+        batch.add(getSharedBoxGeo(sw, slabT, sd, 3.0), mats.ceiling, {
+          x: (x0 + x1) * 0.5,
+          y: h + slabT * 0.5,
+          z: (z0 + z1) * 0.5,
+          receiveShadow: true,
+        });
+        if (wz.kind === "courtyard") {
+          batch.add(getSharedBoxGeo(sw, 0.14, sd, 3.0), s.l11JpRoofMat, {
+            x: (x0 + x1) * 0.5,
+            y: h + slabT + 0.07,
+            z: (z0 + z1) * 0.5,
+            receiveShadow: true,
+          });
+        } else if (wz.kind === "lightwell") {
+          batch.add(getSharedBoxGeo(sw, 0.12, sd, 3.0), s.gantryMat, {
+            x: (x0 + x1) * 0.5,
+            y: h + slabT + 0.06,
+            z: (z0 + z1) * 0.5,
+          });
+        }
+      }
+
+      // Thick perimeter fascia & eaves framing around atrium / courtyard / lightwell cutout
+      const wW = wz.maxX - wz.minX;
+      const wD = wz.maxZ - wz.minZ;
+      const wCx = (wz.minX + wz.maxX) * 0.5;
+      const wCz = (wz.minZ + wz.maxZ) * 0.5;
+      if (wz.kind === "courtyard") {
+        for (const [fx, fz, fw, fd] of [
+          [wCx, wz.minZ, wW + 0.3, 0.26],
+          [wCx, wz.maxZ, wW + 0.3, 0.26],
+          [wz.minX, wCz, 0.26, wD],
+          [wz.maxX, wCz, 0.26, wD],
+        ]) {
+          batch.add(getSharedBoxGeo(fw, slabT + 0.14, fd, 1.5), s.woodMat, {
+            x: fx,
+            y: h + (slabT - 0.04) * 0.5,
+            z: fz,
+            castShadow: true,
+          });
+          batch.add(getSharedBoxGeo(fw + 0.16, 0.22, fd + 0.16, 2.0), s.l11JpRoofMat, {
+            x: fx,
+            y: h + slabT + 0.12,
+            z: fz,
+          });
+        }
+        // Projecting 0.85m kawara eaves around all 4 courtyard sides
+        const eaveD = 0.85;
+        for (const [ex, ez, ew, ed] of [
+          [wCx, wz.minZ + eaveD * 0.45, wW + 0.4, eaveD],
+          [wCx, wz.maxZ - eaveD * 0.45, wW + 0.4, eaveD],
+          [wz.minX + eaveD * 0.45, wCz, eaveD, wD - eaveD * 0.8],
+          [wz.maxX - eaveD * 0.45, wCz, eaveD, wD - eaveD * 0.8],
+        ]) {
+          if (ew > 0.2 && ed > 0.2) {
+            batch.add(getSharedBoxGeo(ew, 0.24, ed, 2.0), s.l11JpRoofMat, {
+              x: ex,
+              y: h - 0.02,
+              z: ez,
+              castShadow: true,
+            });
+          }
+        }
+      } else if (wz.kind === "warehouse") {
+        for (const [fx, fz, fw, fd] of [
+          [wCx, wz.minZ, wW + 0.4, 0.38],
+          [wCx, wz.maxZ, wW + 0.4, 0.38],
+          [wz.minX, wCz, 0.38, wD],
+          [wz.maxX, wCz, 0.38, wD],
+        ]) {
+          batch.add(getSharedBoxGeo(fw, 0.52, fd, 2.5), mats.ceiling, {
+            x: fx,
+            y: h + 0.2,
+            z: fz,
+          });
+        }
+      } else if (wz.kind === "lightwell") {
+        for (const [fx, fz, fw, fd] of [
+          [wCx, wz.minZ, wW + 0.24, 0.24],
+          [wCx, wz.maxZ, wW + 0.24, 0.24],
+          [wz.minX, wCz, 0.24, wD],
+          [wz.maxX, wCz, 0.24, wD],
+        ]) {
+          batch.add(getSharedBoxGeo(fw, slabT + 0.18, fd, 1.5), s.l4GlassFrameMat, {
+            x: fx,
+            y: h + slabT * 0.5,
+            z: fz,
+          });
+          batch.add(SHARED_GEOS.box, s.neonColors[0], {
+            x: fx,
+            y: h - 0.06,
+            z: fz,
+            sx: Math.max(0.08, fw - 0.02),
+            sy: 0.07,
+            sz: Math.max(0.08, fd - 0.02),
+          });
+        }
       }
     } else {
-      const ceilMesh = new THREE.Mesh(SHARED_GEOS.plane, mats.ceiling);
-      ceilMesh.scale.set(CHUNK_WORLD_SIZE, CHUNK_WORLD_SIZE, 1);
-      ceilMesh.rotation.x = Math.PI / 2;
-      ceilMesh.position.set(centerX, h, centerZ);
-      group.add(ceilMesh);
+      batch.add(getSharedBoxGeo(CHUNK_WORLD_SIZE, slabT, CHUNK_WORLD_SIZE, 3.0), mats.ceiling, {
+        x: centerX,
+        y: h + slabT * 0.5,
+        z: centerZ,
+        receiveShadow: true,
+      });
     }
   }
 
@@ -2578,38 +2682,283 @@ function buildChunkGroup(chunkData) {
       w.wallStyle === "l11_building_brick" ||
       w.wallStyle === "l11_building_stripe"
     ) {
+      const bHash = Math.abs(Math.round(cx * 3 + cz * 7 + w.height));
+      const isBrick = w.wallStyle === "l11_building_brick";
+      const isStripe = w.wallStyle === "l11_building_stripe";
+
+      // 1F Ground-floor commercial podium: dark recessed storefront glazing + mullion + concrete corner/bay piers + awning canopy
       batch.add(SHARED_GEOS.box, s.l11StorefrontGlassMat, {
         x: cx,
         y: 1.9,
         z: cz,
-        sx: width + 0.05,
+        sx: width + 0.04,
         sy: 3.6,
-        sz: depth + 0.05,
+        sz: depth + 0.04,
       });
+      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, {
+        x: cx,
+        y: 2.7,
+        z: cz,
+        sx: width + 0.09,
+        sy: 0.14,
+        sz: depth + 0.09,
+      });
+      // Structural corner pilasters (full height) + 1F heavy piers
+      const pierMat = isStripe ? s.gantryMat : s.l11HollowConcreteMat;
+      for (const sxSign of [-1, 1]) {
+        for (const szSign of [-1, 1]) {
+          batch.add(getSharedBoxGeo(0.56, 4.0, 0.56, 2.0), s.l11HollowConcreteMat, {
+            x: cx + sxSign * (width * 0.5 - 0.16),
+            y: 2.0,
+            z: cz + szSign * (depth * 0.5 - 0.16),
+          });
+          batch.add(getSharedBoxGeo(0.46, w.height, 0.46, 2.0), pierMat, {
+            x: cx + sxSign * (width * 0.5 - 0.12),
+            y: w.height * 0.5,
+            z: cz + szSign * (depth * 0.5 - 0.12),
+          });
+        }
+      }
+      if (width >= 7.0) {
+        const baysX = Math.max(2, Math.floor(width / 4.2));
+        for (let bi = 1; bi < baysX; bi += 1) {
+          const bx = cx - width * 0.5 + (width * bi) / baysX;
+          for (const szSign of [-1, 1]) {
+            batch.add(getSharedBoxGeo(0.44, 4.0, 0.34, 2.0), s.l11HollowConcreteMat, {
+              x: bx,
+              y: 2.0,
+              z: cz + szSign * (depth * 0.5 - 0.02),
+            });
+          }
+          if (!isBrick && !isStripe) {
+            batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, {
+              x: bx,
+              y: 4.1 + (w.height - 4.2) * 0.5,
+              z: cz,
+              sx: 0.16,
+              sy: w.height - 4.2,
+              sz: depth + 0.18,
+            });
+          }
+        }
+      }
+      if (!isBrick && !isStripe && depth >= 7.0) {
+        const baysZ = Math.max(2, Math.floor(depth / 4.2));
+        for (let bi = 1; bi < baysZ; bi += 1) {
+          const bz = cz - depth * 0.5 + (depth * bi) / baysZ;
+          batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, {
+            x: cx,
+            y: 4.1 + (w.height - 4.2) * 0.5,
+            z: bz,
+            sx: width + 0.18,
+            sy: w.height - 4.2,
+            sz: 0.16,
+          });
+        }
+      }
+      // 1F entrance canopy / awning slab + metallic fascia trim
       batch.add(SHARED_GEOS.box, s.gantryMat, {
         x: cx,
-        y: 3.85,
+        y: 3.92,
         z: cz,
-        sx: width + 0.16,
-        sy: 0.28,
-        sz: depth + 0.16,
+        sx: width + 0.72,
+        sy: 0.30,
+        sz: depth + 0.72,
+      });
+      batch.add(SHARED_GEOS.box, s.rimMat, {
+        x: cx,
+        y: 3.92,
+        z: cz,
+        sx: width + 0.76,
+        sy: 0.08,
+        sz: depth + 0.76,
+      });
+
+      // Floor-by-floor horizontal spandrel ledges / belt courses every 3.8m
+      const ledgeExtend = isStripe ? 0.32 : 0.16;
+      const ledgeH = isStripe ? 0.24 : 0.20;
+      const ledgeMat = isStripe ? s.l11HollowConcreteMat : isBrick ? s.l11HollowConcreteMat : s.gantryMat;
+      for (let ly = 7.6; ly < w.height - 1.5; ly += 3.8) {
+        batch.add(SHARED_GEOS.box, ledgeMat, {
+          x: cx,
+          y: ly,
+          z: cz,
+          sx: width + ledgeExtend,
+          sy: ledgeH,
+          sz: depth + ledgeExtend,
+        });
+      }
+
+      // Classical roof cornice & fire-escape balconies on brick tenements
+      if (isBrick) {
+        batch.add(getSharedBoxGeo(width + 0.44, 0.46, depth + 0.44, 2.0), s.l11HollowConcreteMat, {
+          x: cx,
+          y: w.height - 0.25,
+          z: cz,
+        });
+        for (let fy = 7.6; fy < w.height - 3.5; fy += 7.6) {
+          batch.add(SHARED_GEOS.box, s.gantryMat, {
+            x: cx,
+            y: fy,
+            z: cz - depth * 0.5 - 0.55,
+            sx: Math.min(3.6, width * 0.45),
+            sy: 0.14,
+            sz: 1.1,
+          });
+          batch.add(SHARED_GEOS.box, s.gantryMat, {
+            x: cx,
+            y: fy + 0.55,
+            z: cz - depth * 0.5 - 1.06,
+            sx: Math.min(3.6, width * 0.45),
+            sy: 0.95,
+            sz: 0.06,
+          });
+        }
+      } else {
+        batch.add(SHARED_GEOS.box, s.gantryMat, {
+          x: cx,
+          y: w.height - 0.22,
+          z: cz,
+          sx: width + 0.24,
+          sy: 0.44,
+          sz: depth + 0.24,
+        });
+      }
+
+      // Upper-tier setback on tall towers (>= 34m) + realistic rooftop parapet, elevator penthouse, HVAC chillers, water tower & aviation beacon
+      const hasSetback = w.height >= 34 && width >= 6.0 && depth >= 5.0;
+      const setbackH = hasSetback ? 5.5 + (bHash % 3) * 1.2 : 0;
+      const roofW = hasSetback ? width * 0.72 : width;
+      const roofD = hasSetback ? depth * 0.72 : depth;
+      const roofY = w.height + setbackH;
+
+      if (hasSetback) {
+        batch.add(getSharedBoxGeo(roofW, setbackH, roofD, 3.0), mat, {
+          x: cx,
+          y: w.height + setbackH * 0.5,
+          z: cz,
+          castShadow: true,
+          receiveShadow: true,
+        });
+        batch.add(SHARED_GEOS.box, s.gantryMat, {
+          x: cx,
+          y: roofY - 0.18,
+          z: cz,
+          sx: roofW + 0.24,
+          sy: 0.36,
+          sz: roofD + 0.24,
+        });
+      }
+
+      // 4-sided roof parapet wall framing waterproof membrane deck
+      batch.add(SHARED_GEOS.box, s.fanBodyMat, {
+        x: cx,
+        y: roofY + 0.06,
+        z: cz,
+        sx: Math.max(0.8, roofW - 0.36),
+        sy: 0.12,
+        sz: Math.max(0.8, roofD - 0.36),
+      });
+      for (const [px, pz, pw, pd] of [
+        [cx, cz - roofD * 0.5 + 0.18, roofW, 0.36],
+        [cx, cz + roofD * 0.5 - 0.18, roofW, 0.36],
+        [cx - roofW * 0.5 + 0.18, cz, 0.36, Math.max(0.4, roofD - 0.72)],
+        [cx + roofW * 0.5 - 0.18, cz, 0.36, Math.max(0.4, roofD - 0.72)],
+      ]) {
+        batch.add(getSharedBoxGeo(pw, 1.1, pd, 2.0), s.l11HollowConcreteMat, {
+          x: px,
+          y: roofY + 0.55,
+          z: pz,
+        });
+      }
+
+      // Elevator mechanical penthouse + louver vent
+      const pentW = Math.max(1.8, roofW * 0.34);
+      const pentD = Math.max(1.8, roofD * 0.32);
+      const pentX = cx - roofW * 0.16;
+      const pentZ = cz - roofD * 0.14;
+      batch.add(getSharedBoxGeo(pentW, 2.8, pentD, 2.0), s.l11HollowConcreteMat, {
+        x: pentX,
+        y: roofY + 1.4,
+        z: pentZ,
       });
       batch.add(SHARED_GEOS.box, s.gantryMat, {
-        x: cx,
-        y: w.height - 0.25,
-        z: cz,
-        sx: width + 0.22,
-        sy: 0.5,
-        sz: depth + 0.22,
+        x: pentX,
+        y: roofY + 1.7,
+        z: pentZ + pentD * 0.5 + 0.03,
+        sx: pentW * 0.58,
+        sy: 0.9,
+        sz: 0.08,
       });
-      batch.add(SHARED_GEOS.box, s.warehouseSteelMat, {
-        x: cx,
-        y: w.height + 1.1,
-        z: cz,
-        sx: Math.max(1.8, width * 0.34),
-        sy: 2.2,
-        sz: Math.max(1.8, depth * 0.34),
-      });
+
+      // Rooftop HVAC chiller units
+      const hvacOffsets = [
+        [roofW * 0.22, roofD * 0.18],
+        [-roofW * 0.24, roofD * 0.22],
+      ];
+      for (const [hxOff, hzOff] of hvacOffsets) {
+        batch.add(SHARED_GEOS.box, s.warehouseSteelMat, {
+          x: cx + hxOff,
+          y: roofY + 0.55,
+          z: cz + hzOff,
+          sx: 1.35,
+          sy: 1.1,
+          sz: 1.05,
+        });
+        batch.add(getSharedPipeGeometry(0.36, 0.12, 10), s.fanBodyMat, {
+          x: cx + hxOff,
+          y: roofY + 1.14,
+          z: cz + hzOff,
+        });
+      }
+
+      // Rooftop wooden water tower (brick buildings or every 3rd tower)
+      if ((isBrick || bHash % 3 === 0) && roofW >= 4.0 && roofD >= 4.0) {
+        const wtX = cx + roofW * 0.22;
+        const wtZ = cz - roofD * 0.2;
+        for (const lxOff of [-0.55, 0.55]) {
+          for (const lzOff of [-0.55, 0.55]) {
+            batch.add(SHARED_GEOS.box, s.gantryMat, {
+              x: wtX + lxOff,
+              y: roofY + 0.9,
+              z: wtZ + lzOff,
+              sx: 0.12,
+              sy: 1.8,
+              sz: 0.12,
+            });
+          }
+        }
+        batch.add(getSharedPipeGeometry(0.95, 2.1, 12), s.woodMat, {
+          x: wtX,
+          y: roofY + 2.85,
+          z: wtZ,
+        });
+        batch.add(SHARED_GEOS.arrowHead, s.gantryMat, {
+          x: wtX,
+          y: roofY + 4.35,
+          z: wtZ,
+          sx: 3.1,
+          sy: 3.2,
+          sz: 3.1,
+        });
+      }
+
+      // Slender rooftop antenna + red aviation obstruction beacon on high towers
+      if (w.height >= 36) {
+        batch.add(getSharedPipeGeometry(0.08, 7.5, 8), s.rimMat, {
+          x: pentX,
+          y: roofY + 6.5,
+          z: pentZ,
+        });
+        batch.add(SHARED_GEOS.box, s.curbRedGlowMat, {
+          x: pentX,
+          y: roofY + 10.35,
+          z: pentZ,
+          sx: 0.26,
+          sy: 0.26,
+          sz: 0.26,
+        });
+      }
     }
 
     if (w.cellType === CELL_TYPES.OUTLET_WALL) {
@@ -2976,9 +3325,9 @@ function buildChunkGroup(chunkData) {
           receiveShadow: true,
         });
       }
-      const upperRoof = new THREE.Mesh(getSharedWorldPlaneGeo(vw, vd, 3.0), mats.ceiling);
-      upperRoof.rotation.x = Math.PI / 2;
-      upperRoof.position.set(vCx, prop.topHeight, vCz);
+      const upperRoof = new THREE.Mesh(getSharedBoxGeo(vw + 0.4, 0.42, vd + 0.4, 3.0), mats.ceiling);
+      upperRoof.position.set(vCx, prop.topHeight + 0.21, vCz);
+      upperRoof.receiveShadow = true;
       group.add(upperRoof);
       for (const tz of [prop.minZ + vd * 0.33, prop.minZ + vd * 0.67]) {
         batch.add(getSharedBoxGeo(vw - 0.3, 0.36, 0.24, 2.0), s.warehouseSteelMat, {
@@ -4299,26 +4648,68 @@ function buildChunkGroup(chunkData) {
       const cosR = Math.cos(rot);
       const sinR = Math.sin(rot);
       const ww = prop.w || 15.6;
-      const winH = h - 0.5;
-      const numBays = Math.max(2, Math.round(ww / 3.5));
+      const winH = h - 0.32;
+      const numBays = Math.max(2, Math.round(ww / 3.0));
       for (let i = 0; i <= numBays; i++) {
         const mx = -ww * 0.5 + (ww * i) / numBays;
-        batch.add(getSharedBoxGeo(0.14, winH, 0.18, 1.0), s.l4GlassFrameMat, {
+        batch.add(getSharedBoxGeo(0.14, winH, 0.2, 1.0), s.l4GlassFrameMat, {
           x: prop.x + mx * cosR,
           y: h * 0.5,
           z: prop.z - mx * sinR,
           ry: rot,
         });
       }
+      for (const ty of [0.12, 1.15, 3.4, h - 0.16]) {
+        batch.add(getSharedBoxGeo(ww + 0.1, ty === 0.12 || ty > h - 0.3 ? 0.22 : 0.1, 0.2, 1.5), s.l4GlassFrameMat, {
+          x: prop.x,
+          y: ty,
+          z: prop.z,
+          ry: rot,
+        });
+      }
       batch.add(SHARED_GEOS.box, s.l3999SunsetGlassMat, {
         x: prop.x,
-        y: h * 0.52,
+        y: h * 0.5,
         z: prop.z,
         ry: rot,
         sx: ww,
-        sy: winH - 0.2,
-        sz: 0.06,
+        sy: winH - 0.16,
+        sz: 0.05,
       });
+      if (prop.hasExteriorTerrace) {
+        // Exterior 399th-floor cantilevered balcony deck, glass balustrade & upper sunshade overhang overlooking "The Plane of Clouds"
+        batch.add(getSharedBoxGeo(ww, 0.36, 2.6, 2.5), s.l11HollowConcreteMat, {
+          x: prop.x - 1.45 * sinR,
+          y: -0.18,
+          z: prop.z - 1.45 * cosR,
+          ry: rot,
+          receiveShadow: true,
+        });
+        batch.add(SHARED_GEOS.box, s.l3999GlassDoorMat, {
+          x: prop.x - 2.65 * sinR,
+          y: 0.58,
+          z: prop.z - 2.65 * cosR,
+          ry: rot,
+          sx: ww,
+          sy: 1.15,
+          sz: 0.06,
+        });
+        batch.add(SHARED_GEOS.box, s.rimMat, {
+          x: prop.x - 2.65 * sinR,
+          y: 1.17,
+          z: prop.z - 2.65 * cosR,
+          ry: rot,
+          sx: ww + 0.06,
+          sy: 0.06,
+          sz: 0.1,
+        });
+        batch.add(getSharedBoxGeo(ww, 0.42, 2.2, 2.5), mats.ceiling, {
+          x: prop.x - 1.1 * sinR,
+          y: h + 0.21,
+          z: prop.z - 1.1 * cosR,
+          ry: rot,
+        });
+      }
     } else if (prop.kind === "L3999_LOBBY_TILE") {
       batch.add(SHARED_GEOS.plane, s.l3999LobbyTileMat, {
         x: prop.x,
@@ -5147,8 +5538,20 @@ function buildChunkGroup(chunkData) {
       batch.add(SHARED_GEOS.box, s.l4WhitePillarMat, { x: lt.x, y: lt.y + 0.02, z: lt.z, ry, sx: 1.24, sy: 0.04, sz: 0.62 });
       batch.add(SHARED_GEOS.box, s.maintLightMat, { x: lt.x, y: lt.y, z: lt.z, ry, sx: 1.16, sy: 0.05, sz: 0.54 });
     } else if (chunkData.levelId === "level_37") {
-      batch.add(SHARED_GEOS.box, s.tileL37Mat, { x: lt.x, y: lt.y + 0.03, z: lt.z, ry, sx: 2.36, sy: 0.08, sz: 2.36 });
-      batch.add(SHARED_GEOS.box, s.l37SkylightMat, { x: lt.x, y: lt.y - 0.01, z: lt.z, ry, sx: 2.1, sy: 0.06, sz: 2.1 });
+      // Recessed 0.46m-deep Poolrooms skylight coffer shaft + luminous diffuser panel
+      for (const [fx, fz, fw, fd] of [
+        [0, -1.14, 2.48, 0.2],
+        [0, 1.14, 2.48, 0.2],
+        [-1.14, 0, 0.2, 2.08],
+        [1.14, 0, 0.2, 2.08],
+      ]) {
+        batch.add(getSharedBoxGeo(fw, 0.46, fd, 1.5), s.tileL37Mat, {
+          x: lt.x + fx,
+          y: lt.y + 0.2,
+          z: lt.z + fz,
+        });
+      }
+      batch.add(SHARED_GEOS.box, s.l37SkylightMat, { x: lt.x, y: lt.y + 0.18, z: lt.z, ry, sx: 2.1, sy: 0.08, sz: 2.1 });
     } else if (chunkData.levelId === "level_178_eta") {
       batch.add(SHARED_GEOS.box, s.woodMat, { x: lt.x, y: lt.y + 0.02, z: lt.z, ry, sx: 0.88, sy: 0.06, sz: 0.88 });
       batch.add(SHARED_GEOS.box, s.l178eLightPaperMat, { x: lt.x, y: lt.y - 0.01, z: lt.z, ry, sx: 0.76, sy: 0.06, sz: 0.76 });
@@ -5264,7 +5667,8 @@ function applyLevelEnvironment(levelId) {
   if (hasSkyDome) {
     skyDomeMat.map = getSkyDomeTexture(levelId);
     skyDomeMat.needsUpdate = true;
-    skyDomeMesh.position.set(state.player.x, 0, state.player.z);
+    skyDomeMesh.rotation.y = levelId === "level_3999" ? Math.PI : 0;
+    skyDomeMesh.position.set(state.player.x, state.player.feetY, state.player.z);
   }
 
   ambientLight.color.setHex(env.ambientColor);
@@ -5363,10 +5767,53 @@ function switchLevel(targetLevelId, spawnPos = { x: 1.5, z: 1.5 }, reason = "", 
   updateHudTelemetry();
 }
 
+function toggleSpectatorMode(forceVal = null) {
+  const next = typeof forceVal === "boolean" ? forceVal : !state.spectatorMode;
+  state.spectatorMode = next;
+  if (ui.spectatorBanner) {
+    ui.spectatorBanner.classList.toggle("hidden", !next);
+  }
+  if (ui.hudMode) {
+    ui.hudMode.textContent = next ? "SPECTATOR (自由飛行)" : "通常探索";
+    ui.hudMode.className = next ? "badge-ok" : "";
+  }
+  if (next) {
+    state.player.vy = 0;
+    state.player.grounded = false;
+    state.player.crouching = false;
+    state.player.knockbackVx = 0;
+    state.player.knockbackVz = 0;
+    smilerGroup.visible = false;
+    l2SmilerGroup.visible = false;
+    addLog("[TEST] スペクテイターモード ON（WASD: 3D飛行 / Space: 上昇 / C・Ctrl: 下降 / Shift: 高速 / T: 解除）");
+  } else {
+    let groundY = 0;
+    if (state.currentLevelId === "the_hub") {
+      const cz = Math.floor(state.player.z / CHUNK_WORLD_SIZE);
+      if (cz % 2 === 0) {
+        const localZ = ((state.player.z % CHUNK_WORLD_SIZE) + CHUNK_WORLD_SIZE) % CHUNK_WORLD_SIZE;
+        if (localZ < 2.25 || (localZ > 9.75 && localZ < 12.0)) {
+          groundY = 0.22;
+        }
+      }
+    }
+    const resolved = chunkManager.resolveCollision(state.player.x, state.player.z, PLAYER_RADIUS, groundY);
+    state.player.x = resolved.x;
+    state.player.z = resolved.z;
+    state.player.feetY = groundY;
+    state.player.vy = 0;
+    state.player.grounded = true;
+    addLog("[TEST] スペクテイターモード OFF（通常歩行へ復帰）");
+  }
+  updateHudTelemetry();
+}
+
 function updateHudTelemetry() {
   const { cx, cz } = chunkManager.worldToChunk(state.player.x, state.player.z);
   const distOrigin = Math.hypot(state.player.x, state.player.z);
-  ui.hudCoords.textContent = `X:${state.player.x.toFixed(1)}m Z:${state.player.z.toFixed(1)}m (原点距離 ${distOrigin.toFixed(0)}m)`;
+  ui.hudCoords.textContent = state.spectatorMode
+    ? `X:${state.player.x.toFixed(1)}m Y:${(state.player.feetY + state.player.eyeHeight).toFixed(1)}m Z:${state.player.z.toFixed(1)}m`
+    : `X:${state.player.x.toFixed(1)}m Z:${state.player.z.toFixed(1)}m (原点距離 ${distOrigin.toFixed(0)}m)`;
   ui.hudChunk.textContent = `(${cx}, ${cz})`;
   ui.hudActiveChunks.textContent = `${chunkManager.chunks.size}`;
   ui.hudSeed.textContent = `${state.worldSeedStr} (#${state.worldSeed})`;
@@ -5511,12 +5958,14 @@ window.addEventListener("keydown", (ev) => {
   }
   state.keysPressed.add(code);
 
-  if (code === "Space" && state.player.grounded) {
+  if (code === "Space" && !state.spectatorMode && state.player.grounded) {
     state.player.vy = JUMP_VELOCITY;
     state.player.grounded = false;
     audio.playJump();
-  } else if (code === "KeyC") {
+  } else if (code === "KeyC" && !state.spectatorMode) {
     state.player.crouching = !state.player.crouching;
+  } else if (code === "KeyT") {
+    toggleSpectatorMode();
   } else if (code === "KeyF") {
     state.flashlightOn = !state.flashlightOn;
     flashlight.visible = state.flashlightOn;
@@ -5581,6 +6030,11 @@ ui.btnEnter.addEventListener("click", () => {
   ui.overlay.classList.add("hidden");
   audio.init();
   switchLevel(startLevel, { x: 1.5, z: 1.5 }, `シード "${seedVal}" で ${getLevelData(startLevel).name} へ進入`, { l1FloorNumber: 2 });
+  if (ui.spectatorToggle?.checked) {
+    toggleSpectatorMode(true);
+  } else if (state.spectatorMode) {
+    toggleSpectatorMode(false);
+  }
   if (renderer.domElement.requestPointerLock) {
     renderer.domElement.requestPointerLock();
   }
@@ -5738,6 +6192,7 @@ function updateAtmosphere(dt, elapsedSec) {
 
   // Entity behaviors (active ONLY when state.entitiesEnabled === true)
   if (
+    !state.spectatorMode &&
     state.entitiesEnabled &&
     state.currentLevelId === "level_1" &&
     state.blackoutActive &&
@@ -5779,6 +6234,7 @@ function updateAtmosphere(dt, elapsedSec) {
   }
 
   if (
+    !state.spectatorMode &&
     state.entitiesEnabled &&
     state.currentLevelId === "level_2" &&
     !state.flashlightOn &&
@@ -5961,7 +6417,7 @@ function updateAtmosphere(dt, elapsedSec) {
 
   // SkyDome tracking + live water ripple normal offset + area HUD tracking
   if (skyDomeMesh.visible) {
-    skyDomeMesh.position.set(state.player.x, 0, state.player.z);
+    skyDomeMesh.position.set(state.player.x, state.player.feetY, state.player.z);
   }
   if (s?.poolWaterNormalTex && (state.currentLevelId === "level_37" || state.currentLevelId === "level_178_eta" || state.currentLevelId === "level_3999")) {
     s.poolWaterNormalTex.offset.x = (elapsedSec * 0.045) % 1;
@@ -5999,271 +6455,332 @@ function animate(now) {
     if (state.keysPressed.has("KeyD")) strafe += 1;
     if (state.keysPressed.has("KeyA")) strafe -= 1;
 
-    const isCrouching =
-      state.player.crouching ||
-      state.keysPressed.has("ControlLeft") ||
-      state.keysPressed.has("ControlRight");
-    const targetEyeH = isCrouching ? CROUCH_EYE_HEIGHT : STAND_EYE_HEIGHT;
-    state.player.eyeHeight += (targetEyeH - state.player.eyeHeight) * Math.min(1, dt * 12);
+    if (state.spectatorMode) {
+      const flyUp =
+        (state.keysPressed.has("Space") ? 1 : 0) -
+        (state.keysPressed.has("KeyC") ||
+        state.keysPressed.has("ControlLeft") ||
+        state.keysPressed.has("ControlRight")
+          ? 1
+          : 0);
+      const isSprinting = state.keysPressed.has("ShiftLeft") || state.keysPressed.has("ShiftRight");
+      const flySpeed = isSprinting ? 22.0 : 10.5;
+      state.player.eyeHeight += (STAND_EYE_HEIGHT - state.player.eyeHeight) * Math.min(1, dt * 12);
+      state.player.landDip = 0;
+      state.player.hazardDip = 0;
+      state.player.bobPhase = 0;
 
-    // Damped impulse knockback from hazards + false puddle cooldown
-    if (state.player.falsePuddleCooldown > 0) {
-      state.player.falsePuddleCooldown = Math.max(0, state.player.falsePuddleCooldown - dt);
-    }
-    const damp = Math.exp(-8 * dt);
-    state.player.knockbackVx *= damp;
-    state.player.knockbackVz *= damp;
-    if (Math.abs(state.player.knockbackVx) < 0.02) state.player.knockbackVx = 0;
-    if (Math.abs(state.player.knockbackVz) < 0.02) state.player.knockbackVz = 0;
+      let moveX = 0;
+      let moveY = flyUp * flySpeed * dt;
+      let moveZ = 0;
+      if (forward !== 0 || strafe !== 0) {
+        const len = Math.hypot(forward, strafe);
+        const nf = forward / len;
+        const ns = strafe / len;
+        const cosP = Math.cos(state.player.pitch);
+        const sinP = Math.sin(state.player.pitch);
+        const sinY = Math.sin(state.player.yaw);
+        const cosY = Math.cos(state.player.yaw);
+        const fwdX = -sinY * cosP;
+        const fwdY = sinP;
+        const fwdZ = -cosY * cosP;
+        const rightX = cosY;
+        const rightZ = -sinY;
+        moveX += (fwdX * nf + rightX * ns) * flySpeed * dt;
+        moveY += fwdY * nf * flySpeed * dt;
+        moveZ += (fwdZ * nf + rightZ * ns) * flySpeed * dt;
+      }
 
-    const moving = forward !== 0 || strafe !== 0;
-    let vx = state.player.knockbackVx * dt;
-    let vz = state.player.knockbackVz * dt;
-    let speed = WALK_SPEED;
-
-    if (moving) {
-      const len = Math.hypot(forward, strafe);
-      const nf = forward / len;
-      const ns = strafe / len;
-      speed = isCrouching
-        ? CROUCH_SPEED
-        : state.keysPressed.has("ShiftLeft") || state.keysPressed.has("ShiftRight")
-        ? SPRINT_SPEED
-        : WALK_SPEED;
-
-      const sinY = Math.sin(state.player.yaw);
-      const cosY = Math.cos(state.player.yaw);
-      vx += (-sinY * nf + cosY * ns) * speed * dt;
-      vz += (-cosY * nf - sinY * ns) * speed * dt;
-    }
-
-    const prevPlayerX = state.player.x;
-    const prevPlayerZ = state.player.z;
-
-    if (moving || vx !== 0 || vz !== 0) {
-      const resolved = chunkManager.resolveCollision(
-        state.player.x + vx,
-        state.player.z + vz,
-        PLAYER_RADIUS,
-        state.player.feetY
-      );
-      state.player.x = resolved.x;
-      state.player.z = resolved.z;
-
-      const streamRes = chunkManager.update(state.player.x, state.player.z);
-      if (streamRes.loadedKeys.length > 0 || streamRes.unloadedKeys.length > 0) {
-        updateChunkVisibility();
+      const movedSpec = moveX !== 0 || moveY !== 0 || moveZ !== 0;
+      if (movedSpec) {
+        state.player.x += moveX;
+        state.player.feetY = Math.max(-20, Math.min(120, state.player.feetY + moveY));
+        state.player.z += moveZ;
+        const streamRes = chunkManager.update(state.player.x, state.player.z);
+        if (streamRes.loadedKeys.length > 0 || streamRes.unloadedKeys.length > 0) {
+          updateChunkVisibility();
+        }
         updateHudTelemetry();
       }
-    }
 
-    if (ENABLE_L0_NON_EUCLIDEAN_SHIFT && state.currentLevelId === "level_0") {
-      state.l0ShiftTimer += dt;
-      state.l0ShiftDistAccum += Math.hypot(state.player.x - prevPlayerX, state.player.z - prevPlayerZ);
-      if (state.l0ShiftLogCooldown > 0) {
-        state.l0ShiftLogCooldown = Math.max(0, state.l0ShiftLogCooldown - dt);
+      state.player.y = state.player.feetY + state.player.eyeHeight;
+      camera.position.set(state.player.x, state.player.y, state.player.z);
+      camera.rotation.order = "YXZ";
+      camera.rotation.y = state.player.yaw;
+      camera.rotation.x = state.player.pitch;
+
+      if (state.pointerLocked) {
+        ui.hudPrompt.textContent =
+          "SPEC [T解除] | WASD 3D飛行 | Space 上昇 | C・Ctrl 下降 | Shift 高速 | E 調べる";
       }
-      const curCoord = chunkManager.worldToChunk(state.player.x, state.player.z);
-      const curKey = `${curCoord.cx}:${curCoord.cz}`;
-      const crossedChunk = state.l0LastChunkKey !== "" && curKey !== state.l0LastChunkKey;
-      state.l0LastChunkKey = curKey;
-
-      if (state.l0ShiftTimer >= 3.5 && (state.l0ShiftDistAccum >= 4.5 || crossedChunk)) {
-        camera.position.set(
-          state.player.x,
-          state.player.feetY + state.player.eyeHeight + state.player.landDip + state.player.hazardDip,
-          state.player.z
-        );
-        camera.rotation.order = "YXZ";
-        camera.rotation.y = state.player.yaw;
-        camera.rotation.x = state.player.pitch;
-        camera.updateMatrixWorld();
-        shiftProjMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-        shiftFrustum.setFromProjectionMatrix(shiftProjMatrix);
-
-        const forwardX = -Math.sin(state.player.yaw);
-        const forwardZ = -Math.cos(state.player.yaw);
-        const isPointVisible = (wx, wz) => {
-          for (const py of [0.2, 1.6, 3.0]) {
-            shiftProbeVec.set(wx, py, wz);
-            if (shiftFrustum.containsPoint(shiftProbeVec)) return true;
-          }
-          return false;
-        };
-
-        const shiftRes = chunkManager.tryNonEuclideanShift(
-          state.player.x,
-          state.player.z,
-          forwardX,
-          forwardZ,
-          { isPointVisible }
-        );
-        if (shiftRes.shifted) {
-          state.l0ShiftTimer = 0;
-          state.l0ShiftDistAccum = 0;
-          audio.playSpatialShiftHum();
-          if (state.l0ShiftLogCooldown <= 0) {
-            state.l0ShiftLogCooldown = 22.0;
-            addLog(
-              shiftRes.mode === "rear_chunk"
-                ? "[NON-EUCLIDEAN] 背後で通過済みの空間区画が別構造へと組み替わった気配がする……"
-                : "[NON-EUCLIDEAN] 視界外の背後で壁と角の配置が静かに変化した気配がする……"
-            );
-          }
-        }
-      }
-    }
-
-    // Ground elevation (The Hub raised sidewalk curb vs roadbed)
-    let groundY = 0;
-    if (state.currentLevelId === "the_hub") {
-      const cz = Math.floor(state.player.z / CHUNK_WORLD_SIZE);
-      if (cz % 2 === 0) {
-        const localZ = ((state.player.z % CHUNK_WORLD_SIZE) + CHUNK_WORLD_SIZE) % CHUNK_WORLD_SIZE;
-        if (localZ < 2.25 || (localZ > 9.75 && localZ < 12.0)) {
-          groundY = 0.22;
-        }
-      }
-    }
-
-    // Vertical Jump / Gravity / Ceiling Clearance / Landing Dip
-    if (!state.player.grounded) {
-      state.player.vy -= GRAVITY * dt;
-      state.player.feetY += state.player.vy * dt;
-      const maxFeetY = Math.max(groundY, levelData.environment.ceilingHeight - state.player.eyeHeight - 0.14);
-      if (state.player.feetY > maxFeetY) {
-        state.player.feetY = maxFeetY;
-        if (state.player.vy > 0) state.player.vy = 0;
-      }
-      if (state.player.feetY <= groundY) {
-        const impact = Math.abs(state.player.vy);
-        state.player.feetY = groundY;
-        state.player.vy = 0;
-        state.player.grounded = true;
-        if (impact > 2.2) {
-          state.player.landDip = -Math.min(0.14, impact * 0.02);
-          audio.playLand(state.currentLevelId);
-        }
-      }
+      updateAtmosphere(dt, elapsedSec);
     } else {
-      state.player.feetY += (groundY - state.player.feetY) * Math.min(1, dt * 14);
-    }
+      const isCrouching =
+        state.player.crouching ||
+        state.keysPressed.has("ControlLeft") ||
+        state.keysPressed.has("ControlRight");
+      const targetEyeH = isCrouching ? CROUCH_EYE_HEIGHT : STAND_EYE_HEIGHT;
+      state.player.eyeHeight += (targetEyeH - state.player.eyeHeight) * Math.min(1, dt * 12);
 
-    const dipDamp = Math.exp(-10 * dt);
-    state.player.landDip *= dipDamp;
-    state.player.hazardDip *= dipDamp;
-
-    // Level 1 smooth puddle splash & False Puddle damped escape (jumpable above feetY >= 0.12)
-    let steppedFoot = false;
-    if (moving && state.player.grounded) {
-      state.player.bobPhase += dt * (speed > WALK_SPEED ? 13 : isCrouching ? 6.5 : 9);
-      state.player.stepAccum += speed * dt;
-      if (state.player.stepAccum >= (isCrouching ? 1.6 : 2.15)) {
-        state.player.stepAccum = 0;
-        steppedFoot = true;
-        audio.playFootstep(state.currentLevelId);
+      // Damped impulse knockback from hazards + false puddle cooldown
+      if (state.player.falsePuddleCooldown > 0) {
+        state.player.falsePuddleCooldown = Math.max(0, state.player.falsePuddleCooldown - dt);
       }
-    } else if (!moving) {
-      state.player.bobPhase = 0;
-    }
+      const damp = Math.exp(-8 * dt);
+      state.player.knockbackVx *= damp;
+      state.player.knockbackVz *= damp;
+      if (Math.abs(state.player.knockbackVx) < 0.02) state.player.knockbackVx = 0;
+      if (Math.abs(state.player.knockbackVz) < 0.02) state.player.knockbackVz = 0;
 
-    if (state.currentLevelId === "level_1") {
-      state.rebarCooldown = Math.max(0, state.rebarCooldown - dt);
-      const { cx: pcx, cz: pcz } = chunkManager.worldToChunk(state.player.x, state.player.z);
-      const curChunk = chunkManager.chunks.get(`${state.currentLevelId}:${pcx}:${pcz}`);
-      if (curChunk) {
-        if (state.player.feetY < 0.12) {
-          for (const p of curChunk.props) {
-            if (p.kind !== "PUDDLE") continue;
-            const dx = state.player.x - p.x;
-            const dz = state.player.z - p.z;
-            const dist = Math.hypot(dx, dz);
-            if (p.isFalsePuddle && dist <= p.radius * 0.78) {
-              if (state.entitiesEnabled && state.player.falsePuddleCooldown <= 0) {
-                state.player.falsePuddleCooldown = 2.5;
-                state.player.hazardDip = -0.28;
-                const inv = dist > 0.05 ? 1 / dist : 0;
-                const dirX = dist > 0.05 ? dx * inv : Math.sin(state.player.yaw);
-                const dirZ = dist > 0.05 ? dz * inv : Math.cos(state.player.yaw);
-                state.player.knockbackVx = dirX * 4.2;
-                state.player.knockbackVz = dirZ * 4.2;
-                audio.playPuddleSplash();
-                addLog("[HAZARD] False Puddle に足を踏み入れた！鋭い歯に引きずり込まれる前に這い上がった！");
-                break;
-              }
-              if (!state.entitiesEnabled && steppedFoot) {
-                audio.playPuddleSplash();
-                break;
-              }
+      const moving = forward !== 0 || strafe !== 0;
+      let vx = state.player.knockbackVx * dt;
+      let vz = state.player.knockbackVz * dt;
+      let speed = WALK_SPEED;
+
+      if (moving) {
+        const len = Math.hypot(forward, strafe);
+        const nf = forward / len;
+        const ns = strafe / len;
+        speed = isCrouching
+          ? CROUCH_SPEED
+          : state.keysPressed.has("ShiftLeft") || state.keysPressed.has("ShiftRight")
+          ? SPRINT_SPEED
+          : WALK_SPEED;
+
+        const sinY = Math.sin(state.player.yaw);
+        const cosY = Math.cos(state.player.yaw);
+        vx += (-sinY * nf + cosY * ns) * speed * dt;
+        vz += (-cosY * nf - sinY * ns) * speed * dt;
+      }
+
+      const prevPlayerX = state.player.x;
+      const prevPlayerZ = state.player.z;
+
+      if (moving || vx !== 0 || vz !== 0) {
+        const resolved = chunkManager.resolveCollision(
+          state.player.x + vx,
+          state.player.z + vz,
+          PLAYER_RADIUS,
+          state.player.feetY
+        );
+        state.player.x = resolved.x;
+        state.player.z = resolved.z;
+
+        const streamRes = chunkManager.update(state.player.x, state.player.z);
+        if (streamRes.loadedKeys.length > 0 || streamRes.unloadedKeys.length > 0) {
+          updateChunkVisibility();
+          updateHudTelemetry();
+        }
+      }
+
+      if (ENABLE_L0_NON_EUCLIDEAN_SHIFT && state.currentLevelId === "level_0") {
+        state.l0ShiftTimer += dt;
+        state.l0ShiftDistAccum += Math.hypot(state.player.x - prevPlayerX, state.player.z - prevPlayerZ);
+        if (state.l0ShiftLogCooldown > 0) {
+          state.l0ShiftLogCooldown = Math.max(0, state.l0ShiftLogCooldown - dt);
+        }
+        const curCoord = chunkManager.worldToChunk(state.player.x, state.player.z);
+        const curKey = `${curCoord.cx}:${curCoord.cz}`;
+        const crossedChunk = state.l0LastChunkKey !== "" && curKey !== state.l0LastChunkKey;
+        state.l0LastChunkKey = curKey;
+
+        if (state.l0ShiftTimer >= 3.5 && (state.l0ShiftDistAccum >= 4.5 || crossedChunk)) {
+          camera.position.set(
+            state.player.x,
+            state.player.feetY + state.player.eyeHeight + state.player.landDip + state.player.hazardDip,
+            state.player.z
+          );
+          camera.rotation.order = "YXZ";
+          camera.rotation.y = state.player.yaw;
+          camera.rotation.x = state.player.pitch;
+          camera.updateMatrixWorld();
+          shiftProjMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+          shiftFrustum.setFromProjectionMatrix(shiftProjMatrix);
+
+          const forwardX = -Math.sin(state.player.yaw);
+          const forwardZ = -Math.cos(state.player.yaw);
+          const isPointVisible = (wx, wz) => {
+            for (const py of [0.2, 1.6, 3.0]) {
+              shiftProbeVec.set(wx, py, wz);
+              if (shiftFrustum.containsPoint(shiftProbeVec)) return true;
             }
-            if (!p.isFalsePuddle && steppedFoot && dist <= p.radius) {
-              audio.playPuddleSplash();
-              break;
+            return false;
+          };
+
+          const shiftRes = chunkManager.tryNonEuclideanShift(
+            state.player.x,
+            state.player.z,
+            forwardX,
+            forwardZ,
+            { isPointVisible }
+          );
+          if (shiftRes.shifted) {
+            state.l0ShiftTimer = 0;
+            state.l0ShiftDistAccum = 0;
+            audio.playSpatialShiftHum();
+            if (state.l0ShiftLogCooldown <= 0) {
+              state.l0ShiftLogCooldown = 22.0;
+              addLog(
+                shiftRes.mode === "rear_chunk"
+                  ? "[NON-EUCLIDEAN] 背後で通過済みの空間区画が別構造へと組み替わった気配がする……"
+                  : "[NON-EUCLIDEAN] 視界外の背後で壁と角の配置が静かに変化した気配がする……"
+              );
             }
           }
         }
-        if (state.player.feetY < 0.45 && state.rebarCooldown <= 0) {
-          for (const p of curChunk.props) {
-            if (p.kind !== "REBAR_CLUSTER") continue;
-            if (Math.hypot(state.player.x - p.x, state.player.z - p.z) < 0.52) {
-              state.rebarCooldown = 3.0;
-              state.player.hazardDip = -0.10;
-              audio.playMetalScrape();
-              addLog("[HAZARD] 突き出た錆鉄筋に接触しました（Spaceジャンプで回避可能）。");
-              break;
+      }
+
+      // Ground elevation (The Hub raised sidewalk curb vs roadbed)
+      let groundY = 0;
+      if (state.currentLevelId === "the_hub") {
+        const cz = Math.floor(state.player.z / CHUNK_WORLD_SIZE);
+        if (cz % 2 === 0) {
+          const localZ = ((state.player.z % CHUNK_WORLD_SIZE) + CHUNK_WORLD_SIZE) % CHUNK_WORLD_SIZE;
+          if (localZ < 2.25 || (localZ > 9.75 && localZ < 12.0)) {
+            groundY = 0.22;
+          }
+        }
+      }
+
+      // Vertical Jump / Gravity / Ceiling Clearance / Landing Dip
+      if (!state.player.grounded) {
+        state.player.vy -= GRAVITY * dt;
+        state.player.feetY += state.player.vy * dt;
+        const maxFeetY = Math.max(groundY, levelData.environment.ceilingHeight - state.player.eyeHeight - 0.14);
+        if (state.player.feetY > maxFeetY) {
+          state.player.feetY = maxFeetY;
+          if (state.player.vy > 0) state.player.vy = 0;
+        }
+        if (state.player.feetY <= groundY) {
+          const impact = Math.abs(state.player.vy);
+          state.player.feetY = groundY;
+          state.player.vy = 0;
+          state.player.grounded = true;
+          if (impact > 2.2) {
+            state.player.landDip = -Math.min(0.14, impact * 0.02);
+            audio.playLand(state.currentLevelId);
+          }
+        }
+      } else {
+        state.player.feetY += (groundY - state.player.feetY) * Math.min(1, dt * 14);
+      }
+
+      const dipDamp = Math.exp(-10 * dt);
+      state.player.landDip *= dipDamp;
+      state.player.hazardDip *= dipDamp;
+
+      // Level 1 smooth puddle splash & False Puddle damped escape (jumpable above feetY >= 0.12)
+      let steppedFoot = false;
+      if (moving && state.player.grounded) {
+        state.player.bobPhase += dt * (speed > WALK_SPEED ? 13 : isCrouching ? 6.5 : 9);
+        state.player.stepAccum += speed * dt;
+        if (state.player.stepAccum >= (isCrouching ? 1.6 : 2.15)) {
+          state.player.stepAccum = 0;
+          steppedFoot = true;
+          audio.playFootstep(state.currentLevelId);
+        }
+      } else if (!moving) {
+        state.player.bobPhase = 0;
+      }
+
+      if (state.currentLevelId === "level_1") {
+        state.rebarCooldown = Math.max(0, state.rebarCooldown - dt);
+        const { cx: pcx, cz: pcz } = chunkManager.worldToChunk(state.player.x, state.player.z);
+        const curChunk = chunkManager.chunks.get(`${state.currentLevelId}:${pcx}:${pcz}`);
+        if (curChunk) {
+          if (state.player.feetY < 0.12) {
+            for (const p of curChunk.props) {
+              if (p.kind !== "PUDDLE") continue;
+              const dx = state.player.x - p.x;
+              const dz = state.player.z - p.z;
+              const dist = Math.hypot(dx, dz);
+              if (p.isFalsePuddle && dist <= p.radius * 0.78) {
+                if (state.entitiesEnabled && state.player.falsePuddleCooldown <= 0) {
+                  state.player.falsePuddleCooldown = 2.5;
+                  state.player.hazardDip = -0.28;
+                  const inv = dist > 0.05 ? 1 / dist : 0;
+                  const dirX = dist > 0.05 ? dx * inv : Math.sin(state.player.yaw);
+                  const dirZ = dist > 0.05 ? dz * inv : Math.cos(state.player.yaw);
+                  state.player.knockbackVx = dirX * 4.2;
+                  state.player.knockbackVz = dirZ * 4.2;
+                  audio.playPuddleSplash();
+                  addLog("[HAZARD] False Puddle に足を踏み入れた！鋭い歯に引きずり込まれる前に這い上がった！");
+                  break;
+                }
+                if (!state.entitiesEnabled && steppedFoot) {
+                  audio.playPuddleSplash();
+                  break;
+                }
+              }
+              if (!p.isFalsePuddle && steppedFoot && dist <= p.radius) {
+                audio.playPuddleSplash();
+                break;
+              }
+            }
+          }
+          if (state.player.feetY < 0.45 && state.rebarCooldown <= 0) {
+            for (const p of curChunk.props) {
+              if (p.kind !== "REBAR_CLUSTER") continue;
+              if (Math.hypot(state.player.x - p.x, state.player.z - p.z) < 0.52) {
+                state.rebarCooldown = 3.0;
+                state.player.hazardDip = -0.10;
+                audio.playMetalScrape();
+                addLog("[HAZARD] 突き出た錆鉄筋に接触しました（Spaceジャンプで回避可能）。");
+                break;
+              }
             }
           }
         }
       }
-    }
 
-    state.player.y =
-      state.player.feetY + state.player.eyeHeight + state.player.landDip + state.player.hazardDip;
+      state.player.y =
+        state.player.feetY + state.player.eyeHeight + state.player.landDip + state.player.hazardDip;
 
-    const tremorAmp = state.l2TremorActiveTimer > 0 ? 0.045 * (state.l2TremorActiveTimer / 2.4) : 0;
-    const shakeX = tremorAmp > 0 ? Math.sin(elapsedSec * 52) * tremorAmp : 0;
-    const shakeY = tremorAmp > 0 ? Math.cos(elapsedSec * 61) * tremorAmp : 0;
-    const bobOffset =
-      moving && state.player.grounded
-        ? Math.sin(state.player.bobPhase) * (isCrouching ? 0.022 : 0.045)
-        : 0;
-    camera.position.set(state.player.x + shakeX, state.player.y + bobOffset + shakeY, state.player.z);
-    camera.rotation.order = "YXZ";
-    camera.rotation.y = state.player.yaw;
-    camera.rotation.x = state.player.pitch;
+      const tremorAmp = state.l2TremorActiveTimer > 0 ? 0.045 * (state.l2TremorActiveTimer / 2.4) : 0;
+      const shakeX = tremorAmp > 0 ? Math.sin(elapsedSec * 52) * tremorAmp : 0;
+      const shakeY = tremorAmp > 0 ? Math.cos(elapsedSec * 61) * tremorAmp : 0;
+      const bobOffset =
+        moving && state.player.grounded
+          ? Math.sin(state.player.bobPhase) * (isCrouching ? 0.022 : 0.045)
+          : 0;
+      camera.position.set(state.player.x + shakeX, state.player.y + bobOffset + shakeY, state.player.z);
+      camera.rotation.order = "YXZ";
+      camera.rotation.y = state.player.yaw;
+      camera.rotation.x = state.player.pitch;
 
-    const nearest = chunkManager.findNearestInteractable(state.player.x, state.player.z, 3.0);
-    const colProbe = chunkManager.resolveCollision(state.player.x, state.player.z, PLAYER_RADIUS, state.player.feetY);
-    if (nearest) {
-      ui.hudPrompt.textContent = nearest.label;
-    } else if (colProbe.nearbyGlitchWall) {
-      ui.hudPrompt.textContent = "空間の不安定境界を検知 — [N] キーでノークリップ";
-    } else if (state.pointerLocked) {
-      ui.hudPrompt.textContent =
-        "WASD移動 | Shiftダッシュ | Spaceジャンプ | C(Ctrl)しゃがみ | F懐中電灯 | E調べる | Nノークリップ";
-    }
+      const nearest = chunkManager.findNearestInteractable(state.player.x, state.player.z, 3.0);
+      const colProbe = chunkManager.resolveCollision(state.player.x, state.player.z, PLAYER_RADIUS, state.player.feetY);
+      if (nearest) {
+        ui.hudPrompt.textContent = nearest.label;
+      } else if (colProbe.nearbyGlitchWall) {
+        ui.hudPrompt.textContent = "空間の不安定境界を検知 — [N] キーでノークリップ";
+      } else if (state.pointerLocked) {
+        ui.hudPrompt.textContent =
+          "WASD移動 | Shiftダッシュ | Spaceジャンプ | C(Ctrl)しゃがみ | F懐中電灯 | E調べる | Nノークリップ | Tスペクテイター";
+      }
 
-    driftCheckAccum += dt;
-    if (driftCheckAccum >= 0.5) {
-      driftCheckAccum = 0;
-      updateHudTelemetry();
-      if (state.currentLevelId === "level_0") {
-        const driftRes = evaluateTransition({
-          currentLevelId: "level_0",
-          triggerType: TRIGGER_TYPES.DISTANCE_DRIFT,
-          worldSeed: state.worldSeed,
-          playerPos: { x: state.player.x, z: state.player.z },
-          context: {},
-        });
-        if (driftRes.allowed) {
-          audio.playNoclipGlitch();
-          triggerGlitchFlash();
-          switchLevel(driftRes.targetLevelId, driftRes.spawnPos, driftRes.reason);
+      driftCheckAccum += dt;
+      if (driftCheckAccum >= 0.5) {
+        driftCheckAccum = 0;
+        updateHudTelemetry();
+        if (state.currentLevelId === "level_0") {
+          const driftRes = evaluateTransition({
+            currentLevelId: "level_0",
+            triggerType: TRIGGER_TYPES.DISTANCE_DRIFT,
+            worldSeed: state.worldSeed,
+            playerPos: { x: state.player.x, z: state.player.z },
+            context: {},
+          });
+          if (driftRes.allowed) {
+            audio.playNoclipGlitch();
+            triggerGlitchFlash();
+            switchLevel(driftRes.targetLevelId, driftRes.spawnPos, driftRes.reason);
+          }
         }
       }
-    }
 
-    updateAtmosphere(dt, elapsedSec);
+      updateAtmosphere(dt, elapsedSec);
+    }
   }
 
   renderer.render(scene, camera);

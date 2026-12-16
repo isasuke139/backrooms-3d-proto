@@ -18,6 +18,7 @@
   <div id="camcorder-vignette"></div>
   <div id="glitch-flash" class="hidden"></div>
   <div id="blackout-banner" class="hidden">BLACKOUT DETECTED — PRESS [F] FOR FLASHLIGHT</div>
+  <div id="spectator-banner" class="hidden">TEST SPECTATOR MODE [T] — WASD: 3D飛行 / Space: 上昇 / C・Ctrl: 下降 / Shift: 高速</div>
 
   <!-- Start / Menu Overlay -->
   <div id="start-overlay">
@@ -56,6 +57,10 @@
           <input id="entities-toggle" type="checkbox" />
           エンティティ出現を有効化（OFF推奨: テスト・建築探索向け / 探索中は <strong>G</strong> キーで切替）
         </label>
+        <label class="checkbox-label">
+          <input id="spectator-toggle" type="checkbox" />
+          テスト・スペクテイターモードで開始（自由飛行・壁すり抜け / 探索中は <strong>T</strong> キーで切替）
+        </label>
       </div>
 
       <div class="controls-box">
@@ -64,6 +69,7 @@
         <div><strong>マウス (Pointer Lock)</strong> または <strong>←/→</strong>: 視点回転</div>
         <div><strong>F</strong>: 懐中電灯 / <strong>E</strong>: 扉・階段・鍵</div>
         <div><strong>N</strong>: ノークリップ / <strong>M</strong>: 消音 / <strong>H</strong>: HUD / <strong>V</strong>: レンズ枠 / <strong>G</strong>: エンティティ</div>
+        <div><strong>T</strong>: テスト・スペクテイター（自由飛行・壁抜け / Space上昇・C下降・Shift高速）</div>
       </div>
 
       <div class="actions">
@@ -97,6 +103,7 @@
         <span>テクスチャ:</span><strong id="hud-tex-status">Canvasプロシージャル</strong>
         <span>Level Key:</span><strong id="hud-key-status" class="badge-muted">未所持</strong>
         <span>懐中電灯:</span><strong id="hud-flashlight">OFF</strong>
+        <span>視点モード:</span><strong id="hud-mode">通常探索</strong>
         <span>MMOモード:</span><strong id="hud-mmo-mode">Solo Isolated</strong>
       </div>
     </div>

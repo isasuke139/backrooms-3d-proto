@@ -101,6 +101,24 @@ body {
   letter-spacing: 0.08em;
 }
 
+#spectator-banner {
+  position: fixed;
+  top: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 46;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(100, 232, 247, 0.72);
+  background: rgba(8, 24, 34, 0.82);
+  color: #b8f5ff;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 /* Start Overlay */
 #start-overlay {
   position: fixed;
@@ -169,6 +187,9 @@ body {
 }
 
 .option-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   margin-bottom: 14px;
 }
 
