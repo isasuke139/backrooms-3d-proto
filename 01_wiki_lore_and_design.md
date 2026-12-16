@@ -26,6 +26,12 @@
 | **Level 1 ("The Parking Lot")** | 90 | 1390128 | `2026-11-03T15:53:15Z` | `dataset/pages/Level_1__90.md` | https://backrooms.fandom.com/wiki/Level_1 |
 | **The Hub** | 61845 | 1306303 | `2026-08-04T01:59:35Z` | `dataset/pages/The_Hub__61845.md` | https://backrooms.fandom.com/wiki/The_Hub |
 | **Level 2 ("Pipe Dreams")** | 120 | 1339266 | `2026-09-07T23:13:10Z` | `dataset/pages/Level_2__120.md` | https://backrooms.fandom.com/wiki/Level_2 |
+| **Level 3 ("The Electrical Station")** | 126375 | 1346034 | `2026-09-13T15:36:39Z` | `dataset/pages/Level_3__126375.md` | https://backrooms.fandom.com/wiki/Level_3 |
+| **Level 4 ("The Abandoned Office")** | 61271 | 1389901 | `2026-11-03T02:59:06Z` | `dataset/pages/Level_4__61271.md` | https://backrooms.fandom.com/wiki/Level_4 |
+| **Level 11 ("Concrete Jungle")** | 799 | 1338792 | `2026-09-07T18:34:24Z` | `dataset/pages/Level_11__799.md` | https://backrooms.fandom.com/wiki/Level_11 |
+| **Level 36 ("Desolate Terminal")** | 97009 | 1334876 | `2026-09-04T03:08:10Z` | `dataset/pages/Level_36__97009.md` | https://backrooms.fandom.com/wiki/Level_36 |
+| **Level 178 ("Anomaly Ahead!")** | 77841 | 1338815 | `2026-09-07T18:35:06Z` | `dataset/pages/Level_178__77841.md` | https://backrooms.fandom.com/wiki/Level_178 |
+| **Level 3999 / Level 399 ("Neon Paradise")** | 78795 | 1338879 | `2026-09-07T18:38:59Z` | `dataset/pages/Level_399__78795.md` | https://backrooms.fandom.com/wiki/Level_399 |
 | **Object 1 (Almond Water)** | 141 | 1395027 | `2026-11-11T21:50:11Z` | `dataset/pages/Object_1__141.md` | https://backrooms.fandom.com/wiki/Object_1 |
 | **Object 2 (Level Keys)** | 56596 | 1329482 | `2026-08-30T17:05:51Z` | `dataset/pages/Object_2__56596.md` | https://backrooms.fandom.com/wiki/Object_2 |
 
@@ -127,13 +133,21 @@
   - 蒸気管周辺は **60〜100℃** に達する一方、換気ダクト付近は低温で冬季には雪や氷が張る極端な温度差を持つ。無線の通信機器は完全に機能不全を起こす。
 - **エンティティ / 遷移条件**:
   - **Clumps**, **Hounds**, **Smilers**, **Skin-Stealers**, **Windows**, **The Biological Pipeline**。
-  - 出口：非常口（Fire Exits）経由で **Level 1**（または Level 3）、クロールスペースや特定通路で他階層へ帰還・進行。
+  - 出口：非常口（Fire Exits）経由で **Level 1**、長い保守通路経由で **Level 3** へ接続。
 - **参照画像（一次紐付け）**:
   - `File:Level2main.png` → `dataset/images/Level2main__964773df02.png`
   - `File:Rusty texturelevel2.png` → `dataset/images/Rusty_texturelevel2__5c83402352.png`
   - `File:Spoopy level2.png` → `dataset/images/Spoopy_level2__d8277fb786.png`
   - `File:Cleanlevel2.jpg` → `dataset/images/Cleanlevel2__6645008516.jpg`
   - `File:Pipeline1.jpg` → `dataset/images/Pipeline1__d79693d772.jpg`
+
+### 2.6 拡張6階層（Level 3 / 4 / 11 / 36 / 178 / 3999）
+- **Level 3 ("The Electrical Station")** (`dataset/pages/Level_3__126375.md`, `https://backrooms.fandom.com/wiki/Level_3`): 変圧器・高圧配線・熱湯配管・マンホールを有する電気保守区画。エレベーター・`OFFICE SECTOR` 扉で **Level 4**、マンホール梯子で **Level 11**、保守通路で **Level 2** へ接続。
+- **Level 4 ("The Abandoned Office")** (`dataset/pages/Level_4__61271.md`, `https://backrooms.fandom.com/wiki/Level_4`): 霧と絶え間ない雨窓・デスク・キュービクル・Almond Water 自販機を備えた安全階層（`Habitable`）。**Level 3 / Level 11 / The Hub** へ接続。
+- **Level 11 ("Concrete Jungle")** (`dataset/pages/Level_11__799.md`, `https://backrooms.fandom.com/wiki/Level_11`): 天井のない屋外スモッグ都市・高層ビル群・不規則ストロボ信号機（`Class 2e`）。マンホールで **Level 2**、連絡経路で **Level 36 / Level 178** へ接続。
+- **Level 36 ("Desolate Terminal")** (`dataset/pages/Level_36__97009.md`, `https://backrooms.fandom.com/wiki/Level_36`): 「第二のハブ」と呼ばれる無人空港ターミナル。大理石床・待機座席・多言語案内板・滑走路窓、深部の `Absolute Limit` グリッチ境界を実装。**Level 11 / Level 178 / The Hub / Level 3999** へ接続。
+- **Level 178 ("Anomaly Ahead!")** (`dataset/pages/Level_178__77841.md`, `https://backrooms.fandom.com/wiki/Level_178`): 夜雨とナトリウム街灯下の高架高速道路網、眼下の火災・洪水アノマリーを伴うガラスビル都市。道路終端ポータルでランダム階層、ランプで **Level 11 / The Hub** へ接続。
+- **Level 3999 / Level 399 ("Neon Paradise")** (`dataset/pages/Level_399__78795.md`, `https://backrooms.fandom.com/wiki/Level_399`): 鮮やかなネオンモール、アーケード筐体、Rosatin Hotel（399階・3,999室）、Paradis Water の Neon Natatorium を備える安全地帯（`Habitable`）。ロビー回転扉で **The Hub / Level 0** へ接続。
 
 ---
 

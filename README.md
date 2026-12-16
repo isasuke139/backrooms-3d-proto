@@ -48,7 +48,19 @@ python3 -m http.server 8080
    - 地下トンネル・アスファルト道路・天井配管・色相変化する照明・氷点下空調音響。
    - 階層カラー別に装飾された金属製 Level Doors（`Object 2: Level Key` 所持時に解錠遷移可能）。
 5. **Level 2: "Pipe Dreams"** (`https://backrooms.fandom.com/wiki/Level_2`)
-   - 錆びた配管と高圧蒸気音の狭隘保守トンネル、非常口（Fire Exit）およびノークリップ帰還経路。
+   - 錆びた配管と高圧蒸気音の狭隘保守トンネル、非常口（Fire Exit）および Level 3 保守連絡通路を実装。
+6. **Level 3: "The Electrical Station"** (`https://backrooms.fandom.com/wiki/Level_3`)
+   - 変圧器・高圧配線・工業ファン・マンホールを備えた電気保守ステーション。Level 4 / Level 11 / Level 2 へ接続。
+7. **Level 4: "The Abandoned Office"** (`https://backrooms.fandom.com/wiki/Level_4`)
+   - 雨音の響く静謐なオフィス、雨窓・キュービクル・Almond Water 自販機。Level 3 / Level 11 / The Hub へ接続。
+8. **Level 11: "Concrete Jungle"** (`https://backrooms.fandom.com/wiki/Level_11`)
+   - 天井のない屋外スモッグ都市、高層ビル群・不規則点滅信号機・道路標識。Level 2 / Level 36 / Level 178 へ接続。
+9. **Level 36: "Desolate Terminal"** (`https://backrooms.fandom.com/wiki/Level_36`)
+   - 大理石床の無人空港ターミナル、待機列・多言語案内板・滑走路窓・深部グリッチ境界。Level 11 / Level 178 / The Hub / Level 3999 へ接続。
+10. **Level 178: "Anomaly Ahead!"** (`https://backrooms.fandom.com/wiki/Level_178`)
+    - 夜雨とナトリウム灯下の非ユークリッド高架高速道路、火災・洪水アノマリー発光を伴うガラスビル都市。
+11. **Level 3999 (Level 399): "Neon Paradise"** (`https://backrooms.fandom.com/wiki/Level_399`)
+    - ネオンモール・アーケード筐体・Rosatin Hotel・Neon Natatorium（Paradis Water プール）。The Hub / Level 0 へ接続。
 
 ---
 
@@ -82,6 +94,12 @@ node test_backrooms.js
 - Level 1: https://backrooms.fandom.com/wiki/Level_1
 - The Hub: https://backrooms.fandom.com/wiki/The_Hub
 - Level 2: https://backrooms.fandom.com/wiki/Level_2
+- Level 3: https://backrooms.fandom.com/wiki/Level_3
+- Level 4: https://backrooms.fandom.com/wiki/Level_4
+- Level 11: https://backrooms.fandom.com/wiki/Level_11
+- Level 36: https://backrooms.fandom.com/wiki/Level_36
+- Level 178: https://backrooms.fandom.com/wiki/Level_178
+- Level 399 (Level 3999): https://backrooms.fandom.com/wiki/Level_399
 - Object 1 (Almond Water): https://backrooms.fandom.com/wiki/Object_1
 - Object 2 (Level Keys): https://backrooms.fandom.com/wiki/Object_2
 - License Deed: https://creativecommons.org/licenses/by-sa/3.0/
