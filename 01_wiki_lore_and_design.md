@@ -29,8 +29,8 @@
 | **Level 3 ("The Electrical Station")** | 126375 | 1346034 | `2026-09-13T15:36:39Z` | `dataset/pages/Level_3__126375.md` | https://backrooms.fandom.com/wiki/Level_3 |
 | **Level 4 ("The Abandoned Office")** | 61271 | 1389901 | `2026-11-03T02:59:06Z` | `dataset/pages/Level_4__61271.md` | https://backrooms.fandom.com/wiki/Level_4 |
 | **Level 11 ("Concrete Jungle")** | 799 | 1338792 | `2026-09-07T18:34:24Z` | `dataset/pages/Level_11__799.md` | https://backrooms.fandom.com/wiki/Level_11 |
-| **Level 36 ("Desolate Terminal")** | 97009 | 1334876 | `2026-09-04T03:08:10Z` | `dataset/pages/Level_36__97009.md` | https://backrooms.fandom.com/wiki/Level_36 |
-| **Level 178 ("Anomaly Ahead!")** | 77841 | 1338815 | `2026-09-07T18:35:06Z` | `dataset/pages/Level_178__77841.md` | https://backrooms.fandom.com/wiki/Level_178 |
+| **Level 37 ("Sublimity" / Poolrooms)** | 37158 | 1338819 | `2026-09-07T18:35:15Z` | `dataset/pages/Level_37__37158.md` | https://backrooms.fandom.com/wiki/Level_37 |
+| **Level 178 η ("京都の夢" / Kyoto Dreams)** | 885 (JA) | 70788 | `ja.backrooms-wiki` | `src/assets/wiki_ja/Level_178_eta__885.md` | https://backrooms.fandom.com/ja/wiki/Level_178_%CE%B7 |
 | **Level 3999 / Level 399 ("Neon Paradise")** | 78795 | 1338879 | `2026-09-07T18:38:59Z` | `dataset/pages/Level_399__78795.md` | https://backrooms.fandom.com/wiki/Level_399 |
 | **Object 1 (Almond Water)** | 141 | 1395027 | `2026-11-11T21:50:11Z` | `dataset/pages/Object_1__141.md` | https://backrooms.fandom.com/wiki/Object_1 |
 | **Object 2 (Level Keys)** | 56596 | 1329482 | `2026-08-30T17:05:51Z` | `dataset/pages/Object_2__56596.md` | https://backrooms.fandom.com/wiki/Object_2 |
@@ -141,13 +141,13 @@
   - `File:Cleanlevel2.jpg` → `dataset/images/Cleanlevel2__6645008516.jpg`
   - `File:Pipeline1.jpg` → `dataset/images/Pipeline1__d79693d772.jpg`
 
-### 2.6 拡張6階層（Level 3 / 4 / 11 / 36 / 178 / 3999）
-- **Level 3 ("The Electrical Station")** (`dataset/pages/Level_3__126375.md`, `https://backrooms.fandom.com/wiki/Level_3`): 変圧器・高圧配線・熱湯配管・マンホールを有する電気保守区画。エレベーター・`OFFICE SECTOR` 扉で **Level 4**、マンホール梯子で **Level 11**、保守通路で **Level 2** へ接続。
-- **Level 4 ("The Abandoned Office")** (`dataset/pages/Level_4__61271.md`, `https://backrooms.fandom.com/wiki/Level_4`): 霧と絶え間ない雨窓・デスク・キュービクル・Almond Water 自販機を備えた安全階層（`Habitable`）。**Level 3 / Level 11 / The Hub** へ接続。
-- **Level 11 ("Concrete Jungle")** (`dataset/pages/Level_11__799.md`, `https://backrooms.fandom.com/wiki/Level_11`): 天井のない屋外スモッグ都市・高層ビル群・不規則ストロボ信号機（`Class 2e`）。マンホールで **Level 2**、連絡経路で **Level 36 / Level 178** へ接続。
-- **Level 36 ("Desolate Terminal")** (`dataset/pages/Level_36__97009.md`, `https://backrooms.fandom.com/wiki/Level_36`): 「第二のハブ」と呼ばれる無人空港ターミナル。大理石床・待機座席・多言語案内板・滑走路窓、深部の `Absolute Limit` グリッチ境界を実装。**Level 11 / Level 178 / The Hub / Level 3999** へ接続。
-- **Level 178 ("Anomaly Ahead!")** (`dataset/pages/Level_178__77841.md`, `https://backrooms.fandom.com/wiki/Level_178`): 夜雨とナトリウム街灯下の高架高速道路網、眼下の火災・洪水アノマリーを伴うガラスビル都市。道路終端ポータルでランダム階層、ランプで **Level 11 / The Hub** へ接続。
-- **Level 3999 / Level 399 ("Neon Paradise")** (`dataset/pages/Level_399__78795.md`, `https://backrooms.fandom.com/wiki/Level_399`): 鮮やかなネオンモール、アーケード筐体、Rosatin Hotel（399階・3,999室）、Paradis Water の Neon Natatorium を備える安全地帯（`Habitable`）。ロビー回転扉で **The Hub / Level 0** へ接続。
+### 2.6 拡張6階層（Level 3 / 4 / 11 / 37 / 178 η / 3999）
+- **Level 3 ("The Electrical Station")** (`dataset/pages/Level_3__126375.md`, `https://backrooms.fandom.com/wiki/Level_3`): 赤茶色の光沢タイルと剥がれたコンクリート天井、鉄格子ゲート・電気室 447・暗水トンネル・変圧器・高圧配線を有する電気保守区画。エレベーター・`OFFICE SECTOR` 扉で **Level 4**、マンホール梯子で **Level 11**、保守通路で **Level 2** へ接続。
+- **Level 4 ("The Abandoned Office")** (`dataset/pages/Level_4__61271.md`, `https://backrooms.fandom.com/wiki/Level_4`): 白い乾式壁とグレーのカーペット、黒枠ガラス仕切り・並んだオフィスデスク列・雨窓・Almond Water 自販機を備えた安全階層（`Habitable`）。**Level 3 / Level 37 / Level 11 / The Hub** へ接続。
+- **Level 11 ("Concrete Jungle")** (`dataset/pages/Level_11__799.md`, `https://backrooms.fandom.com/wiki/Level_11`): 曇天・薄霞の東アジア風高層ビル群、横断歩道、枯れ木プランター、空虚ロビー、不規則ストロボ信号機、そして日本家屋への入口（**Level 178 η**）を有する無限都市（`Class 2e`）。マンホールで **Level 2**、水路扉で **Level 37** へ接続。
+- **Level 37 ("Sublimity" / Poolrooms)** (`dataset/pages/Level_37__37158.md`, `https://backrooms.fandom.com/wiki/Level_37`): 白セラミックタイルと微温のターコイズ色水に満ちた巨大プール空間（`Class 1`）。円柱・螺旋階段・水中トンネルアーチ・深淵ピット・天窓からの陽射しパッチを実装。無水廊下で **Level 4**、潜水で **Level 178 η**、マゼンタタイルで **Level 3999**、彫刻付き白タイル扉で **The Hub** へ接続。
+- **Level 178 η ("京都の夢" / Kyoto Dreams)** (`src/assets/wiki_ja/Level_178_eta__885.md`, `https://backrooms.fandom.com/ja/wiki/Level_178_%CE%B7`, CC-BY-SA-3.0): 障子・畳・杉天井と縁側を備えた平安・京都風の木造日本旅館（`Safe / Secure / Peaceful`）。吹き抜け中庭にアーモンドウォーターの露天温泉・流水・石灯籠・紅葉樹、屋内にあんどん・茶器・かまどを配置。玄関で **Level 11**、温泉潜水で **Level 37**、【秘湯】暖簾で **Level 3999** へ接続。
+- **Level 3999 / Level 399 ("Neon Paradise")** (`dataset/pages/Level_399__78795.md`, `https://backrooms.fandom.com/wiki/Level_399`): 青い幾何学柄カーペットと夕暮れ色の巨大窓、ネオンアーチ・アーケード筐体・Rosatin タスク案内板・白タイル基盤の虹色 Neon Natatorium プールを備える安全地帯（`Habitable`）。ロビー回転扉で **The Hub / Level 0** へ接続。
 
 ---
 

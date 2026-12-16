@@ -54,13 +54,13 @@ python3 -m http.server 8080
 7. **Level 4: "The Abandoned Office"** (`https://backrooms.fandom.com/wiki/Level_4`)
    - 雨音の響く静謐なオフィス、雨窓・キュービクル・Almond Water 自販機。Level 3 / Level 11 / The Hub へ接続。
 8. **Level 11: "Concrete Jungle"** (`https://backrooms.fandom.com/wiki/Level_11`)
-   - 天井のない屋外スモッグ都市、高層ビル群・不規則点滅信号機・道路標識。Level 2 / Level 36 / Level 178 へ接続。
-9. **Level 36: "Desolate Terminal"** (`https://backrooms.fandom.com/wiki/Level_36`)
-   - 大理石床の無人空港ターミナル、待機列・多言語案内板・滑走路窓・深部グリッチ境界。Level 11 / Level 178 / The Hub / Level 3999 へ接続。
-10. **Level 178: "Anomaly Ahead!"** (`https://backrooms.fandom.com/wiki/Level_178`)
-    - 夜雨とナトリウム灯下の非ユークリッド高架高速道路、火災・洪水アノマリー発光を伴うガラスビル都市。
+   - 曇天・薄霞の無限都市、東アジア風高層ビル群・横断歩道・枯れ木プランター・不規則点滅信号機・日本家屋入口。Level 2 / Level 37 / Level 178 η へ接続。
+9. **Level 37: "Sublimity" (Poolrooms)** (`https://backrooms.fandom.com/wiki/Level_37`)
+   - 全面白セラミックタイルと足首丈ターコイズ色水の巨大プール空間。円柱・螺旋階段・トンネルアーチ・深淵ピット・天窓陽射しを実装。Level 4 / Level 178 η / Level 3999 / The Hub へ接続。
+10. **Level 178 η: "京都の夢" (Kyoto Dreams)** (`https://backrooms.fandom.com/ja/wiki/Level_178_%CE%B7`)
+    - 日本語版Fandom収録の和風京都旅館。障子・畳・杉天井・縁側と吹き抜け中庭のアーモンドウォーター露天温泉・石灯籠・紅葉・あんどんを実装。Level 11 / Level 37 / Level 3999 / The Hub へ接続。
 11. **Level 3999 (Level 399): "Neon Paradise"** (`https://backrooms.fandom.com/wiki/Level_399`)
-    - ネオンモール・アーケード筐体・Rosatin Hotel・Neon Natatorium（Paradis Water プール）。The Hub / Level 0 へ接続。
+    - 夕暮れ色ガラス壁・青カーペットのアーケード・Rosatin タスク盤・白タイル基盤 Neon Natatorium（Paradis Water プール）。The Hub / Level 0 へ接続。
 
 ---
 
@@ -97,8 +97,8 @@ node test_backrooms.js
 - Level 3: https://backrooms.fandom.com/wiki/Level_3
 - Level 4: https://backrooms.fandom.com/wiki/Level_4
 - Level 11: https://backrooms.fandom.com/wiki/Level_11
-- Level 36: https://backrooms.fandom.com/wiki/Level_36
-- Level 178: https://backrooms.fandom.com/wiki/Level_178
+- Level 37: https://backrooms.fandom.com/wiki/Level_37
+- Level 178 η (Japanese Wiki): https://backrooms.fandom.com/ja/wiki/Level_178_%CE%B7
 - Level 399 (Level 3999): https://backrooms.fandom.com/wiki/Level_399
 - Object 1 (Almond Water): https://backrooms.fandom.com/wiki/Object_1
 - Object 2 (Level Keys): https://backrooms.fandom.com/wiki/Object_2

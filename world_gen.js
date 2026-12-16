@@ -228,7 +228,7 @@ function extractChunkWalls(grid, wallStyles, cx, cz, levelData, zoneTag) {
           cellType === CELL_TYPES.CAR
             ? 1.45
             : style === "l11_building"
-            ? 10 + ((lx * 7 + lz * 11 + Math.abs(cx * 3 + cz * 5)) % 15)
+            ? 26 + ((lx * 7 + lz * 11 + Math.abs(cx * 3 + cz * 5)) % 25)
             : levelData.environment.ceilingHeight,
       });
     }
@@ -1839,18 +1839,18 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       grid[4][5] = CELL_TYPES.DOOR;
       const d37 = cellWorldRect(cx, cz, 2, 2);
       interactables.push({
-        id: "hub_lore_door_37",
-        type: "LORE_DOOR",
-        triggerType: "LORE_HINT",
-        label: "特注扉 [Level 37: White Tile] (試作版未実装 - Eキーで確認)",
+        id: "hub_door_level_37_classic",
+        type: "HUB_LEVEL_DOOR",
+        triggerType: "HUB_DOOR",
+        label: "特注白タイル扉 [Level 37: Sublimity] (Level Key必要 - Eキー)",
         x: d37.minX + 0.55,
         z: d37.centerZ,
         lx: 2,
         lz: 2,
         context: {
-          loreLevel: "level_37",
+          targetLevelId: "level_37",
           doorStyle: "l37_tile",
-          msg: "The Hub の Level 37 扉：白タイル彫刻デザイン（Wiki上 Sublimity への連絡路）。",
+          doorTint: 0x45c4c0,
         },
       });
       const d154 = cellWorldRect(cx, cz, 5, 4);
@@ -1870,13 +1870,13 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         },
       });
     } else if (cx === 1 && cz === 0) {
-      // Expanded wing of The Hub connecting Level 3, 4, 11, 36, 178, and 3999
+      // Expanded wing of The Hub connecting Level 3, 4, 11, 37, 178 η, and 3999
       const hubWingDoors = [
         { lx: 1, lz: 0, north: true, id: "hub_door_level_3", target: "level_3", label: "金属扉 [Level 3: 錆銅電気扉] (Level Key必要 - Eキー)", tint: 0xa85d32 },
         { lx: 3, lz: 0, north: true, id: "hub_door_level_4", target: "level_4", label: "金属扉 [Level 4: 灰青オフィス扉] (Level Key必要 - Eキー)", tint: 0x6b9c87 },
         { lx: 5, lz: 0, north: true, id: "hub_door_level_11", target: "level_11", label: "金属扉 [Level 11: 鋼鉄都市扉] (Level Key必要 - Eキー)", tint: 0x8c969e },
-        { lx: 1, lz: 3, north: false, id: "hub_door_level_36", target: "level_36", label: "金属扉 [Level 36: 白銀空港扉] (Level Key必要 - Eキー)", tint: 0x9bb2c7 },
-        { lx: 3, lz: 3, north: false, id: "hub_door_level_178", target: "level_178", label: "金属扉 [Level 178: 琥珀高速扉] (Level Key必要 - Eキー)", tint: 0xd99b43 },
+        { lx: 1, lz: 3, north: false, id: "hub_door_level_37", target: "level_37", label: "白タイル扉 [Level 37: Poolrooms] (Level Key必要 - Eキー)", tint: 0x45c4c0 },
+        { lx: 3, lz: 3, north: false, id: "hub_door_level_178_eta", target: "level_178_eta", label: "杉戸 [Level 178 η: 京都の夢] (Level Key必要 - Eキー)", tint: 0x8c6d46 },
         { lx: 5, lz: 3, north: false, id: "hub_door_level_3999", target: "level_3999", label: "金属扉 [Level 3999: 虹色ネオン扉] (Level Key必要 - Eキー)", tint: 0xd13bf7 },
       ];
       for (const hd of hubWingDoors) {
@@ -2208,6 +2208,9 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       props.push({ kind: "L3_WIRE_BUNDLE", x: l3Ox + 12.0, z: l3Oz + off - 0.55, y: 2.85, length: CHUNK_WORLD_SIZE, axis: "x" });
     }
     props.push({ kind: "VENT_FAN", x: l3Ox + 16.5, z: l3Oz + 4.5, y: 2.6, axis: "x" });
+    props.push({ kind: "L3_IRON_GATE", x: l3Ox + 4.5, z: l3Oz + 7.5, rotY: 0 });
+    props.push({ kind: "L3_ELEC_ROOM", x: l3Ox + 16.5, z: l3Oz + 10.5, rotY: 0 });
+    props.push({ kind: "L3_WATER_TUNNEL", x: l3Ox + 16.5, z: l3Oz + 19.5, rotY: 0 });
 
     for (let lz = 0; lz < CHUNK_CELLS; lz += 1) {
       for (let lx = 0; lx < CHUNK_CELLS; lx += 1) {
@@ -2277,6 +2280,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       grid[1][6] = CELL_TYPES.DOOR;
       grid[4][6] = CELL_TYPES.DOOR;
       grid[6][2] = CELL_TYPES.DOOR;
+      grid[6][4] = CELL_TYPES.DOOR;
       grid[2][4] = CELL_TYPES.GLITCH_WALL;
       grid[3][3] = CELL_TYPES.EMPTY;
       grid[6][5] = CELL_TYPES.EMPTY;
@@ -2292,6 +2296,19 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         lx: 6,
         lz: 1,
         context: { targetLevelId: "level_3" },
+      });
+
+      const d37 = cellWorldRect(cx, cz, 4, 6);
+      interactables.push({
+        id: "l4_exit_l37",
+        type: "EXIT_DOOR",
+        triggerType: "EXIT_DOOR",
+        label: "白タイル連絡廊下 [Level 37 Poolrooms へ] (Eキー)",
+        x: d37.centerX,
+        z: d37.centerZ,
+        lx: 4,
+        lz: 6,
+        context: { targetLevelId: "level_37" },
       });
 
       const d11 = cellWorldRect(cx, cz, 6, 4);
@@ -2369,6 +2386,8 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         }
         if (safeFromSpawn && lx === 3 && lz === 3) {
           props.push({ kind: "L4_CUBICLE", x: r.centerX, z: r.centerZ, rotY: 0 });
+          props.push({ kind: "L4_CUBICLE_ROW", x: r.centerX, z: r.centerZ + 3.0, rotY: 0 });
+          props.push({ kind: "L4_GLASS_PARTITION", x: r.centerX + 3.0, z: r.centerZ, rotY: 0 });
           propColliders.push({
             kind: "L4_CUBICLE",
             minX: r.centerX - 0.85,
@@ -2379,6 +2398,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
           });
         } else if (safeFromSpawn && lx === 5 && lz === 6) {
           props.push({ kind: "L4_OFFICE_DESK", x: r.centerX, z: r.centerZ, rotY: (cx + cz) % 2 === 0 ? 0 : Math.PI / 2 });
+          props.push({ kind: "CARPET_INDENT", x: r.centerX - 3.0, z: r.centerZ - 3.0, w: 1.4, d: 1.1, rotY: 0 });
           propColliders.push({
             kind: "L4_OFFICE_DESK",
             minX: r.centerX - 0.72,
@@ -2443,31 +2463,32 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       });
       props.push({ kind: "L11_MANHOLE", x: mh.centerX, z: mh.centerZ });
 
-      const sh36 = cellWorldRect(cx, cz, 6, 5);
+      const sh37 = cellWorldRect(cx, cz, 6, 5);
       interactables.push({
-        id: "l11_shuttle_l36",
+        id: "l11_canal_l37",
         type: "EXIT_DOOR",
         triggerType: "EXIT_DOOR",
-        label: "空港連絡標識 [Level 36 ターミナルへ] (Eキー)",
-        x: sh36.centerX,
-        z: sh36.centerZ,
+        label: "白タイル水路扉 [Level 37: Poolrooms へ] (Eキー)",
+        x: sh37.centerX,
+        z: sh37.centerZ,
         lx: 6,
         lz: 5,
-        context: { targetLevelId: "level_36" },
+        context: { targetLevelId: "level_37" },
       });
 
-      const hw178 = cellWorldRect(cx, cz, 1, 6);
+      const house178e = cellWorldRect(cx, cz, 1, 6);
       interactables.push({
-        id: "l11_highway_l178",
+        id: "l11_house_178_eta",
         type: "EXIT_DOOR",
         triggerType: "EXIT_DOOR",
-        label: "高架高速入口 [Level 178 へ] (Eキー)",
-        x: hw178.centerX,
-        z: hw178.centerZ,
+        label: "古びた日本家屋 [Level 178 η: 京都の夢 へ] (Eキー)",
+        x: house178e.centerX,
+        z: house178e.centerZ,
         lx: 1,
         lz: 6,
-        context: { targetLevelId: "level_178" },
+        context: { targetLevelId: "level_178_eta" },
       });
+      props.push({ kind: "L11_JAPANESE_HOUSE", x: house178e.centerX, z: house178e.centerZ - 1.5, rotY: 0 });
 
       const gl11 = cellWorldRect(cx, cz, 3, 2);
       interactables.push({
@@ -2485,9 +2506,13 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
 
     const ox = cx * CHUNK_WORLD_SIZE;
     const oz = cz * CHUNK_WORLD_SIZE;
-    // Erratic strobe traffic lights & nonsensical street signs at corners
+    // Erratic strobe traffic lights, crosswalks, dead planters, hollow lobby & street signs
     props.push({ kind: "L11_TRAFFIC_LIGHT", x: ox + 6.4, z: oz + 6.4, rotY: 0, phase: Math.abs(cx * 3 + cz * 7) % 10 });
     props.push({ kind: "L11_TRAFFIC_LIGHT", x: ox + 15.2, z: oz + 15.2, rotY: Math.PI / 2, phase: (Math.abs(cx * 5 + cz) + 3) % 10 });
+    props.push({ kind: "L11_CROSSWALK", x: ox + 4.5, z: oz + 4.5, axis: "x" });
+    props.push({ kind: "L11_CROSSWALK", x: ox + 16.5, z: oz + 16.5, axis: "z" });
+    props.push({ kind: "L11_DEAD_PLANTER", x: ox + 6.4, z: oz + 10.5 });
+    props.push({ kind: "L11_HOLLOW_LOBBY", x: ox + 13.5, z: oz + 13.5 });
     props.push({ kind: "L11_STREET_SIGN", x: ox + 6.2, z: oz + 14.6, rotY: 0 });
     props.push({ kind: "L11_STREET_LAMP", x: ox + 1.2, z: oz + 14.2, rotY: 0 });
     props.push({ kind: "L11_STREET_LAMP", x: ox + 21.2, z: oz + 6.2, rotY: Math.PI });
@@ -2496,16 +2521,13 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       const pt = cellWorldRect(cx, cz, lx, lz);
       lights.push({ x: pt.centerX, y: 6.2, z: pt.centerZ, rotY: 0, flickerPhase: 0 });
     }
-  } else if (levelId === "level_36") {
-    // Desolate Airport Terminal: expansive marble concourses, gate seating, steel queue stanchions & runway windows
+  } else if (levelId === "level_37") {
+    // Level 37: "Sublimity" (Poolrooms) — pristine white ceramic tiles, undulating turquoise water, spiral stairs, arches & deep pits
     for (let lz = 0; lz < CHUNK_CELLS; lz += 1) {
       for (let lx = 0; lx < CHUNK_CELLS; lx += 1) {
         const r = rng();
         if (r < 0.16) {
           grid[lz][lx] = CELL_TYPES.WALL;
-        } else if (r < 0.21) {
-          grid[lz][lx] = CELL_TYPES.PILLAR;
-          wallStyles[lz][lx] = "parking_pillar";
         }
       }
     }
@@ -2513,7 +2535,6 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
     carveCorridor(grid, 2, 0, 2, 7);
     carveCorridor(grid, 5, 0, 5, 7);
     carveCorridor(grid, 0, 1, 7, 1);
-    carveCorridor(grid, 0, 2, 7, 2);
     carveCorridor(grid, 0, 5, 7, 5);
     applyCrossChunkSeams(grid, seedNum, levelId, cx, cz);
 
@@ -2529,126 +2550,131 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       grid[6][5] = CELL_TYPES.DOOR;
       grid[3][3] = CELL_TYPES.GLITCH_WALL;
 
-      const g11 = cellWorldRect(cx, cz, 6, 1);
+      const c4 = cellWorldRect(cx, cz, 6, 1);
       interactables.push({
-        id: "l36_gate_l11",
+        id: "l37_corridor_l4",
         type: "EXIT_DOOR",
         triggerType: "EXIT_DOOR",
-        label: "搭乗ゲート 11 [Level 11 屋外都市へ] (Eキー)",
-        x: g11.centerX,
-        z: g11.centerZ,
+        label: "長い無水廊下 [Level 4 オフィスへ] (Eキー)",
+        x: c4.centerX,
+        z: c4.centerZ,
         lx: 6,
         lz: 1,
-        context: { targetLevelId: "level_11" },
+        context: { targetLevelId: "level_4" },
       });
 
-      const g178 = cellWorldRect(cx, cz, 6, 5);
+      const dive178 = cellWorldRect(cx, cz, 6, 5);
       interactables.push({
-        id: "l36_gate_l178",
+        id: "l37_dive_178_eta",
         type: "EXIT_DOOR",
         triggerType: "EXIT_DOOR",
-        label: "搭乗ゲート 178 [Level 178 高速網へ] (Eキー)",
-        x: g178.centerX,
-        z: g178.centerZ,
+        label: "深い水中へ潜水 [Level 178 η 温泉へ] (Eキー)",
+        x: dive178.centerX,
+        z: dive178.centerZ,
         lx: 6,
         lz: 5,
-        context: { targetLevelId: "level_178" },
+        context: { targetLevelId: "level_178_eta" },
       });
 
-      const gHub = cellWorldRect(cx, cz, 2, 6);
+      const mag3999 = cellWorldRect(cx, cz, 2, 6);
       interactables.push({
-        id: "l36_metro_hub",
+        id: "l37_magenta_3999",
         type: "EXIT_DOOR",
         triggerType: "EXIT_DOOR",
-        label: "連絡メトロ扉 [The Hub へ] (Eキー)",
-        x: gHub.centerX,
-        z: gHub.centerZ,
+        label: "鮮やかなマゼンタタイル [Level 3999 へ] (Eキー)",
+        x: mag3999.centerX,
+        z: mag3999.centerZ,
         lx: 2,
-        lz: 6,
-        context: { targetLevelId: "the_hub" },
-      });
-
-      const g3999 = cellWorldRect(cx, cz, 5, 6);
-      interactables.push({
-        id: "l36_gate_l3999",
-        type: "EXIT_DOOR",
-        triggerType: "EXIT_DOOR",
-        label: "深部ネオンゲート [Level 3999 へ] (Eキー)",
-        x: g3999.centerX,
-        z: g3999.centerZ,
-        lx: 5,
         lz: 6,
         context: { targetLevelId: "level_3999" },
       });
 
-      const gl36 = cellWorldRect(cx, cz, 3, 3);
+      const dHub = cellWorldRect(cx, cz, 5, 6);
       interactables.push({
-        id: "l36_glitch_wall",
+        id: "l37_door_hub",
+        type: "EXIT_DOOR",
+        triggerType: "EXIT_DOOR",
+        label: "彫刻付き白タイル扉 [The Hub へ] (Eキー)",
+        x: dHub.centerX,
+        z: dHub.centerZ,
+        lx: 5,
+        lz: 6,
+        context: { targetLevelId: "the_hub" },
+      });
+
+      const gl37 = cellWorldRect(cx, cz, 3, 3);
+      interactables.push({
+        id: "l37_glitch_wall",
         type: "GLITCH_WALL",
         triggerType: "NOCLIP_WALL",
-        label: "滑走路ガラス境界 (Nキーでノークリップ)",
-        x: gl36.centerX,
-        z: gl36.centerZ,
+        label: "白タイル境界壁 (Nキーでノークリップ)",
+        x: gl37.centerX,
+        z: gl37.centerZ,
         lx: 3,
         lz: 3,
         context: {},
       });
     }
 
-    const ax = cx * CHUNK_WORLD_SIZE;
-    const az = cz * CHUNK_WORLD_SIZE;
-    if (!(cx === 0 && cz === 0)) {
-      props.push({ kind: "L36_GATE_SEATS", x: ax + 10.5, z: az + 10.5, rotY: 0 });
-      propColliders.push({
-        kind: "L36_GATE_SEATS",
-        minX: ax + 9.2,
-        maxX: ax + 11.8,
-        minZ: az + 9.9,
-        maxZ: az + 11.1,
-        height: 0.9,
-      });
-    } else {
-      props.push({ kind: "L36_GATE_SEATS", x: ax + 13.5, z: az + 10.5, rotY: 0 });
-      propColliders.push({
-        kind: "L36_GATE_SEATS",
-        minX: ax + 12.2,
-        maxX: ax + 14.8,
-        minZ: az + 9.9,
-        maxZ: az + 11.1,
-        height: 0.9,
-      });
-    }
-    props.push({ kind: "L36_QUEUE_BARRIER", x: ax + 13.5, z: az + 4.5, rotY: 0 });
-    props.push({ kind: "L36_FLIGHT_BOARD", x: ax + 10.5, z: az + 1.2, rotY: 0 });
-    props.push({ kind: "L36_RUNWAY_WINDOW", x: ax + 22.8, z: az + 12.0, rotY: Math.PI / 2 });
-    if (Math.hypot(cx, cz) >= 2) {
-      props.push({ kind: "L36_GLITCH_RIFT", x: ax + 12.0, z: az + 12.0 });
-    }
+    const px = cx * CHUNK_WORLD_SIZE;
+    const pz = cz * CHUNK_WORLD_SIZE;
+    props.push({ kind: "L37_WATER_PLANE", x: px + 12.0, z: pz + 12.0, y: 0.42 });
+    props.push({ kind: "L37_SPIRAL_STAIR", x: px + 13.5, z: pz + 13.5 });
+    propColliders.push({
+      kind: "L37_SPIRAL_STAIR",
+      minX: px + 12.4,
+      maxX: px + 14.6,
+      minZ: pz + 12.4,
+      maxZ: pz + 14.6,
+      height: levelData.environment.ceilingHeight,
+    });
+    props.push({ kind: "L37_ROUND_PILLAR", x: px + 7.5, z: pz + 10.5 });
+    propColliders.push({
+      kind: "L37_ROUND_PILLAR",
+      minX: px + 6.7,
+      maxX: px + 8.3,
+      minZ: pz + 9.7,
+      maxZ: pz + 11.3,
+      height: levelData.environment.ceilingHeight,
+    });
+    props.push({ kind: "L37_ROUND_PILLAR", x: px + 19.5, z: pz + 7.5 });
+    propColliders.push({
+      kind: "L37_ROUND_PILLAR",
+      minX: px + 18.7,
+      maxX: px + 20.3,
+      minZ: pz + 6.7,
+      maxZ: pz + 8.3,
+      height: levelData.environment.ceilingHeight,
+    });
+    props.push({ kind: "L37_ARCH_TUNNEL", x: px + 16.5, z: pz + 4.5, rotY: 0 });
+    props.push({ kind: "L37_DEEP_PIT", x: px + 10.5, z: pz + 19.5 });
+    props.push({ kind: "L37_SUN_PATCH", x: px + 7.5, z: pz + 4.5 });
 
-    for (const [lx, lz] of [[1, 1], [5, 1], [2, 5], [5, 5]]) {
+    for (const [lx, lz] of [[1, 1], [5, 1], [1, 5], [5, 5]]) {
       if (SOLID_CELL_TYPES.has(grid[lz][lx])) continue;
       const pt = cellWorldRect(cx, cz, lx, lz);
-      lights.push({
-        x: pt.centerX,
-        y: levelData.environment.ceilingHeight - 0.1,
-        z: pt.centerZ,
-        rotY: 0,
-        flickerPhase: ((lx + lz + Math.abs(cx + cz)) % 9) * 0.4,
-      });
+      lights.push({ x: pt.centerX, y: levelData.environment.ceilingHeight - 0.12, z: pt.centerZ, rotY: 0, flickerPhase: 0 });
     }
-  } else if (levelId === "level_178") {
-    // Rain-slicked overlapping nocturnal highway deck over a glass skyscraper city
+  } else if (levelId === "level_178_eta") {
+    // Level 178 η: "京都の夢" (Kyoto Dreams) — Japanese machiya inn, tatami rooms, shoji, engawa & open-sky courtyard onsen
+    const ix = cx * CHUNK_WORLD_SIZE;
+    const iz = cz * CHUNK_WORLD_SIZE;
+    subZones.push({ kind: "courtyard", minX: ix + 9.0, maxX: ix + 18.0, minZ: iz + 9.0, maxZ: iz + 18.0 });
+
     for (let lz = 0; lz < CHUNK_CELLS; lz += 1) {
       for (let lx = 0; lx < CHUNK_CELLS; lx += 1) {
-        const isEdgeBlock = (lx === 3 || lx === 4) && (lz === 3 || lz === 4);
-        if (isEdgeBlock && !(cx === 0 && cz === 0)) {
-          grid[lz][lx] = CELL_TYPES.WALL;
-          wallStyles[lz][lx] = "l178_pier";
-        } else if (lx === 6 && lz === 3 && !(cx === 0 && cz === 0)) {
-          grid[lz][lx] = CELL_TYPES.CAR;
+        const inCourtyard = lx >= 3 && lx <= 5 && lz >= 3 && lz <= 5;
+        if (inCourtyard) continue;
+        if ((lx === 2 && lz === 4) || (lx === 6 && lz === 3) || (lx === 4 && lz === 2 && !(cx === 0 && cz === 0))) {
+          // Sparse shoji interior dividers (walkways remain wide)
+          if (rng() < 0.5) grid[lz][lx] = CELL_TYPES.WALL;
         }
       }
     }
+    carveCorridor(grid, 1, 0, 1, 7);
+    carveCorridor(grid, 6, 0, 6, 7);
+    carveCorridor(grid, 0, 1, 7, 1);
+    carveCorridor(grid, 0, 6, 7, 6);
     applyCrossChunkSeams(grid, seedNum, levelId, cx, cz);
 
     if (cx === 0 && cz === 0) {
@@ -2658,77 +2684,120 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         }
       }
       grid[1][6] = CELL_TYPES.DOOR;
-      grid[5][6] = CELL_TYPES.DOOR;
+      grid[6][6] = CELL_TYPES.DOOR;
       grid[6][2] = CELL_TYPES.DOOR;
-      grid[3][4] = CELL_TYPES.GLITCH_WALL;
-      grid[4][6] = CELL_TYPES.CAR;
+      grid[2][4] = CELL_TYPES.GLITCH_WALL;
 
-      const endPortal = cellWorldRect(cx, cz, 6, 1);
+      const ent11 = cellWorldRect(cx, cz, 6, 1);
       interactables.push({
-        id: "l178_end_of_ride",
+        id: "l178e_entrance_l11",
         type: "EXIT_DOOR",
         triggerType: "EXIT_DOOR",
-        label: "高速道路終端ポータル [ランダム階層へ転移] (Eキー)",
-        x: endPortal.centerX,
-        z: endPortal.centerZ,
+        label: "入口玄関 [Level 11 日本家屋へ戻る] (Eキー)",
+        x: ent11.centerX,
+        z: ent11.centerZ,
         lx: 6,
         lz: 1,
-        context: {},
-      });
-
-      const tunHub = cellWorldRect(cx, cz, 6, 5);
-      interactables.push({
-        id: "l178_tunnel_hub",
-        type: "EXIT_DOOR",
-        triggerType: "EXIT_DOOR",
-        label: "高速トンネル [The Hub へ] (Eキー)",
-        x: tunHub.centerX,
-        z: tunHub.centerZ,
-        lx: 6,
-        lz: 5,
-        context: { targetLevelId: "the_hub" },
-      });
-
-      const ramp11 = cellWorldRect(cx, cz, 2, 6);
-      interactables.push({
-        id: "l178_ramp_l11",
-        type: "EXIT_DOOR",
-        triggerType: "EXIT_DOOR",
-        label: "都市連絡ランプ [Level 11 へ] (Eキー)",
-        x: ramp11.centerX,
-        z: ramp11.centerZ,
-        lx: 2,
-        lz: 6,
         context: { targetLevelId: "level_11" },
       });
 
-      const gl178 = cellWorldRect(cx, cz, 4, 3);
+      const onsen37 = cellWorldRect(cx, cz, 6, 6);
       interactables.push({
-        id: "l178_glitch_wall",
+        id: "l178e_onsen_l37",
+        type: "EXIT_DOOR",
+        triggerType: "EXIT_DOOR",
+        label: "温泉の湯気・潜水口 [Level 37 へ] (Eキー)",
+        x: onsen37.centerX,
+        z: onsen37.centerZ,
+        lx: 6,
+        lz: 6,
+        context: { targetLevelId: "level_37" },
+      });
+
+      const nor3999 = cellWorldRect(cx, cz, 2, 6);
+      interactables.push({
+        id: "l178e_noren_3999",
+        type: "EXIT_DOOR",
+        triggerType: "EXIT_DOOR",
+        label: "【秘湯】暖簾をくぐる [Level 3999 へ] (Eキー)",
+        x: nor3999.centerX,
+        z: nor3999.centerZ,
+        lx: 2,
+        lz: 6,
+        context: { targetLevelId: "level_3999" },
+      });
+
+      const hubDoor = cellWorldRect(cx, cz, 6, 2);
+      grid[2][6] = CELL_TYPES.DOOR;
+      interactables.push({
+        id: "l178e_hub",
+        type: "EXIT_DOOR",
+        triggerType: "EXIT_DOOR",
+        label: "管理事務所連絡戸 [The Hub へ] (Eキー)",
+        x: hubDoor.centerX,
+        z: hubDoor.centerZ,
+        lx: 6,
+        lz: 2,
+        context: { targetLevelId: "the_hub" },
+      });
+
+      const teaRect = cellWorldRect(cx, cz, 2, 1);
+      interactables.push({
+        id: "l178e_tea_rest",
+        type: "LORE_DOOR",
+        triggerType: "LORE_HINT",
+        label: "畳の茶席・縁側で一息つく (Eキー)",
+        x: teaRect.centerX,
+        z: teaRect.centerZ,
+        lx: 2,
+        lz: 1,
+        context: {
+          msg: "畳の間でお茶とアーモンドウォーターをいただき、中庭の石灯籠と温泉を眺めながら休息しました。",
+        },
+      });
+      props.push({ kind: "L178E_TEA_SET", x: teaRect.centerX, z: teaRect.centerZ });
+
+      const gl178e = cellWorldRect(cx, cz, 4, 2);
+      interactables.push({
+        id: "l178e_glitch_wall",
         type: "GLITCH_WALL",
         triggerType: "NOCLIP_WALL",
-        label: "高架橋脚境界 (Nキーでノークリップ)",
-        x: gl178.centerX,
-        z: gl178.centerZ,
+        label: "襖境界 (Nキーでノークリップ)",
+        x: gl178e.centerX,
+        z: gl178e.centerZ,
         lx: 4,
-        lz: 3,
+        lz: 2,
         context: {},
       });
     }
 
-    const hx = cx * CHUNK_WORLD_SIZE;
-    const hz = cz * CHUNK_WORLD_SIZE;
-    props.push({ kind: "HIGHWAY_ROAD", centerX: hx + 12.0, centerZ: hz + 4.5, length: CHUNK_WORLD_SIZE, width: 7.2, axis: "x" });
-    props.push({ kind: "L178_GUARDRAIL", x: hx + 12.0, z: hz + 0.5, length: CHUNK_WORLD_SIZE, axis: "x" });
-    props.push({ kind: "L178_GUARDRAIL", x: hx + 12.0, z: hz + 23.5, length: CHUNK_WORLD_SIZE, axis: "x" });
-    props.push({ kind: "L178_OVERPASS_DECK", x: hx + 16.5, z: hz + 12.0, y: 7.4, length: CHUNK_WORLD_SIZE, width: 6.0, axis: "z" });
-    props.push({ kind: "L178_STREETLIGHT", x: hx + 8.5, z: hz + 0.9, rotY: 0 });
-    props.push({ kind: "L178_STREETLIGHT", x: hx + 19.5, z: hz + 22.8, rotY: Math.PI });
-    props.push({ kind: "L178_HIGHWAY_SIGN", x: hx + 13.5, z: hz + 1.1, rotY: 0 });
-    props.push({ kind: "L178_GLASS_TOWER", x: hx + 20.5, z: hz + 10.5, height: 15.0, phase: Math.abs(cx * 3 + cz * 7) % 5 });
+    // Polished cedar engawa veranda framing the courtyard + steaming central onsen & Almond Water stream
+    props.push({ kind: "L178E_ENGAWA", x: ix + 13.5, z: iz + 8.1, w: 10.6, d: 1.6 });
+    props.push({ kind: "L178E_ENGAWA", x: ix + 13.5, z: iz + 18.9, w: 10.6, d: 1.6 });
+    props.push({ kind: "L178E_ENGAWA", x: ix + 8.1, z: iz + 13.5, w: 1.6, d: 9.2 });
+    props.push({ kind: "L178E_ENGAWA", x: ix + 18.9, z: iz + 13.5, w: 1.6, d: 9.2 });
+    props.push({ kind: "L178E_ONSEN", x: ix + 13.5, z: iz + 13.5 });
+    propColliders.push({
+      kind: "L178E_ONSEN_RIM",
+      minX: ix + 11.7,
+      maxX: ix + 15.3,
+      minZ: iz + 11.7,
+      maxZ: iz + 15.3,
+      height: 0.45,
+    });
+    props.push({ kind: "L178E_STREAM", x: ix + 10.8, z: iz + 13.5 });
+    props.push({ kind: "L178E_TORO_LANTERN", x: ix + 10.5, z: iz + 10.5 });
+    props.push({ kind: "L178E_TORO_LANTERN", x: ix + 16.5, z: iz + 16.5 });
+    props.push({ kind: "L178E_GARDEN_TREE", x: ix + 16.4, z: iz + 10.4 });
+    props.push({ kind: "L178E_GARDEN_TREE", x: ix + 10.4, z: iz + 16.4 });
+    props.push({ kind: "L178E_ANDON", x: ix + 7.2, z: iz + 7.2 });
+    props.push({ kind: "L178E_ANDON", x: ix + 19.8, z: iz + 19.8 });
+    props.push({ kind: "L178E_KAMADO", x: ix + 4.5, z: iz + 21.5 });
 
-    lights.push({ x: hx + 8.5, y: 5.8, z: hz + 3.0, rotY: 0, flickerPhase: 0.1 });
-    lights.push({ x: hx + 19.5, y: 5.8, z: hz + 18.0, rotY: 0, flickerPhase: 0.4 });
+    for (const [lx, lz] of [[1, 1], [6, 1], [1, 6], [6, 6]]) {
+      const pt = cellWorldRect(cx, cz, lx, lz);
+      lights.push({ x: pt.centerX, y: 2.65, z: pt.centerZ, rotY: 0, flickerPhase: 0 });
+    }
   } else if (levelId === "level_3999") {
     // Neon Paradise (Level 3999 / Level 399): orderly Feng-Shui neon mall, arcades, Rosatin Hotel & Neon Natatorium
     for (let lz = 0; lz < CHUNK_CELLS; lz += 1) {
@@ -2831,9 +2900,13 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
 
     const nx = cx * CHUNK_WORLD_SIZE;
     const nz = cz * CHUNK_WORLD_SIZE;
+    props.push({ kind: "L3999_SUNSET_WINDOW", x: nx + 12.0, z: nz + 0.18, rotY: 0 });
+    props.push({ kind: "L3999_NEON_ARCH", x: nx + 12.0, z: nz + 7.5, y: 5.05 });
     props.push({ kind: "L3999_NEON_STRIP", x: nx + 12.0, z: nz + 4.5, y: 5.18, length: CHUNK_WORLD_SIZE, axis: "x", colorHex: 0x64e8f7 });
     props.push({ kind: "L3999_NEON_STRIP", x: nx + 12.0, z: nz + 16.5, y: 5.18, length: CHUNK_WORLD_SIZE, axis: "x", colorHex: 0xd13bf7 });
     props.push({ kind: "L3999_NEON_PILLAR", x: nx + 10.5, z: nz + 10.5 });
+    props.push({ kind: "L3999_ARCADE_CARPET", x: nx + 10.8, z: nz + 4.5, w: 6.2, d: 3.6 });
+    props.push({ kind: "L3999_ROSATIN_BOARD", x: nx + 7.5, z: nz + 16.5 });
 
     // Orderly arcade cabinet row (away from spawn 0..4.5)
     for (let i = 0; i < 3; i += 1) {
@@ -3372,18 +3445,26 @@ export function createProceduralTextureCanvas(
         }
       }
     }
-  } else if (style === "level36_wall" || style === "level36_marble") {
-    ctx.fillStyle = style === "level36_marble" ? "#cfd6de" : "#c0c6cc";
+  } else if (style === "level37_tile" || style === "level37_water") {
+    ctx.fillStyle = style === "level37_water" ? "#2bb59e" : "#eef4f2";
     ctx.fillRect(0, 0, width, height);
-    ctx.strokeStyle = "rgba(130,140,150,0.4)";
-    for (let i = 0; i <= width; i += 64) {
-      ctx.strokeRect(i, 0, 64, height);
+    ctx.strokeStyle = style === "level37_water" ? "rgba(18,75,68,0.5)" : "rgba(110,126,124,0.45)";
+    ctx.lineWidth = 2;
+    for (let i = 0; i <= width; i += 16) {
+      ctx.beginPath();
+      ctx.moveTo(i, 0);
+      ctx.lineTo(i, height);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, i);
+      ctx.lineTo(width, i);
+      ctx.stroke();
     }
-  } else if (style === "level178_glass" || style === "level178_highway") {
-    ctx.fillStyle = style === "level178_highway" ? "#20242c" : "#1c2c3d";
+  } else if (style === "level178e_shoji" || style === "level178e_tatami" || style === "level178e_cedar") {
+    ctx.fillStyle = style === "level178e_tatami" ? "#9ba86c" : style === "level178e_cedar" ? "#6e472b" : "#efe5cf";
     ctx.fillRect(0, 0, width, height);
-    if (style === "level178_glass") {
-      ctx.strokeStyle = "#0e151f";
+    if (style === "level178e_shoji") {
+      ctx.strokeStyle = "#4d311d";
       ctx.lineWidth = 4;
       for (let i = 0; i <= width; i += 32) {
         ctx.strokeRect(i, 0, 32, height);

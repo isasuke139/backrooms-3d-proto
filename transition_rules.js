@@ -109,7 +109,7 @@ export const TRANSITION_GRAPH = Object.freeze([
   {
     id: "HUB_KEY_DOOR",
     from: "the_hub",
-    to: ["level_0", "level_1", "level_2", "level_3", "level_4", "level_11", "level_36", "level_178", "level_3999"],
+    to: ["level_0", "level_1", "level_2", "level_3", "level_4", "level_11", "level_37", "level_178_eta", "level_3999"],
     trigger: TRIGGER_TYPES.HUB_DOOR,
     label: "Object 2 (Level Key) による番号付き階層ドアの解錠遷移",
     wikiCitation: "https://backrooms.fandom.com/wiki/The_Hub#Exits",
@@ -133,34 +133,34 @@ export const TRANSITION_GRAPH = Object.freeze([
   {
     id: "L4_EXITS",
     from: "level_4",
-    to: ["level_3", "level_11", "the_hub"],
+    to: ["level_3", "level_37", "level_11", "the_hub"],
     trigger: TRIGGER_TYPES.EXIT_DOOR,
-    label: "オフィス階段・非常口経由 (Level 3 / Level 11 / The Hub)",
+    label: "オフィス階段・白タイル廊下・非常口経由 (Level 3 / Level 37 / Level 11 / The Hub)",
     wikiCitation: "https://backrooms.fandom.com/wiki/Level_4#Entrances_and_Exits",
   },
   {
     id: "L11_EXITS",
     from: "level_11",
-    to: ["level_2", "level_36", "level_178", "the_hub"],
+    to: ["level_2", "level_37", "level_178_eta", "the_hub"],
     trigger: TRIGGER_TYPES.EXIT_DOOR,
-    label: "マンホール (Level 2)・空港連絡 (Level 36)・高架入口 (Level 178)",
+    label: "マンホール (Level 2)・水路扉 (Level 37)・日本家屋 (Level 178 η)",
     wikiCitation: "https://backrooms.fandom.com/wiki/Level_11#Exits",
   },
   {
-    id: "L36_EXITS",
-    from: "level_36",
-    to: ["level_11", "level_178", "the_hub", "level_3999"],
+    id: "L37_EXITS",
+    from: "level_37",
+    to: ["level_4", "level_178_eta", "level_3999", "the_hub"],
     trigger: TRIGGER_TYPES.EXIT_DOOR,
-    label: "搭乗ゲート / メトロ連絡路 (Level 11 / Level 178 / The Hub / Level 3999)",
-    wikiCitation: "https://backrooms.fandom.com/wiki/Level_36#Exits",
+    label: "無水廊下 (Level 4)・潜水温泉 (Level 178 η)・マゼンタタイル (Level 3999)・白タイル扉 (The Hub)",
+    wikiCitation: "https://backrooms.fandom.com/wiki/Level_37#Entrances_and_Exits",
   },
   {
-    id: "L178_EXITS",
-    from: "level_178",
-    to: ["level_3999", "level_11", "level_36", "level_4", "the_hub"],
+    id: "L178_ETA_EXITS",
+    from: "level_178_eta",
+    to: ["level_11", "level_37", "level_3999", "the_hub"],
     trigger: TRIGGER_TYPES.EXIT_DOOR,
-    label: "高速道路終端ランダム転移・連絡ランプ (Level 11 / The Hub)",
-    wikiCitation: "https://backrooms.fandom.com/wiki/Level_178#Exits",
+    label: "入口玄関 (Level 11)・温泉潜水 (Level 37)・【秘湯】暖簾 (Level 3999)・管理事務所 (The Hub)",
+    wikiCitation: "https://backrooms.fandom.com/ja/wiki/Level_178_%CE%B7",
   },
   {
     id: "L3999_EXITS",
@@ -543,7 +543,7 @@ export function evaluateTransition({
   // LEVEL 4 rules
   if (currentLevelId === "level_4") {
     if (triggerType === TRIGGER_TYPES.STAIRWELL || triggerType === TRIGGER_TYPES.EXIT_DOOR) {
-      const allowedTargets = ["level_3", "level_11", "the_hub"];
+      const allowedTargets = ["level_3", "level_37", "level_11", "the_hub"];
       const target = allowedTargets.includes(context.targetLevelId) ? context.targetLevelId : "level_3";
       return {
         allowed: true,
@@ -557,7 +557,7 @@ export function evaluateTransition({
     }
     if (triggerType === TRIGGER_TYPES.NOCLIP_WALL) {
       const roll = deterministicRoll(worldSeed, "l4_noclip", cx, cz);
-      const target = roll < 0.5 ? "level_3" : "level_11";
+      const target = roll < 0.5 ? "level_3" : "level_37";
       return {
         allowed: true,
         targetLevelId: target,
@@ -573,7 +573,7 @@ export function evaluateTransition({
   // LEVEL 11 rules
   if (currentLevelId === "level_11") {
     if (triggerType === TRIGGER_TYPES.STAIRWELL || triggerType === TRIGGER_TYPES.EXIT_DOOR) {
-      const allowedTargets = ["level_2", "level_36", "level_178", "the_hub"];
+      const allowedTargets = ["level_2", "level_37", "level_178_eta", "the_hub"];
       const target = allowedTargets.includes(context.targetLevelId) ? context.targetLevelId : "level_2";
       return {
         allowed: true,
@@ -587,7 +587,7 @@ export function evaluateTransition({
     }
     if (triggerType === TRIGGER_TYPES.NOCLIP_WALL) {
       const roll = deterministicRoll(worldSeed, "l11_noclip", cx, cz);
-      const target = roll < 0.5 ? "level_2" : "level_36";
+      const target = roll < 0.5 ? "level_2" : "level_178_eta";
       return {
         allowed: true,
         targetLevelId: target,
@@ -600,67 +600,60 @@ export function evaluateTransition({
     }
   }
 
-  // LEVEL 36 rules
-  if (currentLevelId === "level_36") {
+  // LEVEL 37 (Sublimity / Poolrooms) rules
+  if (currentLevelId === "level_37") {
     if (triggerType === TRIGGER_TYPES.STAIRWELL || triggerType === TRIGGER_TYPES.EXIT_DOOR) {
-      const allowedTargets = ["level_11", "level_178", "the_hub", "level_3999"];
-      const target = allowedTargets.includes(context.targetLevelId) ? context.targetLevelId : "level_11";
+      const allowedTargets = ["level_4", "level_178_eta", "level_3999", "the_hub"];
+      const target = allowedTargets.includes(context.targetLevelId) ? context.targetLevelId : "level_4";
       return {
         allowed: true,
         targetLevelId: target,
-        ruleId: `L36_TO_${target.toUpperCase()}`,
-        reason: `空港ターミナル出口から ${LEVELS[target].name} へ移動しました`,
-        wikiCitation: "https://backrooms.fandom.com/wiki/Level_36#Exits",
+        ruleId: `L37_TO_${target.toUpperCase()}`,
+        reason: `プールルームの経路から ${LEVELS[target].name} へ移動しました`,
+        wikiCitation: "https://backrooms.fandom.com/wiki/Level_37#Entrances_and_Exits",
         spawnPos: defaultSpawnFor(target),
         requiresKey: false,
       };
     }
     if (triggerType === TRIGGER_TYPES.NOCLIP_WALL) {
-      const roll = deterministicRoll(worldSeed, "l36_noclip", cx, cz);
-      const target = roll < 0.55 ? "level_11" : "level_3999";
+      const roll = deterministicRoll(worldSeed, "l37_noclip", cx, cz);
+      const target = roll < 0.5 ? "level_4" : "level_3999";
       return {
         allowed: true,
         targetLevelId: target,
-        ruleId: "L36_NOCLIP",
-        reason: `ターミナル境界からのノークリップ → ${LEVELS[target].name}`,
-        wikiCitation: "https://backrooms.fandom.com/wiki/Level_36#Exits",
+        ruleId: "L37_NOCLIP",
+        reason: `白タイル壁面からのノークリップ → ${LEVELS[target].name}`,
+        wikiCitation: "https://backrooms.fandom.com/wiki/Level_37#Entrances_and_Exits",
         spawnPos: defaultSpawnFor(target),
         requiresKey: false,
       };
     }
   }
 
-  // LEVEL 178 rules
-  if (currentLevelId === "level_178") {
+  // LEVEL 178 η (Kyoto Dreams) rules
+  if (currentLevelId === "level_178_eta") {
     if (triggerType === TRIGGER_TYPES.STAIRWELL || triggerType === TRIGGER_TYPES.EXIT_DOOR) {
-      const directTargets = ["the_hub", "level_11", "level_36", "level_3999", "level_4"];
-      let target;
-      if (directTargets.includes(context.targetLevelId)) {
-        target = context.targetLevelId;
-      } else {
-        const randPool = ["level_3999", "level_11", "level_36", "level_4"];
-        const roll = deterministicRoll(worldSeed, "l178_end_of_ride", cx, cz);
-        target = randPool[Math.floor(roll * randPool.length) % randPool.length];
-      }
+      const allowedTargets = ["level_11", "level_37", "level_3999", "the_hub"];
+      const target = allowedTargets.includes(context.targetLevelId) ? context.targetLevelId : "level_11";
       return {
         allowed: true,
         targetLevelId: target,
-        ruleId: `L178_TO_${target.toUpperCase()}`,
-        reason: `高速道路出口から ${LEVELS[target].name} へ転移しました`,
-        wikiCitation: "https://backrooms.fandom.com/wiki/Level_178#Exits",
+        ruleId: `L178_ETA_TO_${target.toUpperCase()}`,
+        reason: `古民家・温泉から ${LEVELS[target].name} へ移動しました`,
+        wikiCitation: "https://backrooms.fandom.com/ja/wiki/Level_178_%CE%B7",
         spawnPos: defaultSpawnFor(target),
         requiresKey: false,
       };
     }
     if (triggerType === TRIGGER_TYPES.NOCLIP_WALL) {
-      const roll = deterministicRoll(worldSeed, "l178_noclip", cx, cz);
-      const target = roll < 0.5 ? "level_11" : "level_36";
+      const roll = deterministicRoll(worldSeed, "l178_eta_noclip", cx, cz);
+      const target = roll < 0.5 ? "level_11" : "level_37";
       return {
         allowed: true,
         targetLevelId: target,
-        ruleId: "L178_NOCLIP",
-        reason: `高架橋脚からのノークリップ → ${LEVELS[target].name}`,
-        wikiCitation: "https://backrooms.fandom.com/wiki/Level_178#Exits",
+        ruleId: "L178_ETA_NOCLIP",
+        reason: `襖境界からのノークリップ → ${LEVELS[target].name}`,
+        wikiCitation: "https://backrooms.fandom.com/ja/wiki/Level_178_%CE%B7",
         spawnPos: defaultSpawnFor(target),
         requiresKey: false,
       };

@@ -369,62 +369,70 @@ export class BackroomsAudio {
       gg.connect(this.ambientGain);
       groan.start(now);
       this.activeNodes.push(wind, bp, sweep, swg, wg, groan, gg);
-    } else if (levelId === "level_36") {
-      // Sterile cavernous airport white noise + distant phantom turbine sweep
-      const hush = this.ctx.createBufferSource();
-      hush.buffer = this._createNoiseBuffer(3);
-      hush.loop = true;
+    } else if (levelId === "level_37") {
+      // Dampened eerie Poolrooms water lapping + soft wave LFO + muted cavernous resonance
+      const water = this.ctx.createBufferSource();
+      water.buffer = this._createNoiseBuffer(3);
+      water.loop = true;
       const lp = this.ctx.createBiquadFilter();
       lp.type = "lowpass";
-      lp.frequency.value = 620;
-      const hg = this.ctx.createGain();
-      hg.gain.value = 0.16;
-      hush.connect(lp);
-      lp.connect(hg);
-      hg.connect(this.ambientGain);
-      hush.start(now);
+      lp.frequency.value = 520;
+      const lfo = this.ctx.createOscillator();
+      lfo.frequency.value = 0.22;
+      const lfoG = this.ctx.createGain();
+      lfoG.gain.value = 180;
+      lfo.connect(lfoG);
+      lfoG.connect(lp.frequency);
+      const wg = this.ctx.createGain();
+      wg.gain.value = 0.22;
+      water.connect(lp);
+      lp.connect(wg);
+      wg.connect(this.ambientGain);
+      water.start(now);
+      lfo.start(now);
 
-      const jet = this.ctx.createOscillator();
-      jet.type = "sine";
-      jet.frequency.value = 110;
-      const jlfo = this.ctx.createOscillator();
-      jlfo.frequency.value = 0.05;
-      const jlg = this.ctx.createGain();
-      jlg.gain.value = 28;
-      jlfo.connect(jlg);
-      jlg.connect(jet.frequency);
-      const jg = this.ctx.createGain();
-      jg.gain.value = 0.09;
-      jet.connect(jg);
-      jg.connect(this.ambientGain);
-      jet.start(now);
-      jlfo.start(now);
-      this.activeNodes.push(hush, lp, hg, jet, jlfo, jlg, jg);
-    } else if (levelId === "level_178") {
-      // Nocturnal heavy highway downpour + deep viaduct resonance
-      const rain = this.ctx.createBufferSource();
-      rain.buffer = this._createNoiseBuffer(3);
-      rain.loop = true;
+      const res = this.ctx.createOscillator();
+      res.type = "sine";
+      res.frequency.value = 84;
+      const rg = this.ctx.createGain();
+      rg.gain.value = 0.055;
+      res.connect(rg);
+      rg.connect(this.ambientGain);
+      res.start(now);
+      this.activeNodes.push(water, lp, lfo, lfoG, wg, res, rg);
+    } else if (levelId === "level_178_eta") {
+      // Gentle courtyard Almond Water stream trickle + soft tranquil Japanese pentatonic flute drone
+      const stream = this.ctx.createBufferSource();
+      stream.buffer = this._createNoiseBuffer(3);
+      stream.loop = true;
       const bp = this.ctx.createBiquadFilter();
       bp.type = "bandpass";
-      bp.frequency.value = 1550;
-      bp.Q.value = 0.55;
-      const rg = this.ctx.createGain();
-      rg.gain.value = 0.28;
-      rain.connect(bp);
-      bp.connect(rg);
-      rg.connect(this.ambientGain);
-      rain.start(now);
+      bp.frequency.value = 1350;
+      bp.Q.value = 1.2;
+      const sg = this.ctx.createGain();
+      sg.gain.value = 0.14;
+      stream.connect(bp);
+      bp.connect(sg);
+      sg.connect(this.ambientGain);
+      stream.start(now);
+      this.activeNodes.push(stream, bp, sg);
 
-      const drone = this.ctx.createOscillator();
-      drone.type = "triangle";
-      drone.frequency.value = 54;
-      const dg = this.ctx.createGain();
-      dg.gain.value = 0.14;
-      drone.connect(dg);
-      dg.connect(this.ambientGain);
-      drone.start(now);
-      this.activeNodes.push(rain, bp, rg, drone, dg);
+      for (const [freq, amp] of [
+        [293.66, 0.028], // D4
+        [329.63, 0.020], // E4
+        [392.0, 0.022],  // G4
+        [440.0, 0.018],  // A4
+      ]) {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        g.gain.value = amp;
+        osc.connect(g);
+        g.connect(this.ambientGain);
+        osc.start(now);
+        this.activeNodes.push(osc, g);
+      }
     } else if (levelId === "level_3999") {
       // Dreamy nostalgic neon synth-pad chord (C4/E4/G4/B4/D5) with gentle shimmer LFO
       const padGain = this.ctx.createGain();
@@ -461,6 +469,10 @@ export class BackroomsAudio {
 
   playFootstep(levelId = "level_0") {
     if (!this.init() || this.muted) return;
+    if (levelId === "level_37") {
+      this.playPuddleSplash();
+      return;
+    }
     const now = this.ctx.currentTime;
     const osc = this.ctx.createOscillator();
     const g = this.ctx.createGain();
@@ -470,8 +482,6 @@ export class BackroomsAudio {
       levelId === "level_2" ||
       levelId === "level_3" ||
       levelId === "level_11" ||
-      levelId === "level_36" ||
-      levelId === "level_178" ||
       levelId === "level_3999";
 
     osc.type = isHardSurface ? "triangle" : "sine";
@@ -604,8 +614,7 @@ export class BackroomsAudio {
       levelId === "level_2" ||
       levelId === "level_3" ||
       levelId === "level_11" ||
-      levelId === "level_36" ||
-      levelId === "level_178" ||
+      levelId === "level_37" ||
       levelId === "level_3999";
     osc.type = isHardSurface ? "triangle" : "sine";
     osc.frequency.setValueAtTime(isHardSurface ? 115 : 70, now);

@@ -958,12 +958,45 @@ class LevelMaterialCache {
       });
       keyGlintMat.userData = { sharedMat: true };
 
+      const engawaWoodMat = new THREE.MeshStandardMaterial({
+        map: makeFallbackTex("level1_concrete", 778, [1, 1]),
+        color: 0xffffff,
+        roughness: 0.72,
+        metalness: 0.04,
+        normalScale: new THREE.Vector2(0.9, 0.9),
+      });
+      loadSharedPbr(
+        engawaWoodMat,
+        "./assets/textures/tex_l178e_engawa_wood.jpg",
+        "./assets/textures/tex_l178e_engawa_wood_nrm.jpg",
+        "./assets/textures/tex_l178e_engawa_wood_rgh.jpg",
+        { repeat: [1, 1], slotName: "l178e_engawa_wood" }
+      );
+
+      const l3999PoolTileMat = new THREE.MeshStandardMaterial({
+        map: makeFallbackTex("level1_concrete", 779, [1, 1]),
+        color: 0xffffff,
+        roughness: 0.14,
+        metalness: 0.15,
+        envMapIntensity: 1.4,
+        normalScale: new THREE.Vector2(0.85, 0.85),
+      });
+      loadSharedPbr(
+        l3999PoolTileMat,
+        "./assets/textures/tex_l3999_pool_tile.jpg",
+        "./assets/textures/tex_l3999_pool_tile_nrm.jpg",
+        "./assets/textures/tex_l3999_pool_tile_rgh.jpg",
+        { repeat: [1, 1], slotName: "l3999_pool_tile" }
+      );
+
       this.shared = {
         hubConcreteMat,
         hubRoadMat,
         sidewalkMat,
         l2WoodMat,
         maintWhiteWallMat,
+        engawaWoodMat,
+        l3999PoolTileMat,
         corrugatedWallMat: new THREE.MeshStandardMaterial({
           map: corrugatedTex,
           color: 0xc2c8ce,
@@ -1017,8 +1050,8 @@ class LevelMaterialCache {
           level_3: makeHubLeafMat(0xa85d32),
           level_4: makeHubLeafMat(0x6b9c87),
           level_11: makeHubLeafMat(0x8c969e),
-          level_36: makeHubLeafMat(0x9bb2c7),
-          level_178: makeHubLeafMat(0xd99b43),
+          level_37: makeHubLeafMat(0x52c4cc),
+          level_178_eta: makeHubLeafMat(0xd99b43),
           level_3999: makeHubLeafMat(0xd13bf7),
         },
         goldPhiMat: new THREE.MeshStandardMaterial({ color: 0xd9a832, roughness: 0.25, metalness: 0.88, envMapIntensity: 1.3 }),
@@ -1069,29 +1102,115 @@ class LevelMaterialCache {
           level_3: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "LEVEL 3", "#381c0d", "#ffae6b") }),
           level_4: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "LEVEL 4", "#182d26", "#9be0c4") }),
           level_11: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "LEVEL 11", "#22272c", "#d0dae3") }),
-          level_36: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "LEVEL 36", "#1d2938", "#cfe6ff") }),
-          level_178: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "LVL 178", "#2d200d", "#ffd085") }),
+          level_37: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "LEVEL 37", "#0d3540", "#9ff4ff") }),
+          level_178_eta: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "LVL 178η", "#2d1d0d", "#ffd88f") }),
           level_3999: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "LVL 3999", "#2a0e3d", "#f59bff") }),
           manila_room: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "MANILA", "#332211", "#ffc375") }),
         },
         transformerMat: new THREE.MeshStandardMaterial({ color: 0x3b4248, roughness: 0.46, metalness: 0.72 }),
         warningLedMat: new THREE.MeshBasicMaterial({ color: 0xff8a2b }),
+        l3IronGateMat: new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.55, metalness: 0.8 }),
+        l3Sign447Mat: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "ELECTRICAL 447", "#3a1a0c", "#ffbb66") }),
+        l3DeepWaterMat: new THREE.MeshStandardMaterial({
+          color: 0x283834,
+          roughness: 0.12,
+          metalness: 0.18,
+          transparent: true,
+          opacity: 0.82,
+          depthWrite: false,
+        }),
         rainWindowMat: new THREE.MeshStandardMaterial({ color: 0x3a5263, emissive: 0x162430, emissiveIntensity: 0.45, roughness: 0.14, metalness: 0.55 }),
         cubicleMat: new THREE.MeshStandardMaterial({ color: 0x5c6d7a, roughness: 0.85 }),
         deskWoodMat: new THREE.MeshStandardMaterial({ color: 0x6b5642, roughness: 0.75 }),
         monitorScreenMat: new THREE.MeshBasicMaterial({ color: 0x2f5e73 }),
+        l4OfficeChairMat: new THREE.MeshStandardMaterial({ color: 0x24282e, roughness: 0.75 }),
+        l4GlassFrameMat: new THREE.MeshStandardMaterial({ color: 0x1a1d22, roughness: 0.32, metalness: 0.82 }),
+        l4GlassPaneMat: new THREE.MeshStandardMaterial({
+          color: 0x8ea8b5,
+          roughness: 0.08,
+          metalness: 0.15,
+          transparent: true,
+          opacity: 0.36,
+          depthWrite: false,
+        }),
+        l4CurtainMat: new THREE.MeshStandardMaterial({ color: 0xdfd8c8, roughness: 0.9 }),
         vendingChassisMat: new THREE.MeshStandardMaterial({ color: 0x283645, roughness: 0.38, metalness: 0.6 }),
         vendingFrontMat: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "ALMOND H2O", "#132c3d", "#9be2ff") }),
         trafficRedMat: new THREE.MeshBasicMaterial({ color: 0xff2b2b }),
         trafficYellowMat: new THREE.MeshBasicMaterial({ color: 0xffcc22 }),
         trafficGreenMat: new THREE.MeshBasicMaterial({ color: 0x22eb6b }),
         l11SignMat: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "CITY AVE", "#133622", "#d8f5e3") }),
-        airportSeatMat: new THREE.MeshStandardMaterial({ color: 0x2b3645, roughness: 0.65 }),
-        flightBoardMat: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "GATE 36 / 遅延", "#10141c", "#ffd257") }),
-        l36GlitchMat: new THREE.MeshBasicMaterial({ color: 0x99f2ff, wireframe: true }),
-        l178SignMat: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "ANOMALY AHEAD", "#402606", "#ffbe4d") }),
-        sodiumLampMat: new THREE.MeshBasicMaterial({ color: 0xffb852 }),
-        paradisPoolMat: new THREE.MeshStandardMaterial({ color: 0x7b3fe4, emissive: 0x5b24bd, emissiveIntensity: 0.52, roughness: 0.12, metalness: 0.15, transparent: true, opacity: 0.86 }),
+        l11CrosswalkMat: new THREE.MeshBasicMaterial({ color: 0xe6e4dc, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+        l11PlanterSoilMat: new THREE.MeshStandardMaterial({ color: 0x3b2d22, roughness: 0.95 }),
+        l11DeadTreeMat: new THREE.MeshStandardMaterial({ color: 0x4d3c2e, roughness: 0.92 }),
+        l11LobbyFloorMat: new THREE.MeshStandardMaterial({ color: 0xd0ccc2, roughness: 0.65 }),
+        l11JpPlasterMat: new THREE.MeshStandardMaterial({ color: 0xe3dccb, roughness: 0.88 }),
+        l11JpRoofMat: new THREE.MeshStandardMaterial({ color: 0x2d333b, roughness: 0.72 }),
+        l37WaterMat: new THREE.MeshStandardMaterial({
+          color: 0x4fd5e0,
+          emissive: 0x0b3a42,
+          emissiveIntensity: 0.28,
+          roughness: 0.06,
+          metalness: 0.18,
+          envMapIntensity: 2.2,
+          transparent: true,
+          opacity: 0.72,
+          depthWrite: false,
+        }),
+        l37PitVoidMat: new THREE.MeshStandardMaterial({ color: 0x051821, roughness: 0.9 }),
+        l37SunPatchMat: new THREE.MeshBasicMaterial({
+          map: glowCool,
+          color: 0xffffff,
+          transparent: true,
+          opacity: 0.26,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        }),
+        l178eRockMat: new THREE.MeshStandardMaterial({ color: 0x464844, roughness: 0.92 }),
+        l178eOnsenWaterMat: new THREE.MeshStandardMaterial({
+          color: 0x58c7bd,
+          emissive: 0x0f3b38,
+          emissiveIntensity: 0.22,
+          roughness: 0.08,
+          metalness: 0.16,
+          transparent: true,
+          opacity: 0.78,
+          depthWrite: false,
+        }),
+        l178eStoneToroMat: new THREE.MeshStandardMaterial({ color: 0x7c7e7a, roughness: 0.88 }),
+        l178eMapleLeafMat: new THREE.MeshStandardMaterial({ color: 0xb5442b, roughness: 0.8 }),
+        l178ePineLeafMat: new THREE.MeshStandardMaterial({ color: 0x355c39, roughness: 0.82 }),
+        l178eAndonPaperMat: new THREE.MeshBasicMaterial({ color: 0xffe6b3 }),
+        l178ePotteryMat: new THREE.MeshStandardMaterial({ color: 0x2c221e, roughness: 0.35, metalness: 0.1 }),
+        l178eHearthEmberMat: new THREE.MeshBasicMaterial({ color: 0xff6a24 }),
+        l3999SunsetGlassMat: new THREE.MeshStandardMaterial({
+          color: 0xff946b,
+          emissive: 0xd9487b,
+          emissiveIntensity: 0.55,
+          roughness: 0.14,
+          transparent: true,
+          opacity: 0.85,
+        }),
+        l3999CarpetMat: new THREE.MeshStandardMaterial({
+          color: 0x1e2c6b,
+          emissive: 0x0e1336,
+          emissiveIntensity: 0.35,
+          roughness: 0.9,
+          polygonOffset: true,
+          polygonOffsetFactor: -1,
+          polygonOffsetUnits: -1,
+        }),
+        l3999RosatinMat: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "TASK: ROSATIN", "#140b29", "#72f5ff") }),
+        paradisPoolMat: new THREE.MeshStandardMaterial({
+          color: 0x7b3fe4,
+          emissive: 0x5b24bd,
+          emissiveIntensity: 0.52,
+          roughness: 0.12,
+          metalness: 0.15,
+          transparent: true,
+          opacity: 0.68,
+          depthWrite: false,
+        }),
         neonColors: [
           new THREE.MeshBasicMaterial({ color: 0x64e8f7 }),
           new THREE.MeshBasicMaterial({ color: 0xd13bf7 }),
@@ -1224,12 +1343,12 @@ const LEVEL_PMREM_PALETTES = {
   level_1: { bg: 0x292e32, top: 0xe6f0fa, side: 0x596066 },
   the_hub: { bg: 0x1b1206, top: 0xffb43b, side: 0x6e471a },
   level_2: { bg: 0x0c100d, top: 0xb0c2b5, side: 0x252d27 },
-  level_3: { bg: 0x161210, top: 0xffd194, side: 0x594233 },
-  level_4: { bg: 0x2b363c, top: 0xdcebf2, side: 0x5a6e78 },
-  level_11: { bg: 0x7d858a, top: 0xe2e8ed, side: 0x646b70 },
-  level_36: { bg: 0x40464e, top: 0xe6f0fa, side: 0x69737d },
-  level_178: { bg: 0x161920, top: 0xffb85c, side: 0x2e3545 },
-  level_3999: { bg: 0x1b1033, top: 0xd13bf7, side: 0x64e8f7 },
+  level_3: { bg: 0x3b2a1c, top: 0xffdcb8, side: 0x7a573d },
+  level_4: { bg: 0xd0d9de, top: 0xf7fbff, side: 0xaab4bc },
+  level_11: { bg: 0xa7b0b8, top: 0xedf2f5, side: 0x879098 },
+  level_37: { bg: 0x63c9d4, top: 0xf5fbff, side: 0xb8e6ec },
+  level_178_eta: { bg: 0xb8c9cf, top: 0xfff0d4, side: 0x8f7458 },
+  level_3999: { bg: 0x452b63, top: 0xff9ec7, side: 0x64e8f7 },
 };
 
 const levelEnvTargets = new Map();
@@ -1392,25 +1511,6 @@ let ventFanRotors = [];
 let steamPlumes = [];
 let sparkMeshes = [];
 let l11TrafficLights = [];
-let l178AnomalyTowers = [];
-
-// Lightweight reusable rain particle field (visible ONLY in Level 178)
-const RAIN_COUNT = 450;
-const rainGeo = new THREE.BufferGeometry();
-const rainPositions = new Float32Array(RAIN_COUNT * 3);
-for (let i = 0; i < RAIN_COUNT; i += 1) {
-  rainPositions[i * 3] = (Math.random() - 0.5) * 26;
-  rainPositions[i * 3 + 1] = Math.random() * 14;
-  rainPositions[i * 3 + 2] = (Math.random() - 0.5) * 26;
-}
-rainGeo.setAttribute("position", new THREE.BufferAttribute(rainPositions, 3));
-const rainPoints = new THREE.Points(
-  rainGeo,
-  new THREE.PointsMaterial({ color: 0xaad4ff, size: 0.11, transparent: true, opacity: 0.65 })
-);
-rainPoints.visible = false;
-rainPoints.frustumCulled = false;
-scene.add(rainPoints);
 
 const state = {
   started: false,
@@ -1532,10 +1632,6 @@ function disposeChunkGroup(group) {
     if (obj.userData?.isTrafficLight) {
       const tIdx = l11TrafficLights.findIndex((t) => t.group === obj);
       if (tIdx !== -1) l11TrafficLights.splice(tIdx, 1);
-    }
-    if (obj.userData?.isAnomalyTower) {
-      const aIdx = l178AnomalyTowers.findIndex((t) => t.mesh === obj);
-      if (aIdx !== -1) l178AnomalyTowers.splice(aIdx, 1);
     }
   });
   scene.remove(group);
@@ -1664,7 +1760,7 @@ function buildChunkGroup(chunkData) {
 
   const isOutdoor = Boolean(levelData.environment.isOutdoor);
   if (!hasHubArch && !isOutdoor) {
-    const wz = chunkData.subZones?.find((z) => z.kind === "warehouse");
+    const wz = chunkData.subZones?.find((z) => z.kind === "warehouse" || z.kind === "courtyard");
     if (wz) {
       const cMinX = originX;
       const cMaxX = originX + CHUNK_WORLD_SIZE;
@@ -2829,6 +2925,70 @@ function buildChunkGroup(chunkData) {
         sy: 0.34,
         sz: 0.04,
       });
+    } else if (prop.kind === "L3_IRON_GATE") {
+      const rot = prop.rotY || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      for (const barOff of [-0.95, -0.57, -0.19, 0.19, 0.57, 0.95]) {
+        batch.add(getSharedPipeGeometry(0.03, 2.75, 8), s.l3IronGateMat, {
+          x: prop.x + barOff * cosR,
+          y: 1.38,
+          z: prop.z - barOff * sinR,
+        });
+      }
+      for (const railY of [0.35, 1.38, 2.65]) {
+        batch.add(SHARED_GEOS.box, s.l3IronGateMat, {
+          x: prop.x,
+          y: railY,
+          z: prop.z,
+          ry: rot,
+          sx: 2.3,
+          sy: 0.07,
+          sz: 0.07,
+        });
+      }
+    } else if (prop.kind === "L3_ELEC_ROOM") {
+      batch.add(getSharedBoxGeo(1.1, 2.0, 0.48, 1.5), s.transformerMat, {
+        x: prop.x,
+        y: 1.0,
+        z: prop.z,
+        ry: prop.rotY || 0,
+        castShadow: true,
+      });
+      batch.add(SHARED_GEOS.box, s.l3Sign447Mat, {
+        x: prop.x,
+        y: 2.18,
+        z: prop.z,
+        ry: prop.rotY || 0,
+        sx: 0.92,
+        sy: 0.28,
+        sz: 0.05,
+      });
+      batch.add(SHARED_GEOS.box, s.warningLedMat, {
+        x: prop.x,
+        y: 1.72,
+        z: prop.z + 0.25,
+        sx: 0.16,
+        sy: 0.1,
+        sz: 0.04,
+      });
+    } else if (prop.kind === "L3_WATER_TUNNEL") {
+      batch.add(SHARED_GEOS.plane, s.l3DeepWaterMat, {
+        x: prop.x,
+        y: 0.03,
+        z: prop.z,
+        rx: -Math.PI / 2,
+        sx: 3.4,
+        sy: 2.6,
+      });
+      for (const dz of [-1.25, 1.25]) {
+        batch.add(getSharedPipeGeometry(0.11, 3.4, 10), s.rustPipeMat, {
+          x: prop.x,
+          y: 0.12,
+          z: prop.z + dz,
+          rz: Math.PI / 2,
+        });
+      }
     } else if (prop.kind === "L3_MANHOLE" || prop.kind === "L11_MANHOLE") {
       batch.add(getSharedPipeGeometry(0.45, 0.06, 12), s.fanBodyMat, {
         x: prop.x,
@@ -2857,6 +3017,62 @@ function buildChunkGroup(chunkData) {
         y: 0.66,
         z: prop.z,
         receiveShadow: true,
+      });
+    } else if (prop.kind === "L4_CUBICLE_ROW") {
+      for (const off of [-1.45, 0, 1.45]) {
+        batch.add(getSharedBoxGeo(1.25, 0.74, 0.62, 1.2), s.deskWoodMat, {
+          x: prop.x + off,
+          y: 0.37,
+          z: prop.z,
+          castShadow: true,
+        });
+        batch.add(getSharedBoxGeo(1.25, 1.28, 0.08, 1.2), s.cubicleMat, {
+          x: prop.x + off,
+          y: 0.64,
+          z: prop.z - 0.34,
+        });
+        batch.add(SHARED_GEOS.box, s.monitorScreenMat, {
+          x: prop.x + off,
+          y: 0.96,
+          z: prop.z - 0.12,
+          sx: 0.4,
+          sy: 0.3,
+          sz: 0.06,
+        });
+        batch.add(getSharedBoxGeo(0.46, 0.52, 0.46, 1.0), s.l4OfficeChairMat, {
+          x: prop.x + off,
+          y: 0.36,
+          z: prop.z + 0.58,
+        });
+      }
+    } else if (prop.kind === "L4_GLASS_PARTITION") {
+      for (const mx of [-1.5, 0, 1.5]) {
+        batch.add(getSharedBoxGeo(0.08, h, 0.08, 1.0), s.l4GlassFrameMat, {
+          x: prop.x + mx,
+          y: h * 0.5,
+          z: prop.z,
+        });
+      }
+      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, {
+        x: prop.x,
+        y: h - 0.06,
+        z: prop.z,
+        sx: 3.1,
+        sy: 0.12,
+        sz: 0.09,
+      });
+      batch.add(SHARED_GEOS.box, s.l4GlassPaneMat, {
+        x: prop.x,
+        y: h * 0.5,
+        z: prop.z,
+        sx: 2.95,
+        sy: h - 0.18,
+        sz: 0.03,
+      });
+      batch.add(getSharedBoxGeo(0.45, h - 0.15, 0.14, 1.0), s.l4CurtainMat, {
+        x: prop.x - 1.22,
+        y: (h - 0.15) * 0.5,
+        z: prop.z + 0.08,
       });
     } else if (prop.kind === "L4_OFFICE_DESK") {
       batch.add(getSharedBoxGeo(1.4, 0.76, 0.72, 1.5), s.deskWoodMat, {
@@ -2918,82 +3134,401 @@ function buildChunkGroup(chunkData) {
     } else if (prop.kind === "L11_STREET_LAMP") {
       batch.add(getSharedPipeGeometry(0.08, 6.0, 8), s.gantryMat, { x: prop.x, y: 3.0, z: prop.z });
       batch.add(SHARED_GEOS.box, s.maintLightMat, { x: prop.x, y: 5.95, z: prop.z, sx: 0.55, sy: 0.12, sz: 0.28 });
-    } else if (prop.kind === "L36_GATE_SEATS") {
-      batch.add(getSharedBoxGeo(2.4, 0.44, 0.65, 1.5), s.airportSeatMat, {
+    } else if (prop.kind === "L11_CROSSWALK") {
+      const isZ = prop.axis === "z";
+      for (let sIdx = -2; sIdx <= 2; sIdx += 1) {
+        const stripeOff = sIdx * 0.72;
+        batch.add(SHARED_GEOS.plane, s.l11CrosswalkMat, {
+          x: prop.x + (isZ ? 0 : stripeOff),
+          y: 0.02,
+          z: prop.z + (isZ ? stripeOff : 0),
+          rx: -Math.PI / 2,
+          sx: isZ ? 2.4 : 0.36,
+          sy: isZ ? 0.36 : 2.4,
+        });
+      }
+    } else if (prop.kind === "L11_DEAD_PLANTER") {
+      batch.add(getSharedBoxGeo(2.0, 0.42, 2.0, 1.5), s.sidewalkMat, {
         x: prop.x,
-        y: 0.38,
+        y: 0.21,
         z: prop.z,
-        ry: prop.rotY || 0,
+        receiveShadow: true,
+      });
+      batch.add(getSharedBoxGeo(1.65, 0.12, 1.65, 1.2), s.l11PlanterSoilMat, {
+        x: prop.x,
+        y: 0.4,
+        z: prop.z,
+      });
+      batch.add(getSharedPipeGeometry(0.11, 2.5, 8), s.l11DeadTreeMat, {
+        x: prop.x,
+        y: 1.65,
+        z: prop.z,
         castShadow: true,
       });
-      batch.add(getSharedBoxGeo(2.4, 0.48, 0.12, 1.5), s.airportSeatMat, {
-        x: prop.x,
-        y: 0.72,
-        z: prop.z - 0.24,
-        ry: prop.rotY || 0,
+      batch.add(getSharedPipeGeometry(0.05, 1.2, 6), s.l11DeadTreeMat, {
+        x: prop.x + 0.35,
+        y: 2.35,
+        z: prop.z,
+        rz: -0.65,
       });
-    } else if (prop.kind === "L36_QUEUE_BARRIER") {
-      for (const bx of [-0.9, 0, 0.9]) {
-        batch.add(getSharedPipeGeometry(0.04, 0.95, 8), s.rimMat, { x: prop.x + bx, y: 0.48, z: prop.z });
+      batch.add(getSharedPipeGeometry(0.05, 1.1, 6), s.l11DeadTreeMat, {
+        x: prop.x - 0.32,
+        y: 2.15,
+        z: prop.z + 0.18,
+        rz: 0.58,
+      });
+    } else if (prop.kind === "L11_HOLLOW_LOBBY") {
+      batch.add(getSharedBoxGeo(4.8, 0.08, 4.2, 2.0), s.l11LobbyFloorMat, {
+        x: prop.x,
+        y: 0.04,
+        z: prop.z,
+        receiveShadow: true,
+      });
+      for (const mx of [-2.2, 0, 2.2]) {
+        batch.add(getSharedBoxGeo(0.1, 3.6, 0.1, 1.0), s.l4GlassFrameMat, {
+          x: prop.x + mx,
+          y: 1.84,
+          z: prop.z - 1.9,
+        });
       }
-      batch.add(SHARED_GEOS.box, s.gantryMat, { x: prop.x, y: 0.88, z: prop.z, sx: 1.85, sy: 0.05, sz: 0.03 });
-    } else if (prop.kind === "L36_FLIGHT_BOARD") {
-      batch.add(SHARED_GEOS.box, s.flightBoardMat, {
+      batch.add(SHARED_GEOS.box, s.l4GlassPaneMat, {
         x: prop.x,
-        y: 3.1,
+        y: 1.84,
+        z: prop.z - 1.9,
+        sx: 4.3,
+        sy: 3.5,
+        sz: 0.04,
+      });
+    } else if (prop.kind === "L11_JAPANESE_HOUSE") {
+      batch.add(getSharedBoxGeo(2.8, 2.7, 2.6, 1.5), s.l11JpPlasterMat, {
+        x: prop.x,
+        y: 1.35,
+        z: prop.z,
+        castShadow: true,
+      });
+      for (const px of [-1.36, 1.36]) {
+        batch.add(getSharedBoxGeo(0.16, 2.75, 2.66, 1.0), s.woodMat, {
+          x: prop.x + px,
+          y: 1.38,
+          z: prop.z,
+        });
+      }
+      batch.add(getSharedBoxGeo(3.5, 0.34, 3.3, 1.5), s.l11JpRoofMat, {
+        x: prop.x,
+        y: 2.86,
+        z: prop.z,
+        castShadow: true,
+      });
+      batch.add(SHARED_GEOS.box, s.l178eAndonPaperMat, {
+        x: prop.x,
+        y: 1.25,
+        z: prop.z + 1.32,
+        sx: 1.25,
+        sy: 2.1,
+        sz: 0.04,
+      });
+    } else if (prop.kind === "L37_WATER_PLANE") {
+      batch.add(SHARED_GEOS.plane, s.l37WaterMat, {
+        x: prop.x,
+        y: prop.y || 0.42,
+        z: prop.z,
+        rx: -Math.PI / 2,
+        sx: CHUNK_WORLD_SIZE,
+        sy: CHUNK_WORLD_SIZE,
+      });
+    } else if (prop.kind === "L37_ROUND_PILLAR") {
+      batch.add(getSharedPipeGeometry(0.76, h, 20), s.tileL37Mat, {
+        x: prop.x,
+        y: h * 0.5,
+        z: prop.z,
+        castShadow: true,
+        receiveShadow: true,
+      });
+      batch.add(getSharedPipeGeometry(0.88, 0.24, 20), s.tileL37Mat, {
+        x: prop.x,
+        y: 0.12,
+        z: prop.z,
+      });
+    } else if (prop.kind === "L37_SPIRAL_STAIR") {
+      batch.add(getSharedPipeGeometry(0.42, h, 16), s.tileL37Mat, {
+        x: prop.x,
+        y: h * 0.5,
+        z: prop.z,
+        castShadow: true,
+      });
+      for (let stepIdx = 0; stepIdx < 14; stepIdx += 1) {
+        const ang = stepIdx * 0.42;
+        const rMid = 0.85;
+        batch.add(getSharedBoxGeo(0.95, 0.14, 0.44, 1.2), s.tileL37Mat, {
+          x: prop.x + Math.cos(ang) * rMid,
+          y: 0.24 + stepIdx * 0.26,
+          z: prop.z + Math.sin(ang) * rMid,
+          ry: -ang,
+          castShadow: true,
+          receiveShadow: true,
+        });
+      }
+    } else if (prop.kind === "L37_DEEP_PIT") {
+      batch.add(SHARED_GEOS.plane, s.l37PitVoidMat, {
+        x: prop.x,
+        y: 0.015,
+        z: prop.z,
+        rx: -Math.PI / 2,
+        sx: 3.4,
+        sy: 3.4,
+      });
+      for (const [rx, rz, rw, rd] of [
+        [0, -1.8, 3.9, 0.28],
+        [0, 1.8, 3.9, 0.28],
+        [-1.8, 0, 0.28, 3.4],
+        [1.8, 0, 0.28, 3.4],
+      ]) {
+        batch.add(getSharedBoxGeo(rw, 0.52, rd, 1.5), s.tileL37Mat, {
+          x: prop.x + rx,
+          y: 0.26,
+          z: prop.z + rz,
+        });
+      }
+    } else if (prop.kind === "L37_ARCH_TUNNEL") {
+      for (const px of [-1.25, 1.25]) {
+        batch.add(getSharedBoxGeo(0.55, h - 0.8, 1.4, 1.5), s.tileL37Mat, {
+          x: prop.x + px,
+          y: (h - 0.8) * 0.5,
+          z: prop.z,
+          ry: prop.rotY || 0,
+          castShadow: true,
+        });
+      }
+      batch.add(getSharedBoxGeo(3.05, 0.9, 1.4, 1.5), s.tileL37Mat, {
+        x: prop.x,
+        y: h - 0.45,
         z: prop.z,
         ry: prop.rotY || 0,
-        sx: 2.8,
-        sy: 0.95,
-        sz: 0.14,
       });
-    } else if (prop.kind === "L36_RUNWAY_WINDOW") {
-      batch.add(SHARED_GEOS.box, s.rainWindowMat, {
+    } else if (prop.kind === "L37_SUN_PATCH") {
+      batch.add(SHARED_GEOS.plane, s.l37SunPatchMat, {
         x: prop.x,
-        y: 2.5,
+        y: 0.44,
         z: prop.z,
-        ry: prop.rotY || 0,
-        sx: 5.5,
-        sy: 3.8,
-        sz: 0.1,
+        rx: -Math.PI / 2,
+        sx: 4.5,
+        sy: 4.5,
       });
-    } else if (prop.kind === "L36_GLITCH_RIFT") {
-      batch.add(SHARED_GEOS.box, s.l36GlitchMat, {
+    } else if (prop.kind === "L178E_ENGAWA") {
+      batch.add(getSharedBoxGeo(prop.w, 0.24, prop.d, 2.0), s.engawaWoodMat, {
         x: prop.x,
-        y: 1.6,
+        y: 0.12,
         z: prop.z,
-        sx: 1.2,
-        sy: 2.6,
-        sz: 1.2,
+        receiveShadow: true,
       });
-    } else if (prop.kind === "L178_GUARDRAIL") {
-      batch.add(getSharedBoxGeo(prop.length, 0.75, 0.18, 2.0), s.warehouseSteelMat, {
+    } else if (prop.kind === "L178E_ONSEN") {
+      batch.add(SHARED_GEOS.plane, s.l178eOnsenWaterMat, {
         x: prop.x,
-        y: 0.38,
+        y: 0.28,
+        z: prop.z,
+        rx: -Math.PI / 2,
+        sx: 3.1,
+        sy: 3.1,
+      });
+      for (let bi = 0; bi < 12; bi += 1) {
+        const ang = (bi / 12) * Math.PI * 2;
+        const rad = 1.72 + (bi % 2) * 0.14;
+        batch.add(getSharedBoxGeo(0.68, 0.42 + (bi % 3) * 0.1, 0.58, 1.0), s.l178eRockMat, {
+          x: prop.x + Math.cos(ang) * rad,
+          y: 0.22,
+          z: prop.z + Math.sin(ang) * rad,
+          ry: ang,
+          castShadow: true,
+        });
+      }
+      for (const [spIdx, dx, dz] of [
+        [0, -0.45, -0.35],
+        [1, 0.5, 0.25],
+        [2, 0.0, 0.55],
+      ]) {
+        const steam = new THREE.Sprite(s.steamSpriteMat);
+        steam.position.set(prop.x + dx, 0.55, prop.z + dz);
+        steam.scale.set(1.2, 1.2, 1);
+        steam.userData = { isSteamPlume: true };
+        group.add(steam);
+        steamPlumes.push({
+          sprite: steam,
+          baseY: 0.45,
+          phase: (Math.abs(prop.x + prop.z) + spIdx * 1.3) % 3.14,
+          riseDir: 1,
+        });
+      }
+    } else if (prop.kind === "L178E_STREAM") {
+      batch.add(SHARED_GEOS.plane, s.l178eOnsenWaterMat, {
+        x: prop.x,
+        y: 0.03,
+        z: prop.z,
+        rx: -Math.PI / 2,
+        sx: 1.35,
+        sy: 6.4,
+      });
+      for (const dz of [-2.4, -0.8, 0.9, 2.5]) {
+        batch.add(getSharedBoxGeo(0.38, 0.22, 0.34, 1.0), s.l178eRockMat, {
+          x: prop.x + (dz > 0 ? 0.65 : -0.65),
+          y: 0.11,
+          z: prop.z + dz,
+        });
+      }
+    } else if (prop.kind === "L178E_TORO_LANTERN") {
+      batch.add(getSharedPipeGeometry(0.16, 0.88, 8), s.l178eStoneToroMat, {
+        x: prop.x,
+        y: 0.44,
         z: prop.z,
       });
-    } else if (prop.kind === "L178_OVERPASS_DECK") {
-      const isZ = prop.axis === "z";
-      batch.add(
-        getSharedBoxGeo(isZ ? prop.width : prop.length, 0.75, isZ ? prop.length : prop.width, 3.0),
-        s.hubRoadMat,
-        { x: prop.x, y: prop.y, z: prop.z, receiveShadow: true }
-      );
-    } else if (prop.kind === "L178_STREETLIGHT") {
-      batch.add(getSharedPipeGeometry(0.08, 6.2, 8), s.gantryMat, { x: prop.x, y: 3.1, z: prop.z });
-      batch.add(SHARED_GEOS.box, s.sodiumLampMat, { x: prop.x, y: 6.15, z: prop.z, sx: 0.65, sy: 0.14, sz: 0.32 });
-    } else if (prop.kind === "L178_HIGHWAY_SIGN") {
-      batch.add(getSharedPipeGeometry(0.07, 4.2, 8), s.gantryMat, { x: prop.x, y: 2.1, z: prop.z });
-      batch.add(SHARED_GEOS.box, s.l178SignMat, { x: prop.x, y: 3.8, z: prop.z, sx: 2.1, sy: 0.72, sz: 0.08 });
-    } else if (prop.kind === "L178_GLASS_TOWER") {
-      const tMesh = new THREE.Mesh(
-        getSharedBoxGeo(3.6, prop.height || 14.0, 3.6, 3.0),
-        mats.wall.clone()
-      );
-      tMesh.position.set(prop.x, (prop.height || 14.0) * 0.5 - 3.0, prop.z);
-      tMesh.userData = { isAnomalyTower: true, ownMaterial: true };
-      group.add(tMesh);
-      l178AnomalyTowers.push({ mesh: tMesh, phase: prop.phase || 0 });
+      batch.add(SHARED_GEOS.box, s.l178eAndonPaperMat, {
+        x: prop.x,
+        y: 1.06,
+        z: prop.z,
+        sx: 0.34,
+        sy: 0.36,
+        sz: 0.34,
+      });
+      batch.add(getSharedBoxGeo(0.64, 0.16, 0.64, 1.0), s.l178eStoneToroMat, {
+        x: prop.x,
+        y: 1.32,
+        z: prop.z,
+      });
+    } else if (prop.kind === "L178E_GARDEN_TREE") {
+      batch.add(getSharedPipeGeometry(0.16, 2.4, 10), s.woodMat, {
+        x: prop.x,
+        y: 1.2,
+        z: prop.z,
+        castShadow: true,
+      });
+      batch.add(getSharedBoxGeo(2.2, 0.9, 2.0, 1.5), s.l178eMapleLeafMat, {
+        x: prop.x,
+        y: 2.55,
+        z: prop.z,
+        castShadow: true,
+      });
+      batch.add(getSharedBoxGeo(1.4, 0.7, 1.4, 1.5), s.l178ePineLeafMat, {
+        x: prop.x + 0.45,
+        y: 2.95,
+        z: prop.z - 0.35,
+      });
+    } else if (prop.kind === "L178E_ANDON") {
+      batch.add(getSharedBoxGeo(0.38, 0.72, 0.38, 1.0), s.woodMat, {
+        x: prop.x,
+        y: 0.36,
+        z: prop.z,
+      });
+      batch.add(SHARED_GEOS.box, s.l178eAndonPaperMat, {
+        x: prop.x,
+        y: 0.42,
+        z: prop.z,
+        sx: 0.32,
+        sy: 0.5,
+        sz: 0.32,
+      });
+    } else if (prop.kind === "L178E_TEA_SET") {
+      batch.add(getSharedBoxGeo(1.15, 0.28, 0.85, 1.2), s.woodMat, {
+        x: prop.x,
+        y: 0.14,
+        z: prop.z,
+        castShadow: true,
+      });
+      batch.add(getSharedPipeGeometry(0.11, 0.18, 10), s.l178ePotteryMat, {
+        x: prop.x - 0.14,
+        y: 0.37,
+        z: prop.z,
+      });
+      batch.add(getSharedPipeGeometry(0.05, 0.1, 8), s.l178ePotteryMat, {
+        x: prop.x + 0.18,
+        y: 0.33,
+        z: prop.z + 0.12,
+      });
+    } else if (prop.kind === "L178E_KAMADO") {
+      batch.add(getSharedBoxGeo(1.35, 0.62, 1.05, 1.2), s.l178eRockMat, {
+        x: prop.x,
+        y: 0.31,
+        z: prop.z,
+        castShadow: true,
+      });
+      batch.add(SHARED_GEOS.box, s.l178eHearthEmberMat, {
+        x: prop.x,
+        y: 0.22,
+        z: prop.z + 0.54,
+        sx: 0.42,
+        sy: 0.26,
+        sz: 0.04,
+      });
+      batch.add(getSharedPipeGeometry(0.26, 0.22, 12), s.transformerMat, {
+        x: prop.x,
+        y: 0.68,
+        z: prop.z,
+      });
+    } else if (prop.kind === "L3999_SUNSET_WINDOW") {
+      for (const mx of [-4.2, -1.4, 1.4, 4.2]) {
+        batch.add(getSharedBoxGeo(0.12, h - 0.4, 0.14, 1.0), s.l4GlassFrameMat, {
+          x: prop.x + mx,
+          y: h * 0.5,
+          z: prop.z,
+        });
+      }
+      batch.add(SHARED_GEOS.box, s.l3999SunsetGlassMat, {
+        x: prop.x,
+        y: h * 0.52,
+        z: prop.z,
+        sx: 8.6,
+        sy: h - 0.8,
+        sz: 0.05,
+      });
+    } else if (prop.kind === "L3999_NEON_ARCH") {
+      batch.add(SHARED_GEOS.box, s.neonColors[0], {
+        x: prop.x,
+        y: prop.y || 5.05,
+        z: prop.z,
+        sx: 9.0,
+        sy: 0.18,
+        sz: 0.24,
+      });
+      batch.add(SHARED_GEOS.box, s.neonColors[1], {
+        x: prop.x,
+        y: (prop.y || 5.05) - 0.24,
+        z: prop.z,
+        sx: 8.4,
+        sy: 0.12,
+        sz: 0.18,
+      });
+    } else if (prop.kind === "L3999_ARCADE_CARPET") {
+      const cw = prop.w || 6.2;
+      const cd = prop.d || 3.6;
+      batch.add(SHARED_GEOS.box, s.l3999CarpetMat, {
+        x: prop.x,
+        y: 0.015,
+        z: prop.z,
+        sx: cw,
+        sy: 0.03,
+        sz: cd,
+        receiveShadow: true,
+      });
+      batch.add(SHARED_GEOS.box, s.neonColors[1], {
+        x: prop.x,
+        y: 0.032,
+        z: prop.z - cd * 0.48,
+        sx: cw,
+        sy: 0.02,
+        sz: 0.08,
+      });
+    } else if (prop.kind === "L3999_ROSATIN_BOARD") {
+      batch.add(getSharedPipeGeometry(0.06, 2.2, 8), s.arcadeCabinetMat, {
+        x: prop.x,
+        y: 1.1,
+        z: prop.z,
+      });
+      batch.add(SHARED_GEOS.box, s.l3999RosatinMat, {
+        x: prop.x,
+        y: 1.95,
+        z: prop.z,
+        sx: 1.45,
+        sy: 0.72,
+        sz: 0.08,
+      });
     } else if (prop.kind === "L3999_NEON_STRIP") {
       const isX = prop.axis === "x";
       const neonMat = prop.colorHex === 0x64e8f7 ? s.neonColors[0] : s.neonColors[1];
@@ -3043,9 +3578,18 @@ function buildChunkGroup(chunkData) {
         castShadow: true,
       });
     } else if (prop.kind === "L3999_NEON_POOL") {
+      batch.add(SHARED_GEOS.plane, s.l3999PoolTileMat, {
+        x: prop.x,
+        y: 0.015,
+        z: prop.z,
+        rx: -Math.PI / 2,
+        sx: 4.8,
+        sy: 4.8,
+        receiveShadow: true,
+      });
       batch.add(SHARED_GEOS.plane, s.paradisPoolMat, {
         x: prop.x,
-        y: 0.03,
+        y: 0.05,
         z: prop.z,
         rx: -Math.PI / 2,
         sx: 4.8,
@@ -3355,19 +3899,20 @@ function applyLevelEnvironment(levelId) {
   scene.environment = getLevelEnvironmentTexture(levelId);
   renderer.toneMappingExposure = env.exposure ?? 1.05;
   camera.far =
-    levelId === "level_11" || levelId === "level_178"
-      ? 115
-      : levelId === "manila_room"
-      ? 32
-      : levelId === "level_0"
-      ? 36
+    levelId === "level_11"
+      ? 140
+      : levelId === "level_37" || levelId === "level_3999" || levelId === "the_hub" || levelId === "level_1"
+      ? 85
+      : levelId === "level_4" || levelId === "level_178_eta"
+      ? 60
+      : levelId === "level_3"
+      ? 55
       : levelId === "level_2"
       ? 42
-      : levelId === "level_3" || levelId === "level_4"
-      ? 55
-      : 85;
+      : levelId === "level_0"
+      ? 36
+      : 32;
   camera.updateProjectionMatrix();
-  rainPoints.visible = levelId === "level_178";
 
   ambientLight.color.setHex(env.ambientColor);
   ambientLight.intensity = env.ambientIntensity;
@@ -3436,7 +3981,6 @@ function switchLevel(targetLevelId, spawnPos = { x: 1.5, z: 1.5 }, reason = "", 
   steamPlumes = [];
   sparkMeshes = [];
   l11TrafficLights = [];
-  l178AnomalyTowers = [];
   chunkManager.reset(targetLevelId, state.worldSeed, resetOpts);
   configureChunkStreamRadius(targetLevelId);
   state.currentLevelId = targetLevelId;
@@ -4038,7 +4582,8 @@ function updateAtmosphere(dt, elapsedSec) {
 
   for (const sp of steamPlumes) {
     const cycle = (elapsedSec * 0.45 + sp.phase) % 1.0;
-    sp.sprite.position.y = sp.baseY - cycle * 0.85;
+    const dir = sp.riseDir || -1;
+    sp.sprite.position.y = sp.baseY + dir * cycle * 0.9;
     const sc = 0.85 + cycle * 0.95;
     sp.sprite.scale.set(sc, sc, 1);
   }
@@ -4057,31 +4602,6 @@ function updateAtmosphere(dt, elapsedSec) {
       tl.redOrb.visible = strobe === 0;
       tl.yelOrb.visible = strobe === 1;
       tl.grnOrb.visible = strobe === 2;
-    }
-  }
-
-  // Level 178 rain fall + glass city combustion/flood anomaly pulse
-  if (state.currentLevelId === "level_178") {
-    const posArr = rainGeo.attributes.position.array;
-    for (let i = 0; i < RAIN_COUNT; i += 1) {
-      let ry = posArr[i * 3 + 1] - dt * 16.0;
-      if (ry < 0) ry = 14.0;
-      posArr[i * 3 + 1] = ry;
-    }
-    rainGeo.attributes.position.needsUpdate = true;
-    rainPoints.position.set(state.player.x, 0, state.player.z);
-
-    for (const tower of l178AnomalyTowers) {
-      const wave = Math.sin(elapsedSec * 0.65 + tower.phase);
-      if (wave > 0.72) {
-        tower.mesh.material.emissive.setHex(0xc93b14);
-        tower.mesh.material.emissiveIntensity = (wave - 0.72) * 2.1;
-      } else if (wave < -0.72) {
-        tower.mesh.material.emissive.setHex(0x1b6ca8);
-        tower.mesh.material.emissiveIntensity = (-wave - 0.72) * 1.8;
-      } else {
-        tower.mesh.material.emissiveIntensity = 0;
-      }
     }
   }
 }
