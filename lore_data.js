@@ -18,6 +18,12 @@ export const LICENSE_INFO = Object.freeze({
   apiUrl: "https://backrooms.fandom.com/api.php",
 });
 
+export const APP_VERSION = Object.freeze({
+  version: "v0.4.0",
+  updatedAt: "2026-12-17",
+  summary: "Level 178 η Wikidot準拠刷新・スペクテイター(T)・立体天井・L3999外窓・L11ビル現実化・PBR",
+});
+
 export const LEVELS = Object.freeze({
   level_0: {
     id: "level_0",

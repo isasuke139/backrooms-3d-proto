@@ -14,7 +14,7 @@
  */
 
 import * as THREE from "three";
-import { LEVELS, LICENSE_INFO, getLevelData } from "./lore_data.js";
+import { APP_VERSION, LEVELS, LICENSE_INFO, getLevelData } from "./lore_data.js";
 import {
   CELL_SIZE,
   CELL_TYPES,
@@ -71,6 +71,8 @@ const ui = {
   hudFlashlight: document.getElementById("hud-flashlight"),
   hudMode: document.getElementById("hud-mode"),
   hudMmoMode: document.getElementById("hud-mmo-mode"),
+  startVersion: document.getElementById("start-version"),
+  hudVersion: document.getElementById("hud-version"),
   hudPrompt: document.getElementById("hud-prompt"),
   hudLogs: document.getElementById("hud-logs"),
   hudAttribution: document.getElementById("hud-attribution"),
@@ -6377,6 +6379,7 @@ ui.btnEnter.addEventListener("click", () => {
   ui.overlay.classList.add("hidden");
   audio.init();
   switchLevel(startLevel, { x: 1.5, z: 1.5 }, `シード "${seedVal}" で ${getLevelData(startLevel).name} へ進入`, { l1FloorNumber: 2 });
+  addLog(`[BUILD] ${APP_VERSION.version} (${APP_VERSION.updatedAt}) — ${APP_VERSION.summary}`);
   if (ui.spectatorToggle?.checked) {
     toggleSpectatorMode(true);
   } else if (state.spectatorMode) {
@@ -7133,6 +7136,12 @@ function animate(now) {
   renderer.render(scene, camera);
 }
 
+if (ui.startVersion) {
+  ui.startVersion.textContent = `${APP_VERSION.version} (${APP_VERSION.updatedAt})`;
+}
+if (ui.hudVersion) {
+  ui.hudVersion.textContent = `${APP_VERSION.version} (${APP_VERSION.updatedAt})`;
+}
 configureChunkStreamRadius("level_0");
 applyLevelEnvironment("level_0");
 chunkManager.update(state.player.x, state.player.z);

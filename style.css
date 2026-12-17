@@ -148,6 +148,20 @@ body {
   margin-bottom: 6px;
 }
 
+.version-pill {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 211, 107, 0.55);
+  background: rgba(255, 211, 107, 0.12);
+  color: #ffe8a3;
+  font-family: monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  vertical-align: middle;
+}
+
 .panel h1 {
   font-size: 26px;
   letter-spacing: 0.04em;
