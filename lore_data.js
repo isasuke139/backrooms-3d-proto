@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.4.9",
+  version: "v0.4.8",
   updatedAt: "2026-12-17",
-  summary: "Level 188 3階〜5階実装（SE折り返し階段で1F〜5F接続・3F〜5Fホテル廊下/無印ドア/閉窓客室＆施錠開窓部屋追加・多層壁判定minY対応）",
+  summary: "Level 188 テクスチャ未反映/白抜け/黄土色フォールバック修正（level188専用プロシージャルフォールバック追加・初期マップ設定・fallbackTex.dispose null安全化・HTTPキャッシュバスティング）",
 });
 
 export const LEVELS = Object.freeze({

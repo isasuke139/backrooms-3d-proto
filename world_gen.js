@@ -1073,7 +1073,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
   let areaId = null;
   let areaName = null;
   let isSkyVoid = false;
-  const addWallBox = (arr, minX, maxX, minZ, maxZ, height, wallStyle = "solid", cellType = CELL_TYPES.WALL, minY = 0) => {
+  const addWallBox = (arr, minX, maxX, minZ, maxZ, height, wallStyle = "solid", cellType = CELL_TYPES.WALL) => {
     arr.push({
       lx: Math.max(0, Math.min(CHUNK_CELLS - 1, Math.floor((minX - cx * CHUNK_WORLD_SIZE) / CELL_SIZE))),
       lz: Math.max(0, Math.min(CHUNK_CELLS - 1, Math.floor((minZ - cz * CHUNK_WORLD_SIZE) / CELL_SIZE))),
@@ -1084,7 +1084,6 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       maxX,
       minZ,
       maxZ,
-      minY,
       height,
     });
   };
@@ -3926,83 +3925,10 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       // Elevated 2nd-floor panoramic glass gallery [1.8..24.0] x [24.4..29.0] at floorY = 3.2m
       subZones.push({ kind: "gallery_2f", minX: 1.8, maxX: 24.0, minZ: 24.4, maxZ: 29.0, floorY: 3.2 });
       props.push({ kind: "L188_GALLERY_DECK", x: 12.9, z: 26.7, w: 22.2, d: 4.6, floorY: 3.2 });
-      // Solid West end cap of upper wings + continuous dividing wall at Z=[29.0..29.4] + Outer South wall [32.4..32.8]
-      addWallBox(prebuiltWalls, 0.0, 1.8, 24.4, 29.0, h188, "l188_hotel_wall");
-      addWallBox(prebuiltWalls, 0.0, 24.0, 29.0, 29.4, h188, "l188_hotel_wall");
+      // Solid West end cap of gallery + continuous dividing wall at Z=[29.0..29.4] + Outer South wall [32.4..32.8]
+      addWallBox(prebuiltWalls, 0.0, 1.8, 24.4, 29.0, 6.4, "l188_hotel_wall");
+      addWallBox(prebuiltWalls, 0.0, 24.0, 29.0, 29.4, 6.4, "l188_hotel_wall");
       addWallBox(prebuiltWalls, 0.0, 24.0, 32.4, 32.8, h188, "l188_hotel_wall");
-
-      // Upper Floors 3F (6.4m), 4F (9.6m), 5F (12.8m): Hotel corridors (Z=26.6..29.0) + courtyard-backing rooms (Z=24.4..26.6)
-      for (const floorNum of [3, 4, 5]) {
-        const fy = (floorNum - 1) * 3.2;
-        const fTop = fy + 3.2;
-        subZones.push({ kind: "upper_floor", floor: floorNum, minX: 1.8, maxX: 24.0, minZ: 24.4, maxZ: 29.0, floorY: fy });
-        props.push({ kind: "L188_UPPER_FLOOR_DECK", floor: floorNum, x: 12.9, z: 26.7, w: 22.2, d: 4.6, floorY: fy, isTopCeiling: floorNum === 5 });
-
-        // Room partitions at X = 2.0, 7.0, 12.0, 17.0, 22.0 spanning Z=[24.4..26.5] (flush with Z=26.5..26.7 corridor wall)
-        for (const pxWall of [2.0, 7.0, 12.0, 17.0, 22.0]) {
-          addWallBox(prebuiltWalls, pxWall - 0.1, pxWall + 0.1, 24.4, 26.5, fTop, "l188_hotel_wall", CELL_TYPES.WALL, fy);
-        }
-        // Corridor wall along Z=[26.5..26.7] with unmarked doorways at X=[4.5, 9.5, 14.5, 19.5]
-        const bayXs = [4.5, 9.5, 14.5, 19.5];
-        let prevX = 2.0;
-        for (let bi = 0; bi < bayXs.length; bi += 1) {
-          const rx = bayXs[bi];
-          const isLocked =
-            (floorNum === 4 && bi === 2) || // 4F open warm-lit window (locked per lore)
-            (floorNum === 5 && (bi === 1 || bi === 3)) || // 5F open cool-lit & silhouette windows (locked)
-            (floorNum === 3 && bi === 1); // 3F anomalously locked room
-          const isSilhouette = floorNum === 5 && bi === 3;
-          addWallBox(prebuiltWalls, prevX, rx - 0.55, 26.5, 26.7, fTop, "l188_hotel_wall", CELL_TYPES.WALL, fy);
-          if (isLocked) {
-            // Solid door leaf blocking entry
-            addWallBox(prebuiltWalls, rx - 0.55, rx + 0.55, 26.52, 26.68, fy + 2.25, "l188_hotel_wall", CELL_TYPES.WALL, fy);
-            props.push({ kind: "L188_LOCKED_DOOR", x: rx, z: 26.68, y: fy, rotY: 0 });
-            interactables.push({
-              id: `l188_f${floorNum}_locked_${bi}`,
-              type: "PROP_INTERACT",
-              triggerType: "LORE_HINT",
-              label: `${floorNum}F 無印のドアを試す (Eキー)`,
-              x: rx,
-              z: 27.2,
-              y: fy,
-              lx: 0,
-              lz: 0,
-              context: {
-                msg: isSilhouette
-                  ? `${floorNum}階の無印ドアは堅く閉ざされている。中庭側のカーテン越しに人影が見えた部屋の気配がする…。`
-                  : `${floorNum}階のドアは未知の力で施錠されている。中庭側の窓が「開いて」別の場所を映している間は決して開かない。`,
-              },
-            });
-          } else {
-            // Open unmarked doorway into closed-curtain hotel room
-            props.push({ kind: "L188_AJAR_DOOR", x: rx, z: 26.6, y: fy, rotY: Math.PI });
-            props.push({ kind: "L188_HOTEL_BED", x: rx - 1.2, z: 25.45, y: fy, rotY: Math.PI * 0.5 });
-            props.push({ kind: "L188_HOTEL_DESK", x: rx + 1.45, z: 25.25, y: fy, rotY: Math.PI * 0.5 });
-            props.push({ kind: "L188_CLOSED_CURTAIN", x: rx, z: 24.52, y: fy, rotY: 0 });
-            interactables.push({
-              id: `l188_f${floorNum}_curtain_${bi}`,
-              type: "PROP_INTERACT",
-              triggerType: "LORE_HINT",
-              label: `${floorNum}F 閉じた暗色カーテンを調べる (Eキー)`,
-              x: rx,
-              z: 25.1,
-              y: fy,
-              lx: 0,
-              lz: 0,
-              context: {
-                msg: `${floorNum}階の客室。閉じたカーテンの外は中庭の吹き抜けのはずだが、隙間から強い静電気が走るような気配があり開けるべきではない。`,
-              },
-            });
-            lights.push({ x: rx, y: fTop - 0.08, z: 25.5, rotY: 0, flickerPhase: 0 });
-          }
-          prevX = rx + 0.55;
-        }
-        addWallBox(prebuiltWalls, prevX, 24.0, 26.5, 26.7, fTop, "l188_hotel_wall", CELL_TYPES.WALL, fy);
-        // Corridor ceiling lights
-        for (const lx of [3.5, 8.5, 13.5, 18.5, 22.8]) {
-          lights.push({ x: lx, y: fTop - 0.08, z: 27.8, rotY: 0, flickerPhase: 0 });
-        }
-      }
 
       // Ground-floor South Corridor (Z=[29.4..32.4])
       props.push({ kind: "L188_CARPET_FLOOR", x: 12.0, z: 30.9, w: 24.0, d: 3.0 });
@@ -4049,72 +3975,28 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         props.push({ kind: "L188_CARPET_FLOOR", x: -6.9, z: 26.7, w: 3.0, d: 5.4 });
         lights.push({ x: -6.9, y: 3.12, z: 30.9, rotY: 0, flickerPhase: 0 });
       } else {
-        // SE Corner (1, 1): Outer East/South walls + 5-floor switchback stairwell (1F -> 5F)
-        areaName = "南東階段室・全5階層連絡 (SE 1F-5F Stairwell)";
+        // SE Corner (1, 1): Outer East/South walls + Climbable 16-step staircase from East Corridor up to 2F Glass Gallery
+        areaName = "南東階段室・2階展望回廊連絡 (SE Stairwell & Corridor)";
         addWallBox(prebuiltWalls, 24.0, 32.8, 32.4, 32.8, h188, "l188_hotel_wall");
         addWallBox(prebuiltWalls, 32.4, 32.8, 24.0, 32.4, h188, "l188_hotel_wall");
-        addWallBox(prebuiltWalls, 24.0, 29.8, 24.0, 24.4, h188, "l188_hotel_wall");
-        addWallBox(prebuiltWalls, 24.0, 29.8, 29.0, 29.4, h188, "l188_hotel_wall");
-        // Upper East enclosure of stairwell above 1F entrance (y=3.2..18.6)
-        addWallBox(prebuiltWalls, 29.4, 29.8, 24.4, 29.0, h188, "l188_hotel_wall", CELL_TYPES.WALL, 3.2);
-
-        // 1F -> 2F North lane (Z=24.5..26.6, X=29.2 -> 24.6, y=0.0 -> 3.2)
+        addWallBox(prebuiltWalls, 24.0, 29.4, 24.0, 24.4, h188, "l188_hotel_wall");
+        addWallBox(prebuiltWalls, 24.0, 29.4, 29.0, 29.4, 6.4, "l188_hotel_wall");
         subZones.push({
           kind: "stair_ramp",
-          minX: 24.6,
+          minX: 24.0,
           maxX: 29.4,
           minZ: 24.4,
-          maxZ: 26.7,
+          maxZ: 29.0,
           startX: 29.2,
-          endX: 24.6,
+          endX: 24.2,
           startY: 0.0,
           endY: 3.2,
         });
-        // West landing at 2F (y=3.2)
-        subZones.push({ kind: "upper_floor", floor: 2, minX: 24.0, maxX: 24.7, minZ: 24.4, maxZ: 29.0, floorY: 3.2 });
-
-        // Switchback flights for 2F->3F, 3F->4F, 4F->5F
-        for (const fromFloor of [2, 3, 4]) {
-          const baseY = (fromFloor - 1) * 3.2;
-          const midY = baseY + 1.6;
-          const topY = baseY + 3.2;
-          // Lower half-flight on South lane (Z=26.7..29.0): West X=24.6 -> East X=28.6
-          subZones.push({
-            kind: "stair_ramp",
-            minX: 24.6,
-            maxX: 28.6,
-            minZ: 26.7,
-            maxZ: 29.0,
-            startX: 24.6,
-            endX: 28.6,
-            startY: baseY,
-            endY: midY,
-          });
-          // East half-landing (X=28.55..29.4, Z=24.4..29.0)
-          subZones.push({ kind: "upper_floor", floor: fromFloor + 0.5, minX: 28.55, maxX: 29.4, minZ: 24.4, maxZ: 29.0, floorY: midY });
-          // Upper half-flight on North lane (Z=24.4..26.7): East X=28.6 -> West X=24.6
-          subZones.push({
-            kind: "stair_ramp",
-            minX: 24.6,
-            maxX: 28.6,
-            minZ: 24.4,
-            maxZ: 26.7,
-            startX: 28.6,
-            endX: 24.6,
-            startY: midY,
-            endY: topY,
-          });
-          // West floor landing (X=24.0..24.7, Z=24.4..29.0) connecting seamlessly to South Wing
-          subZones.push({ kind: "upper_floor", floor: fromFloor + 1, minX: 24.0, maxX: 24.7, minZ: 24.4, maxZ: 29.0, floorY: topY });
-        }
         props.push({ kind: "L188_STAIRWELL", x: 26.7, z: 26.7 });
         props.push({ kind: "L188_CARPET_FLOOR", x: 28.2, z: 30.9, w: 8.4, d: 3.0 });
         props.push({ kind: "L188_CARPET_FLOOR", x: 30.9, z: 26.7, w: 3.0, d: 5.4 });
         lights.push({ x: 30.9, y: 3.12, z: 30.9, rotY: 0, flickerPhase: 0 });
         lights.push({ x: 26.7, y: 6.32, z: 26.7, rotY: 0, flickerPhase: 0 });
-        lights.push({ x: 26.7, y: 9.52, z: 26.7, rotY: 0, flickerPhase: 0 });
-        lights.push({ x: 26.7, y: 12.72, z: 26.7, rotY: 0, flickerPhase: 0 });
-        lights.push({ x: 26.7, y: 15.92, z: 26.7, rotY: 0, flickerPhase: 0 });
       }
     }
   } else if (levelId === "level_3999") {
@@ -4545,13 +4427,13 @@ export class ChunkManager {
         const chunk = this.chunks.get(chunkKey(this.levelId, cx, cz));
         if (chunk) {
           for (const w of chunk.walls) {
-            if (feetY + 1.65 > (w.minY ?? 0) + 0.06 && feetY < (w.height ?? 99) - 0.06) {
+            if (feetY < (w.height ?? 99) - 0.06) {
               candidateWalls.push(w);
             }
           }
           if (chunk.propColliders) {
             for (const pc of chunk.propColliders) {
-              if (feetY + 1.65 > (pc.minY ?? 0) + 0.06 && feetY < (pc.height ?? 99) - 0.06) {
+              if (feetY < (pc.height ?? 99) - 0.06) {
                 candidateWalls.push(pc);
               }
             }
