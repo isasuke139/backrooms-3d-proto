@@ -2547,7 +2547,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         addWallBox(prebuiltWalls, ox + 9.4, ox + 15.8 + alleyShift, oz + 18.6, oz + 23.2, towerBH, styleB);
         addWallBox(prebuiltWalls, ox + 17.6 + alleyShift, ox + 23.2, oz + 18.6, oz + 23.4, towerBH + 6, styleC);
       }
-      props.push({ kind: "L11_HOLLOW_LOBBY", x: ox + 16.0, z: oz + 9.45, rotY: 0 });
+      props.push({ kind: "L11_HOLLOW_LOBBY", x: ox + 16.0, z: oz + 9.28, rotY: 0 });
       props.push({ kind: "L11_DEAD_PLANTER", x: ox + 11.4, z: oz + 8.5 });
       propColliders.push({ kind: "L11_DEAD_PLANTER", minX: ox + 10.5, maxX: ox + 12.3, minZ: oz + 7.6, maxZ: oz + 9.4, height: 1.8 });
     } else if (zoneRoll === 1) {

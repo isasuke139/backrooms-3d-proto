@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.4.2",
+  version: "v0.4.3",
   updatedAt: "2026-12-17",
-  summary: "全階層テクスチャ重なり(Zファイティング)検知修正・L11ビル外壁実寸化・天井/畳/タイルの二重リピート＆引き伸ばし修正",
+  summary: "全11階層3Dメッシュ共面シミュレーション再検証修正（L0巾木・L1扉枠/倉庫・L2床格子・L4窓/机・L11ロビー/屋上・L178η蹴込み/座布団/真壁・L3999テラス/ブース/ソファ）",
 });
 
 export const LEVELS = Object.freeze({

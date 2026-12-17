@@ -2490,7 +2490,7 @@ function buildChunkGroup(chunkData) {
           });
           batch.add(SHARED_GEOS.box, s.neonColors[0], {
             x: fx,
-            y: h - 0.06,
+            y: h - 0.13,
             z: fz,
             sx: Math.max(0.08, fw - 0.02),
             sy: 0.07,
@@ -2642,6 +2642,7 @@ function buildChunkGroup(chunkData) {
       // Wikidot Photo 1 machiya wall: lower wood wainscoting (0..0.44m) + translucent shoji paper + cedar kamoi/nageshi + shinkabe posts
       const isEW = width >= depth;
       const span = isEW ? width : depth;
+      const transH = Math.max(0.20, w.height - 2.20);
       batch.add(getSharedBoxGeo(isEW ? width : depth, 0.42, isEW ? depth : width, 1.5), s.engawaWoodMat, {
         x: cx,
         y: 0.23,
@@ -2657,9 +2658,9 @@ function buildChunkGroup(chunkData) {
         receiveShadow: true,
         castShadow: true,
       });
-      batch.add(getSharedBoxGeo(width, Math.max(0.25, w.height - 2.1), depth, 2.0), s.l11JpPlasterMat, {
+      batch.add(getSharedBoxGeo(width, transH, depth, 2.0), s.l11JpPlasterMat, {
         x: cx,
-        y: 2.1 + Math.max(0.25, w.height - 2.1) * 0.5,
+        y: 2.105 + transH * 0.5,
         z: cz,
         receiveShadow: true,
         castShadow: true,
@@ -2676,12 +2677,13 @@ function buildChunkGroup(chunkData) {
         });
       }
       const postCount = span > 3.2 ? Math.max(2, Math.round(span / 2.4)) : 1;
+      const usableSpan = Math.max(0.1, span - 0.15);
       for (let pi = 0; pi <= postCount; pi += 1) {
-        const frac = -0.5 + pi / postCount;
+        const off = -usableSpan * 0.5 + (usableSpan * pi) / postCount;
         batch.add(SHARED_GEOS.box, s.woodMat, {
-          x: cx + (isEW ? frac * width : 0),
+          x: cx + (isEW ? off : 0),
           y: w.height * 0.5,
-          z: cz + (isEW ? 0 : frac * depth),
+          z: cz + (isEW ? 0 : off),
           sx: 0.14,
           sy: w.height,
           sz: 0.14,
@@ -2694,6 +2696,7 @@ function buildChunkGroup(chunkData) {
       // Kyoto snow-viewing shoji: wood kick-panel (0..0.38m) + clear courtyard view glass (0.38..1.18m) + upper shoji paper (1.18..2.02m)
       const isEW = width >= depth;
       const span = isEW ? width : depth;
+      const transH = Math.max(0.20, w.height - 2.20);
       batch.add(getSharedBoxGeo(isEW ? width : depth, 0.36, isEW ? depth : width, 1.5), s.engawaWoodMat, {
         x: cx,
         y: 0.20,
@@ -2729,9 +2732,9 @@ function buildChunkGroup(chunkData) {
         receiveShadow: true,
         castShadow: true,
       });
-      batch.add(getSharedBoxGeo(width, Math.max(0.25, w.height - 2.1), depth, 2.0), s.l11JpPlasterMat, {
+      batch.add(getSharedBoxGeo(width, transH, depth, 2.0), s.l11JpPlasterMat, {
         x: cx,
-        y: 2.1 + Math.max(0.25, w.height - 2.1) * 0.5,
+        y: 2.105 + transH * 0.5,
         z: cz,
         receiveShadow: true,
         castShadow: true,
@@ -2748,12 +2751,13 @@ function buildChunkGroup(chunkData) {
         });
       }
       const postCount = span > 3.2 ? Math.max(2, Math.round(span / 2.4)) : 1;
+      const usableSpan = Math.max(0.1, span - 0.15);
       for (let pi = 0; pi <= postCount; pi += 1) {
-        const frac = -0.5 + pi / postCount;
+        const off = -usableSpan * 0.5 + (usableSpan * pi) / postCount;
         batch.add(SHARED_GEOS.box, s.woodMat, {
-          x: cx + (isEW ? frac * width : 0),
+          x: cx + (isEW ? off : 0),
           y: w.height * 0.5,
-          z: cz + (isEW ? 0 : frac * depth),
+          z: cz + (isEW ? 0 : off),
           sx: 0.14,
           sy: w.height,
           sz: 0.14,
@@ -2766,6 +2770,7 @@ function buildChunkGroup(chunkData) {
       // Wikidot Photo 1 inner room divider: warm ivory fusuma door + cedar kamoi/nageshi + muted juraku earth upper plaster + shinkabe posts
       const isEW = width >= depth;
       const span = isEW ? width : depth;
+      const transH = Math.max(0.20, w.height - 2.20);
       batch.add(getSharedBoxGeo(width, 1.96, depth, 2.0), s.l178eFusumaMat, {
         x: cx,
         y: 1.03,
@@ -2773,9 +2778,9 @@ function buildChunkGroup(chunkData) {
         receiveShadow: true,
         castShadow: true,
       });
-      batch.add(getSharedBoxGeo(width, Math.max(0.25, w.height - 2.1), depth, 2.0), s.l178eJurakuMat, {
+      batch.add(getSharedBoxGeo(width, transH, depth, 2.0), s.l178eJurakuMat, {
         x: cx,
-        y: 2.1 + Math.max(0.25, w.height - 2.1) * 0.5,
+        y: 2.105 + transH * 0.5,
         z: cz,
         receiveShadow: true,
         castShadow: true,
@@ -2800,12 +2805,13 @@ function buildChunkGroup(chunkData) {
         sz: isEW ? depth + 0.03 : 0.09,
       });
       const postCount = span > 3.2 ? Math.max(2, Math.round(span / 2.4)) : 1;
+      const usableSpan = Math.max(0.1, span - 0.15);
       for (let pi = 0; pi <= postCount; pi += 1) {
-        const frac = -0.5 + pi / postCount;
+        const off = -usableSpan * 0.5 + (usableSpan * pi) / postCount;
         batch.add(SHARED_GEOS.box, s.woodMat, {
-          x: cx + (isEW ? frac * width : 0),
+          x: cx + (isEW ? off : 0),
           y: w.height * 0.5,
-          z: cz + (isEW ? 0 : frac * depth),
+          z: cz + (isEW ? 0 : off),
           sx: 0.14,
           sy: w.height,
           sz: 0.14,
@@ -2957,29 +2963,34 @@ function buildChunkGroup(chunkData) {
         w.wallStyle === "maze_wall_ew" ||
         w.wallStyle === "maze_wall_ns")
     ) {
+      const isSolidBlock = w.wallStyle === "solid";
       const isEwWall = width >= depth;
+      const bbSx = isSolidBlock ? width + 0.03 : isEwWall ? Math.max(0.05, width - 0.006) : width + 0.03;
+      const bbSz = isSolidBlock ? depth + 0.03 : isEwWall ? depth + 0.03 : Math.max(0.05, depth - 0.006);
+      const crSx = isSolidBlock ? width + 0.032 : isEwWall ? Math.max(0.05, width - 0.008) : width + 0.032;
+      const crSz = isSolidBlock ? depth + 0.032 : isEwWall ? depth + 0.032 : Math.max(0.05, depth - 0.008);
       batch.add(SHARED_GEOS.box, s.baseboardMat, {
         x: cx,
         y: 0.065,
         z: cz,
-        sx: width + (isEwWall ? 0 : 0.03),
+        sx: bbSx,
         sy: 0.13,
-        sz: depth + (isEwWall ? 0.03 : 0),
+        sz: bbSz,
       });
       batch.add(SHARED_GEOS.box, s.baseboardMat, {
         x: cx,
         y: 0.44,
         z: cz,
-        sx: width + (isEwWall ? 0 : 0.032),
+        sx: crSx,
         sy: 0.045,
-        sz: depth + (isEwWall ? 0.032 : 0),
+        sz: crSz,
       });
     }
 
     if (w.wallStyle === "manila_wall") {
       batch.add(SHARED_GEOS.box, s.crownTrimMat, {
         x: cx,
-        y: w.height - 0.075,
+        y: w.height - 0.095,
         z: cz,
         sx: width + 0.04,
         sy: 0.15,
@@ -3183,19 +3194,19 @@ function buildChunkGroup(chunkData) {
         });
       }
 
-      // Elevator mechanical penthouse + louver vent
+      // Elevator mechanical penthouse + louver vent (resting cleanly above 0.12m roof membrane)
       const pentW = Math.max(1.8, roofW * 0.34);
       const pentD = Math.max(1.8, roofD * 0.32);
       const pentX = cx - roofW * 0.16;
       const pentZ = cz - roofD * 0.14;
       batch.add(getSharedBoxGeo(pentW, 2.8, pentD, 2.0), s.l11HollowConcreteMat, {
         x: pentX,
-        y: roofY + 1.4,
+        y: roofY + 1.52,
         z: pentZ,
       });
       batch.add(SHARED_GEOS.box, s.gantryMat, {
         x: pentX,
-        y: roofY + 1.7,
+        y: roofY + 1.82,
         z: pentZ + pentD * 0.5 + 0.03,
         sx: pentW * 0.58,
         sy: 0.9,
@@ -3210,7 +3221,7 @@ function buildChunkGroup(chunkData) {
       for (const [hxOff, hzOff] of hvacOffsets) {
         batch.add(SHARED_GEOS.box, s.warehouseSteelMat, {
           x: cx + hxOff,
-          y: roofY + 0.55,
+          y: roofY + 0.67,
           z: cz + hzOff,
           sx: 1.35,
           sy: 1.1,
@@ -3218,7 +3229,7 @@ function buildChunkGroup(chunkData) {
         });
         batch.add(getSharedPipeGeometry(0.36, 0.12, 10), s.fanBodyMat, {
           x: cx + hxOff,
-          y: roofY + 1.14,
+          y: roofY + 1.26,
           z: cz + hzOff,
         });
       }
@@ -3356,9 +3367,9 @@ function buildChunkGroup(chunkData) {
               ? s.warehouseWhiteDoorMat
               : s.warehouseWoodDoorMat;
       const leaf = new THREE.Mesh(getSharedBoxGeo(1.22, 2.22, 0.06, 3.0), leafMat);
-      leaf.position.set(0, 1.12, 0.02);
+      leaf.position.set(0, 1.12, 0.035);
       const knob = new THREE.Mesh(getSharedBoxGeo(0.14, 0.04, 0.1, 1.0), s.brassMat);
-      knob.position.set(0.42, 1.02, 0.06);
+      knob.position.set(0.42, 1.02, 0.08);
       dGrp.add(frame, leaf, knob);
       group.add(dGrp);
     } else if (prop.kind === "OVERHEAD_PIPE") {
@@ -3617,17 +3628,19 @@ function buildChunkGroup(chunkData) {
       dGrp.add(leafPivot);
       group.add(dGrp);
     } else if (prop.kind === "WAREHOUSE_VAULT") {
-      const vH = prop.topHeight - prop.baseHeight;
-      const vMidY = (prop.baseHeight + prop.topHeight) * 0.5;
+      const vBase = prop.baseHeight + 0.02;
+      const vH = prop.topHeight - vBase;
+      const vMidY = (vBase + prop.topHeight) * 0.5;
       const vw = prop.maxX - prop.minX;
       const vd = prop.maxZ - prop.minZ;
       const vCx = (prop.minX + prop.maxX) * 0.5;
       const vCz = (prop.minZ + prop.maxZ) * 0.5;
+      const sideVd = Math.max(0.2, vd - 0.30);
       for (const [wx, wz, ww, wd] of [
         [vCx, prop.minZ, vw, 0.30],
         [vCx, prop.maxZ, vw, 0.30],
-        [prop.minX, vCz, 0.30, vd],
-        [prop.maxX, vCz, 0.30, vd],
+        [prop.minX, vCz, 0.30, sideVd],
+        [prop.maxX, vCz, 0.30, sideVd],
       ]) {
         batch.add(getSharedBoxGeo(ww, vH, wd, 3.0), mats.wall, {
           x: wx,
@@ -4043,7 +4056,7 @@ function buildChunkGroup(chunkData) {
       });
       batch.add(SHARED_GEOS.box, s.alcoveVoidMat, {
         x: prop.x,
-        y: 0.011,
+        y: 0.016,
         z: prop.z,
         sx: 0.80,
         sy: 0.014,
@@ -4052,10 +4065,10 @@ function buildChunkGroup(chunkData) {
       for (let bar = -0.3; bar <= 0.31; bar += 0.15) {
         batch.add(SHARED_GEOS.box, s.warehouseSteelMat, {
           x: prop.x,
-          y: 0.016,
+          y: 0.024,
           z: prop.z + bar,
           sx: 0.80,
-          sy: 0.018,
+          sy: 0.014,
           sz: 0.04,
         });
       }
@@ -4328,7 +4341,7 @@ function buildChunkGroup(chunkData) {
         ry: rot,
         sx: 3.3,
         sy: 0.34,
-        sz: 0.11,
+        sz: 0.08,
       });
     } else if (prop.kind === "L4_CUBICLE") {
       batch.add(getSharedBoxGeo(1.65, 1.32, 0.1, 1.5), s.cubicleMat, {
@@ -4337,10 +4350,10 @@ function buildChunkGroup(chunkData) {
         z: prop.z - 0.78,
         receiveShadow: true,
       });
-      batch.add(getSharedBoxGeo(0.1, 1.32, 1.65, 1.5), s.cubicleMat, {
+      batch.add(getSharedBoxGeo(0.1, 1.32, 1.55, 1.5), s.cubicleMat, {
         x: prop.x - 0.78,
         y: 0.66,
-        z: prop.z,
+        z: prop.z + 0.05,
         receiveShadow: true,
       });
       batch.add(getSharedBoxGeo(1.35, 0.74, 0.64, 1.2), s.deskWoodMat, {
@@ -5150,15 +5163,15 @@ function buildChunkGroup(chunkData) {
       const aw = prop.w || 3.0;
       batch.add(getSharedBoxGeo(aw, 0.14, 0.22, 1.5), s.engawaWoodMat, {
         x: prop.x,
-        y: -0.07,
+        y: -0.064,
         z: prop.z,
         ry: rot,
         receiveShadow: true,
       });
       batch.add(getSharedBoxGeo(aw, 0.38, 0.08, 1.2), s.woodMat, {
-        x: prop.x + 0.04 * sinR,
+        x: prop.x - 0.04 * sinR,
         y: by + 0.19,
-        z: prop.z + 0.04 * cosR,
+        z: prop.z - 0.04 * cosR,
         ry: rot,
       });
       // Shikidai wooden intermediate step projecting 0.32m into the sunken doma (top y=-0.23m)
@@ -5419,7 +5432,7 @@ function buildChunkGroup(chunkData) {
     } else if (prop.kind === "L178E_TEA_SET") {
       batch.add(getSharedBoxGeo(1.15, 0.28, 0.85, 1.2), s.woodMat, { x: prop.x, y: 0.14, z: prop.z, castShadow: true });
       for (const zOff of [-0.62, 0.62]) {
-        batch.add(getSharedBoxGeo(0.48, 0.06, 0.48, 1.0), s.l178eNorenMat, { x: prop.x, y: 0.03, z: prop.z + zOff });
+        batch.add(getSharedBoxGeo(0.48, 0.06, 0.48, 1.0), s.l178eFutonQuiltMat, { x: prop.x, y: 0.03, z: prop.z + zOff });
       }
       batch.add(getSharedPipeGeometry(0.11, 0.18, 10), s.l178ePotteryMat, { x: prop.x - 0.14, y: 0.37, z: prop.z });
       batch.add(getSharedPipeGeometry(0.05, 0.1, 8), s.l178ePotteryMat, { x: prop.x + 0.18, y: 0.33, z: prop.z + 0.12 });
@@ -5463,10 +5476,10 @@ function buildChunkGroup(chunkData) {
       });
       if (prop.hasExteriorTerrace) {
         // Exterior 399th-floor cantilevered balcony deck, glass balustrade & upper sunshade overhang overlooking "The Plane of Clouds"
-        batch.add(getSharedBoxGeo(ww, 0.36, 2.6, 2.5), s.l11HollowConcreteMat, {
-          x: prop.x - 1.45 * sinR,
+        batch.add(getSharedBoxGeo(ww, 0.36, 2.4, 2.5), s.l11HollowConcreteMat, {
+          x: prop.x - 1.55 * sinR,
           y: -0.18,
-          z: prop.z - 1.45 * cosR,
+          z: prop.z - 1.55 * cosR,
           ry: rot,
           receiveShadow: true,
         });
@@ -5488,10 +5501,10 @@ function buildChunkGroup(chunkData) {
           sy: 0.06,
           sz: 0.1,
         });
-        batch.add(getSharedBoxGeo(ww, 0.42, 2.2, 2.5), mats.ceiling, {
-          x: prop.x - 1.1 * sinR,
+        batch.add(getSharedBoxGeo(ww, 0.42, 2.0, 2.5), mats.ceiling, {
+          x: prop.x - 1.35 * sinR,
           y: h + 0.21,
-          z: prop.z - 1.1 * cosR,
+          z: prop.z - 1.35 * cosR,
           ry: rot,
         });
       }
@@ -5618,7 +5631,7 @@ function buildChunkGroup(chunkData) {
       });
       batch.add(SHARED_GEOS.box, s.neonColors[1], {
         x: prop.x,
-        y: 2.62,
+        y: 2.55,
         z: prop.z,
         ry: rot,
         sx: 3.86,
@@ -5627,7 +5640,7 @@ function buildChunkGroup(chunkData) {
       });
       batch.add(SHARED_GEOS.box, s.curbRedGlowMat, {
         x: prop.x,
-        y: 3.08,
+        y: 3.145,
         z: prop.z,
         ry: rot,
         sx: 3.86,
@@ -5733,10 +5746,10 @@ function buildChunkGroup(chunkData) {
       });
     } else if (prop.kind === "L3999_LOUNGE_SET") {
       // Multi-piece velvet lounge sofa + low glass coffee table + potted indoor mall palm
-      batch.add(getSharedBoxGeo(2.2, 0.38, 0.88, 1.5), s.loungeMat, { x: prop.x, y: 0.19, z: prop.z, castShadow: true });
-      batch.add(getSharedBoxGeo(2.2, 0.52, 0.2, 1.5), s.loungeMat, { x: prop.x, y: 0.56, z: prop.z - 0.34 });
+      batch.add(getSharedBoxGeo(1.88, 0.38, 0.68, 1.5), s.loungeMat, { x: prop.x, y: 0.19, z: prop.z + 0.10, castShadow: true });
+      batch.add(getSharedBoxGeo(1.88, 0.78, 0.20, 1.5), s.loungeMat, { x: prop.x, y: 0.39, z: prop.z - 0.34 });
       for (const ax of [-1.02, 1.02]) {
-        batch.add(getSharedBoxGeo(0.16, 0.38, 0.88, 1.0), s.loungeMat, { x: prop.x + ax, y: 0.48, z: prop.z });
+        batch.add(getSharedBoxGeo(0.16, 0.56, 0.88, 1.0), s.loungeMat, { x: prop.x + ax, y: 0.28, z: prop.z });
       }
       batch.add(getSharedBoxGeo(1.1, 0.32, 0.65, 1.2), s.l4GlassFrameMat, { x: prop.x, y: 0.16, z: prop.z + 1.0 });
       batch.add(getSharedPipeGeometry(0.28, 0.45, 10), s.l3999MallMarbleMat, { x: prop.x + 1.55, y: 0.22, z: prop.z });
@@ -6183,7 +6196,7 @@ function buildChunkGroup(chunkData) {
           doorGroup.add(pier);
         }
         const lintel = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.36, 0.34), archMat);
-        lintel.position.set(0, 2.56, 0);
+        lintel.position.set(0, 2.63, 0);
         const tgtId = item.context?.targetLevelId;
         const badge = new THREE.Mesh(
           new THREE.BoxGeometry(1.04, 0.3, 0.36),
