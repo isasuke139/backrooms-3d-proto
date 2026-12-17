@@ -1579,6 +1579,7 @@ class LevelMaterialCache {
           depthWrite: false,
         }),
         l188CarpetMat: new THREE.MeshStandardMaterial({
+          map: makeFallbackTex("level188_carpet", 881, [2, 2]),
           color: 0xffffff,
           roughness: 0.92,
           normalScale: new THREE.Vector2(0.85, 0.85),
@@ -1587,6 +1588,7 @@ class LevelMaterialCache {
           polygonOffsetUnits: -1,
         }),
         l188TurfMat: new THREE.MeshStandardMaterial({
+          map: makeFallbackTex("level188_turf", 882, [2, 2]),
           color: 0xffffff,
           roughness: 0.94,
           normalScale: new THREE.Vector2(0.95, 0.95),
@@ -1595,13 +1597,13 @@ class LevelMaterialCache {
           polygonOffsetUnits: -1,
         }),
         l188WindowFrameMat: new THREE.MeshStandardMaterial({ color: 0x222629, roughness: 0.48, metalness: 0.55 }),
-        l188ClosedGlassMat: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.24, metalness: 0.14, envMapIntensity: 1.0 }),
-        l188LitWarmMat: new THREE.MeshBasicMaterial({ color: 0xffffff }),
-        l188LitCoolMat: new THREE.MeshBasicMaterial({ color: 0xffffff }),
-        l188LitSilhouetteMat: new THREE.MeshBasicMaterial({ color: 0xffffff }),
+        l188ClosedGlassMat: new THREE.MeshStandardMaterial({ map: makeFallbackTex("level188_window", 883, [1, 1]), color: 0xffffff, roughness: 0.24, metalness: 0.14, envMapIntensity: 1.0 }),
+        l188LitWarmMat: new THREE.MeshBasicMaterial({ map: makeFallbackTex("level188_window_warm", 884, [1, 1]), color: 0xffffff }),
+        l188LitCoolMat: new THREE.MeshBasicMaterial({ map: makeFallbackTex("level188_window_cool", 885, [1, 1]), color: 0xffffff }),
+        l188LitSilhouetteMat: new THREE.MeshBasicMaterial({ map: makeFallbackTex("level188_window_silhouette", 886, [1, 1]), color: 0xffffff }),
         l188LitWhiteMat: new THREE.MeshBasicMaterial({ color: 0xf4f7fa }),
         l188SilhouetteMat: new THREE.MeshBasicMaterial({ color: 0x161a1d }),
-        l188HotelWallMat: new THREE.MeshStandardMaterial({ color: 0xe6e8ea, roughness: 0.86, normalScale: new THREE.Vector2(0.42, 0.42) }),
+        l188HotelWallMat: new THREE.MeshStandardMaterial({ map: makeFallbackTex("level188_wall", 887, [1, 1]), color: 0xe6e8ea, roughness: 0.86, normalScale: new THREE.Vector2(0.42, 0.42) }),
         l188BaseboardMat: new THREE.MeshStandardMaterial({ color: 0x2e343a, roughness: 0.65 }),
         l188SeamMat: new THREE.MeshStandardMaterial({ color: 0xb1b5b8, roughness: 0.9 }),
         l188StairSignMat: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "STAIRS  1F - 5F", "#1e2429", "#e6eaee") }),
@@ -1613,7 +1615,7 @@ class LevelMaterialCache {
           opacity: 0.34,
           depthWrite: false,
         }),
-        l188WoodDeckMat: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.84, normalScale: new THREE.Vector2(0.9, 0.9) }),
+        l188WoodDeckMat: new THREE.MeshStandardMaterial({ map: makeFallbackTex("level188_wood_deck", 888, [2, 2]), color: 0xffffff, roughness: 0.84, normalScale: new THREE.Vector2(0.9, 0.9) }),
         l188BedSheetMat: new THREE.MeshStandardMaterial({ color: 0xe8eaed, roughness: 0.9 }),
         l188DoorWhiteMat: new THREE.MeshStandardMaterial({ color: 0xdfe2e5, roughness: 0.68 }),
         l178eCopperMat: new THREE.MeshStandardMaterial({ color: 0x4e392a, roughness: 0.4, metalness: 0.72 }),
@@ -1863,7 +1865,9 @@ class LevelMaterialCache {
 
     const tryNext = (idx) => {
       if (idx >= candidates.length) return;
-      const url = candidates[idx];
+      const rawUrl = candidates[idx];
+      const isHttp = typeof window !== "undefined" && /^https?:$/i.test(window.location?.protocol || "");
+      const url = isHttp && !rawUrl.includes("?") ? `${rawUrl}?v=${encodeURIComponent(APP_VERSION.version)}` : rawUrl;
       this.loader.load(
         url,
         (tex) => {
@@ -1881,7 +1885,9 @@ class LevelMaterialCache {
           if (typeof opts.onUpgrade === "function") {
             opts.onUpgrade(tex);
           }
-          fallbackTex.dispose();
+          if (fallbackTex && typeof fallbackTex.dispose === "function") {
+            fallbackTex.dispose();
+          }
           status.wikiLoaded += 1;
           status.proceduralFallback = Math.max(0, status.total - status.wikiLoaded);
           if (typeof this.onStatusChange === "function") {

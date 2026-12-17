@@ -4737,6 +4737,120 @@ export function createProceduralTextureCanvas(
       ctx.fillStyle = "#d13bf7";
       ctx.fillRect(0, height - 54, width, 6);
     }
+  } else if (style === "level188_wall") {
+    ctx.fillStyle = "#d4d7da";
+    ctx.fillRect(0, 0, width, height);
+    for (let i = 0; i < 1200; i += 1) {
+      const x = Math.floor(rng() * width);
+      const y = Math.floor(rng() * height);
+      ctx.fillStyle = rng() > 0.5 ? "rgba(255,255,255,0.09)" : "rgba(120,126,132,0.09)";
+      ctx.fillRect(x, y, 2, 2);
+    }
+    ctx.strokeStyle = "rgba(140, 146, 152, 0.45)";
+    ctx.lineWidth = 2;
+    for (let y = 0; y <= height; y += 64) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(width, y);
+      ctx.stroke();
+    }
+    for (let x = 0; x <= width; x += 128) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, height);
+      ctx.stroke();
+    }
+  } else if (style === "level188_floor") {
+    ctx.fillStyle = "#9aa0a6";
+    ctx.fillRect(0, 0, width, height);
+    for (let y = 0; y < height; y += 32) {
+      for (let x = 0; x < width; x += 32) {
+        const shade = 148 + Math.floor(rng() * 16);
+        ctx.fillStyle = `rgb(${shade}, ${shade + 3}, ${shade + 6})`;
+        ctx.fillRect(x + 1, y + 1, 30, 30);
+      }
+    }
+    ctx.strokeStyle = "#70757b";
+    ctx.lineWidth = 2;
+    for (let i = 0; i <= width; i += 32) {
+      ctx.strokeRect(i, 0, 32, height);
+      ctx.strokeRect(0, i, width, 32);
+    }
+  } else if (style === "level188_ceiling") {
+    ctx.fillStyle = "#d8dce0";
+    ctx.fillRect(0, 0, width, height);
+    ctx.strokeStyle = "#acb2b8";
+    ctx.lineWidth = 3;
+    for (let i = 0; i <= width; i += 64) {
+      ctx.beginPath();
+      ctx.moveTo(i, 0);
+      ctx.lineTo(i, height);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, i);
+      ctx.lineTo(width, i);
+      ctx.stroke();
+    }
+  } else if (style === "level188_turf") {
+    ctx.fillStyle = "#4d7438";
+    ctx.fillRect(0, 0, width, height);
+    for (let i = 0; i < 2600; i += 1) {
+      const x = Math.floor(rng() * width);
+      const y = Math.floor(rng() * height);
+      ctx.fillStyle = rng() > 0.5 ? "rgba(96, 138, 70, 0.45)" : "rgba(52, 82, 36, 0.45)";
+      ctx.fillRect(x, y, 2, 3);
+    }
+  } else if (style === "level188_wood_deck") {
+    ctx.fillStyle = "#7d5c40";
+    ctx.fillRect(0, 0, width, height);
+    ctx.strokeStyle = "#543c28";
+    ctx.lineWidth = 2;
+    for (let y = 0; y < height; y += 32) {
+      ctx.fillStyle = y % 64 === 0 ? "rgba(140, 105, 75, 0.25)" : "rgba(90, 64, 42, 0.2)";
+      ctx.fillRect(0, y, width, 30);
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(width, y);
+      ctx.stroke();
+    }
+  } else if (style === "level188_carpet") {
+    ctx.fillStyle = "#525b66";
+    ctx.fillRect(0, 0, width, height);
+    for (let i = 0; i < 2200; i += 1) {
+      const x = Math.floor(rng() * width);
+      const y = Math.floor(rng() * height);
+      ctx.fillStyle = rng() > 0.5 ? "rgba(105, 115, 128, 0.32)" : "rgba(54, 62, 72, 0.35)";
+      ctx.fillRect(x, y, 2, 2);
+    }
+  } else if (
+    style === "level188_window" ||
+    style === "level188_window_warm" ||
+    style === "level188_window_cool" ||
+    style === "level188_window_silhouette"
+  ) {
+    ctx.fillStyle =
+      style === "level188_window_warm"
+        ? "#e7be7c"
+        : style === "level188_window_cool"
+        ? "#b9d4ea"
+        : style === "level188_window_silhouette"
+        ? "#c7c0b0"
+        : "#2d343c";
+    ctx.fillRect(0, 0, width, height);
+    if (style === "level188_window_silhouette") {
+      ctx.fillStyle = "#161a1e";
+      ctx.beginPath();
+      ctx.arc(width * 0.5, height * 0.42, width * 0.08, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(width * 0.42, height * 0.5, width * 0.16, height * 0.38);
+    }
+    ctx.strokeStyle = "#484f56";
+    ctx.lineWidth = 8;
+    ctx.strokeRect(4, 4, width - 8, height - 8);
+    ctx.beginPath();
+    ctx.moveTo(width * 0.5, 0);
+    ctx.lineTo(width * 0.5, height);
+    ctx.stroke();
   } else {
     ctx.fillStyle = "#7a7052";
     ctx.fillRect(0, 0, width, height);

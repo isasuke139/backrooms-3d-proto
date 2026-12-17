@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.4.7",
+  version: "v0.4.8",
   updatedAt: "2026-12-17",
-  summary: "Level 188 スクショ確認修正（東西壁の水平目地/巾木突き出しバグ修正・重複wallStyle整理・滑らかコンクリート壁/天井/東テラス改善）",
+  summary: "Level 188 テクスチャ未反映/白抜け/黄土色フォールバック修正（level188専用プロシージャルフォールバック追加・初期マップ設定・fallbackTex.dispose null安全化・HTTPキャッシュバスティング）",
 });
 
 export const LEVELS = Object.freeze({
