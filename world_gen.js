@@ -704,8 +704,9 @@ function generateLevel0ThinWallMaze({ cx, cz, seedNum, chunkHash, epoch, levelDa
     });
   }
 
-  // Emit seamless horizontal (EW) and vertical (NS) thin drywall wall segments
+  // Emit seamless horizontal (EW) and vertical (NS) thin drywall wall segments (zero corner/seam overlap)
   const halfT = L0_WALL_THICK * 0.5;
+  const nsHalfT = 0.118; // 0.236m thick (4mm thinner than EW walls)
   const ewWallSegments = [];
   const nsWallSegments = [];
   let archCount = 0;
@@ -713,13 +714,55 @@ function generateLevel0ThinWallMaze({ cx, cz, seedNum, chunkHash, epoch, levelDa
   let forceNextArchSz = -1;
   let forceNextArchSx = -1;
 
+  const macroWallRects = walls.filter((w) => w.wallStyle === "solid" || w.wallStyle === "manila_wall");
+  const hitsMacroRect = (x0, x1, z0, z1) =>
+    macroWallRects.some(
+      (m) => Math.min(x1, m.maxX) - Math.max(x0, m.minX) > 0.005 && Math.min(z1, m.maxZ) - Math.max(z0, m.minZ) > 0.005
+    );
+  const hasEwSeg = (szIdx, sxIdx) => {
+    if (sxIdx < 0 || sxIdx >= N || szIdx < 0 || szIdx > N) return false;
+    const closed = szIdx === 0 ? wallN[0][sxIdx] : szIdx === N ? wallS[N - 1][sxIdx] : wallN[szIdx][sxIdx];
+    if (!closed) return false;
+    const wx = originX + (sxIdx + 0.5) * L0_SUB_SIZE;
+    const wz = originZ + (szIdx === 0 ? halfT : szIdx === N ? CHUNK_WORLD_SIZE - halfT : szIdx * L0_SUB_SIZE);
+    return !isInsideLandmark(wx, wz);
+  };
+  const hasNsSeg = (sxIdx, szIdx) => {
+    if (sxIdx < 0 || sxIdx > N || szIdx < 0 || szIdx >= N) return false;
+    const closed = sxIdx === 0 ? wallW[szIdx][0] : sxIdx === N ? wallE[szIdx][N - 1] : wallW[szIdx][sxIdx];
+    if (!closed) return false;
+    const wx = originX + (sxIdx === 0 ? nsHalfT : sxIdx === N ? CHUNK_WORLD_SIZE - nsHalfT : sxIdx * L0_SUB_SIZE);
+    const wz = originZ + (szIdx + 0.5) * L0_SUB_SIZE;
+    return !isInsideLandmark(wx, wz);
+  };
+
   for (let sz = 0; sz <= N; sz += 1) {
     for (let sx = 0; sx < N; sx += 1) {
-      const closed = sz === 0 ? wallN[0][sx] : sz === N ? wallS[N - 1][sx] : wallN[sz][sx];
-      if (!closed) continue;
+      if (!hasEwSeg(sz, sx)) continue;
       const wx = originX + (sx + 0.5) * L0_SUB_SIZE;
       const wz = originZ + (sz === 0 ? halfT : sz === N ? CHUNK_WORLD_SIZE - halfT : sz * L0_SUB_SIZE);
-      if (isInsideLandmark(wx, wz)) continue;
+      const minZ = wz - halfT;
+      const maxZ = wz + halfT;
+      const x0 = originX + sx * L0_SUB_SIZE;
+      const x1 = originX + (sx + 1) * L0_SUB_SIZE;
+
+      let minX =
+        sx === 0 || hasEwSeg(sz, sx - 1) || hitsMacroRect(x0 - halfT, x0, minZ, maxZ)
+          ? x0
+          : x0 - halfT;
+      let maxX =
+        sx === N - 1 || hasEwSeg(sz, sx + 1) || hitsMacroRect(x1, x1 + halfT, minZ, maxZ)
+          ? x1
+          : x1 + halfT;
+
+      // Trim interior EW ends flush against N/S border walls at sx===0 / sx===N
+      if (sx === 0 && sz > 0 && sz < N && (hasNsSeg(0, sz - 1) || hasNsSeg(0, sz))) {
+        minX = Math.max(minX, originX + 2 * nsHalfT);
+      }
+      if (sx === N - 1 && sz > 0 && sz < N && (hasNsSeg(N, sz - 1) || hasNsSeg(N, sz))) {
+        maxX = Math.min(maxX, originX + CHUNK_WORLD_SIZE - 2 * nsHalfT);
+      }
+      if (maxX - minX < 0.1) continue;
 
       const canArch =
         sz >= 2 &&
@@ -748,10 +791,10 @@ function generateLevel0ThinWallMaze({ cx, cz, seedNum, chunkHash, epoch, levelDa
         cellType: CELL_TYPES.WALL,
         wallStyle: style,
         zoneLabel: null,
-        minX: wx - L0_SUB_SIZE * 0.5 - halfT,
-        maxX: wx + L0_SUB_SIZE * 0.5 + halfT,
-        minZ: wz - halfT,
-        maxZ: wz + halfT,
+        minX,
+        maxX,
+        minZ,
+        maxZ,
         height: ceilH,
       };
       walls.push(seg);
@@ -776,14 +819,19 @@ function generateLevel0ThinWallMaze({ cx, cz, seedNum, chunkHash, epoch, levelDa
     }
   }
 
-  const nsHalfT = 0.118; // 0.236m thick (4mm thinner than EW walls to avoid corner Z-fighting)
   for (let sx = 0; sx <= N; sx += 1) {
     for (let sz = 0; sz < N; sz += 1) {
-      const closed = sx === 0 ? wallW[sz][0] : sx === N ? wallE[sz][N - 1] : wallW[sz][sx];
-      if (!closed) continue;
-      const wx = originX + (sx === 0 ? halfT : sx === N ? CHUNK_WORLD_SIZE - halfT : sx * L0_SUB_SIZE);
+      if (!hasNsSeg(sx, sz)) continue;
+      const wx = originX + (sx === 0 ? nsHalfT : sx === N ? CHUNK_WORLD_SIZE - nsHalfT : sx * L0_SUB_SIZE);
       const wz = originZ + (sz + 0.5) * L0_SUB_SIZE;
-      if (isInsideLandmark(wx, wz)) continue;
+      const z0 = originZ + sz * L0_SUB_SIZE;
+      const z1 = originZ + (sz + 1) * L0_SUB_SIZE;
+
+      const ewTop = hasEwSeg(sz, sx - 1) || hasEwSeg(sz, sx);
+      const ewBot = hasEwSeg(sz + 1, sx - 1) || hasEwSeg(sz + 1, sx);
+      const minZ = ewTop ? (sz === 0 ? originZ + 2 * halfT : z0 + halfT) : z0;
+      const maxZ = ewBot ? (sz + 1 === N ? originZ + CHUNK_WORLD_SIZE - 2 * halfT : z1 - halfT) : z1;
+      if (maxZ - minZ < 0.1) continue;
 
       const seg = {
         lx: Math.min(CHUNK_CELLS - 1, Math.floor((wx - originX) / CELL_SIZE)),
@@ -791,10 +839,10 @@ function generateLevel0ThinWallMaze({ cx, cz, seedNum, chunkHash, epoch, levelDa
         cellType: CELL_TYPES.WALL,
         wallStyle: "maze_wall_ns",
         zoneLabel: null,
-        minX: wx - nsHalfT,
-        maxX: wx + nsHalfT,
-        minZ: wz - L0_SUB_SIZE * 0.5 - nsHalfT,
-        maxZ: wz + L0_SUB_SIZE * 0.5 + nsHalfT,
+        minX: Math.max(originX, wx - nsHalfT),
+        maxX: Math.min(originX + CHUNK_WORLD_SIZE, wx + nsHalfT),
+        minZ,
+        maxZ,
         height: ceilH,
       };
       walls.push(seg);
@@ -2335,7 +2383,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         l4Ox + 18.0,
         l4Ox + 18.22,
         l4Oz + 14.8,
-        l4Oz + 17.6,
+        l4Oz + 17.50,
         h4,
         "solid",
         cx === 0 && cz === 0 ? CELL_TYPES.GLITCH_WALL : CELL_TYPES.WALL
@@ -2492,14 +2540,14 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       areaName = "大通り交差点・町家街区 (Downtown Avenue)";
       addWallBox(prebuiltWalls, ox + 9.4, ox + 23.2, oz + 9.4, oz + 16.2, towerAH, styleA);
       if (cx === 0 && cz === 0) {
-        addWallBox(prebuiltWalls, ox + 12.0, ox + 15.0, oz + 16.0, oz + 16.22, towerAH, styleA, CELL_TYPES.GLITCH_WALL);
+        addWallBox(prebuiltWalls, ox + 12.0, ox + 15.0, oz + 16.22, oz + 16.38, 4.2, "solid", CELL_TYPES.GLITCH_WALL);
         addWallBox(prebuiltWalls, ox + 16.4, ox + 23.2, oz + 18.8, oz + 23.2, towerBH, styleB);
       } else {
         const alleyShift = (rng() - 0.5) * 1.2;
         addWallBox(prebuiltWalls, ox + 9.4, ox + 15.8 + alleyShift, oz + 18.6, oz + 23.2, towerBH, styleB);
         addWallBox(prebuiltWalls, ox + 17.6 + alleyShift, ox + 23.2, oz + 18.6, oz + 23.4, towerBH + 6, styleC);
       }
-      props.push({ kind: "L11_HOLLOW_LOBBY", x: ox + 16.0, z: oz + 9.35, rotY: 0 });
+      props.push({ kind: "L11_HOLLOW_LOBBY", x: ox + 16.0, z: oz + 9.45, rotY: 0 });
       props.push({ kind: "L11_DEAD_PLANTER", x: ox + 11.4, z: oz + 8.5 });
       propColliders.push({ kind: "L11_DEAD_PLANTER", minX: ox + 10.5, maxX: ox + 12.3, minZ: oz + 7.6, maxZ: oz + 9.4, height: 1.8 });
     } else if (zoneRoll === 1) {
@@ -2575,7 +2623,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         triggerType: "NOCLIP_WALL",
         label: "歪んだ路地裏ビル外壁 (Nキーでノークリップ)",
         x: ox + 13.5,
-        z: oz + 16.1,
+        z: oz + 16.45,
         lx: 4,
         lz: 5,
         context: {},
@@ -2584,8 +2632,8 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
 
     props.push({ kind: "L11_SIDEWALK", x: ox + 15.6, z: oz + 8.5, w: 16.0, d: 1.8 });
     props.push({ kind: "L11_SIDEWALK", x: ox + 8.5, z: oz + 16.3, w: 1.8, d: 13.8 });
-    props.push({ kind: "L11_ROAD_MARKING", x: ox + 3.8, z: oz + 16.2, length: 14.4, axis: "z" });
-    props.push({ kind: "L11_ROAD_MARKING", x: ox + 16.2, z: oz + 3.8, length: 14.4, axis: "x" });
+    props.push({ kind: "L11_ROAD_MARKING", x: ox + 3.8, z: oz + 16.6, length: 13.6, axis: "z" });
+    props.push({ kind: "L11_ROAD_MARKING", x: ox + 16.6, z: oz + 3.8, length: 13.6, axis: "x" });
     props.push({ kind: "L11_CROSSWALK", x: ox + 3.8, z: oz + 8.2, axis: "x" });
     props.push({ kind: "L11_CROSSWALK", x: ox + 8.2, z: oz + 3.8, axis: "z" });
     props.push({ kind: "L11_TRAFFIC_LIGHT", x: ox + 8.1, z: oz + 8.1, rotY: 0, phase: Math.abs(cx * 3 + cz * 7) % 10 });
@@ -2756,7 +2804,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
 
       // Polished dark wood perimeter corridor framing the tatami block (Wikidot Photo 1)
       props.push({ kind: "L178E_WOOD_FLOOR", x: ix + 12.0, z: iz + 1.5, w: 24.0, d: 3.0 });
-      props.push({ kind: "L178E_WOOD_FLOOR", x: ix + 1.5, z: iz + 12.0, w: 3.0, d: 21.0 });
+      props.push({ kind: "L178E_WOOD_FLOOR", x: ix + 1.5, z: iz + 13.5, w: 3.0, d: 21.0 });
 
       // Outer shoji & yukimi-shoji partitions with open sliding doorways & kamoi/plaster transoms
       addWallBox(prebuiltWalls, ix + 3.0, ix + 8.4, iz + 3.0, iz + 3.18, h178, "shoji_wall");
@@ -2870,8 +2918,8 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       props.push({ kind: "L178E_AGARIKAMACHI", x: ix + 6.4, z: iz + 18.65, w: 3.4, rotY: Math.PI / 2, baseY: -0.46 });
 
       props.push({ kind: "L178E_COURTYARD_GROUND", x: ix + 18.0, z: iz + 18.0, w: 6.2, d: 6.2, baseY: -0.46 });
-      props.push({ kind: "L178E_ENGAWA", x: ix + 18.0, z: iz + 14.3, w: 6.4, d: 1.2, edgeSide: "south" });
-      props.push({ kind: "L178E_ENGAWA", x: ix + 14.3, z: iz + 18.0, w: 1.2, d: 6.4, edgeSide: "east" });
+      props.push({ kind: "L178E_ENGAWA", x: ix + 17.4, z: iz + 14.3, w: 7.4, d: 1.2, edgeSide: "south" });
+      props.push({ kind: "L178E_ENGAWA", x: ix + 14.3, z: iz + 18.0, w: 1.2, d: 6.2, edgeSide: "east" });
       props.push({ kind: "L178E_KUTSUNUGI", x: ix + 15.45, z: iz + 18.0, rotY: Math.PI / 2, baseY: -0.46 });
       props.push({ kind: "L178E_KUSARIDOI", x: ix + 15.45, z: iz + 15.45, baseY: -0.46 });
       props.push({ kind: "L178E_BAMBOO_FENCE", x: ix + 20.55, z: iz + 18.0, w: 4.2, rotY: Math.PI / 2, baseY: -0.46 });
@@ -2921,7 +2969,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       );
 
       props.push({ kind: "L178E_WOOD_FLOOR", x: ix + 12.0, z: iz + 2.0, w: 24.0, d: 3.6 });
-      props.push({ kind: "L178E_WOOD_FLOOR", x: ix + 2.0, z: iz + 12.0, w: 3.6, d: 20.0 });
+      props.push({ kind: "L178E_WOOD_FLOOR", x: ix + 2.0, z: iz + 13.9, w: 3.6, d: 20.2 });
       addWallBox(prebuiltWalls, ix + 4.0, ix + 8.5, iz + 4.0, iz + 4.18, h178, "shoji_wall");
       addWallBox(prebuiltWalls, ix + 14.5, ix + 20.5, iz + 4.0, iz + 4.18, h178, "yukimi_shoji_wall");
       addWallBox(prebuiltWalls, ix + 4.0, ix + 4.18, iz + 4.18, iz + 19.8, h178, "shoji_wall");
@@ -3138,7 +3186,11 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
           propColliders.push({ kind: "L3999_SUNSET_GLASS_WALL", minX: nx + 6.4, maxX: nx + 19.6, minZ: nz + 4.2, maxZ: nz + 4.6, height: h3999 });
           props.push({ kind: "L3999_SUNSET_WINDOW", x: nx + 13.0, z: nz + 4.4, rotY: 0, w: 13.2 });
         }
-        props.push({ kind: "L3999_LOBBY_TILE", x: nx + 12.6, z: nz + 12.6, w: 20.0, d: 20.0 });
+        // Perimeter pool deck tiles framing L3999_NEON_POOL (zero Z-fighting under pool basin)
+        props.push({ kind: "L3999_LOBBY_TILE", x: nx + 12.6, z: nz + 6.0, w: 20.0, d: 6.8 });
+        props.push({ kind: "L3999_LOBBY_TILE", x: nx + 12.6, z: nz + 20.1, w: 20.0, d: 5.0 });
+        props.push({ kind: "L3999_LOBBY_TILE", x: nx + 4.95, z: nz + 13.5, w: 4.7, d: 8.2 });
+        props.push({ kind: "L3999_LOBBY_TILE", x: nx + 20.45, z: nz + 13.5, w: 4.3, d: 8.2 });
         props.push({ kind: "L3999_NEON_POOL", x: nx + 12.8, z: nz + 13.5, w: 11.0, d: 8.2 });
         props.push({ kind: "L3999_MAGENTA_COVE", x: nx + 12.8, z: nz + 13.5, w: 12.0, d: 9.0, y: h3999 - 0.16 });
         for (const dcX of [8.2, 12.8, 17.4]) {

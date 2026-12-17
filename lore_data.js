@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.4.1",
+  version: "v0.4.2",
   updatedAt: "2026-12-17",
-  summary: "Level 178 η 京町家建築整合（高床-0.46m・縁の下＆沓脱石・土間＆上がり框・雪見障子・垂木＆鎖樋・焼杉板塀＆竹垣）",
+  summary: "全階層テクスチャ重なり(Zファイティング)検知修正・L11ビル外壁実寸化・天井/畳/タイルの二重リピート＆引き伸ばし修正",
 });
 
 export const LEVELS = Object.freeze({

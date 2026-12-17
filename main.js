@@ -330,6 +330,8 @@ function createPuddleFallbackTexture(isFalsePuddle = false) {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 128, 128);
   const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
@@ -642,6 +644,8 @@ function createGlowSpriteTexture(hexColor = "#fff2c2") {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 128, 128);
   const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
@@ -687,7 +691,7 @@ function createCorrugatedTexture() {
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(3, 2);
+  tex.repeat.set(1, 1);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
@@ -747,6 +751,8 @@ function createSignTexture(kind, text = "", bg = "#16181c", fg = "#ffffff") {
   }
 
   const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
@@ -771,6 +777,8 @@ function createTileGridTexture(bg = "#edf4f8", lineColor = "#adc7d4") {
     ctx.stroke();
   }
   const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
@@ -843,12 +851,15 @@ class LevelMaterialCache {
       );
       const isSinglePanel =
         slot === "accent" || (slot === "door" && levelId !== "level_0");
+      // Ceiling slabs and L178E raised floors use world-scaled getSharedBoxGeo(..., 3.0), so repeat stays [1, 1]
       const repeat =
-        slot === "floor" && (levelId === "the_hub" || levelId === "level_1")
-          ? [10, 10]
-          : slot === "floor" || slot === "ceiling"
-            ? [8, 8]
-            : [1, 1];
+        slot === "floor" && levelId === "level_178_eta"
+          ? [1, 1]
+          : slot === "floor" && (levelId === "the_hub" || levelId === "level_1")
+            ? [10, 10]
+            : slot === "floor"
+              ? [8, 8]
+              : [1, 1];
 
       const procTex = new THREE.CanvasTexture(canvas);
       procTex.wrapS = isSinglePanel ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
@@ -1282,6 +1293,9 @@ class LevelMaterialCache {
         metalness: 0.15,
         envMapIntensity: 1.4,
         normalScale: new THREE.Vector2(0.85, 0.85),
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1,
       });
       loadSharedPbr(
         l3999PoolTileMat,
@@ -1357,7 +1371,12 @@ class LevelMaterialCache {
           level_3999: makeHubLeafMat(0xd13bf7),
         },
         goldPhiMat: new THREE.MeshStandardMaterial({ color: 0xd9a832, roughness: 0.25, metalness: 0.88, envMapIntensity: 1.3 }),
-        tileL37Mat: new THREE.MeshStandardMaterial({ map: createTileGridTexture("#eef6fa", "#b8d0dc"), roughness: 0.35, metalness: 0.1 }),
+        tileL37Mat: new THREE.MeshStandardMaterial({
+          map: createTileGridTexture("#eef6fa", "#b8d0dc"),
+          roughness: 0.24,
+          metalness: 0.08,
+          normalScale: new THREE.Vector2(0.85, 0.85),
+        }),
         neonL154Mat: new THREE.MeshStandardMaterial({ color: 0x1d1a2c, emissive: 0x7c2ae8, emissiveIntensity: 0.35, roughness: 0.35, metalness: 0.6 }),
         carpetIndentMat: new THREE.MeshStandardMaterial({ color: 0x5e5028, roughness: 0.96, transparent: true, opacity: 0.42, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
         rebarMat: new THREE.MeshStandardMaterial({ color: 0x5c2f1b, roughness: 0.65, metalness: 0.7 }),
@@ -1435,7 +1454,7 @@ class LevelMaterialCache {
           opacity: 0.72,
           normalScale: new THREE.Vector2(0.95, 0.95),
         }),
-        cubicleMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("cubicle_fabric", 2, 2), color: 0xf0f4f8, roughness: 0.88, normalScale: new THREE.Vector2(0.85, 0.85) }),
+        cubicleMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("cubicle_fabric", 1, 1), color: 0xf0f4f8, roughness: 0.88, normalScale: new THREE.Vector2(0.85, 0.85) }),
         deskWoodMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("wood_grain", 1, 1), color: 0xf2e8dc, roughness: 0.72, normalScale: new THREE.Vector2(0.85, 0.85) }),
         monitorScreenMat: new THREE.MeshBasicMaterial({ color: 0x2f5e73 }),
         l4OfficeChairMat: new THREE.MeshStandardMaterial({ color: 0x24282e, roughness: 0.75 }),
@@ -1460,14 +1479,14 @@ class LevelMaterialCache {
         l11CrosswalkMat: new THREE.MeshBasicMaterial({ color: 0xe6e4dc, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
         l11YellowLineMat: new THREE.MeshBasicMaterial({ color: 0xe8b92c, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
         l11StorefrontGlassMat: new THREE.MeshStandardMaterial({ color: 0x263540, roughness: 0.08, metalness: 0.72, envMapIntensity: 1.8 }),
-        l11BrickTowerMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("city_brick_tower", 3, 5), color: 0xffffff, roughness: 0.86, normalScale: new THREE.Vector2(1.05, 1.05) }),
-        l11StripeTowerMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("city_stripe_tower", 3, 5), color: 0xffffff, roughness: 0.84, normalScale: new THREE.Vector2(0.95, 0.95) }),
-        l11HollowConcreteMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("city_hollow_concrete", 2, 2), color: 0xeaece9, roughness: 0.92, normalScale: new THREE.Vector2(1.0, 1.0) }),
+        l11BrickTowerMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("city_brick_tower", 1, 1), color: 0xffffff, roughness: 0.86, normalScale: new THREE.Vector2(1.05, 1.05) }),
+        l11StripeTowerMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("city_stripe_tower", 1, 1), color: 0xffffff, roughness: 0.84, normalScale: new THREE.Vector2(0.95, 0.95) }),
+        l11HollowConcreteMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("city_hollow_concrete", 1, 1), color: 0xeaece9, roughness: 0.92, normalScale: new THREE.Vector2(1.0, 1.0) }),
         l11PlanterSoilMat: new THREE.MeshStandardMaterial({ color: 0x3b2d22, roughness: 0.95 }),
         l11DeadTreeMat: new THREE.MeshStandardMaterial({ color: 0x4d3c2e, roughness: 0.92 }),
-        l11LobbyFloorMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("city_hollow_concrete", 2, 2), color: 0xf0eee8, roughness: 0.72, normalScale: new THREE.Vector2(0.85, 0.85) }),
+        l11LobbyFloorMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("city_hollow_concrete", 1, 1), color: 0xf0eee8, roughness: 0.72, normalScale: new THREE.Vector2(0.85, 0.85) }),
         l11JpPlasterMat: new THREE.MeshStandardMaterial({ color: 0xe3dccb, roughness: 0.88 }),
-        l11JpRoofMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("kawara_tile", 3, 3), color: 0xf0f2f5, roughness: 0.72, normalScale: new THREE.Vector2(1.1, 1.1) }),
+        l11JpRoofMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("kawara_tile", 1, 1), color: 0xf0f2f5, roughness: 0.72, normalScale: new THREE.Vector2(1.1, 1.1) }),
         poolWaterNormalTex: createPoolWaterNormalTexture(),
         l37WaterMat: new THREE.MeshStandardMaterial({
           color: 0x4fd5e0,
@@ -1501,26 +1520,26 @@ class LevelMaterialCache {
           depthWrite: false,
         }),
         l178eGravelMat: new THREE.MeshStandardMaterial({
-          map: createDetailTexture("shirakawa_gravel", 5, 5),
+          map: createDetailTexture("shirakawa_gravel", 1, 1),
           color: 0xf8f6f0,
           roughness: 0.96,
           normalScale: new THREE.Vector2(1.15, 1.15),
           polygonOffset: true,
-          polygonOffsetFactor: -1,
-          polygonOffsetUnits: -1,
+          polygonOffsetFactor: -2,
+          polygonOffsetUnits: -2,
         }),
         l178eMossMat: new THREE.MeshStandardMaterial({
-          map: createDetailTexture("kyoto_moss", 3, 3),
+          map: createDetailTexture("kyoto_moss", 1, 1),
           color: 0xeef5e8,
           roughness: 0.94,
           normalScale: new THREE.Vector2(1.0, 1.0),
           polygonOffset: true,
-          polygonOffsetFactor: -2,
-          polygonOffsetUnits: -2,
+          polygonOffsetFactor: -1,
+          polygonOffsetUnits: -1,
         }),
         l178eNorenMat: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "秘  湯", "#182c4f", "#f7f3e6") }),
         l178eLightPaperMat: new THREE.MeshBasicMaterial({ color: 0xfff0cc }),
-        l178eRockMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("granite_stone", 2, 2), color: 0x9fa39c, roughness: 0.92, normalScale: new THREE.Vector2(1.15, 1.15) }),
+        l178eRockMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("granite_stone", 1, 1), color: 0x9fa39c, roughness: 0.92, normalScale: new THREE.Vector2(1.15, 1.15) }),
         l178eOnsenWaterMat: new THREE.MeshStandardMaterial({
           color: 0x58c7bd,
           emissive: 0x0f3b38,
@@ -1532,7 +1551,7 @@ class LevelMaterialCache {
           opacity: 0.78,
           depthWrite: false,
         }),
-        l178eStoneToroMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("granite_stone", 2, 2), color: 0xdcded8, roughness: 0.88, normalScale: new THREE.Vector2(1.1, 1.1) }),
+        l178eStoneToroMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("granite_stone", 1, 1), color: 0xdcded8, roughness: 0.88, normalScale: new THREE.Vector2(1.1, 1.1) }),
         l178eMapleLeafMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("kyoto_moss", 2, 2), color: 0xd95b38, roughness: 0.8 }),
         l178ePineLeafMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("kyoto_moss", 2, 2), color: 0x528858, roughness: 0.82 }),
         l178eAndonPaperMat: new THREE.MeshBasicMaterial({ color: 0xffe6b3 }),
@@ -1544,8 +1563,8 @@ class LevelMaterialCache {
         l178eLanternWarmMat: new THREE.MeshBasicMaterial({ color: 0xffd25a }),
         l178eShrubMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("kyoto_moss", 2, 2), color: 0x3f7a3e, roughness: 0.86, normalScale: new THREE.Vector2(1.0, 1.0) }),
         l178eBambooMat: new THREE.MeshStandardMaterial({ color: 0x7b9648, roughness: 0.55 }),
-        l178eYakisugiMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("wood_grain", 2, 2), color: 0x2b221c, roughness: 0.88, metalness: 0.06 }),
-        l178eDomaMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("city_hollow_concrete", 3, 3), color: 0x6b645c, roughness: 0.94, metalness: 0.02 }),
+        l178eYakisugiMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("wood_grain", 1, 1), color: 0x2b221c, roughness: 0.88, metalness: 0.06 }),
+        l178eDomaMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("city_hollow_concrete", 1, 1), color: 0x6b645c, roughness: 0.94, metalness: 0.02 }),
         l178eUndercroftMat: new THREE.MeshStandardMaterial({ color: 0x17120e, roughness: 0.95, metalness: 0.0 }),
         l178eYukimiGlassMat: new THREE.MeshStandardMaterial({
           color: 0xdff0ec,
@@ -1581,7 +1600,7 @@ class LevelMaterialCache {
           depthWrite: false,
         }),
         l3999LobbyTileMat: new THREE.MeshStandardMaterial({
-          map: createDetailTexture("lobby_grid_tile", 6, 6),
+          map: createDetailTexture("lobby_grid_tile", 1, 1),
           color: 0xffffff,
           roughness: 0.42,
           metalness: 0.08,
@@ -1591,7 +1610,7 @@ class LevelMaterialCache {
           polygonOffsetUnits: -1,
         }),
         l3999CarpetMat: new THREE.MeshStandardMaterial({
-          map: createDetailTexture("arcade_carpet", 4, 4),
+          map: createDetailTexture("arcade_carpet", 1, 1),
           color: 0xffffff,
           emissive: 0x0b1230,
           emissiveIntensity: 0.18,
@@ -1674,26 +1693,33 @@ class LevelMaterialCache {
         [this.shared.woodMat, "wood_grain", [1, 1]],
         [this.shared.deskWoodMat, "wood_grain", [1, 1]],
         [this.shared.rainWindowMat, "rain_window", [2, 1]],
-        [this.shared.cubicleMat, "cubicle_fabric", [2, 2]],
+        [this.shared.cubicleMat, "cubicle_fabric", [1, 1]],
         [this.shared.l4BlindsMat, "office_blinds", [3, 1]],
-        [this.shared.l11BrickTowerMat, "city_brick_tower", [3, 5]],
-        [this.shared.l11StripeTowerMat, "city_stripe_tower", [3, 5]],
-        [this.shared.l11HollowConcreteMat, "city_hollow_concrete", [2, 2]],
-        [this.shared.l11LobbyFloorMat, "city_hollow_concrete", [2, 2]],
-        [this.shared.l11JpRoofMat, "kawara_tile", [3, 3]],
-        [this.shared.l178eGravelMat, "shirakawa_gravel", [5, 5]],
-        [this.shared.l178eMossMat, "kyoto_moss", [3, 3]],
-        [this.shared.l178eRockMat, "granite_stone", [2, 2]],
-        [this.shared.l178eStoneToroMat, "granite_stone", [2, 2]],
+        [this.shared.l11BrickTowerMat, "city_brick_tower", [1, 1]],
+        [this.shared.l11StripeTowerMat, "city_stripe_tower", [1, 1]],
+        [this.shared.l11HollowConcreteMat, "city_hollow_concrete", [1, 1]],
+        [this.shared.l11LobbyFloorMat, "city_hollow_concrete", [1, 1]],
+        [this.shared.l11JpRoofMat, "kawara_tile", [1, 1]],
+        [this.shared.l178eGravelMat, "shirakawa_gravel", [1, 1]],
+        [this.shared.l178eMossMat, "kyoto_moss", [1, 1]],
+        [this.shared.l178eRockMat, "granite_stone", [1, 1]],
+        [this.shared.l178eStoneToroMat, "granite_stone", [1, 1]],
         [this.shared.l178eMapleLeafMat, "kyoto_moss", [2, 2]],
         [this.shared.l178ePineLeafMat, "kyoto_moss", [2, 2]],
         [this.shared.l178eShrubMat, "kyoto_moss", [2, 2]],
-        [this.shared.l178eYakisugiMat, "wood_grain", [2, 2]],
-        [this.shared.l178eDomaMat, "city_hollow_concrete", [3, 3]],
+        [this.shared.l178eYakisugiMat, "wood_grain", [1, 1]],
+        [this.shared.l178eDomaMat, "city_hollow_concrete", [1, 1]],
         [this.shared.l3999PalmLeafMat, "kyoto_moss", [2, 2]],
-        [this.shared.l3999LobbyTileMat, "lobby_grid_tile", [6, 6]],
-        [this.shared.l3999CarpetMat, "arcade_carpet", [4, 4]],
+        [this.shared.l3999LobbyTileMat, "lobby_grid_tile", [1, 1]],
+        [this.shared.l3999CarpetMat, "arcade_carpet", [1, 1]],
       ];
+      loadSharedPbr(
+        this.shared.tileL37Mat,
+        "./assets/textures/tex_l37_white_tile.jpg",
+        "./assets/textures/tex_l37_white_tile_nrm.jpg",
+        "./assets/textures/tex_l37_white_tile_rgh.jpg",
+        { repeat: [1, 1], slotName: "l37_white_tile" }
+      );
       for (const [dMat, texKind, rep] of detailPbrBindings) {
         loadSharedPbr(
           dMat,
@@ -1762,7 +1788,7 @@ class LevelMaterialCache {
           tex.colorSpace = THREE.SRGBColorSpace;
           if (opts.repeat) {
             tex.repeat.set(opts.repeat[0], opts.repeat[1]);
-          } else if (slot === "floor" || slot === "ceiling") {
+          } else if (slot === "floor") {
             tex.repeat.set(8, 8);
           }
           mat.map = tex;
@@ -2908,7 +2934,13 @@ function buildChunkGroup(chunkData) {
         ? s.l11StripeTowerMat
         : mats.wall;
 
-    const wallGeo = getSharedBoxGeo(width, w.height, depth, 3.0);
+    const wallTileSize =
+      w.wallStyle === "l11_building"
+        ? 22.8
+        : w.wallStyle === "l11_building_brick" || w.wallStyle === "l11_building_stripe"
+          ? 15.2
+          : 3.0;
+    const wallGeo = getSharedBoxGeo(width, w.height, depth, wallTileSize);
     batch.add(wallGeo, mat, {
       x: cx,
       y: w.height * 0.5,
@@ -2925,21 +2957,22 @@ function buildChunkGroup(chunkData) {
         w.wallStyle === "maze_wall_ew" ||
         w.wallStyle === "maze_wall_ns")
     ) {
+      const isEwWall = width >= depth;
       batch.add(SHARED_GEOS.box, s.baseboardMat, {
         x: cx,
         y: 0.065,
         z: cz,
-        sx: width + 0.03,
+        sx: width + (isEwWall ? 0 : 0.03),
         sy: 0.13,
-        sz: depth + 0.03,
+        sz: depth + (isEwWall ? 0.03 : 0),
       });
       batch.add(SHARED_GEOS.box, s.baseboardMat, {
         x: cx,
         y: 0.44,
         z: cz,
-        sx: width + 0.032,
+        sx: width + (isEwWall ? 0 : 0.032),
         sy: 0.045,
-        sz: depth + 0.032,
+        sz: depth + (isEwWall ? 0.032 : 0),
       });
     }
 
@@ -2980,18 +3013,19 @@ function buildChunkGroup(chunkData) {
         sy: 0.14,
         sz: depth + 0.09,
       });
-      // Structural corner pilasters (full height) + 1F heavy piers
+      // Structural 1F piers (below 1F canopy) + upper-story corner pilasters (above 1F canopy, zero Z-fighting)
       const pierMat = isStripe ? s.gantryMat : s.l11HollowConcreteMat;
+      const upperPilasterH = Math.max(1.0, w.height - 4.07);
       for (const sxSign of [-1, 1]) {
         for (const szSign of [-1, 1]) {
-          batch.add(getSharedBoxGeo(0.56, 4.0, 0.56, 2.0), s.l11HollowConcreteMat, {
+          batch.add(getSharedBoxGeo(0.56, 3.77, 0.56, 2.0), s.l11HollowConcreteMat, {
             x: cx + sxSign * (width * 0.5 - 0.16),
-            y: 2.0,
+            y: 1.885,
             z: cz + szSign * (depth * 0.5 - 0.16),
           });
-          batch.add(getSharedBoxGeo(0.46, w.height, 0.46, 2.0), pierMat, {
+          batch.add(getSharedBoxGeo(0.46, upperPilasterH, 0.46, 2.0), pierMat, {
             x: cx + sxSign * (width * 0.5 - 0.12),
-            y: w.height * 0.5,
+            y: 4.07 + upperPilasterH * 0.5,
             z: cz + szSign * (depth * 0.5 - 0.12),
           });
         }
@@ -3094,7 +3128,7 @@ function buildChunkGroup(chunkData) {
       } else {
         batch.add(SHARED_GEOS.box, s.gantryMat, {
           x: cx,
-          y: w.height - 0.22,
+          y: w.height - 0.26,
           z: cz,
           sx: width + 0.24,
           sy: 0.44,
@@ -3110,7 +3144,7 @@ function buildChunkGroup(chunkData) {
       const roofY = w.height + setbackH;
 
       if (hasSetback) {
-        batch.add(getSharedBoxGeo(roofW, setbackH, roofD, 3.0), mat, {
+        batch.add(getSharedBoxGeo(roofW, setbackH, roofD, wallTileSize), mat, {
           x: cx,
           y: w.height + setbackH * 0.5,
           z: cz,
@@ -3119,7 +3153,7 @@ function buildChunkGroup(chunkData) {
         });
         batch.add(SHARED_GEOS.box, s.gantryMat, {
           x: cx,
-          y: roofY - 0.18,
+          y: roofY - 0.22,
           z: cz,
           sx: roofW + 0.24,
           sy: 0.36,
@@ -4532,9 +4566,9 @@ function buildChunkGroup(chunkData) {
         rz: 0.58,
       });
     } else if (prop.kind === "L11_HOLLOW_LOBBY") {
-      batch.add(getSharedBoxGeo(5.8, 0.14, 2.2, 2.0), s.l11LobbyFloorMat, {
+      batch.add(getSharedBoxGeo(5.8, 0.21, 2.2, 2.0), s.l11LobbyFloorMat, {
         x: prop.x,
-        y: 0.11,
+        y: 0.105,
         z: prop.z - 0.3,
         receiveShadow: true,
       });
@@ -4727,22 +4761,18 @@ function buildChunkGroup(chunkData) {
       const by = prop.baseY || 0;
       const cw = prop.w || 9.2;
       const cd = prop.d || 9.2;
-      batch.add(SHARED_GEOS.plane, s.l178eMossMat, {
+      batch.add(getSharedWorldPlaneGeo(cw, cd, 2.4), s.l178eMossMat, {
         x: prop.x,
-        y: by + 0.017,
+        y: by + 0.014,
         z: prop.z,
         rx: -Math.PI / 2,
-        sx: cw,
-        sy: cd,
         receiveShadow: true,
       });
-      batch.add(SHARED_GEOS.plane, s.l178eGravelMat, {
+      batch.add(getSharedWorldPlaneGeo(cw * 0.44, cd * 0.86, 2.4), s.l178eGravelMat, {
         x: prop.x - cw * 0.16,
-        y: by + 0.021,
+        y: by + 0.026,
         z: prop.z,
         rx: -Math.PI / 2,
-        sx: cw * 0.44,
-        sy: cd * 0.86,
         receiveShadow: true,
       });
       for (const [sxOff, szOff] of [
@@ -4755,18 +4785,16 @@ function buildChunkGroup(chunkData) {
       ]) {
         batch.add(getSharedPipeGeometry(0.36, 0.07, 10), s.l178eStoneToroMat, {
           x: prop.x + sxOff,
-          y: by + 0.038,
+          y: by + 0.045,
           z: prop.z + szOff,
         });
       }
     } else if (prop.kind === "L178E_WOOD_FLOOR") {
-      batch.add(SHARED_GEOS.plane, s.engawaWoodMat, {
+      batch.add(getSharedWorldPlaneGeo(prop.w || 3.0, prop.d || 12.0, 2.4), s.engawaWoodMat, {
         x: prop.x,
         y: 0.013,
         z: prop.z,
         rx: -Math.PI / 2,
-        sx: prop.w || 3.0,
-        sy: prop.d || 12.0,
         receiveShadow: true,
       });
     } else if (prop.kind === "L178E_RANMA") {
@@ -5032,28 +5060,28 @@ function buildChunkGroup(chunkData) {
         castShadow: true,
       });
     } else if (prop.kind === "L178E_EAVES") {
-      // Dark kawara tile roof eaves projecting 0.95m inward over the engawa from all 4 courtyard roof edges
-      const ey = prop.y || h - 0.14;
+      // Upper kawara roof ridge beams (mune coping) framing courtyard roof cleanly above buildChunkGroup's roof & rafters
+      const ridgeY = h + 0.78;
       for (const [ex, ez, ew, ed] of [
-        [0, -4.45, 10.6, 1.2],
-        [0, 4.45, 10.6, 1.2],
-        [-4.45, 0, 1.2, 8.2],
-        [4.45, 0, 1.2, 8.2],
+        [0, -5.6, 11.6, 0.34],
+        [0, 5.6, 11.6, 0.34],
+        [-5.6, 0, 0.34, 10.86],
+        [5.6, 0, 0.34, 10.86],
       ]) {
         batch.add(getSharedBoxGeo(ew, 0.16, ed, 1.5), s.l11JpRoofMat, {
           x: prop.x + ex,
-          y: ey,
+          y: ridgeY,
           z: prop.z + ez,
           castShadow: true,
         });
       }
     } else if (prop.kind === "L178E_ENGAWA") {
-      // Raised veranda deck (top y = +0.02m) + dark recessed undercroft (en-no-shita) + yukazuka posts + granite tsukaishi footings
+      // Raised veranda deck (bottom y = 0.00m, top y = +0.06m) + dark recessed undercroft (en-no-shita) + yukazuka posts + granite tsukaishi footings
       const isHoriz = prop.w >= prop.d;
       const span = isHoriz ? prop.w : prop.d;
-      batch.add(getSharedBoxGeo(prop.w, 0.10, prop.d, 2.0), s.engawaWoodMat, {
+      batch.add(getSharedBoxGeo(prop.w, 0.06, prop.d, 2.0), s.engawaWoodMat, {
         x: prop.x,
-        y: -0.03,
+        y: 0.03,
         z: prop.z,
         receiveShadow: true,
       });
@@ -5322,7 +5350,7 @@ function buildChunkGroup(chunkData) {
       const by = prop.baseY || 0;
       batch.add(SHARED_GEOS.plane, s.l178eOnsenWaterMat, {
         x: prop.x,
-        y: by + 0.025,
+        y: by + 0.042,
         z: prop.z,
         rx: -Math.PI / 2,
         sx: 1.15,
@@ -5468,13 +5496,11 @@ function buildChunkGroup(chunkData) {
         });
       }
     } else if (prop.kind === "L3999_LOBBY_TILE") {
-      batch.add(SHARED_GEOS.plane, s.l3999LobbyTileMat, {
+      batch.add(getSharedWorldPlaneGeo(prop.w || 14.0, prop.d || 12.0, 2.4), s.l3999LobbyTileMat, {
         x: prop.x,
         y: 0.014,
         z: prop.z,
         rx: -Math.PI / 2,
-        sx: prop.w || 14.0,
-        sy: prop.d || 12.0,
         receiveShadow: true,
       });
     } else if (prop.kind === "L3999_SUNBEAM") {
@@ -5628,13 +5654,10 @@ function buildChunkGroup(chunkData) {
     } else if (prop.kind === "L3999_ARCADE_CARPET") {
       const cw = prop.w || 7.4;
       const cd = prop.d || 5.0;
-      batch.add(SHARED_GEOS.box, s.l3999CarpetMat, {
+      batch.add(getSharedBoxGeo(cw, 0.03, cd, 2.0), s.l3999CarpetMat, {
         x: prop.x,
         y: 0.015,
         z: prop.z,
-        sx: cw,
-        sy: 0.03,
-        sz: cd,
         receiveShadow: true,
       });
       for (const ez of [-cd * 0.49, cd * 0.49]) {
@@ -5729,19 +5752,17 @@ function buildChunkGroup(chunkData) {
     } else if (prop.kind === "L3999_NEON_POOL") {
       const pw = prop.w || 6.4;
       const pd = prop.d || 5.0;
-      batch.add(SHARED_GEOS.plane, s.l3999PoolTileMat, {
+      batch.add(getSharedWorldPlaneGeo(pw, pd, 2.0), s.l3999PoolTileMat, {
         x: prop.x,
-        y: 0.015,
+        y: 0.018,
         z: prop.z,
         rx: -Math.PI / 2,
-        sx: pw,
-        sy: pd,
         receiveShadow: true,
       });
       for (const lzOff of [-pd * 0.25, pd * 0.25]) {
         batch.add(SHARED_GEOS.plane, s.neonColors[0], {
           x: prop.x,
-          y: 0.022,
+          y: 0.032,
           z: prop.z + lzOff,
           rx: -Math.PI / 2,
           sx: pw - 1.0,
