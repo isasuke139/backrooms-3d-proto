@@ -2741,25 +2741,33 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
     const jit = (span) => (rng() - 0.5) * span;
 
     let cyBox;
+    let domaBox;
+    const stepZones = [];
     if (zoneRoll === 0) {
       areaId = "courtyard_onsen";
       areaName = "連なり座敷＆早朝中庭温泉 (Main Studio & Morning Courtyard)";
-      cyBox = { kind: "courtyard", minX: ix + 7.5, maxX: ix + 16.5, minZ: iz + 7.5, maxZ: iz + 16.5 };
+      cyBox = { kind: "courtyard", minX: ix + 7.5, maxX: ix + 16.5, minZ: iz + 7.5, maxZ: iz + 16.5, floorY: -0.46 };
+      domaBox = { kind: "doma", minX: ix + 3.2, maxX: ix + 6.0, minZ: iz + 17.6, maxZ: iz + 20.8, floorY: -0.46 };
+      stepZones.push(
+        { kind: "step", minX: ix + 11.1, maxX: ix + 12.9, minZ: iz + 7.45, maxZ: iz + 8.45, floorY: -0.23 },
+        { kind: "step", minX: ix + 11.1, maxX: ix + 12.9, minZ: iz + 15.55, maxZ: iz + 16.55, floorY: -0.23 },
+        { kind: "step", minX: ix + 5.55, maxX: ix + 6.15, minZ: iz + 18.3, maxZ: iz + 20.1, floorY: -0.23 }
+      );
 
       // Polished dark wood perimeter corridor framing the tatami block (Wikidot Photo 1)
       props.push({ kind: "L178E_WOOD_FLOOR", x: ix + 12.0, z: iz + 1.5, w: 24.0, d: 3.0 });
       props.push({ kind: "L178E_WOOD_FLOOR", x: ix + 1.5, z: iz + 12.0, w: 3.0, d: 21.0 });
 
-      // Outer shoji partitions with open sliding doorways & kamoi/plaster transoms
+      // Outer shoji & yukimi-shoji partitions with open sliding doorways & kamoi/plaster transoms
       addWallBox(prebuiltWalls, ix + 3.0, ix + 8.4, iz + 3.0, iz + 3.18, h178, "shoji_wall");
       addWallBox(prebuiltWalls, ix + 8.4, ix + 10.8, iz + 3.0, iz + 3.18, h178, "shoji_wall", cx === 0 && cz === 0 ? CELL_TYPES.GLITCH_WALL : CELL_TYPES.WALL);
       addWallBox(prebuiltWalls, ix + 13.2, ix + 21.0, iz + 3.0, iz + 3.18, h178, "shoji_wall");
-      addWallBox(prebuiltWalls, ix + 3.0, ix + 10.8, iz + 20.82, iz + 21.0, h178, "shoji_wall");
-      addWallBox(prebuiltWalls, ix + 13.2, ix + 21.0, iz + 20.82, iz + 21.0, h178, "shoji_wall");
+      addWallBox(prebuiltWalls, ix + 3.0, ix + 10.8, iz + 20.82, iz + 21.0, h178, "yukimi_shoji_wall");
+      addWallBox(prebuiltWalls, ix + 13.2, ix + 21.0, iz + 20.82, iz + 21.0, h178, "yukimi_shoji_wall");
       addWallBox(prebuiltWalls, ix + 3.0, ix + 3.18, iz + 3.18, iz + 10.8, h178, "shoji_wall");
       addWallBox(prebuiltWalls, ix + 3.0, ix + 3.18, iz + 13.2, iz + 20.82, h178, "shoji_wall");
       addWallBox(prebuiltWalls, ix + 20.82, ix + 21.0, iz + 3.18, iz + 10.8, h178, "shoji_wall");
-      addWallBox(prebuiltWalls, ix + 20.82, ix + 21.0, iz + 13.2, iz + 20.82, h178, "shoji_wall");
+      addWallBox(prebuiltWalls, ix + 20.82, ix + 21.0, iz + 13.2, iz + 20.82, h178, "yukimi_shoji_wall");
 
       // Linked inner tatami studio partitions with sliding fusuma & wide repeating doorways
       addWallBox(prebuiltWalls, ix + 8.0, ix + 8.18, iz + 3.18, iz + 5.8, h178, "fusuma_wall");
@@ -2779,37 +2787,43 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       propColliders.push({ kind: "L178E_TANSU", minX: ix + 3.8, maxX: ix + 5.4, minZ: iz + 2.25, maxZ: iz + 2.95, height: 1.75 });
       props.push({ kind: "L178E_TOKONOMA", x: ix + 18.8, z: iz + 3.65, rotY: 0 });
 
-      // Lush early-morning courtyard garden, wraparound engawa porch, small waterfall & hot spring (Photo 2)
-      props.push({ kind: "L178E_COURTYARD_GROUND", x: ix + 12.0, z: iz + 12.0, w: 9.2, d: 9.2 });
+      // Lush early-morning sunken courtyard garden (-0.46m), wraparound raised engawa porch, steps, waterfall & hot spring
+      props.push({ kind: "L178E_COURTYARD_GROUND", x: ix + 12.0, z: iz + 12.0, w: 9.2, d: 9.2, baseY: -0.46 });
       props.push({ kind: "L178E_EAVES", x: ix + 12.0, z: iz + 12.0, y: h178 - 0.14 });
-      props.push({ kind: "L178E_ENGAWA", x: ix + 12.0, z: iz + 6.8, w: 11.8, d: 1.4 });
-      props.push({ kind: "L178E_ENGAWA", x: ix + 12.0, z: iz + 17.2, w: 11.8, d: 1.4 });
-      props.push({ kind: "L178E_ENGAWA", x: ix + 6.8, z: iz + 12.0, w: 1.4, d: 9.0 });
-      props.push({ kind: "L178E_ENGAWA", x: ix + 17.2, z: iz + 12.0, w: 1.4, d: 9.0 });
-      props.push({ kind: "L178E_ONSEN", x: ix + 13.0, z: iz + 12.2 });
-      propColliders.push({ kind: "L178E_ONSEN_RIM", minX: ix + 11.1, maxX: ix + 14.9, minZ: iz + 10.3, maxZ: iz + 14.1, height: 0.48 });
-      props.push({ kind: "L178E_STREAM", x: ix + 9.2, z: iz + 12.0 });
-      props.push({ kind: "L178E_WATERFALL", x: ix + 11.2, z: iz + 10.4, rotY: 0 });
-      props.push({ kind: "L178E_TORO_LANTERN", x: ix + 9.2, z: iz + 8.8 });
-      props.push({ kind: "L178E_TORO_LANTERN", x: ix + 15.0, z: iz + 15.2 });
-      props.push({ kind: "L178E_GARDEN_TREE", x: ix + 15.0, z: iz + 8.8, variant: "maple" });
-      props.push({ kind: "L178E_GARDEN_TREE", x: ix + 9.2, z: iz + 15.2, variant: "pine" });
+      props.push({ kind: "L178E_ENGAWA", x: ix + 12.0, z: iz + 6.8, w: 11.8, d: 1.4, edgeSide: "south" });
+      props.push({ kind: "L178E_ENGAWA", x: ix + 12.0, z: iz + 17.2, w: 11.8, d: 1.4, edgeSide: "north" });
+      props.push({ kind: "L178E_ENGAWA", x: ix + 6.8, z: iz + 12.0, w: 1.4, d: 9.0, edgeSide: "east" });
+      props.push({ kind: "L178E_ENGAWA", x: ix + 17.2, z: iz + 12.0, w: 1.4, d: 9.0, edgeSide: "west" });
+      props.push({ kind: "L178E_KUTSUNUGI", x: ix + 12.0, z: iz + 7.9, rotY: 0, baseY: -0.46 });
+      props.push({ kind: "L178E_KUTSUNUGI", x: ix + 12.0, z: iz + 16.1, rotY: 0, baseY: -0.46 });
+      props.push({ kind: "L178E_AGARIKAMACHI", x: ix + 6.0, z: iz + 19.2, w: 3.2, rotY: Math.PI / 2, baseY: -0.46 });
+      props.push({ kind: "L178E_KUSARIDOI", x: ix + 7.95, z: iz + 16.05, baseY: -0.46 });
+      props.push({ kind: "L178E_BAMBOO_FENCE", x: ix + 15.85, z: iz + 12.2, w: 3.4, rotY: Math.PI / 2, baseY: -0.46 });
+      props.push({ kind: "L178E_YAKISUGI_FENCE", x: ix + 9.0, z: iz + 7.85, w: 2.2, rotY: 0, baseY: -0.46 });
+      props.push({ kind: "L178E_ONSEN", x: ix + 13.0, z: iz + 12.2, baseY: -0.46 });
+      propColliders.push({ kind: "L178E_ONSEN_RIM", minX: ix + 11.1, maxX: ix + 14.9, minZ: iz + 10.3, maxZ: iz + 14.1, height: 0.02 });
+      props.push({ kind: "L178E_STREAM", x: ix + 9.2, z: iz + 12.0, baseY: -0.46 });
+      props.push({ kind: "L178E_WATERFALL", x: ix + 11.2, z: iz + 10.4, rotY: 0, baseY: -0.46 });
+      props.push({ kind: "L178E_TORO_LANTERN", x: ix + 9.2, z: iz + 8.8, baseY: -0.46 });
+      props.push({ kind: "L178E_TORO_LANTERN", x: ix + 15.0, z: iz + 15.2, baseY: -0.46 });
+      props.push({ kind: "L178E_GARDEN_TREE", x: ix + 15.0, z: iz + 8.8, variant: "maple", baseY: -0.46 });
+      props.push({ kind: "L178E_GARDEN_TREE", x: ix + 9.2, z: iz + 15.2, variant: "pine", baseY: -0.46 });
       for (const [sxOff, szOff, sc] of [
         [8.4, 8.2, 1.05],
         [15.6, 10.8, 1.15],
         [8.3, 13.6, 0.95],
         [15.7, 13.2, 1.0],
-        [11.6, 15.6, 1.1],
+        [10.1, 15.6, 1.0],
         [14.2, 8.3, 0.9],
       ]) {
-        props.push({ kind: "L178E_SHRUB", x: ix + sxOff, z: iz + szOff, scale: sc });
+        props.push({ kind: "L178E_SHRUB", x: ix + sxOff, z: iz + szOff, scale: sc, baseY: -0.46 });
       }
       props.push({ kind: "L178E_ANDON", x: ix + 6.6, z: iz + 6.6 });
       props.push({ kind: "L178E_ANDON", x: ix + 17.4, z: iz + 17.4 });
       props.push({ kind: "L178E_TEA_SET", x: ix + 5.4, z: iz + 4.8 });
       propColliders.push({ kind: "L178E_TEA_SET", minX: ix + 4.8, maxX: ix + 6.0, minZ: iz + 4.3, maxZ: iz + 5.3, height: 0.4 });
-      props.push({ kind: "L178E_KAMADO", x: ix + 4.8, z: iz + 19.2 });
-      propColliders.push({ kind: "L178E_KAMADO", minX: ix + 4.1, maxX: ix + 5.5, minZ: iz + 18.6, maxZ: iz + 19.8, height: 0.75 });
+      props.push({ kind: "L178E_KAMADO", x: ix + 4.6, z: iz + 19.2, baseY: -0.46 });
+      propColliders.push({ kind: "L178E_KAMADO", minX: ix + 3.9, maxX: ix + 5.3, minZ: iz + 18.6, maxZ: iz + 19.8, height: 0.29 });
 
       for (const [lxPos, lzPos, lStyle] of [
         [1.8, 1.8, "hex"],
@@ -2832,36 +2846,46 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
     } else if (zoneRoll === 1) {
       areaId = "kitchen_dining_hall";
       areaName = "大広間＆台所・食事処 (Grand Hall & Sector Kitchen)";
-      cyBox = { kind: "courtyard", minX: ix + 15.0, maxX: ix + 21.0, minZ: iz + 15.0, maxZ: iz + 21.0 };
+      cyBox = { kind: "courtyard", minX: ix + 15.0, maxX: ix + 21.0, minZ: iz + 15.0, maxZ: iz + 21.0, floorY: -0.46 };
+      domaBox = { kind: "doma", minX: ix + 3.2, maxX: ix + 6.4, minZ: iz + 17.0, maxZ: iz + 20.4, floorY: -0.46 };
+      stepZones.push(
+        { kind: "step", minX: ix + 14.95, maxX: ix + 15.95, minZ: iz + 17.2, maxZ: iz + 18.8, floorY: -0.23 },
+        { kind: "step", minX: ix + 5.95, maxX: ix + 6.55, minZ: iz + 17.8, maxZ: iz + 19.5, floorY: -0.23 }
+      );
 
       props.push({ kind: "L178E_WOOD_FLOOR", x: ix + 8.5, z: iz + 4.2, w: 10.6, d: 3.4 });
-      addWallBox(prebuiltWalls, ix + 3.2, ix + 12.8, iz + 3.2, iz + 3.38, h178, "shoji_wall");
+      addWallBox(prebuiltWalls, ix + 3.2, ix + 12.8, iz + 3.2, iz + 3.38, h178, "yukimi_shoji_wall");
       addWallBox(prebuiltWalls, ix + 3.2, ix + 3.38, iz + 3.38, iz + 14.0, h178, "shoji_wall");
       addWallBox(prebuiltWalls, ix + 10.4, ix + 10.58, iz + 3.38, iz + 7.2, h178, "fusuma_wall");
       props.push({ kind: "L178E_RANMA", x: ix + 18.0, z: iz + 14.95, w: 6.2, rotY: 0 });
       props.push({ kind: "L178E_RANMA", x: ix + 14.95, z: iz + 18.0, w: 6.2, rotY: Math.PI / 2 });
 
-      // Sector of Amaterasu kitchen + refrigerator + counters + tansu
+      // Sector of Amaterasu kitchen + refrigerator + counters + tansu + sunken doma kamado
       props.push({ kind: "L178E_KITCHEN", x: ix + 6.4, z: iz + 4.2, rotY: 0 });
       propColliders.push({ kind: "L178E_KITCHEN", minX: ix + 4.4, maxX: ix + 8.4, minZ: iz + 3.55, maxZ: iz + 4.85, height: 1.8 });
       props.push({ kind: "L178E_TANSU", x: ix + 11.8, z: iz + 3.85, rotY: 0 });
       propColliders.push({ kind: "L178E_TANSU", minX: ix + 11.0, maxX: ix + 12.6, minZ: iz + 3.5, maxZ: iz + 4.2, height: 1.75 });
-      props.push({ kind: "L178E_KAMADO", x: ix + 4.8, z: iz + 18.6 });
-      propColliders.push({ kind: "L178E_KAMADO", minX: ix + 4.1, maxX: ix + 5.5, minZ: iz + 18.0, maxZ: iz + 19.2, height: 0.75 });
+      props.push({ kind: "L178E_KAMADO", x: ix + 4.8, z: iz + 18.6, baseY: -0.46 });
+      propColliders.push({ kind: "L178E_KAMADO", minX: ix + 4.1, maxX: ix + 5.5, minZ: iz + 18.0, maxZ: iz + 19.2, height: 0.29 });
+      props.push({ kind: "L178E_AGARIKAMACHI", x: ix + 6.4, z: iz + 18.65, w: 3.4, rotY: Math.PI / 2, baseY: -0.46 });
 
-      props.push({ kind: "L178E_COURTYARD_GROUND", x: ix + 18.0, z: iz + 18.0, w: 6.2, d: 6.2 });
-      props.push({ kind: "L178E_ENGAWA", x: ix + 18.0, z: iz + 14.3, w: 6.4, d: 1.2 });
-      props.push({ kind: "L178E_ENGAWA", x: ix + 14.3, z: iz + 18.0, w: 1.2, d: 6.4 });
-      props.push({ kind: "L178E_WATERFALL", x: ix + 19.6, z: iz + 16.4, rotY: Math.PI / 2 });
-      props.push({ kind: "L178E_TORO_LANTERN", x: ix + 16.8, z: iz + 16.8 });
-      props.push({ kind: "L178E_GARDEN_TREE", x: ix + 19.2, z: iz + 19.0, variant: "maple" });
+      props.push({ kind: "L178E_COURTYARD_GROUND", x: ix + 18.0, z: iz + 18.0, w: 6.2, d: 6.2, baseY: -0.46 });
+      props.push({ kind: "L178E_ENGAWA", x: ix + 18.0, z: iz + 14.3, w: 6.4, d: 1.2, edgeSide: "south" });
+      props.push({ kind: "L178E_ENGAWA", x: ix + 14.3, z: iz + 18.0, w: 1.2, d: 6.4, edgeSide: "east" });
+      props.push({ kind: "L178E_KUTSUNUGI", x: ix + 15.45, z: iz + 18.0, rotY: Math.PI / 2, baseY: -0.46 });
+      props.push({ kind: "L178E_KUSARIDOI", x: ix + 15.45, z: iz + 15.45, baseY: -0.46 });
+      props.push({ kind: "L178E_BAMBOO_FENCE", x: ix + 20.55, z: iz + 18.0, w: 4.2, rotY: Math.PI / 2, baseY: -0.46 });
+      props.push({ kind: "L178E_YAKISUGI_FENCE", x: ix + 18.0, z: iz + 20.55, w: 4.2, rotY: 0, baseY: -0.46 });
+      props.push({ kind: "L178E_WATERFALL", x: ix + 19.6, z: iz + 16.4, rotY: Math.PI / 2, baseY: -0.46 });
+      props.push({ kind: "L178E_TORO_LANTERN", x: ix + 16.8, z: iz + 16.8, baseY: -0.46 });
+      props.push({ kind: "L178E_GARDEN_TREE", x: ix + 19.2, z: iz + 19.0, variant: "maple", baseY: -0.46 });
       for (const [sxOff, szOff, sc] of [
         [15.8, 19.8, 1.0],
         [20.0, 15.8, 0.95],
         [16.2, 15.8, 0.85],
         [19.8, 20.1, 1.05],
       ]) {
-        props.push({ kind: "L178E_SHRUB", x: ix + sxOff, z: iz + szOff, scale: sc });
+        props.push({ kind: "L178E_SHRUB", x: ix + sxOff, z: iz + szOff, scale: sc, baseY: -0.46 });
       }
       for (const [tx, tz] of [[6.8, 8.8], [11.6, 8.8], [8.8, 13.4]]) {
         const jx = tx + jit(0.6);
@@ -2889,34 +2913,43 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
     } else {
       areaId = "bedrooms_corridors";
       areaName = "布団寝室＆和廊下 (Bedrooms & Cedar Wing)";
-      cyBox = { kind: "courtyard", minX: ix + 8.5, maxX: ix + 14.5, minZ: iz + 8.5, maxZ: iz + 14.5 };
+      cyBox = { kind: "courtyard", minX: ix + 8.5, maxX: ix + 14.5, minZ: iz + 8.5, maxZ: iz + 14.5, floorY: -0.46 };
+      domaBox = { kind: "doma", minX: ix + 17.6, maxX: ix + 20.8, minZ: iz + 15.6, maxZ: iz + 18.4, floorY: -0.46 };
+      stepZones.push(
+        { kind: "step", minX: ix + 10.7, maxX: ix + 12.3, minZ: iz + 8.45, maxZ: iz + 9.45, floorY: -0.23 },
+        { kind: "step", minX: ix + 17.45, maxX: ix + 18.05, minZ: iz + 16.2, maxZ: iz + 17.8, floorY: -0.23 }
+      );
 
       props.push({ kind: "L178E_WOOD_FLOOR", x: ix + 12.0, z: iz + 2.0, w: 24.0, d: 3.6 });
       props.push({ kind: "L178E_WOOD_FLOOR", x: ix + 2.0, z: iz + 12.0, w: 3.6, d: 20.0 });
       addWallBox(prebuiltWalls, ix + 4.0, ix + 8.5, iz + 4.0, iz + 4.18, h178, "shoji_wall");
-      addWallBox(prebuiltWalls, ix + 14.5, ix + 20.5, iz + 4.0, iz + 4.18, h178, "shoji_wall");
+      addWallBox(prebuiltWalls, ix + 14.5, ix + 20.5, iz + 4.0, iz + 4.18, h178, "yukimi_shoji_wall");
       addWallBox(prebuiltWalls, ix + 4.0, ix + 4.18, iz + 4.18, iz + 19.8, h178, "shoji_wall");
       addWallBox(prebuiltWalls, ix + 16.8, ix + 16.98, iz + 6.4, iz + 19.6, h178, "fusuma_wall");
 
       props.push({ kind: "L178E_RANMA", x: ix + 11.5, z: iz + 8.45, w: 6.2, rotY: 0 });
       props.push({ kind: "L178E_RANMA", x: ix + 11.5, z: iz + 14.55, w: 6.2, rotY: 0 });
-      props.push({ kind: "L178E_COURTYARD_GROUND", x: ix + 11.5, z: iz + 11.5, w: 6.2, d: 6.2 });
-      props.push({ kind: "L178E_ENGAWA", x: ix + 11.5, z: iz + 7.9, w: 7.4, d: 1.2 });
-      props.push({ kind: "L178E_ENGAWA", x: ix + 11.5, z: iz + 15.1, w: 7.4, d: 1.2 });
-      props.push({ kind: "L178E_STREAM", x: ix + 10.6, z: iz + 11.5 });
-      props.push({ kind: "L178E_WATERFALL", x: ix + 13.4, z: iz + 9.4, rotY: Math.PI });
-      props.push({ kind: "L178E_TORO_LANTERN", x: ix + 12.8, z: iz + 10.2 });
-      props.push({ kind: "L178E_GARDEN_TREE", x: ix + 12.8, z: iz + 12.8, variant: "pine" });
+      props.push({ kind: "L178E_COURTYARD_GROUND", x: ix + 11.5, z: iz + 11.5, w: 6.2, d: 6.2, baseY: -0.46 });
+      props.push({ kind: "L178E_ENGAWA", x: ix + 11.5, z: iz + 7.9, w: 7.4, d: 1.2, edgeSide: "south" });
+      props.push({ kind: "L178E_ENGAWA", x: ix + 11.5, z: iz + 15.1, w: 7.4, d: 1.2, edgeSide: "north" });
+      props.push({ kind: "L178E_KUTSUNUGI", x: ix + 11.5, z: iz + 8.95, rotY: 0, baseY: -0.46 });
+      props.push({ kind: "L178E_KUSARIDOI", x: ix + 8.95, z: iz + 14.05, baseY: -0.46 });
+      props.push({ kind: "L178E_BAMBOO_FENCE", x: ix + 14.1, z: iz + 11.5, w: 4.4, rotY: Math.PI / 2, baseY: -0.46 });
+      props.push({ kind: "L178E_YAKISUGI_FENCE", x: ix + 8.9, z: iz + 11.5, w: 4.4, rotY: Math.PI / 2, baseY: -0.46 });
+      props.push({ kind: "L178E_STREAM", x: ix + 10.6, z: iz + 11.5, baseY: -0.46 });
+      props.push({ kind: "L178E_WATERFALL", x: ix + 13.4, z: iz + 9.4, rotY: Math.PI, baseY: -0.46 });
+      props.push({ kind: "L178E_TORO_LANTERN", x: ix + 12.8, z: iz + 10.2, baseY: -0.46 });
+      props.push({ kind: "L178E_GARDEN_TREE", x: ix + 12.8, z: iz + 12.8, variant: "pine", baseY: -0.46 });
       for (const [sxOff, szOff, sc] of [
         [9.4, 9.5, 0.95],
         [9.5, 13.4, 1.0],
         [13.6, 13.6, 0.9],
         [11.4, 13.8, 0.85],
       ]) {
-        props.push({ kind: "L178E_SHRUB", x: ix + sxOff, z: iz + szOff, scale: sc });
+        props.push({ kind: "L178E_SHRUB", x: ix + sxOff, z: iz + szOff, scale: sc, baseY: -0.46 });
       }
 
-      // Tatami futon beds, tokonoma watercolor scroll alcove, kimono rack & tansu chest
+      // Tatami futon beds, tokonoma watercolor scroll alcove, kimono rack, tansu chest & sunken doma kamado
       props.push({ kind: "L178E_FUTON", x: ix + 6.4, z: iz + 6.4, rotY: 0 });
       props.push({ kind: "L178E_FUTON", x: ix + 19.0, z: iz + 8.6, rotY: Math.PI / 2 });
       props.push({ kind: "L178E_FUTON", x: ix + 19.0, z: iz + 13.4, rotY: Math.PI / 2 });
@@ -2925,8 +2958,9 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       propColliders.push({ kind: "L178E_KIMONO_RACK", minX: ix + 5.7, maxX: ix + 7.1, minZ: iz + 17.3, maxZ: iz + 17.9, height: 1.5 });
       props.push({ kind: "L178E_TANSU", x: ix + 18.8, z: iz + 19.0, rotY: Math.PI });
       propColliders.push({ kind: "L178E_TANSU", minX: ix + 18.0, maxX: ix + 19.6, minZ: iz + 18.65, maxZ: iz + 19.35, height: 1.75 });
-      props.push({ kind: "L178E_KAMADO", x: ix + 19.2, z: iz + 17.0 });
-      propColliders.push({ kind: "L178E_KAMADO", minX: ix + 18.5, maxX: ix + 19.9, minZ: iz + 16.4, maxZ: iz + 17.6, height: 0.75 });
+      props.push({ kind: "L178E_KAMADO", x: ix + 19.2, z: iz + 17.0, baseY: -0.46 });
+      propColliders.push({ kind: "L178E_KAMADO", minX: ix + 18.5, maxX: ix + 19.9, minZ: iz + 16.4, maxZ: iz + 17.6, height: 0.29 });
+      props.push({ kind: "L178E_AGARIKAMACHI", x: ix + 17.6, z: iz + 17.0, w: 2.8, rotY: -Math.PI / 2, baseY: -0.46 });
       props.push({ kind: "L178E_ANDON", x: ix + 6.4, z: iz + 19.4 });
 
       for (const [lxPos, lzPos, lStyle] of [
@@ -2946,6 +2980,8 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       }
     }
     subZones.push(cyBox);
+    if (domaBox) subZones.push(domaBox);
+    for (const sz of stepZones) subZones.push(sz);
 
     if (cx === 0 && cz === 0) {
       interactables.push({
@@ -2968,7 +3004,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         z: iz + 14.4,
         lx: 4,
         lz: 4,
-        context: { targetLevelId: "level_37", portalStyle: "pool_dive", rotY: 0 },
+        context: { targetLevelId: "level_37", portalStyle: "pool_dive", rotY: 0, baseY: -0.46 },
       });
       interactables.push({
         id: "l178e_noren_3999",

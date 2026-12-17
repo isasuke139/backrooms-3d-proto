@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.4.0",
+  version: "v0.4.1",
   updatedAt: "2026-12-17",
-  summary: "Level 178 η Wikidot準拠刷新・スペクテイター(T)・立体天井・L3999外窓・L11ビル現実化・PBR",
+  summary: "Level 178 η 京町家建築整合（高床-0.46m・縁の下＆沓脱石・土間＆上がり框・雪見障子・垂木＆鎖樋・焼杉板塀＆竹垣）",
 });
 
 export const LEVELS = Object.freeze({
