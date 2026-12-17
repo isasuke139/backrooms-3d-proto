@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.4.5",
+  version: "v0.4.6",
   updatedAt: "2026-12-17",
-  summary: "Level 188 'The Courtyard of Windows' 新規実装（公式写真準拠5階建中庭・2階ガラス展望回廊・周回ホテル廊下＆客室/施錠演出・専用PBR）",
+  summary: "Level 188 フォトリアルAI PBRテクスチャ＆窓画像導入・元写真準拠の斜め芝/曲線ウッドテラス・ホテル内装壁＆無記名ドア改修",
 });
 
 export const LEVELS = Object.freeze({
@@ -1091,16 +1091,16 @@ export const LEVELS = Object.freeze({
     environment: {
       ceilingHeight: 18.6,
       isOutdoor: false,
-      fogColor: 0x9aa0a6,
-      fogDensity: 0.008,
-      ambientColor: 0xd9dde0,
-      ambientIntensity: 0.78,
-      hemiSkyColor: 0xe6eaee,
-      hemiGroundColor: 0x4b514a,
-      hemiIntensity: 0.56,
-      lightColor: 0xf4f7fa,
-      lightIntensity: 1.05,
-      exposure: 1.04,
+      fogColor: 0x8d9399,
+      fogDensity: 0.0075,
+      ambientColor: 0xd4d8dc,
+      ambientIntensity: 0.72,
+      hemiSkyColor: 0xe3e7eb,
+      hemiGroundColor: 0x3e453f,
+      hemiIntensity: 0.52,
+      lightColor: 0xf2f5f8,
+      lightIntensity: 1.0,
+      exposure: 1.02,
       lightFlicker: false,
       blackoutIntervalSec: 0,
       blackoutDurationSec: 0,

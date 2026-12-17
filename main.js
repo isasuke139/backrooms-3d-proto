@@ -1577,7 +1577,7 @@ class LevelMaterialCache {
           depthWrite: false,
         }),
         l188CarpetMat: new THREE.MeshStandardMaterial({
-          color: 0x545d68,
+          color: 0xffffff,
           roughness: 0.92,
           normalScale: new THREE.Vector2(0.85, 0.85),
           polygonOffset: true,
@@ -1585,7 +1585,7 @@ class LevelMaterialCache {
           polygonOffsetUnits: -1,
         }),
         l188TurfMat: new THREE.MeshStandardMaterial({
-          color: 0x445935,
+          color: 0xffffff,
           roughness: 0.94,
           normalScale: new THREE.Vector2(0.95, 0.95),
           polygonOffset: true,
@@ -1593,11 +1593,16 @@ class LevelMaterialCache {
           polygonOffsetUnits: -1,
         }),
         l188WindowFrameMat: new THREE.MeshStandardMaterial({ color: 0x222629, roughness: 0.48, metalness: 0.55 }),
-        l188ClosedGlassMat: new THREE.MeshStandardMaterial({ color: 0x2b3634, roughness: 0.22, metalness: 0.18, envMapIntensity: 1.1 }),
-        l188LitWarmMat: new THREE.MeshBasicMaterial({ color: 0xffe0a3 }),
-        l188LitCoolMat: new THREE.MeshBasicMaterial({ color: 0xcfe8ff }),
+        l188ClosedGlassMat: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.24, metalness: 0.14, envMapIntensity: 1.0 }),
+        l188LitWarmMat: new THREE.MeshBasicMaterial({ color: 0xffffff }),
+        l188LitCoolMat: new THREE.MeshBasicMaterial({ color: 0xffffff }),
+        l188LitSilhouetteMat: new THREE.MeshBasicMaterial({ color: 0xffffff }),
         l188LitWhiteMat: new THREE.MeshBasicMaterial({ color: 0xf4f7fa }),
         l188SilhouetteMat: new THREE.MeshBasicMaterial({ color: 0x161a1d }),
+        l188HotelWallMat: new THREE.MeshStandardMaterial({ color: 0xe6e8ea, roughness: 0.86, normalScale: new THREE.Vector2(0.42, 0.42) }),
+        l188BaseboardMat: new THREE.MeshStandardMaterial({ color: 0x2e343a, roughness: 0.65 }),
+        l188SeamMat: new THREE.MeshStandardMaterial({ color: 0xb1b5b8, roughness: 0.9 }),
+        l188StairSignMat: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "STAIRS  1F - 5F", "#1e2429", "#e6eaee") }),
         l188GlassRailMat: new THREE.MeshStandardMaterial({
           color: 0xc8d8e0,
           roughness: 0.08,
@@ -1606,7 +1611,7 @@ class LevelMaterialCache {
           opacity: 0.34,
           depthWrite: false,
         }),
-        l188WoodDeckMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("wood_grain", 1, 1), color: 0x807264, roughness: 0.82 }),
+        l188WoodDeckMat: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.84, normalScale: new THREE.Vector2(0.9, 0.9) }),
         l188BedSheetMat: new THREE.MeshStandardMaterial({ color: 0xe8eaed, roughness: 0.9 }),
         l188DoorWhiteMat: new THREE.MeshStandardMaterial({ color: 0xdfe2e5, roughness: 0.68 }),
         l178eCopperMat: new THREE.MeshStandardMaterial({ color: 0x4e392a, roughness: 0.4, metalness: 0.72 }),
@@ -1769,6 +1774,35 @@ class LevelMaterialCache {
         "./assets/textures/tex_l188_turf_rgh.jpg",
         { repeat: [1, 1], slotName: "l188_turf" }
       );
+      loadSharedPbr(
+        this.shared.l188WoodDeckMat,
+        "./assets/textures/tex_l188_wood_deck.jpg",
+        "./assets/textures/tex_l188_wood_deck_nrm.jpg",
+        "./assets/textures/tex_l188_wood_deck_rgh.jpg",
+        { repeat: [1, 1], slotName: "l188_wood_deck" }
+      );
+      loadSharedPbr(
+        this.shared.l188HotelWallMat,
+        "./assets/textures/tex_l188_wall.jpg",
+        "./assets/textures/tex_l188_wall_nrm.jpg",
+        "./assets/textures/tex_l188_wall_rgh.jpg",
+        { repeat: [1, 1], slotName: "l188_hotel_wall" }
+      );
+      for (const [winMat, winFile, winSlot] of [
+        [this.shared.l188ClosedGlassMat, "./assets/textures/tex_l188_win_closed.jpg", "l188_win_closed"],
+        [this.shared.l188LitWarmMat, "./assets/textures/tex_l188_win_lit_warm.jpg", "l188_win_lit_warm"],
+        [this.shared.l188LitCoolMat, "./assets/textures/tex_l188_win_lit_cool.jpg", "l188_win_lit_cool"],
+        [this.shared.l188LitSilhouetteMat, "./assets/textures/tex_l188_win_silhouette.jpg", "l188_win_silhouette"],
+      ]) {
+        this._tryLoadCandidates(
+          [winFile],
+          winSlot,
+          winMat,
+          winMat.map,
+          { total: 1, wikiLoaded: 0, proceduralFallback: 1 },
+          { isSinglePanel: true, anisotropy: maxAniso }
+        );
+      }
       for (const [dMat, texKind, rep] of detailPbrBindings) {
         loadSharedPbr(
           dMat,
@@ -2841,7 +2875,7 @@ function buildChunkGroup(chunkData) {
     }
 
     if (w.wallStyle === "l188_courtyard_facade") {
-      // Photo-faithful 5-story pale-grey precast hotel courtyard facade with clean floor-level horizontal joints
+      // Photo-faithful 5-story pale-grey precast hotel courtyard facade with subtle hairline concrete panel joints
       batch.add(getSharedBoxGeo(width, w.height, depth, 3.0), mats.wall, {
         x: cx,
         y: w.height * 0.5,
@@ -2852,15 +2886,36 @@ function buildChunkGroup(chunkData) {
       const isEW = width >= depth;
       for (const seamY of [3.2, 6.4, 9.6, 12.8, 16.0]) {
         if (seamY >= w.height - 0.1) continue;
-        batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, {
+        batch.add(SHARED_GEOS.box, s.l188SeamMat, {
           x: cx,
           y: seamY,
           z: cz,
-          sx: isEW ? width : depth + 0.03,
-          sy: 0.04,
-          sz: isEW ? depth + 0.03 : depth,
+          sx: isEW ? width : depth + 0.018,
+          sy: 0.025,
+          sz: isEW ? depth + 0.018 : depth,
         });
       }
+      continue;
+    }
+
+    if (w.wallStyle === "l188_hotel_wall") {
+      // Clean matte modern airport-hotel interior drywall + sleek dark slate baseboard (flush ends for 0 corner overlap)
+      batch.add(getSharedBoxGeo(width, w.height, depth, 3.0), s.l188HotelWallMat, {
+        x: cx,
+        y: w.height * 0.5,
+        z: cz,
+        receiveShadow: true,
+        castShadow: true,
+      });
+      const isEW = width >= depth;
+      batch.add(SHARED_GEOS.box, s.l188BaseboardMat, {
+        x: cx,
+        y: 0.06,
+        z: cz,
+        sx: isEW ? width : depth + 0.02,
+        sy: 0.12,
+        sz: isEW ? depth + 0.02 : depth,
+      });
       continue;
     }
 
@@ -3004,7 +3059,7 @@ function buildChunkGroup(chunkData) {
     }
 
     if (w.wallStyle === "l188_courtyard_facade") {
-      // Photo-faithful 5-story pale-grey precast hotel courtyard facade with clean floor-level horizontal joints
+      // Photo-faithful 5-story pale-grey precast hotel courtyard facade with subtle hairline concrete panel joints
       batch.add(getSharedBoxGeo(width, w.height, depth, 3.0), mats.wall, {
         x: cx,
         y: w.height * 0.5,
@@ -3015,15 +3070,36 @@ function buildChunkGroup(chunkData) {
       const isEW = width >= depth;
       for (const seamY of [3.2, 6.4, 9.6, 12.8, 16.0]) {
         if (seamY >= w.height - 0.1) continue;
-        batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, {
+        batch.add(SHARED_GEOS.box, s.l188SeamMat, {
           x: cx,
           y: seamY,
           z: cz,
-          sx: isEW ? width : depth + 0.03,
-          sy: 0.04,
-          sz: isEW ? depth + 0.03 : depth,
+          sx: isEW ? width : depth + 0.018,
+          sy: 0.025,
+          sz: isEW ? depth + 0.018 : depth,
         });
       }
+      continue;
+    }
+
+    if (w.wallStyle === "l188_hotel_wall") {
+      // Clean matte modern airport-hotel interior drywall + sleek dark slate baseboard (flush ends for 0 corner overlap)
+      batch.add(getSharedBoxGeo(width, w.height, depth, 3.0), s.l188HotelWallMat, {
+        x: cx,
+        y: w.height * 0.5,
+        z: cz,
+        receiveShadow: true,
+        castShadow: true,
+      });
+      const isEW = width >= depth;
+      batch.add(SHARED_GEOS.box, s.l188BaseboardMat, {
+        x: cx,
+        y: 0.06,
+        z: cz,
+        sx: isEW ? width : depth + 0.02,
+        sy: 0.12,
+        sz: isEW ? depth + 0.02 : depth,
+      });
       continue;
     }
 
@@ -3147,7 +3223,7 @@ function buildChunkGroup(chunkData) {
     }
 
     if (w.wallStyle === "l188_courtyard_facade") {
-      // Photo-faithful 5-story pale-grey precast hotel courtyard facade with clean floor-level horizontal joints
+      // Photo-faithful 5-story pale-grey precast hotel courtyard facade with subtle hairline concrete panel joints
       batch.add(getSharedBoxGeo(width, w.height, depth, 3.0), mats.wall, {
         x: cx,
         y: w.height * 0.5,
@@ -3158,15 +3234,36 @@ function buildChunkGroup(chunkData) {
       const isEW = width >= depth;
       for (const seamY of [3.2, 6.4, 9.6, 12.8, 16.0]) {
         if (seamY >= w.height - 0.1) continue;
-        batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, {
+        batch.add(SHARED_GEOS.box, s.l188SeamMat, {
           x: cx,
           y: seamY,
           z: cz,
-          sx: isEW ? width : depth + 0.03,
-          sy: 0.04,
-          sz: isEW ? depth + 0.03 : depth,
+          sx: isEW ? width : depth + 0.018,
+          sy: 0.025,
+          sz: isEW ? depth + 0.018 : depth,
         });
       }
+      continue;
+    }
+
+    if (w.wallStyle === "l188_hotel_wall") {
+      // Clean matte modern airport-hotel interior drywall + sleek dark slate baseboard (flush ends for 0 corner overlap)
+      batch.add(getSharedBoxGeo(width, w.height, depth, 3.0), s.l188HotelWallMat, {
+        x: cx,
+        y: w.height * 0.5,
+        z: cz,
+        receiveShadow: true,
+        castShadow: true,
+      });
+      const isEW = width >= depth;
+      batch.add(SHARED_GEOS.box, s.l188BaseboardMat, {
+        x: cx,
+        y: 0.06,
+        z: cz,
+        sx: isEW ? width : depth + 0.02,
+        sy: 0.12,
+        sz: isEW ? depth + 0.02 : depth,
+      });
       continue;
     }
 
@@ -6406,31 +6503,41 @@ function buildChunkGroup(chunkData) {
         sz: 0.12,
       });
     } else if (prop.kind === "L188_COURTYARD_LAYOUT") {
-      // Photo-faithful olive turf quadrants, central circular wood deck medallion, East patio & South foreground glass rail
-      for (const [qx, qz, qw, qd] of [
-        [6.3, 6.4, 8.4, 8.4],
-        [17.2, 6.4, 7.4, 8.4],
-        [6.3, 16.4, 8.4, 7.4],
-        [17.2, 16.4, 7.4, 7.4],
-      ]) {
-        batch.add(getSharedWorldPlaneGeo(qw, qd, 2.4), s.l188TurfMat, {
+      // Photo-faithful diagonal (~32deg) olive turf quadrants, central circular wood deck medallion, sweeping East patio & glass rail
+      const centerT = { x: 10.8, z: 11.2 };
+      const rotT = 0.56;
+      const cosT = Math.cos(rotT);
+      const sinT = Math.sin(rotT);
+      for (const [sxOff, szOff] of [[-4.05, -3.65], [4.05, -3.65], [-4.05, 3.65], [4.05, 3.65]]) {
+        const qx = centerT.x + sxOff * cosT + szOff * sinT;
+        const qz = centerT.z - sxOff * sinT + szOff * cosT;
+        batch.add(getSharedWorldPlaneGeo(5.8, 5.0, 2.4), s.l188TurfMat, {
           x: qx,
           y: 0.016,
           z: qz,
           rx: -Math.PI / 2,
+          rz: rotT,
           receiveShadow: true,
         });
       }
-      batch.add(getSharedPipeGeometry(3.1, 0.04, 28), s.l188WoodDeckMat, {
-        x: 12.0,
-        y: 0.024,
-        z: 11.4,
+      // Subtle corner accent turf pocket in NE beside utility terrace
+      batch.add(getSharedWorldPlaneGeo(2.4, 1.9, 2.0), s.l188TurfMat, {
+        x: 19.6,
+        y: 0.016,
+        z: 2.1,
+        rx: -Math.PI / 2,
         receiveShadow: true,
       });
-      batch.add(getSharedBoxGeo(2.5, 0.04, 15.0, 2.0), s.l188WoodDeckMat, {
-        x: 22.5,
+      batch.add(getSharedPipeGeometry(3.2, 0.04, 32), s.l188WoodDeckMat, {
+        x: centerT.x,
+        y: 0.024,
+        z: centerT.z,
+        receiveShadow: true,
+      });
+      batch.add(getSharedBoxGeo(3.0, 0.04, 19.6, 2.0), s.l188WoodDeckMat, {
+        x: 22.3,
         y: 0.02,
-        z: 12.0,
+        z: 11.2,
         receiveShadow: true,
       });
       // Foreground glass balustrade framing South observation promenade inside courtyard
@@ -6444,7 +6551,7 @@ function buildChunkGroup(chunkData) {
         }
       }
     } else if (prop.kind === "L188_ATRIUM_ROOF") {
-      // Recessed perimeter ceiling lighting coves ringing the flat enclosed white atrium canopy
+      // Recessed dark perimeter ceiling lighting coves + chamfer trim ringing the flat enclosed white atrium canopy
       const ry = (prop.y || h) - 0.14;
       for (const [tx, tz, tw, td] of [
         [12.0, 0.35, 23.6, 0.32],
@@ -6464,8 +6571,11 @@ function buildChunkGroup(chunkData) {
       });
       batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, { x: prop.x - 0.38, y: 0.62, z: prop.z + 0.49, sx: 0.56, sy: 0.64, sz: 0.03 });
       batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, { x: prop.x + 0.38, y: 0.62, z: prop.z + 0.49, sx: 0.56, sy: 0.64, sz: 0.03 });
+      for (const pxOff of [-0.48, 0.48]) {
+        batch.add(getSharedPipeGeometry(0.06, 0.52, 10), s.rimMat, { x: prop.x + pxOff, y: 1.40, z: prop.z - 0.15 });
+      }
     } else if (prop.kind === "L188_FACADE_WINDOWS") {
-      // 5-story courtyard window array proud of facade surface (zero Z-fighting, deterministic lit/closed states)
+      // Deeply framed 5-story courtyard windows using photorealistic AI textures (zero Z-fighting, photo-faithful lighting)
       const face = prop.wallFace;
       const isNSWall = face === "north" || face === "south";
       const bayCoords =
@@ -6478,6 +6588,8 @@ function buildChunkGroup(chunkData) {
           : [2.5, 7.7, 12.0, 16.3, 21.4];
       const floorYs = [1.65, 4.85, 8.05, 11.25, 14.45];
       const rot = prop.rotY || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
       const inSign = face === "north" || face === "west" ? 1 : -1;
       for (let fi = 0; fi < floorYs.length; fi += 1) {
         for (let bi = 0; bi < bayCoords.length; bi += 1) {
@@ -6485,21 +6597,18 @@ function buildChunkGroup(chunkData) {
           if (face === "east" && fi === 0 && bi === 2) continue;
           if (face === "south" && fi === 1) continue;
           const posAlong = bayCoords[bi];
-          const wx = isNSWall ? posAlong : prop.x + inSign * 0.015;
-          const wz = isNSWall ? prop.z + inSign * 0.015 : posAlong;
+          const wx = isNSWall ? posAlong : prop.x;
+          const wz = isNSWall ? prop.z : posAlong;
           const wy = floorYs[fi];
 
-          // Lit pattern inspired directly by classic Level 188 photo & synced to ground-floor locked rooms
           let paneMat = s.l188ClosedGlassMat;
-          let hasSilhouette = false;
           if (face === "north") {
             if ((fi === 0 && bi === 2) || (fi === 1 && bi === 2) || (fi === 4 && bi === 0) || (fi === 2 && bi === 3)) {
               paneMat = s.l188LitWarmMat;
-            } else if (fi === 3 && bi === 2) {
+            } else if ((fi === 3 && bi === 2) || (fi === 4 && bi === 2)) {
               paneMat = s.l188LitCoolMat;
-            } else if ((fi === 2 && bi === 2) || (fi === 4 && bi === 2)) {
-              paneMat = s.l188LitWhiteMat;
-              if (fi === 2 && bi === 2) hasSilhouette = true;
+            } else if (fi === 2 && bi === 2) {
+              paneMat = s.l188LitSilhouetteMat;
             }
           } else if (face === "west") {
             if ((fi === 0 && bi === 2) || (fi === 3 && bi === 3)) paneMat = s.l188LitWarmMat;
@@ -6511,33 +6620,39 @@ function buildChunkGroup(chunkData) {
             if (fi === 3 && bi === 2) paneMat = s.l188LitWarmMat;
           }
 
-          batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, {
-            x: wx,
-            y: wy,
-            z: wz,
-            ry: rot,
-            sx: 2.15,
-            sy: 1.62,
-            sz: 0.03,
-          });
+          // Recessed window pane cleanly proud of facade wall (+0.015m)
           batch.add(SHARED_GEOS.box, paneMat, {
-            x: isNSWall ? wx : wx + inSign * 0.018,
+            x: isNSWall ? wx : wx + inSign * 0.015,
             y: wy,
-            z: isNSWall ? wz + inSign * 0.018 : wz,
+            z: isNSWall ? wz + inSign * 0.015 : wz,
             ry: rot,
-            sx: 1.92,
-            sy: 1.40,
-            sz: 0.012,
+            sx: 1.94,
+            sy: 1.42,
+            sz: 0.014,
           });
-          if (hasSilhouette) {
-            batch.add(SHARED_GEOS.box, s.l188SilhouetteMat, {
-              x: isNSWall ? wx - 0.25 : wx + inSign * 0.026,
-              y: wy - 0.22,
-              z: isNSWall ? wz + inSign * 0.026 : wz - 0.25,
+          // 4-sided 3D dark aluminum window reveal frame proud of pane (+0.036m depth)
+          const fx = isNSWall ? wx : wx + inSign * 0.034;
+          const fz = isNSWall ? wz + inSign * 0.034 : wz;
+          for (const yOff of [-0.745, 0.745]) {
+            batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, {
+              x: fx,
+              y: wy + yOff,
+              z: fz,
               ry: rot,
-              sx: 0.26,
-              sy: 0.85,
-              sz: 0.01,
+              sx: 2.12,
+              sy: 0.07,
+              sz: 0.055,
+            });
+          }
+          for (const xOff of [-1.015, 1.015]) {
+            batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, {
+              x: fx + cosR * xOff,
+              y: wy,
+              z: fz - sinR * xOff,
+              ry: rot,
+              sx: 0.09,
+              sy: 1.42,
+              sz: 0.055,
             });
           }
         }
@@ -6653,7 +6768,15 @@ function buildChunkGroup(chunkData) {
           sz: 0.06,
         });
       }
-      // Stairwell ceiling at y=6.4m
+      // Stairwell signage + ceiling at y=6.4m
+      batch.add(SHARED_GEOS.box, s.l188StairSignMat, {
+        x: 29.1,
+        y: 2.25,
+        z: 24.44,
+        sx: 1.15,
+        sy: 0.34,
+        sz: 0.04,
+      });
       batch.add(getSharedBoxGeo(5.4, 0.24, 4.6, 3.0), s.outletMat, {
         x: 26.7,
         y: 6.42,
@@ -6689,12 +6812,35 @@ function buildChunkGroup(chunkData) {
       const rot = prop.rotY || 0;
       batch.add(getSharedBoxGeo(2.2, 2.4, 0.14, 1.5), s.l188ClosedGlassMat, { x: prop.x, y: 1.45, z: prop.z, ry: rot });
       batch.add(SHARED_GEOS.box, s.rimMat, { x: prop.x, y: 2.68, z: prop.z, ry: rot, sx: 2.32, sy: 0.06, sz: 0.18 });
+    } else if (prop.kind === "L188_AJAR_DOOR") {
+      // Unmarked white hotel door slightly swung open into room (~55 deg) without obstructing doorway
+      const rot = prop.rotY || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, { x: prop.x, y: 2.34, z: prop.z, ry: rot, sx: 1.24, sy: 0.08, sz: 0.22 });
+      for (const sgn of [-1, 1]) {
+        batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, {
+          x: prop.x + cosR * 0.58 * sgn,
+          y: 1.15,
+          z: prop.z - sinR * 0.58 * sgn,
+          ry: rot,
+          sx: 0.08,
+          sy: 2.30,
+          sz: 0.22,
+        });
+      }
+      const openAng = rot + 0.96;
+      const hx = prop.x - cosR * 0.52;
+      const hz = prop.z + sinR * 0.52;
+      const leafX = hx + Math.cos(openAng) * 0.52;
+      const leafZ = hz - Math.sin(openAng) * 0.52;
+      batch.add(SHARED_GEOS.box, s.l188DoorWhiteMat, { x: leafX, y: 1.14, z: leafZ, ry: openAng, sx: 1.02, sy: 2.24, sz: 0.05 });
     } else if (prop.kind === "L188_LOCKED_DOOR") {
       const rot = prop.rotY || 0;
       const cosR = Math.cos(rot);
       const sinR = Math.sin(rot);
       batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, { x: prop.x, y: 1.18, z: prop.z, ry: rot, sx: 1.18, sy: 2.34, sz: 0.06 });
-      batch.add(SHARED_GEOS.box, s.l188DoorWhiteMat, { x: prop.x, y: 1.16, z: prop.z, ry: rot, sx: 1.04, sy: 2.26, sz: 0.09 });
+      batch.add(SHARED_GEOS.box, s.l188DoorWhiteMat, { x: prop.x, y: 1.17, z: prop.z, ry: rot, sx: 1.04, sy: 2.26, sz: 0.09 });
       batch.add(SHARED_GEOS.box, s.rimMat, {
         x: prop.x + 0.38 * cosR + 0.06 * sinR,
         y: 1.04,
@@ -6704,7 +6850,7 @@ function buildChunkGroup(chunkData) {
         sy: 0.04,
         sz: 0.06,
       });
-      batch.add(SHARED_GEOS.box, s.l188LitWhiteMat, { x: prop.x, y: 0.025, z: prop.z, ry: rot, sx: 1.02, sy: 0.03, sz: 0.12 });
+      batch.add(SHARED_GEOS.box, s.l188LitWhiteMat, { x: prop.x, y: 0.015, z: prop.z, ry: rot, sx: 1.02, sy: 0.02, sz: 0.12 });
     } else if (prop.kind === "L188_ELEVATOR_BANK") {
       const rot = prop.rotY || 0;
       batch.add(SHARED_GEOS.box, s.gantryMat, { x: prop.x, y: 1.24, z: prop.z, ry: rot, sx: 2.6, sy: 2.48, sz: 0.14 });
@@ -6881,17 +7027,20 @@ function buildChunkGroup(chunkData) {
         badge.position.set(0, 2.54, 0);
         doorGroup.add(frameOuter, shojiLeaf, badge);
       } else if (portalStyle === "l188_open_window") {
-        const frameOuter = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.65, 0.24), s.l188WindowFrameMat);
-        frameOuter.position.set(0, 1.35, 0);
-        const pane = new THREE.Mesh(new THREE.BoxGeometry(1.66, 1.42, 0.14), s.l188LitWarmMat);
-        pane.position.set(0, 1.35, 0);
-        const tgtId = item.context?.targetLevelId;
-        const badge = new THREE.Mesh(
-          new THREE.BoxGeometry(0.98, 0.3, 0.26),
-          tgtId && s.doorLabelMats[tgtId] ? s.doorLabelMats[tgtId] : s.l188WindowFrameMat
-        );
-        badge.position.set(0, 2.34, 0);
-        doorGroup.add(frameOuter, pane, badge);
+        // Photorealistic glowing Level-0 hotel window portal integrated seamlessly without an arcade sign badge
+        const pane = new THREE.Mesh(new THREE.BoxGeometry(1.76, 1.44, 0.12), s.l188LitWarmMat);
+        pane.position.set(0, 1.45, 0);
+        doorGroup.add(pane);
+        for (const yOff of [-0.75, 0.75]) {
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.08, 0.22), s.l188WindowFrameMat);
+          bar.position.set(0, 1.45 + yOff, 0);
+          doorGroup.add(bar);
+        }
+        for (const xOff of [-0.92, 0.92]) {
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(0.10, 1.44, 0.22), s.l188WindowFrameMat);
+          bar.position.set(xOff, 1.45, 0);
+          doorGroup.add(bar);
+        }
       } else if (portalStyle === "revolving_door") {
         const drum = new THREE.Mesh(
           new THREE.CylinderGeometry(1.18, 1.18, 2.45, 20, 1, true),

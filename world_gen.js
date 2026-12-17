@@ -3678,14 +3678,14 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         [18.0, 20.4], [21.6, 24.0],
       ];
       for (const [x0, x1] of doorWalls) {
-        addWallBox(prebuiltWalls, x0, x1, -5.40, -5.22, 3.2, "manila_wall");
+        addWallBox(prebuiltWalls, x0, x1, -5.40, -5.22, 3.2, "l188_hotel_wall");
       }
       // NS partitions strictly inside Z=[-5.22..-0.40]
       for (const [x0, x1] of [[0.0, 0.18], [5.91, 6.09], [11.91, 12.09], [17.91, 18.09], [23.82, 24.0]]) {
-        addWallBox(prebuiltWalls, x0, x1, -5.22, -0.40, 3.2, "manila_wall");
+        addWallBox(prebuiltWalls, x0, x1, -5.22, -0.40, 3.2, "l188_hotel_wall");
       }
       // Upper floor 2..5 solid enclosure backing behind facade above ground rooms (h=3.2..18.6 via corridor/outer enclosure)
-      addWallBox(prebuiltWalls, 0.0, 24.0, -8.80, -8.40, h188, "manila_wall");
+      addWallBox(prebuiltWalls, 0.0, 24.0, -8.80, -8.40, h188, "l188_hotel_wall");
 
       // Guest room furnishings & curtain/lock interactables
       for (const [bx, isLocked, tag] of [
@@ -3710,6 +3710,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
             },
           });
         } else {
+          props.push({ kind: "L188_AJAR_DOOR", x: bx, z: -5.31, rotY: Math.PI });
           props.push({ kind: "L188_HOTEL_BED", x: bx - 1.35, z: -2.0, rotY: 0 });
           propColliders.push({ kind: "L188_HOTEL_BED", minX: bx - 2.05, maxX: bx - 0.65, minZ: -3.05, maxZ: -0.95, height: 0.65 });
           props.push({ kind: "L188_HOTEL_DESK", x: bx + 1.55, z: -2.4, rotY: -Math.PI / 2 });
@@ -3757,14 +3758,14 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         [15.8, 19.4], [20.6, 24.0],
       ];
       for (const [z0, z1] of corrSegments) {
-        addWallBox(prebuiltWalls, -5.40, -5.22, z0, z1, 3.2, "manila_wall");
+        addWallBox(prebuiltWalls, -5.40, -5.22, z0, z1, 3.2, "l188_hotel_wall");
       }
       // EW partitions strictly between X=[-5.22..-0.40]
       for (const [z0, z1] of [[0.0, 0.18], [4.02, 4.20], [7.80, 7.98], [11.71, 11.89], [15.71, 15.89], [23.82, 24.0]]) {
-        addWallBox(prebuiltWalls, -5.22, -0.40, z0, z1, 3.2, "manila_wall");
+        addWallBox(prebuiltWalls, -5.22, -0.40, z0, z1, 3.2, "l188_hotel_wall");
       }
       // Outer West Wall
-      addWallBox(prebuiltWalls, -8.80, -8.40, 0.0, 24.0, h188, "manila_wall");
+      addWallBox(prebuiltWalls, -8.80, -8.40, 0.0, 24.0, h188, "l188_hotel_wall");
 
       // West guest rooms (room [7.8..11.8] is anomalously locked)
       for (const [bz, isLocked, tag] of [
@@ -3789,6 +3790,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
             },
           });
         } else {
+          props.push({ kind: "L188_AJAR_DOOR", x: -5.31, z: bz, rotY: -Math.PI / 2 });
           props.push({ kind: "L188_HOTEL_BED", x: -2.0, z: bz - 0.9, rotY: Math.PI / 2 });
           propColliders.push({ kind: "L188_HOTEL_BED", minX: -3.05, maxX: -0.95, minZ: bz - 1.6, maxZ: bz - 0.2, height: 0.65 });
           props.push({ kind: "L188_CLOSED_CURTAIN", x: -0.52, z: bz, rotY: Math.PI / 2 });
@@ -3853,13 +3855,13 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         [13.8, 18.9],
         [18.9, 20.8], [22.0, 24.0],
       ]) {
-        addWallBox(prebuiltWalls, 29.22, 29.40, z0, z1, 3.2, "manila_wall");
+        addWallBox(prebuiltWalls, 29.22, 29.40, z0, z1, 3.2, "l188_hotel_wall");
       }
       // EW partitions strictly between X=[24.40..29.22]
       for (const [z0, z1] of [[0.0, 0.18], [5.01, 5.19], [10.11, 10.29], [13.71, 13.89], [18.81, 18.99], [23.82, 24.0]]) {
-        addWallBox(prebuiltWalls, 24.40, 29.22, z0, z1, 3.2, "manila_wall");
+        addWallBox(prebuiltWalls, 24.40, 29.22, z0, z1, 3.2, "l188_hotel_wall");
       }
-      addWallBox(prebuiltWalls, 32.40, 32.80, 0.0, 24.0, h188, "manila_wall");
+      addWallBox(prebuiltWalls, 32.40, 32.80, 0.0, 24.0, h188, "l188_hotel_wall");
 
       for (const [bz, isLocked, tag] of [
         [2.5, false, "e1"],
@@ -3883,6 +3885,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
             },
           });
         } else {
+          props.push({ kind: "L188_AJAR_DOOR", x: 29.31, z: bz, rotY: Math.PI / 2 });
           props.push({ kind: "L188_HOTEL_BED", x: 26.0, z: bz - 0.85, rotY: -Math.PI / 2 });
           propColliders.push({ kind: "L188_HOTEL_BED", minX: 24.95, maxX: 27.05, minZ: bz - 1.55, maxZ: bz - 0.15, height: 0.65 });
           props.push({ kind: "L188_HOTEL_DESK", x: 26.4, z: bz + 1.45, rotY: 0 });
@@ -3927,9 +3930,9 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       subZones.push({ kind: "gallery_2f", minX: 1.8, maxX: 24.0, minZ: 24.4, maxZ: 29.0, floorY: 3.2 });
       props.push({ kind: "L188_GALLERY_DECK", x: 12.9, z: 26.7, w: 22.2, d: 4.6, floorY: 3.2 });
       // Solid West end cap of gallery + continuous dividing wall at Z=[29.0..29.4] + Outer South wall [32.4..32.8]
-      addWallBox(prebuiltWalls, 0.0, 1.8, 24.4, 29.0, 6.4, "manila_wall");
-      addWallBox(prebuiltWalls, 0.0, 24.0, 29.0, 29.4, 6.4, "manila_wall");
-      addWallBox(prebuiltWalls, 0.0, 24.0, 32.4, 32.8, h188, "manila_wall");
+      addWallBox(prebuiltWalls, 0.0, 1.8, 24.4, 29.0, 6.4, "l188_hotel_wall");
+      addWallBox(prebuiltWalls, 0.0, 24.0, 29.0, 29.4, 6.4, "l188_hotel_wall");
+      addWallBox(prebuiltWalls, 0.0, 24.0, 32.4, 32.8, h188, "l188_hotel_wall");
 
       // Ground-floor South Corridor (Z=[29.4..32.4])
       props.push({ kind: "L188_CARPET_FLOOR", x: 12.0, z: 30.9, w: 24.0, d: 3.0 });
@@ -3955,33 +3958,33 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       areaId = "hotel_corner_link";
       areaName = "ホテル隅角・連続周回廊下 (Hotel Corner Corridor)";
       if (cx === -1 && cz === -1) {
-        addWallBox(prebuiltWalls, -8.8, 0.0, -8.8, -8.4, h188, "manila_wall");
-        addWallBox(prebuiltWalls, -8.8, -8.4, -8.4, 0.0, h188, "manila_wall");
-        addWallBox(prebuiltWalls, -5.4, 0.0, -5.4, 0.0, h188, "manila_wall");
+        addWallBox(prebuiltWalls, -8.8, 0.0, -8.8, -8.4, h188, "l188_hotel_wall");
+        addWallBox(prebuiltWalls, -8.8, -8.4, -8.4, 0.0, h188, "l188_hotel_wall");
+        addWallBox(prebuiltWalls, -5.4, 0.0, -5.4, 0.0, h188, "l188_hotel_wall");
         props.push({ kind: "L188_CARPET_FLOOR", x: -4.2, z: -6.9, w: 8.4, d: 3.0 });
         props.push({ kind: "L188_CARPET_FLOOR", x: -6.9, z: -2.7, w: 3.0, d: 5.4 });
         lights.push({ x: -6.9, y: 3.12, z: -6.9, rotY: 0, flickerPhase: 0 });
       } else if (cx === 1 && cz === -1) {
-        addWallBox(prebuiltWalls, 24.0, 32.8, -8.8, -8.4, h188, "manila_wall");
-        addWallBox(prebuiltWalls, 32.4, 32.8, -8.4, 0.0, h188, "manila_wall");
-        addWallBox(prebuiltWalls, 24.0, 29.4, -5.4, 0.0, h188, "manila_wall");
+        addWallBox(prebuiltWalls, 24.0, 32.8, -8.8, -8.4, h188, "l188_hotel_wall");
+        addWallBox(prebuiltWalls, 32.4, 32.8, -8.4, 0.0, h188, "l188_hotel_wall");
+        addWallBox(prebuiltWalls, 24.0, 29.4, -5.4, 0.0, h188, "l188_hotel_wall");
         props.push({ kind: "L188_CARPET_FLOOR", x: 28.2, z: -6.9, w: 8.4, d: 3.0 });
         props.push({ kind: "L188_CARPET_FLOOR", x: 30.9, z: -2.7, w: 3.0, d: 5.4 });
         lights.push({ x: 30.9, y: 3.12, z: -6.9, rotY: 0, flickerPhase: 0 });
       } else if (cx === -1 && cz === 1) {
-        addWallBox(prebuiltWalls, -8.8, 0.0, 32.4, 32.8, h188, "manila_wall");
-        addWallBox(prebuiltWalls, -8.8, -8.4, 24.0, 32.4, h188, "manila_wall");
-        addWallBox(prebuiltWalls, -5.4, 0.0, 24.0, 29.4, h188, "manila_wall");
+        addWallBox(prebuiltWalls, -8.8, 0.0, 32.4, 32.8, h188, "l188_hotel_wall");
+        addWallBox(prebuiltWalls, -8.8, -8.4, 24.0, 32.4, h188, "l188_hotel_wall");
+        addWallBox(prebuiltWalls, -5.4, 0.0, 24.0, 29.4, h188, "l188_hotel_wall");
         props.push({ kind: "L188_CARPET_FLOOR", x: -4.2, z: 30.9, w: 8.4, d: 3.0 });
         props.push({ kind: "L188_CARPET_FLOOR", x: -6.9, z: 26.7, w: 3.0, d: 5.4 });
         lights.push({ x: -6.9, y: 3.12, z: 30.9, rotY: 0, flickerPhase: 0 });
       } else {
         // SE Corner (1, 1): Outer East/South walls + Climbable 16-step staircase from East Corridor up to 2F Glass Gallery
         areaName = "南東階段室・2階展望回廊連絡 (SE Stairwell & Corridor)";
-        addWallBox(prebuiltWalls, 24.0, 32.8, 32.4, 32.8, h188, "manila_wall");
-        addWallBox(prebuiltWalls, 32.4, 32.8, 24.0, 32.4, h188, "manila_wall");
-        addWallBox(prebuiltWalls, 24.0, 29.4, 24.0, 24.4, h188, "manila_wall");
-        addWallBox(prebuiltWalls, 24.0, 29.4, 29.0, 29.4, 6.4, "manila_wall");
+        addWallBox(prebuiltWalls, 24.0, 32.8, 32.4, 32.8, h188, "l188_hotel_wall");
+        addWallBox(prebuiltWalls, 32.4, 32.8, 24.0, 32.4, h188, "l188_hotel_wall");
+        addWallBox(prebuiltWalls, 24.0, 29.4, 24.0, 24.4, h188, "l188_hotel_wall");
+        addWallBox(prebuiltWalls, 24.0, 29.4, 29.0, 29.4, 6.4, "l188_hotel_wall");
         subZones.push({
           kind: "stair_ramp",
           minX: 24.0,
