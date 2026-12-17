@@ -1536,6 +1536,16 @@ class LevelMaterialCache {
         l178eAndonPaperMat: new THREE.MeshBasicMaterial({ color: 0xffe6b3 }),
         l178ePotteryMat: new THREE.MeshStandardMaterial({ color: 0x2c221e, roughness: 0.35, metalness: 0.1 }),
         l178eHearthEmberMat: new THREE.MeshBasicMaterial({ color: 0xff6a24 }),
+        l178eFusumaMat: new THREE.MeshStandardMaterial({ color: 0xdccbb0, roughness: 0.9 }),
+        l178eJurakuMat: new THREE.MeshStandardMaterial({ color: 0xa89f8e, roughness: 0.94 }),
+        l178eVermilionMat: new THREE.MeshStandardMaterial({ color: 0xa62a1f, roughness: 0.42, metalness: 0.12 }),
+        l178eLanternWarmMat: new THREE.MeshBasicMaterial({ color: 0xffd25a }),
+        l178eShrubMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("kyoto_moss", 2, 2), color: 0x3f7a3e, roughness: 0.86, normalScale: new THREE.Vector2(1.0, 1.0) }),
+        l178eBambooMat: new THREE.MeshStandardMaterial({ color: 0x7b9648, roughness: 0.55 }),
+        l178eFutonQuiltMat: new THREE.MeshStandardMaterial({ color: 0x3b4f6e, roughness: 0.92 }),
+        l178eFutonSheetMat: new THREE.MeshStandardMaterial({ color: 0xf0ece0, roughness: 0.9 }),
+        l178eScrollMat: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "京 都 夢", "#ede4cf", "#4a5948") }),
+        l178eFridgeMat: new THREE.MeshStandardMaterial({ color: 0xeae5d8, roughness: 0.28, metalness: 0.2 }),
         l3999MallMarbleMat: new THREE.MeshStandardMaterial({ color: 0x221c33, roughness: 0.22, metalness: 0.25, envMapIntensity: 1.5 }),
         l3999GlassDoorMat: new THREE.MeshStandardMaterial({
           color: 0x99d6ff,
@@ -1663,6 +1673,7 @@ class LevelMaterialCache {
         [this.shared.l178eStoneToroMat, "granite_stone", [2, 2]],
         [this.shared.l178eMapleLeafMat, "kyoto_moss", [2, 2]],
         [this.shared.l178ePineLeafMat, "kyoto_moss", [2, 2]],
+        [this.shared.l178eShrubMat, "kyoto_moss", [2, 2]],
         [this.shared.l3999PalmLeafMat, "kyoto_moss", [2, 2]],
         [this.shared.l3999LobbyTileMat, "lobby_grid_tile", [6, 6]],
         [this.shared.l3999CarpetMat, "arcade_carpet", [4, 4]],
@@ -2474,29 +2485,87 @@ function buildChunkGroup(chunkData) {
     }
 
     if (w.wallStyle === "shoji_wall") {
-      batch.add(getSharedBoxGeo(width, w.height, depth, 2.5), mats.wall, {
+      // Wikidot Photo 1 machiya wall: lower wood wainscoting kick-panel (0..0.44m) + translucent shoji paper (0.44..2.02m) + cedar kamoi (2.05m) + upper white plaster transom
+      const isEW = width >= depth;
+      batch.add(getSharedBoxGeo(isEW ? width : depth, 0.42, isEW ? depth : width, 1.5), s.engawaWoodMat, {
         x: cx,
-        y: w.height * 0.5,
+        y: 0.23,
+        z: cz,
+        ry: isEW ? 0 : Math.PI / 2,
+        receiveShadow: true,
+        castShadow: true,
+      });
+      batch.add(getSharedBoxGeo(width, 1.56, depth, 2.0), mats.wall, {
+        x: cx,
+        y: 1.22,
         z: cz,
         receiveShadow: true,
         castShadow: true,
       });
-      const isEW = width >= depth;
-      batch.add(SHARED_GEOS.box, s.woodMat, {
+      batch.add(getSharedBoxGeo(width, Math.max(0.25, w.height - 2.1), depth, 2.0), s.l11JpPlasterMat, {
         x: cx,
-        y: 0.05,
+        y: 2.1 + Math.max(0.25, w.height - 2.1) * 0.5,
         z: cz,
-        sx: width + 0.04,
-        sy: 0.10,
-        sz: depth + 0.04,
+        receiveShadow: true,
+        castShadow: true,
       });
-      batch.add(SHARED_GEOS.box, s.woodMat, {
+      for (const barY of [0.05, 0.44, 2.05, w.height - 0.05]) {
+        batch.add(SHARED_GEOS.box, s.woodMat, {
+          x: cx,
+          y: barY,
+          z: cz,
+          sx: width + 0.04,
+          sy: barY === 2.05 ? 0.11 : 0.09,
+          sz: depth + 0.04,
+        });
+      }
+      for (const endSign of [-0.5, 0.5]) {
+        batch.add(SHARED_GEOS.box, s.woodMat, {
+          x: cx + (isEW ? endSign * width : 0),
+          y: w.height * 0.5,
+          z: cz + (isEW ? 0 : endSign * depth),
+          sx: 0.14,
+          sy: w.height,
+          sz: 0.14,
+        });
+      }
+      continue;
+    }
+
+    if (w.wallStyle === "fusuma_wall") {
+      // Wikidot Photo 1 inner room divider: warm ivory fusuma door + cedar kamoi lintel + muted juraku earth upper plaster
+      const isEW = width >= depth;
+      batch.add(getSharedBoxGeo(width, 1.96, depth, 2.0), s.l178eFusumaMat, {
         x: cx,
-        y: 2.05,
+        y: 1.03,
         z: cz,
-        sx: width + 0.04,
-        sy: 0.10,
-        sz: depth + 0.04,
+        receiveShadow: true,
+        castShadow: true,
+      });
+      batch.add(getSharedBoxGeo(width, Math.max(0.25, w.height - 2.1), depth, 2.0), s.l178eJurakuMat, {
+        x: cx,
+        y: 2.1 + Math.max(0.25, w.height - 2.1) * 0.5,
+        z: cz,
+        receiveShadow: true,
+        castShadow: true,
+      });
+      for (const barY of [0.05, 2.05, w.height - 0.05]) {
+        batch.add(SHARED_GEOS.box, s.woodMat, {
+          x: cx,
+          y: barY,
+          z: cz,
+          sx: width + 0.04,
+          sy: barY === 2.05 ? 0.11 : 0.09,
+          sz: depth + 0.04,
+        });
+      }
+      batch.add(SHARED_GEOS.box, s.gantryMat, {
+        x: cx + (isEW ? width * 0.25 : 0),
+        y: 0.98,
+        z: cz + (isEW ? 0 : depth * 0.25),
+        sx: isEW ? 0.09 : depth + 0.03,
+        sy: 0.12,
+        sz: isEW ? width + 0.03 : 0.09,
       });
       for (const endSign of [-0.5, 0.5]) {
         batch.add(SHARED_GEOS.box, s.woodMat, {
@@ -4446,27 +4515,27 @@ function buildChunkGroup(chunkData) {
         sz: 1.9,
       });
     } else if (prop.kind === "L178E_COURTYARD_GROUND") {
-      // Shirakawa white gravel bed + organic moss mounds + flat granite stepping stones (NO outdoor tatami!)
-      batch.add(SHARED_GEOS.plane, s.l178eGravelMat, {
+      // Wikidot Photo 2 lush morning courtyard: deep emerald moss garden carpet (~75% coverage) + Shirakawa gravel path & granite stepping stones
+      const cw = prop.w || 9.2;
+      const cd = prop.d || 9.2;
+      batch.add(SHARED_GEOS.plane, s.l178eMossMat, {
         x: prop.x,
-        y: 0.018,
+        y: 0.017,
         z: prop.z,
         rx: -Math.PI / 2,
-        sx: prop.w || 9.2,
-        sy: prop.d || 9.2,
+        sx: cw,
+        sy: cd,
         receiveShadow: true,
       });
-      for (const [mx, mz, mr] of [
-        [2.4, -2.5, 2.8],
-        [-2.4, 2.6, 2.6],
-        [2.2, 2.4, 2.2],
-      ]) {
-        batch.add(getSharedPipeGeometry(mr * 0.5, 0.05, 14), s.l178eMossMat, {
-          x: prop.x + mx,
-          y: 0.025,
-          z: prop.z + mz,
-        });
-      }
+      batch.add(SHARED_GEOS.plane, s.l178eGravelMat, {
+        x: prop.x - cw * 0.16,
+        y: 0.021,
+        z: prop.z,
+        rx: -Math.PI / 2,
+        sx: cw * 0.44,
+        sy: cd * 0.86,
+        receiveShadow: true,
+      });
       for (const [sxOff, szOff] of [
         [-3.2, -3.2],
         [-2.2, -2.2],
@@ -4481,6 +4550,276 @@ function buildChunkGroup(chunkData) {
           z: prop.z + szOff,
         });
       }
+    } else if (prop.kind === "L178E_WOOD_FLOOR") {
+      batch.add(SHARED_GEOS.plane, s.engawaWoodMat, {
+        x: prop.x,
+        y: 0.013,
+        z: prop.z,
+        rx: -Math.PI / 2,
+        sx: prop.w || 3.0,
+        sy: prop.d || 12.0,
+        receiveShadow: true,
+      });
+    } else if (prop.kind === "L178E_RANMA") {
+      const rot = prop.rotY || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      const rw = prop.w || 6.0;
+      const upperH = Math.max(0.3, h - 2.1);
+      // Cedar kamoi lintel (2.05m) + overhead shoji transom + fine vertical cedar kumiko ribs
+      batch.add(getSharedBoxGeo(rw, 0.11, 0.16, 1.5), s.woodMat, {
+        x: prop.x,
+        y: 2.05,
+        z: prop.z,
+        ry: rot,
+      });
+      batch.add(SHARED_GEOS.box, s.l178eLightPaperMat, {
+        x: prop.x,
+        y: 2.1 + upperH * 0.5,
+        z: prop.z,
+        ry: rot,
+        sx: rw,
+        sy: upperH - 0.08,
+        sz: 0.04,
+      });
+      batch.add(getSharedBoxGeo(rw, 0.08, 0.14, 1.5), s.woodMat, {
+        x: prop.x,
+        y: h - 0.04,
+        z: prop.z,
+        ry: rot,
+      });
+      const ribCount = Math.max(4, Math.floor(rw / 0.26));
+      for (let ri = 0; ri <= ribCount; ri += 1) {
+        const off = -rw * 0.5 + (rw * ri) / ribCount;
+        batch.add(SHARED_GEOS.box, s.woodMat, {
+          x: prop.x + off * cosR,
+          y: 2.1 + upperH * 0.5,
+          z: prop.z - off * sinR,
+          ry: rot,
+          sx: 0.035,
+          sy: upperH - 0.06,
+          sz: 0.07,
+        });
+      }
+    } else if (prop.kind === "L178E_TANSU") {
+      // Wikidot Photo 1 black-and-vermilion traditional Japanese tansu chest
+      const rot = prop.rotY || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      batch.add(getSharedBoxGeo(1.5, 0.12, 0.54, 1.0), s.gantryMat, {
+        x: prop.x,
+        y: 0.06,
+        z: prop.z,
+        ry: rot,
+      });
+      batch.add(getSharedBoxGeo(1.5, 1.56, 0.54, 1.5), s.gantryMat, {
+        x: prop.x,
+        y: 0.9,
+        z: prop.z,
+        ry: rot,
+        castShadow: true,
+      });
+      for (const ty of [0.36, 0.88, 1.38]) {
+        for (const txOff of [-0.36, 0.36]) {
+          batch.add(SHARED_GEOS.box, s.l178eVermilionMat, {
+            x: prop.x + txOff * cosR + 0.275 * sinR,
+            y: ty,
+            z: prop.z - txOff * sinR + 0.275 * cosR,
+            ry: rot,
+            sx: 0.62,
+            sy: 0.42,
+            sz: 0.03,
+          });
+          batch.add(SHARED_GEOS.box, s.fanBodyMat, {
+            x: prop.x + (txOff + 0.18) * cosR + 0.295 * sinR,
+            y: ty,
+            z: prop.z - (txOff + 0.18) * sinR + 0.295 * cosR,
+            ry: rot,
+            sx: 0.06,
+            sy: 0.09,
+            sz: 0.02,
+          });
+        }
+      }
+    } else if (prop.kind === "L178E_SHRUB") {
+      const sc = prop.scale || 1.0;
+      batch.add(SHARED_GEOS.foliage, s.l178eShrubMat, {
+        x: prop.x,
+        y: 0.32 * sc,
+        z: prop.z,
+        sx: 1.05 * sc,
+        sy: 0.68 * sc,
+        sz: 0.98 * sc,
+        castShadow: true,
+      });
+      batch.add(SHARED_GEOS.foliage, s.l178ePineLeafMat, {
+        x: prop.x + 0.36 * sc,
+        y: 0.24 * sc,
+        z: prop.z + 0.22 * sc,
+        sx: 0.72 * sc,
+        sy: 0.52 * sc,
+        sz: 0.72 * sc,
+      });
+    } else if (prop.kind === "L178E_WATERFALL") {
+      const rot = prop.rotY || 0;
+      const sinR = Math.sin(rot);
+      const cosR = Math.cos(rot);
+      for (const [rx, ry, rz, rs] of [
+        [-0.3, 0.35, -0.1, 0.65],
+        [0.32, 0.32, -0.12, 0.6],
+        [0.0, 0.68, -0.22, 0.58],
+      ]) {
+        batch.add(SHARED_GEOS.foliage, s.l178eRockMat, {
+          x: prop.x + rx * cosR + rz * sinR,
+          y: ry,
+          z: prop.z - rx * sinR + rz * cosR,
+          sx: rs,
+          sy: rs * 0.72,
+          sz: rs,
+          castShadow: true,
+        });
+      }
+      batch.add(getSharedPipeGeometry(0.055, 0.75, 8), s.l178eBambooMat, {
+        x: prop.x,
+        y: 0.78,
+        z: prop.z + 0.08 * cosR,
+        rx: 1.25,
+        ry: rot,
+      });
+      batch.add(SHARED_GEOS.box, s.l178eOnsenWaterMat, {
+        x: prop.x + 0.26 * sinR,
+        y: 0.42,
+        z: prop.z + 0.26 * cosR,
+        rx: 0.14,
+        ry: rot,
+        sx: 0.34,
+        sy: 0.74,
+        sz: 0.08,
+      });
+    } else if (prop.kind === "L178E_KITCHEN") {
+      const rot = prop.rotY || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      // Sector of Amaterasu kitchen: retro cream fridge + timber counter + stainless sink & Almond Water bottles
+      batch.add(getSharedBoxGeo(0.76, 1.78, 0.72, 1.5), s.l178eFridgeMat, {
+        x: prop.x - 1.35 * cosR,
+        y: 0.89,
+        z: prop.z + 1.35 * sinR,
+        ry: rot,
+        castShadow: true,
+      });
+      batch.add(getSharedBoxGeo(2.4, 0.86, 0.7, 1.5), s.woodMat, {
+        x: prop.x + 0.35 * cosR,
+        y: 0.43,
+        z: prop.z - 0.35 * sinR,
+        ry: rot,
+        castShadow: true,
+      });
+      batch.add(SHARED_GEOS.box, s.rimMat, {
+        x: prop.x + 0.05 * cosR,
+        y: 0.88,
+        z: prop.z - 0.05 * sinR,
+        ry: rot,
+        sx: 0.78,
+        sy: 0.06,
+        sz: 0.52,
+      });
+      batch.add(getSharedPipeGeometry(0.025, 0.24, 8), s.rimMat, {
+        x: prop.x + 0.05 * cosR,
+        y: 1.0,
+        z: prop.z - 0.05 * sinR,
+      });
+      batch.add(getSharedBoxGeo(2.3, 0.65, 0.38, 1.5), s.woodMat, {
+        x: prop.x + 0.4 * cosR - 0.16 * sinR,
+        y: 2.02,
+        z: prop.z - 0.4 * sinR - 0.16 * cosR,
+        ry: rot,
+      });
+      for (const bxOff of [0.8, 1.02]) {
+        batch.add(getSharedPipeGeometry(0.04, 0.22, 8), s.l37WaterMat, {
+          x: prop.x + bxOff * cosR,
+          y: 0.97,
+          z: prop.z - bxOff * sinR,
+        });
+      }
+    } else if (prop.kind === "L178E_FUTON") {
+      const rot = prop.rotY || 0;
+      const sinR = Math.sin(rot);
+      const cosR = Math.cos(rot);
+      batch.add(getSharedBoxGeo(1.05, 0.08, 1.95, 1.2), s.l178eFutonSheetMat, {
+        x: prop.x,
+        y: 0.04,
+        z: prop.z,
+        ry: rot,
+      });
+      batch.add(getSharedBoxGeo(1.08, 0.10, 1.4, 1.2), s.l178eFutonQuiltMat, {
+        x: prop.x + 0.22 * sinR,
+        y: 0.10,
+        z: prop.z + 0.22 * cosR,
+        ry: rot,
+        castShadow: true,
+      });
+      batch.add(getSharedBoxGeo(0.46, 0.11, 0.3, 1.0), s.l178eFutonSheetMat, {
+        x: prop.x - 0.72 * sinR,
+        y: 0.12,
+        z: prop.z - 0.72 * cosR,
+        ry: rot,
+      });
+    } else if (prop.kind === "L178E_TOKONOMA") {
+      const rot = prop.rotY || 0;
+      batch.add(getSharedBoxGeo(2.0, 0.14, 0.75, 1.5), s.gantryMat, {
+        x: prop.x,
+        y: 0.07,
+        z: prop.z,
+        ry: rot,
+      });
+      batch.add(SHARED_GEOS.box, s.l178eScrollMat, {
+        x: prop.x - 0.18,
+        y: 1.45,
+        z: prop.z - 0.32,
+        ry: rot,
+        sx: 0.68,
+        sy: 1.25,
+        sz: 0.03,
+      });
+      batch.add(getSharedPipeGeometry(0.14, 0.36, 10), s.l178ePotteryMat, {
+        x: prop.x + 0.56,
+        y: 0.32,
+        z: prop.z,
+      });
+      batch.add(SHARED_GEOS.foliage, s.l178ePineLeafMat, {
+        x: prop.x + 0.56,
+        y: 0.64,
+        z: prop.z,
+        sx: 0.38,
+        sy: 0.42,
+        sz: 0.38,
+      });
+    } else if (prop.kind === "L178E_KIMONO_RACK") {
+      const rot = prop.rotY || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      for (const kxOff of [-0.52, 0.52]) {
+        batch.add(getSharedBoxGeo(0.06, 1.42, 0.06, 1.0), s.woodMat, {
+          x: prop.x + kxOff * cosR,
+          y: 0.71,
+          z: prop.z - kxOff * sinR,
+          ry: rot,
+        });
+      }
+      batch.add(getSharedBoxGeo(1.36, 0.06, 0.06, 1.0), s.woodMat, {
+        x: prop.x,
+        y: 1.42,
+        z: prop.z,
+        ry: rot,
+      });
+      batch.add(getSharedBoxGeo(0.86, 1.05, 0.08, 1.0), s.l178eFutonQuiltMat, {
+        x: prop.x,
+        y: 0.88,
+        z: prop.z,
+        ry: rot,
+        castShadow: true,
+      });
     } else if (prop.kind === "L178E_EAVES") {
       // Dark kawara tile roof eaves projecting 0.95m inward over the engawa from all 4 courtyard roof edges
       const ey = prop.y || h - 0.14;
@@ -5553,8 +5892,16 @@ function buildChunkGroup(chunkData) {
       }
       batch.add(SHARED_GEOS.box, s.l37SkylightMat, { x: lt.x, y: lt.y + 0.18, z: lt.z, ry, sx: 2.1, sy: 0.08, sz: 2.1 });
     } else if (chunkData.levelId === "level_178_eta") {
-      batch.add(SHARED_GEOS.box, s.woodMat, { x: lt.x, y: lt.y + 0.02, z: lt.z, ry, sx: 0.88, sy: 0.06, sz: 0.88 });
-      batch.add(SHARED_GEOS.box, s.l178eLightPaperMat, { x: lt.x, y: lt.y - 0.01, z: lt.z, ry, sx: 0.76, sy: 0.06, sz: 0.76 });
+      // Wikidot Photos 1 & 2 hanging paper lanterns suspended on cords from cedar ceiling
+      batch.add(getSharedPipeGeometry(0.015, 0.46, 6), s.gantryMat, { x: lt.x, y: lt.y - 0.23, z: lt.z });
+      if (lt.lanternStyle === "round") {
+        batch.add(getSharedPipeGeometry(0.28, 0.2, 14), s.l178eLanternWarmMat, { x: lt.x, y: lt.y - 0.48, z: lt.z });
+        batch.add(getSharedPipeGeometry(0.14, 0.24, 14), s.gantryMat, { x: lt.x, y: lt.y - 0.48, z: lt.z });
+      } else {
+        batch.add(getSharedPipeGeometry(0.22, 0.3, 6), s.l178eAndonPaperMat, { x: lt.x, y: lt.y - 0.5, z: lt.z });
+        batch.add(getSharedPipeGeometry(0.24, 0.04, 6), s.woodMat, { x: lt.x, y: lt.y - 0.34, z: lt.z });
+        batch.add(getSharedPipeGeometry(0.24, 0.04, 6), s.woodMat, { x: lt.x, y: lt.y - 0.66, z: lt.z });
+      }
     } else if (chunkData.levelId === "level_3999") {
       if (lt.panelColor === "pink" || lt.panelColor === "cyan") {
         const panelMat = lt.panelColor === "pink" ? s.l3999PinkLightMat : s.l3999CyanLightMat;

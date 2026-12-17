@@ -2728,7 +2728,10 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       lights.push({ x: px + skX, y: h37 - 0.04, z: pz + skZ, rotY: 0, flickerPhase: 0 });
     }
   } else if (levelId === "level_178_eta") {
-    // Level 178 η: "京都の夢" — 3 zones: Courtyard Onsen Inn, Grand Tatami Ohiroba, Cedar Wing & Annex
+    // Level 178 η / Wikidot Level 178 ("Kyoto Dreams"): 3 authentic sections —
+    // (0) Main Studio, Linked Tatami Rooms, Vermilion Tansu & Morning Courtyard Onsen
+    // (1) Grand Dining Hall & Sector of Amaterasu Kitchen
+    // (2) Bedrooms (Futons), Tokonoma, Kimono Stand & Cedar Corridors
     applyCrossChunkSeams(grid, seedNum, levelId, cx, cz);
     const ix = cx * CHUNK_WORLD_SIZE;
     const iz = cz * CHUNK_WORLD_SIZE;
@@ -2740,8 +2743,14 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
     let cyBox;
     if (zoneRoll === 0) {
       areaId = "courtyard_onsen";
-      areaName = "中庭露天温泉・客室 (Courtyard Onsen Inn)";
+      areaName = "連なり座敷＆早朝中庭温泉 (Main Studio & Morning Courtyard)";
       cyBox = { kind: "courtyard", minX: ix + 7.5, maxX: ix + 16.5, minZ: iz + 7.5, maxZ: iz + 16.5 };
+
+      // Polished dark wood perimeter corridor framing the tatami block (Wikidot Photo 1)
+      props.push({ kind: "L178E_WOOD_FLOOR", x: ix + 12.0, z: iz + 1.5, w: 24.0, d: 3.0 });
+      props.push({ kind: "L178E_WOOD_FLOOR", x: ix + 1.5, z: iz + 12.0, w: 3.0, d: 21.0 });
+
+      // Outer shoji partitions with open sliding doorways & kamoi/plaster transoms
       addWallBox(prebuiltWalls, ix + 3.0, ix + 8.4, iz + 3.0, iz + 3.18, h178, "shoji_wall");
       addWallBox(prebuiltWalls, ix + 8.4, ix + 10.8, iz + 3.0, iz + 3.18, h178, "shoji_wall", cx === 0 && cz === 0 ? CELL_TYPES.GLITCH_WALL : CELL_TYPES.WALL);
       addWallBox(prebuiltWalls, ix + 13.2, ix + 21.0, iz + 3.0, iz + 3.18, h178, "shoji_wall");
@@ -2751,10 +2760,26 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       addWallBox(prebuiltWalls, ix + 3.0, ix + 3.18, iz + 13.2, iz + 20.82, h178, "shoji_wall");
       addWallBox(prebuiltWalls, ix + 20.82, ix + 21.0, iz + 3.18, iz + 10.8, h178, "shoji_wall");
       addWallBox(prebuiltWalls, ix + 20.82, ix + 21.0, iz + 13.2, iz + 20.82, h178, "shoji_wall");
-      addWallBox(prebuiltWalls, ix + 8.0, ix + 8.18, iz + 3.18, iz + 5.8, h178, "shoji_wall");
-      addWallBox(prebuiltWalls, ix + 3.18, ix + 5.8, iz + 16.4, iz + 16.58, h178, "shoji_wall");
-      addWallBox(prebuiltWalls, ix + 16.0, ix + 16.18, iz + 16.6, iz + 20.82, h178, "shoji_wall");
 
+      // Linked inner tatami studio partitions with sliding fusuma & wide repeating doorways
+      addWallBox(prebuiltWalls, ix + 8.0, ix + 8.18, iz + 3.18, iz + 5.8, h178, "fusuma_wall");
+      addWallBox(prebuiltWalls, ix + 15.8, ix + 15.98, iz + 3.18, iz + 5.8, h178, "fusuma_wall");
+      addWallBox(prebuiltWalls, ix + 3.18, ix + 5.8, iz + 16.4, iz + 16.58, h178, "fusuma_wall");
+      addWallBox(prebuiltWalls, ix + 16.0, ix + 16.18, iz + 16.6, iz + 20.82, h178, "fusuma_wall");
+
+      // Overhead vertical-lattice shoji ranma transoms around courtyard porch (Photo 2) & doorways (Photo 1)
+      props.push({ kind: "L178E_RANMA", x: ix + 12.0, z: iz + 7.45, w: 9.2, rotY: 0 });
+      props.push({ kind: "L178E_RANMA", x: ix + 12.0, z: iz + 16.55, w: 9.2, rotY: 0 });
+      props.push({ kind: "L178E_RANMA", x: ix + 7.45, z: iz + 12.0, w: 9.0, rotY: Math.PI / 2 });
+      props.push({ kind: "L178E_RANMA", x: ix + 16.55, z: iz + 12.0, w: 9.0, rotY: Math.PI / 2 });
+      props.push({ kind: "L178E_RANMA", x: ix + 12.0, z: iz + 3.09, w: 2.4, rotY: 0 });
+
+      // Wikidot Photo 1 iconic vermilion & black Japanese tansu chest in the wood corridor
+      props.push({ kind: "L178E_TANSU", x: ix + 4.6, z: iz + 2.55, rotY: Math.PI });
+      propColliders.push({ kind: "L178E_TANSU", minX: ix + 3.8, maxX: ix + 5.4, minZ: iz + 2.25, maxZ: iz + 2.95, height: 1.75 });
+      props.push({ kind: "L178E_TOKONOMA", x: ix + 18.8, z: iz + 3.65, rotY: 0 });
+
+      // Lush early-morning courtyard garden, wraparound engawa porch, small waterfall & hot spring (Photo 2)
       props.push({ kind: "L178E_COURTYARD_GROUND", x: ix + 12.0, z: iz + 12.0, w: 9.2, d: 9.2 });
       props.push({ kind: "L178E_EAVES", x: ix + 12.0, z: iz + 12.0, y: h178 - 0.14 });
       props.push({ kind: "L178E_ENGAWA", x: ix + 12.0, z: iz + 6.8, w: 11.8, d: 1.4 });
@@ -2764,51 +2789,161 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       props.push({ kind: "L178E_ONSEN", x: ix + 13.0, z: iz + 12.2 });
       propColliders.push({ kind: "L178E_ONSEN_RIM", minX: ix + 11.1, maxX: ix + 14.9, minZ: iz + 10.3, maxZ: iz + 14.1, height: 0.48 });
       props.push({ kind: "L178E_STREAM", x: ix + 9.2, z: iz + 12.0 });
+      props.push({ kind: "L178E_WATERFALL", x: ix + 11.2, z: iz + 10.4, rotY: 0 });
       props.push({ kind: "L178E_TORO_LANTERN", x: ix + 9.2, z: iz + 8.8 });
       props.push({ kind: "L178E_TORO_LANTERN", x: ix + 15.0, z: iz + 15.2 });
       props.push({ kind: "L178E_GARDEN_TREE", x: ix + 15.0, z: iz + 8.8, variant: "maple" });
       props.push({ kind: "L178E_GARDEN_TREE", x: ix + 9.2, z: iz + 15.2, variant: "pine" });
+      for (const [sxOff, szOff, sc] of [
+        [8.4, 8.2, 1.05],
+        [15.6, 10.8, 1.15],
+        [8.3, 13.6, 0.95],
+        [15.7, 13.2, 1.0],
+        [11.6, 15.6, 1.1],
+        [14.2, 8.3, 0.9],
+      ]) {
+        props.push({ kind: "L178E_SHRUB", x: ix + sxOff, z: iz + szOff, scale: sc });
+      }
       props.push({ kind: "L178E_ANDON", x: ix + 6.6, z: iz + 6.6 });
       props.push({ kind: "L178E_ANDON", x: ix + 17.4, z: iz + 17.4 });
       props.push({ kind: "L178E_TEA_SET", x: ix + 5.4, z: iz + 4.8 });
       propColliders.push({ kind: "L178E_TEA_SET", minX: ix + 4.8, maxX: ix + 6.0, minZ: iz + 4.3, maxZ: iz + 5.3, height: 0.4 });
       props.push({ kind: "L178E_KAMADO", x: ix + 4.8, z: iz + 19.2 });
       propColliders.push({ kind: "L178E_KAMADO", minX: ix + 4.1, maxX: ix + 5.5, minZ: iz + 18.6, maxZ: iz + 19.8, height: 0.75 });
+
+      for (const [lxPos, lzPos, lStyle] of [
+        [1.8, 1.8, "hex"],
+        [12.0, 1.8, "hex"],
+        [22.2, 1.8, "hex"],
+        [1.8, 12.0, "hex"],
+        [22.2, 12.0, "hex"],
+        [5.4, 5.4, "round"],
+        [18.6, 5.4, "round"],
+        [5.4, 18.6, "round"],
+        [18.6, 18.6, "round"],
+        [1.8, 22.2, "hex"],
+        [22.2, 22.2, "hex"],
+      ]) {
+        const wx = ix + lxPos;
+        const wz = iz + lzPos;
+        if (wx >= cyBox.minX && wx <= cyBox.maxX && wz >= cyBox.minZ && wz <= cyBox.maxZ) continue;
+        lights.push({ x: wx, y: h178 - 0.05, z: wz, rotY: 0, flickerPhase: 0, lanternStyle: lStyle });
+      }
     } else if (zoneRoll === 1) {
-      areaId = "tatami_ohiroba";
-      areaName = "大広間・坪庭 (Grand Tatami Hall)";
+      areaId = "kitchen_dining_hall";
+      areaName = "大広間＆台所・食事処 (Grand Hall & Sector Kitchen)";
       cyBox = { kind: "courtyard", minX: ix + 15.0, maxX: ix + 21.0, minZ: iz + 15.0, maxZ: iz + 21.0 };
+
+      props.push({ kind: "L178E_WOOD_FLOOR", x: ix + 8.5, z: iz + 4.2, w: 10.6, d: 3.4 });
       addWallBox(prebuiltWalls, ix + 3.2, ix + 12.8, iz + 3.2, iz + 3.38, h178, "shoji_wall");
       addWallBox(prebuiltWalls, ix + 3.2, ix + 3.38, iz + 3.38, iz + 14.0, h178, "shoji_wall");
+      addWallBox(prebuiltWalls, ix + 10.4, ix + 10.58, iz + 3.38, iz + 7.2, h178, "fusuma_wall");
+      props.push({ kind: "L178E_RANMA", x: ix + 18.0, z: iz + 14.95, w: 6.2, rotY: 0 });
+      props.push({ kind: "L178E_RANMA", x: ix + 14.95, z: iz + 18.0, w: 6.2, rotY: Math.PI / 2 });
+
+      // Sector of Amaterasu kitchen + refrigerator + counters + tansu
+      props.push({ kind: "L178E_KITCHEN", x: ix + 6.4, z: iz + 4.2, rotY: 0 });
+      propColliders.push({ kind: "L178E_KITCHEN", minX: ix + 4.4, maxX: ix + 8.4, minZ: iz + 3.55, maxZ: iz + 4.85, height: 1.8 });
+      props.push({ kind: "L178E_TANSU", x: ix + 11.8, z: iz + 3.85, rotY: 0 });
+      propColliders.push({ kind: "L178E_TANSU", minX: ix + 11.0, maxX: ix + 12.6, minZ: iz + 3.5, maxZ: iz + 4.2, height: 1.75 });
+      props.push({ kind: "L178E_KAMADO", x: ix + 4.8, z: iz + 18.6 });
+      propColliders.push({ kind: "L178E_KAMADO", minX: ix + 4.1, maxX: ix + 5.5, minZ: iz + 18.0, maxZ: iz + 19.2, height: 0.75 });
+
       props.push({ kind: "L178E_COURTYARD_GROUND", x: ix + 18.0, z: iz + 18.0, w: 6.2, d: 6.2 });
-      props.push({ kind: "L178E_ENGAWA", x: ix + 14.4, z: iz + 18.0, w: 1.2, d: 6.4 });
+      props.push({ kind: "L178E_ENGAWA", x: ix + 18.0, z: iz + 14.3, w: 6.4, d: 1.2 });
+      props.push({ kind: "L178E_ENGAWA", x: ix + 14.3, z: iz + 18.0, w: 1.2, d: 6.4 });
+      props.push({ kind: "L178E_WATERFALL", x: ix + 19.6, z: iz + 16.4, rotY: Math.PI / 2 });
       props.push({ kind: "L178E_TORO_LANTERN", x: ix + 16.8, z: iz + 16.8 });
       props.push({ kind: "L178E_GARDEN_TREE", x: ix + 19.2, z: iz + 19.0, variant: "maple" });
-      for (const [tx, tz] of [[7.0, 7.6], [11.6, 7.6], [8.8, 12.8]]) {
-        const jx = tx + jit(0.7);
-        const jz = tz + jit(0.7);
+      for (const [sxOff, szOff, sc] of [
+        [15.8, 19.8, 1.0],
+        [20.0, 15.8, 0.95],
+        [16.2, 15.8, 0.85],
+        [19.8, 20.1, 1.05],
+      ]) {
+        props.push({ kind: "L178E_SHRUB", x: ix + sxOff, z: iz + szOff, scale: sc });
+      }
+      for (const [tx, tz] of [[6.8, 8.8], [11.6, 8.8], [8.8, 13.4]]) {
+        const jx = tx + jit(0.6);
+        const jz = tz + jit(0.6);
         props.push({ kind: "L178E_TEA_SET", x: ix + jx, z: iz + jz });
         propColliders.push({ kind: "L178E_TEA_SET", minX: ix + jx - 0.6, maxX: ix + jx + 0.6, minZ: iz + jz - 0.5, maxZ: iz + jz + 0.5, height: 0.4 });
       }
       props.push({ kind: "L178E_ANDON", x: ix + 4.4, z: iz + 13.6 });
       props.push({ kind: "L178E_ANDON", x: ix + 13.6, z: iz + 4.4 });
+
+      for (const [lxPos, lzPos, lStyle] of [
+        [2.0, 2.0, "hex"],
+        [8.5, 4.2, "hex"],
+        [21.8, 2.0, "hex"],
+        [7.2, 10.6, "round"],
+        [12.4, 11.2, "round"],
+        [2.0, 21.8, "hex"],
+        [11.2, 19.6, "round"],
+      ]) {
+        const wx = ix + lxPos;
+        const wz = iz + lzPos;
+        if (wx >= cyBox.minX && wx <= cyBox.maxX && wz >= cyBox.minZ && wz <= cyBox.maxZ) continue;
+        lights.push({ x: wx, y: h178 - 0.05, z: wz, rotY: 0, flickerPhase: 0, lanternStyle: lStyle });
+      }
     } else {
-      areaId = "cedar_corridors";
-      areaName = "木造廊下・離れ客室 (Cedar Wing & Annex)";
+      areaId = "bedrooms_corridors";
+      areaName = "布団寝室＆和廊下 (Bedrooms & Cedar Wing)";
       cyBox = { kind: "courtyard", minX: ix + 8.5, maxX: ix + 14.5, minZ: iz + 8.5, maxZ: iz + 14.5 };
+
+      props.push({ kind: "L178E_WOOD_FLOOR", x: ix + 12.0, z: iz + 2.0, w: 24.0, d: 3.6 });
+      props.push({ kind: "L178E_WOOD_FLOOR", x: ix + 2.0, z: iz + 12.0, w: 3.6, d: 20.0 });
       addWallBox(prebuiltWalls, ix + 4.0, ix + 8.5, iz + 4.0, iz + 4.18, h178, "shoji_wall");
       addWallBox(prebuiltWalls, ix + 14.5, ix + 20.5, iz + 4.0, iz + 4.18, h178, "shoji_wall");
       addWallBox(prebuiltWalls, ix + 4.0, ix + 4.18, iz + 4.18, iz + 19.8, h178, "shoji_wall");
-      addWallBox(prebuiltWalls, ix + 16.8, ix + 16.98, iz + 6.4, iz + 19.6, h178, "shoji_wall");
+      addWallBox(prebuiltWalls, ix + 16.8, ix + 16.98, iz + 6.4, iz + 19.6, h178, "fusuma_wall");
+
+      props.push({ kind: "L178E_RANMA", x: ix + 11.5, z: iz + 8.45, w: 6.2, rotY: 0 });
+      props.push({ kind: "L178E_RANMA", x: ix + 11.5, z: iz + 14.55, w: 6.2, rotY: 0 });
       props.push({ kind: "L178E_COURTYARD_GROUND", x: ix + 11.5, z: iz + 11.5, w: 6.2, d: 6.2 });
       props.push({ kind: "L178E_ENGAWA", x: ix + 11.5, z: iz + 7.9, w: 7.4, d: 1.2 });
       props.push({ kind: "L178E_ENGAWA", x: ix + 11.5, z: iz + 15.1, w: 7.4, d: 1.2 });
       props.push({ kind: "L178E_STREAM", x: ix + 10.6, z: iz + 11.5 });
+      props.push({ kind: "L178E_WATERFALL", x: ix + 13.4, z: iz + 9.4, rotY: Math.PI });
       props.push({ kind: "L178E_TORO_LANTERN", x: ix + 12.8, z: iz + 10.2 });
       props.push({ kind: "L178E_GARDEN_TREE", x: ix + 12.8, z: iz + 12.8, variant: "pine" });
-      props.push({ kind: "L178E_KAMADO", x: ix + 19.2, z: iz + 17.6 });
-      propColliders.push({ kind: "L178E_KAMADO", minX: ix + 18.5, maxX: ix + 19.9, minZ: iz + 17.0, maxZ: iz + 18.2, height: 0.75 });
-      props.push({ kind: "L178E_ANDON", x: ix + 6.4, z: iz + 18.4 });
+      for (const [sxOff, szOff, sc] of [
+        [9.4, 9.5, 0.95],
+        [9.5, 13.4, 1.0],
+        [13.6, 13.6, 0.9],
+        [11.4, 13.8, 0.85],
+      ]) {
+        props.push({ kind: "L178E_SHRUB", x: ix + sxOff, z: iz + szOff, scale: sc });
+      }
+
+      // Tatami futon beds, tokonoma watercolor scroll alcove, kimono rack & tansu chest
+      props.push({ kind: "L178E_FUTON", x: ix + 6.4, z: iz + 6.4, rotY: 0 });
+      props.push({ kind: "L178E_FUTON", x: ix + 19.0, z: iz + 8.6, rotY: Math.PI / 2 });
+      props.push({ kind: "L178E_FUTON", x: ix + 19.0, z: iz + 13.4, rotY: Math.PI / 2 });
+      props.push({ kind: "L178E_TOKONOMA", x: ix + 19.0, z: iz + 4.75, rotY: 0 });
+      props.push({ kind: "L178E_KIMONO_RACK", x: ix + 6.4, z: iz + 17.6, rotY: 0 });
+      propColliders.push({ kind: "L178E_KIMONO_RACK", minX: ix + 5.7, maxX: ix + 7.1, minZ: iz + 17.3, maxZ: iz + 17.9, height: 1.5 });
+      props.push({ kind: "L178E_TANSU", x: ix + 18.8, z: iz + 19.0, rotY: Math.PI });
+      propColliders.push({ kind: "L178E_TANSU", minX: ix + 18.0, maxX: ix + 19.6, minZ: iz + 18.65, maxZ: iz + 19.35, height: 1.75 });
+      props.push({ kind: "L178E_KAMADO", x: ix + 19.2, z: iz + 17.0 });
+      propColliders.push({ kind: "L178E_KAMADO", minX: ix + 18.5, maxX: ix + 19.9, minZ: iz + 16.4, maxZ: iz + 17.6, height: 0.75 });
+      props.push({ kind: "L178E_ANDON", x: ix + 6.4, z: iz + 19.4 });
+
+      for (const [lxPos, lzPos, lStyle] of [
+        [2.0, 2.0, "hex"],
+        [12.0, 2.0, "hex"],
+        [22.0, 2.0, "hex"],
+        [2.0, 12.0, "hex"],
+        [19.2, 11.2, "round"],
+        [6.4, 17.6, "round"],
+        [2.0, 22.0, "hex"],
+        [22.0, 22.0, "hex"],
+      ]) {
+        const wx = ix + lxPos;
+        const wz = iz + lzPos;
+        if (wx >= cyBox.minX && wx <= cyBox.maxX && wz >= cyBox.minZ && wz <= cyBox.maxZ) continue;
+        lights.push({ x: wx, y: h178 - 0.05, z: wz, rotY: 0, flickerPhase: 0, lanternStyle: lStyle });
+      }
     }
     subZones.push(cyBox);
 
@@ -2867,7 +3002,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         lx: 1,
         lz: 1,
         context: {
-          msg: "畳の間でお茶とアーモンドウォーターをいただき、白川砂の中庭と温泉を眺めながら休息しました。",
+          msg: "畳の間でお茶とアーモンドウォーターをいただき、早朝の緑豊かな中庭と小滝の温泉を眺めながら休息しました。",
         },
       });
       interactables.push({
@@ -2881,13 +3016,6 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         lz: 1,
         context: {},
       });
-    }
-
-    for (const [lxPos, lzPos] of [[1.8, 1.8], [22.2, 1.8], [4.8, 12.0], [19.2, 12.0], [1.8, 22.2], [22.2, 22.2]]) {
-      const wx = ix + lxPos;
-      const wz = iz + lzPos;
-      if (wx >= cyBox.minX && wx <= cyBox.maxX && wz >= cyBox.minZ && wz <= cyBox.maxZ) continue;
-      lights.push({ x: wx, y: h178 - 0.05, z: wz, rotY: 0, flickerPhase: 0 });
     }
   } else if (levelId === "level_3999") {
     // Level 3999 / 399: Official 4-photo architecture — Sunset Cinema Lobby & Arcade (0,0), Neon Natatorium (1,0), Rosatin Hotel (0,1)

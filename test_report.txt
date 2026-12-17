@@ -1,43 +1,43 @@
 ========================================================================
  BACKROOMS WIKI PIPELINE & 3D PROTOTYPE — AUTOMATED VERIFICATION REPORT
 ========================================================================
-Generated At : 2026-12-16T10:25:41.259Z
+Generated At : 2026-12-17T00:04:12.154Z
 Node Version : v22.23.5
 License      : CC-BY-SA-3.0 (https://creativecommons.org/licenses/by-sa/3.0/)
 Wiki Source  : https://backrooms.fandom.com/wiki/Backrooms_Wiki
 Summary      : TOTAL=16 | PASSED=16 | FAILED=0
 ------------------------------------------------------------------------
-[PASS] (Dataset) manifest.json & index_linked.json parse cleanly (112ms)
+[PASS] (Dataset) manifest.json & index_linked.json parse cleanly (427ms)
        pages=1721, downloaded_images=7753
-[PASS] (Dataset) Core pages exist with valid markdown & linked images (7ms)
+[PASS] (Dataset) Core pages exist with valid markdown & linked images (5018ms)
        Level 0(imgs=9/9), Level 1(imgs=11/11), The Hub(imgs=5/5), Level 2(imgs=15/16), Level 3(imgs=4/4), Level 4(imgs=6/6), Level 11(imgs=6/6), Level 37(imgs=6/6), Level 399(imgs=11/12), Object 1(imgs=1/1), Object 2(imgs=1/1)
-[PASS] (Dataset) All pages[].markdown_path and downloaded images[].local_path exist on disk (4614ms)
+[PASS] (Dataset) All pages[].markdown_path and downloaded images[].local_path exist on disk (24805ms)
        verified_md=1721, verified_unique_images=7753 (refs=10568)
-[PASS] (Dataset) All src/lore_data.js datasetPath and bundledPath textures exist (26ms)
+[PASS] (Dataset) All src/lore_data.js datasetPath and bundledPath textures exist (29ms)
        checked_texture_slots=55
-[PASS] (Dataset) All regenerated PBR normalPath and roughnessPath maps exist on disk (2ms)
+[PASS] (Dataset) All regenerated PBR normalPath and roughnessPath maps exist on disk (1ms)
        verified_normal=44, verified_roughness=44, puddle_and_pipe_pbr=60
-[PASS] (License) CC-BY-SA-3.0 & backrooms.fandom.com attribution across all deliverables (60ms)
+[PASS] (License) CC-BY-SA-3.0 & backrooms.fandom.com attribution across all deliverables (2043ms)
        verified_files=16
-[PASS] (WorldGen) Chunk generation is byte-identical across repeated calls & distinct across seeds/coords (35ms)
+[PASS] (WorldGen) Chunk generation is byte-identical across repeated calls & distinct across seeds/coords (67ms)
        tested_levels=11, seedA=2621724689, seedB=3555416481
-[PASS] (WorldGen) Spawn (1.5, 1.5) is collision-free & cross-chunk borders match symmetrically (33ms)
+[PASS] (WorldGen) Spawn (1.5, 1.5) is collision-free & cross-chunk borders match symmetrically (79ms)
        all_11_levels_spawn_clear_and_seams_symmetric
-[PASS] (Collision) Circle-vs-AABB blocks wall penetration and slides smoothly (19ms)
+[PASS] (Collision) Circle-vs-AABB blocks wall penetration and slides smoothly (10ms)
        wall=[9..12, 9..12], clamped_x=8.580, slide_z=11.100
-[PASS] (Collision) Pillars, Level 2 pilasters, Hub walls & jump-over barrier height clearance work properly (12ms)
+[PASS] (Collision) Pillars, Level 2 pilasters, Hub walls & jump-over barrier height clearance work properly (17ms)
        l0_l1_pillars_blocked, barrier_jump_cleared, l2_pilaster_colliders_ok, hub_wall_sealed
-[PASS] (Transitions) Deterministic Noclip, Distance Drift, Manila, Hub Sequence & Level Key gates (1ms)
+[PASS] (Transitions) Deterministic Noclip, Distance Drift, Manila, Hub Sequence & Level Key gates (3ms)
        l0_noclip=level_1, manila_exit=level_1, hub_gated_verified_all_11
-[PASS] (ChunkEviction) ChunkManager evicts distant chunks beyond unloadRadius and clears on reset() (29ms)
+[PASS] (ChunkEviction) ChunkManager evicts distant chunks beyond unloadRadius and clears on reset() (67ms)
        loaded=50, unloaded=50, active_after_reset=0
-[PASS] (Architecture) All 5 levels match Wiki lore geometry, lights, closed Manila room & concrete Level 2 (4ms)
+[PASS] (Architecture) All 5 levels match Wiki lore geometry, lights, closed Manila room & concrete Level 2 (14ms)
        ceilings=2.75/3/3.1/4.6/6.4m, wiki_lore_and_bugs_verified
-[PASS] (Architecture) Expanded 6 levels (3, 4, 11, 37, 178 η, 3999) match Wiki props, outdoor/courtyard flags & Hub wing (9ms)
+[PASS] (Architecture) Expanded 6 levels (3, 4, 11, 37, 178 η, 3999) match Wiki props, outdoor/courtyard flags & Hub wing (20ms)
        expanded_6_levels_and_hub_wing_verified
-[PASS] (Syntax) Node --check passes on all src/*.js & test_backrooms.js, py_compile passes on scraper (520ms)
+[PASS] (Syntax) Node --check passes on all src/*.js & test_backrooms.js, py_compile passes on scraper (966ms)
        syntax_ok=6 JS + 2 Python
-[PASS] (Deliverables) All required deliverable files exist and are non-empty (3ms)
+[PASS] (Deliverables) All required deliverable files exist and are non-empty (2ms)
        deliverables_verified=13
 ========================================================================
 Dataset Counts: pages=1721/1721, images_downloaded=7753, images_failed=0
