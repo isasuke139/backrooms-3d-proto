@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.4.3",
+  version: "v0.4.4",
   updatedAt: "2026-12-17",
-  summary: "全11階層3Dメッシュ共面シミュレーション再検証修正（L0巾木・L1扉枠/倉庫・L2床格子・L4窓/机・L11ロビー/屋上・L178η蹴込み/座布団/真壁・L3999テラス/ブース/ソファ）",
+  summary: "L178η 80%反復和室・障子/壁迷宮＆全チャンク木廊下接続＋L37 公式準拠うねうね水路廊下・反復プール部屋・不規則柱林・水中階段",
 });
 
 export const LEVELS = Object.freeze({

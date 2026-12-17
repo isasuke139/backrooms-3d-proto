@@ -2692,6 +2692,71 @@ function buildChunkGroup(chunkData) {
       continue;
     }
 
+    if (w.wallStyle === "machiya_plaster_wall") {
+      // Kyoto machiya solid juraku earth-plaster wall with lower cedar wainscoting (koshi-ita) & inset shinkabe posts
+      const isEW = width >= depth;
+      const span = isEW ? width : depth;
+      const hW = w.height;
+      const upperH = Math.max(0.18, hW - 2.30);
+      const railSx = width + (isEW ? 0 : 0.04);
+      const railSz = depth + (isEW ? 0.04 : 0);
+      // Lower cedar wainscoting (0.08..0.44)
+      batch.add(getSharedBoxGeo(width, 0.36, depth, 2.0), s.engawaWoodMat, {
+        x: cx,
+        y: 0.26,
+        z: cz,
+        receiveShadow: true,
+        castShadow: true,
+      });
+      // Main juraku earth-plaster field (0.48..2.10)
+      batch.add(getSharedBoxGeo(width, 1.62, depth, 2.0), s.l178eJurakuMat, {
+        x: cx,
+        y: 1.29,
+        z: cz,
+        receiveShadow: true,
+        castShadow: true,
+      });
+      // Upper juraku earth-plaster transom (2.22..hW-0.08)
+      batch.add(getSharedBoxGeo(width, upperH, depth, 2.0), s.l178eJurakuMat, {
+        x: cx,
+        y: 2.22 + upperH * 0.5,
+        z: cz,
+        receiveShadow: true,
+        castShadow: true,
+      });
+      // Horizontal cedar sill, chair rail, nageshi beam & top plate (flush with wall length to avoid corner overlaps)
+      for (const [barY, barH, exT] of [
+        [0.04, 0.08, 0.04],
+        [0.46, 0.04, 0.04],
+        [2.16, 0.12, 0.05],
+        [hW - 0.04, 0.08, 0.04],
+      ]) {
+        batch.add(SHARED_GEOS.box, s.woodMat, {
+          x: cx,
+          y: barY,
+          z: cz,
+          sx: isEW ? railSx : width + exT,
+          sy: barH,
+          sz: isEW ? depth + exT : railSz,
+        });
+      }
+      // Inset shinkabe vertical cedar posts strictly inside 0.18m wall thickness
+      const postCount = span > 3.2 ? Math.max(2, Math.round(span / 2.4)) : 1;
+      const usableSpan = Math.max(0.1, span - 0.16);
+      for (let pi = 0; pi <= postCount; pi += 1) {
+        const off = -usableSpan * 0.5 + (usableSpan * pi) / postCount;
+        batch.add(SHARED_GEOS.box, s.woodMat, {
+          x: cx + (isEW ? off : 0),
+          y: hW * 0.5,
+          z: cz + (isEW ? 0 : off),
+          sx: 0.14,
+          sy: hW,
+          sz: 0.14,
+        });
+      }
+      continue;
+    }
+
     if (w.wallStyle === "yukimi_shoji_wall") {
       // Kyoto snow-viewing shoji: wood kick-panel (0..0.38m) + clear courtyard view glass (0.38..1.18m) + upper shoji paper (1.18..2.02m)
       const isEW = width >= depth;
@@ -2766,6 +2831,71 @@ function buildChunkGroup(chunkData) {
       continue;
     }
 
+    if (w.wallStyle === "machiya_plaster_wall") {
+      // Kyoto machiya solid juraku earth-plaster wall with lower cedar wainscoting (koshi-ita) & inset shinkabe posts
+      const isEW = width >= depth;
+      const span = isEW ? width : depth;
+      const hW = w.height;
+      const upperH = Math.max(0.18, hW - 2.30);
+      const railSx = width + (isEW ? 0 : 0.04);
+      const railSz = depth + (isEW ? 0.04 : 0);
+      // Lower cedar wainscoting (0.08..0.44)
+      batch.add(getSharedBoxGeo(width, 0.36, depth, 2.0), s.engawaWoodMat, {
+        x: cx,
+        y: 0.26,
+        z: cz,
+        receiveShadow: true,
+        castShadow: true,
+      });
+      // Main juraku earth-plaster field (0.48..2.10)
+      batch.add(getSharedBoxGeo(width, 1.62, depth, 2.0), s.l178eJurakuMat, {
+        x: cx,
+        y: 1.29,
+        z: cz,
+        receiveShadow: true,
+        castShadow: true,
+      });
+      // Upper juraku earth-plaster transom (2.22..hW-0.08)
+      batch.add(getSharedBoxGeo(width, upperH, depth, 2.0), s.l178eJurakuMat, {
+        x: cx,
+        y: 2.22 + upperH * 0.5,
+        z: cz,
+        receiveShadow: true,
+        castShadow: true,
+      });
+      // Horizontal cedar sill, chair rail, nageshi beam & top plate (flush with wall length to avoid corner overlaps)
+      for (const [barY, barH, exT] of [
+        [0.04, 0.08, 0.04],
+        [0.46, 0.04, 0.04],
+        [2.16, 0.12, 0.05],
+        [hW - 0.04, 0.08, 0.04],
+      ]) {
+        batch.add(SHARED_GEOS.box, s.woodMat, {
+          x: cx,
+          y: barY,
+          z: cz,
+          sx: isEW ? railSx : width + exT,
+          sy: barH,
+          sz: isEW ? depth + exT : railSz,
+        });
+      }
+      // Inset shinkabe vertical cedar posts strictly inside 0.18m wall thickness
+      const postCount = span > 3.2 ? Math.max(2, Math.round(span / 2.4)) : 1;
+      const usableSpan = Math.max(0.1, span - 0.16);
+      for (let pi = 0; pi <= postCount; pi += 1) {
+        const off = -usableSpan * 0.5 + (usableSpan * pi) / postCount;
+        batch.add(SHARED_GEOS.box, s.woodMat, {
+          x: cx + (isEW ? off : 0),
+          y: hW * 0.5,
+          z: cz + (isEW ? 0 : off),
+          sx: 0.14,
+          sy: hW,
+          sz: 0.14,
+        });
+      }
+      continue;
+    }
+
     if (w.wallStyle === "fusuma_wall") {
       // Wikidot Photo 1 inner room divider: warm ivory fusuma door + cedar kamoi/nageshi + muted juraku earth upper plaster + shinkabe posts
       const isEW = width >= depth;
@@ -2814,6 +2944,71 @@ function buildChunkGroup(chunkData) {
           z: cz + (isEW ? 0 : off),
           sx: 0.14,
           sy: w.height,
+          sz: 0.14,
+        });
+      }
+      continue;
+    }
+
+    if (w.wallStyle === "machiya_plaster_wall") {
+      // Kyoto machiya solid juraku earth-plaster wall with lower cedar wainscoting (koshi-ita) & inset shinkabe posts
+      const isEW = width >= depth;
+      const span = isEW ? width : depth;
+      const hW = w.height;
+      const upperH = Math.max(0.18, hW - 2.30);
+      const railSx = width + (isEW ? 0 : 0.04);
+      const railSz = depth + (isEW ? 0.04 : 0);
+      // Lower cedar wainscoting (0.08..0.44)
+      batch.add(getSharedBoxGeo(width, 0.36, depth, 2.0), s.engawaWoodMat, {
+        x: cx,
+        y: 0.26,
+        z: cz,
+        receiveShadow: true,
+        castShadow: true,
+      });
+      // Main juraku earth-plaster field (0.48..2.10)
+      batch.add(getSharedBoxGeo(width, 1.62, depth, 2.0), s.l178eJurakuMat, {
+        x: cx,
+        y: 1.29,
+        z: cz,
+        receiveShadow: true,
+        castShadow: true,
+      });
+      // Upper juraku earth-plaster transom (2.22..hW-0.08)
+      batch.add(getSharedBoxGeo(width, upperH, depth, 2.0), s.l178eJurakuMat, {
+        x: cx,
+        y: 2.22 + upperH * 0.5,
+        z: cz,
+        receiveShadow: true,
+        castShadow: true,
+      });
+      // Horizontal cedar sill, chair rail, nageshi beam & top plate (flush with wall length to avoid corner overlaps)
+      for (const [barY, barH, exT] of [
+        [0.04, 0.08, 0.04],
+        [0.46, 0.04, 0.04],
+        [2.16, 0.12, 0.05],
+        [hW - 0.04, 0.08, 0.04],
+      ]) {
+        batch.add(SHARED_GEOS.box, s.woodMat, {
+          x: cx,
+          y: barY,
+          z: cz,
+          sx: isEW ? railSx : width + exT,
+          sy: barH,
+          sz: isEW ? depth + exT : railSz,
+        });
+      }
+      // Inset shinkabe vertical cedar posts strictly inside 0.18m wall thickness
+      const postCount = span > 3.2 ? Math.max(2, Math.round(span / 2.4)) : 1;
+      const usableSpan = Math.max(0.1, span - 0.16);
+      for (let pi = 0; pi <= postCount; pi += 1) {
+        const off = -usableSpan * 0.5 + (usableSpan * pi) / postCount;
+        batch.add(SHARED_GEOS.box, s.woodMat, {
+          x: cx + (isEW ? off : 0),
+          y: hW * 0.5,
+          z: cz + (isEW ? 0 : off),
+          sx: 0.14,
+          sy: hW,
           sz: 0.14,
         });
       }
@@ -4741,7 +4936,7 @@ function buildChunkGroup(chunkData) {
         });
       }
     } else if (prop.kind === "L37_ARCH_TUNNEL") {
-      batch.add(getSharedArchedDividerGeo(3.8, h, 0.62), mats.wall, {
+      batch.add(getSharedArchedDividerGeo(prop.w || 3.8, h, prop.d || 0.62), mats.wall, {
         x: prop.x,
         y: 0,
         z: prop.z,
@@ -4749,6 +4944,64 @@ function buildChunkGroup(chunkData) {
         receiveShadow: true,
         castShadow: true,
       });
+    } else if (prop.kind === "L37_SQUARE_PILLAR") {
+      const pw = prop.w || 1.10;
+      const shaftH = Math.max(0.5, h - 0.22);
+      batch.add(getSharedBoxGeo(pw + 0.18, 0.22, pw + 0.18, 1.5), s.tileL37Mat, {
+        x: prop.x,
+        y: 0.11,
+        z: prop.z,
+        receiveShadow: true,
+      });
+      batch.add(getSharedBoxGeo(pw, shaftH, pw, 2.0), s.tileL37Mat, {
+        x: prop.x,
+        y: 0.22 + shaftH * 0.5,
+        z: prop.z,
+        castShadow: true,
+        receiveShadow: true,
+      });
+    } else if (prop.kind === "L37_TILE_LEDGE") {
+      const lw = prop.w || 3.2;
+      const ld = prop.d || 1.1;
+      const lh = prop.h || 0.54;
+      batch.add(getSharedBoxGeo(lw, lh, ld, 2.0), s.tileL37Mat, {
+        x: prop.x,
+        y: lh * 0.5,
+        z: prop.z,
+        ry: prop.rotY || 0,
+        castShadow: true,
+        receiveShadow: true,
+      });
+    } else if (prop.kind === "L37_POOL_STAIRS") {
+      const rot = prop.rotY || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      const sw = prop.w || 2.1;
+      const stepD = 0.42;
+      const steps = 5;
+      for (let si = 0; si < steps; si += 1) {
+        const sh = 0.88 - si * 0.16;
+        const lz = (si - 2) * stepD;
+        batch.add(getSharedBoxGeo(sw, sh, stepD, 1.5), s.tileL37Mat, {
+          x: prop.x + sinR * lz,
+          y: sh * 0.5,
+          z: prop.z + cosR * lz,
+          ry: rot,
+          castShadow: true,
+          receiveShadow: true,
+        });
+      }
+      const sideOff = sw * 0.5 + 0.12;
+      for (const sgn of [-1, 1]) {
+        batch.add(getSharedBoxGeo(0.24, 0.94, steps * stepD, 1.5), s.tileL37Mat, {
+          x: prop.x + cosR * sideOff * sgn,
+          y: 0.47,
+          z: prop.z - sinR * sideOff * sgn,
+          ry: rot,
+          castShadow: true,
+          receiveShadow: true,
+        });
+      }
     } else if (prop.kind === "L37_SUN_PATCH") {
       batch.add(SHARED_GEOS.plane, s.l37SunPatchMat, {
         x: prop.x,
