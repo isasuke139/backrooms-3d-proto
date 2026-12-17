@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.4.6",
+  version: "v0.4.7",
   updatedAt: "2026-12-17",
-  summary: "Level 188 フォトリアルAI PBRテクスチャ＆窓画像導入・元写真準拠の斜め芝/曲線ウッドテラス・ホテル内装壁＆無記名ドア改修",
+  summary: "Level 188 スクショ確認修正（東西壁の水平目地/巾木突き出しバグ修正・重複wallStyle整理・滑らかコンクリート壁/天井/東テラス改善）",
 });
 
 export const LEVELS = Object.freeze({

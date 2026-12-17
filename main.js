@@ -857,9 +857,11 @@ class LevelMaterialCache {
           ? [1, 1]
           : slot === "floor" && (levelId === "the_hub" || levelId === "level_1")
             ? [10, 10]
-            : slot === "floor"
-              ? [8, 8]
-              : [1, 1];
+            : slot === "floor" && levelId === "level_188"
+              ? [5, 5]
+              : slot === "floor"
+                ? [8, 8]
+                : [1, 1];
 
       const procTex = new THREE.CanvasTexture(canvas);
       procTex.wrapS = isSinglePanel ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
@@ -2809,116 +2811,6 @@ function buildChunkGroup(chunkData) {
       continue;
     }
 
-    if (w.wallStyle === "machiya_plaster_wall") {
-      // Kyoto machiya solid juraku earth-plaster wall with lower cedar wainscoting (koshi-ita) & inset shinkabe posts
-      const isEW = width >= depth;
-      const span = isEW ? width : depth;
-      const hW = w.height;
-      const upperH = Math.max(0.18, hW - 2.30);
-      const railSx = width + (isEW ? 0 : 0.04);
-      const railSz = depth + (isEW ? 0.04 : 0);
-      // Lower cedar wainscoting (0.08..0.44)
-      batch.add(getSharedBoxGeo(width, 0.36, depth, 2.0), s.engawaWoodMat, {
-        x: cx,
-        y: 0.26,
-        z: cz,
-        receiveShadow: true,
-        castShadow: true,
-      });
-      // Main juraku earth-plaster field (0.48..2.10)
-      batch.add(getSharedBoxGeo(width, 1.62, depth, 2.0), s.l178eJurakuMat, {
-        x: cx,
-        y: 1.29,
-        z: cz,
-        receiveShadow: true,
-        castShadow: true,
-      });
-      // Upper juraku earth-plaster transom (2.22..hW-0.08)
-      batch.add(getSharedBoxGeo(width, upperH, depth, 2.0), s.l178eJurakuMat, {
-        x: cx,
-        y: 2.22 + upperH * 0.5,
-        z: cz,
-        receiveShadow: true,
-        castShadow: true,
-      });
-      // Horizontal cedar sill, chair rail, nageshi beam & top plate (flush with wall length to avoid corner overlaps)
-      for (const [barY, barH, exT] of [
-        [0.04, 0.08, 0.04],
-        [0.46, 0.04, 0.04],
-        [2.16, 0.12, 0.05],
-        [hW - 0.04, 0.08, 0.04],
-      ]) {
-        batch.add(SHARED_GEOS.box, s.woodMat, {
-          x: cx,
-          y: barY,
-          z: cz,
-          sx: isEW ? railSx : width + exT,
-          sy: barH,
-          sz: isEW ? depth + exT : railSz,
-        });
-      }
-      // Inset shinkabe vertical cedar posts strictly inside 0.18m wall thickness
-      const postCount = span > 3.2 ? Math.max(2, Math.round(span / 2.4)) : 1;
-      const usableSpan = Math.max(0.1, span - 0.16);
-      for (let pi = 0; pi <= postCount; pi += 1) {
-        const off = -usableSpan * 0.5 + (usableSpan * pi) / postCount;
-        batch.add(SHARED_GEOS.box, s.woodMat, {
-          x: cx + (isEW ? off : 0),
-          y: hW * 0.5,
-          z: cz + (isEW ? 0 : off),
-          sx: 0.14,
-          sy: hW,
-          sz: 0.14,
-        });
-      }
-      continue;
-    }
-
-    if (w.wallStyle === "l188_courtyard_facade") {
-      // Photo-faithful 5-story pale-grey precast hotel courtyard facade with subtle hairline concrete panel joints
-      batch.add(getSharedBoxGeo(width, w.height, depth, 3.0), mats.wall, {
-        x: cx,
-        y: w.height * 0.5,
-        z: cz,
-        receiveShadow: true,
-        castShadow: true,
-      });
-      const isEW = width >= depth;
-      for (const seamY of [3.2, 6.4, 9.6, 12.8, 16.0]) {
-        if (seamY >= w.height - 0.1) continue;
-        batch.add(SHARED_GEOS.box, s.l188SeamMat, {
-          x: cx,
-          y: seamY,
-          z: cz,
-          sx: isEW ? width : depth + 0.018,
-          sy: 0.025,
-          sz: isEW ? depth + 0.018 : depth,
-        });
-      }
-      continue;
-    }
-
-    if (w.wallStyle === "l188_hotel_wall") {
-      // Clean matte modern airport-hotel interior drywall + sleek dark slate baseboard (flush ends for 0 corner overlap)
-      batch.add(getSharedBoxGeo(width, w.height, depth, 3.0), s.l188HotelWallMat, {
-        x: cx,
-        y: w.height * 0.5,
-        z: cz,
-        receiveShadow: true,
-        castShadow: true,
-      });
-      const isEW = width >= depth;
-      batch.add(SHARED_GEOS.box, s.l188BaseboardMat, {
-        x: cx,
-        y: 0.06,
-        z: cz,
-        sx: isEW ? width : depth + 0.02,
-        sy: 0.12,
-        sz: isEW ? depth + 0.02 : depth,
-      });
-      continue;
-    }
-
     if (w.wallStyle === "yukimi_shoji_wall") {
       // Kyoto snow-viewing shoji: wood kick-panel (0..0.38m) + clear courtyard view glass (0.38..1.18m) + upper shoji paper (1.18..2.02m)
       const isEW = width >= depth;
@@ -2990,116 +2882,6 @@ function buildChunkGroup(chunkData) {
           sz: 0.14,
         });
       }
-      continue;
-    }
-
-    if (w.wallStyle === "machiya_plaster_wall") {
-      // Kyoto machiya solid juraku earth-plaster wall with lower cedar wainscoting (koshi-ita) & inset shinkabe posts
-      const isEW = width >= depth;
-      const span = isEW ? width : depth;
-      const hW = w.height;
-      const upperH = Math.max(0.18, hW - 2.30);
-      const railSx = width + (isEW ? 0 : 0.04);
-      const railSz = depth + (isEW ? 0.04 : 0);
-      // Lower cedar wainscoting (0.08..0.44)
-      batch.add(getSharedBoxGeo(width, 0.36, depth, 2.0), s.engawaWoodMat, {
-        x: cx,
-        y: 0.26,
-        z: cz,
-        receiveShadow: true,
-        castShadow: true,
-      });
-      // Main juraku earth-plaster field (0.48..2.10)
-      batch.add(getSharedBoxGeo(width, 1.62, depth, 2.0), s.l178eJurakuMat, {
-        x: cx,
-        y: 1.29,
-        z: cz,
-        receiveShadow: true,
-        castShadow: true,
-      });
-      // Upper juraku earth-plaster transom (2.22..hW-0.08)
-      batch.add(getSharedBoxGeo(width, upperH, depth, 2.0), s.l178eJurakuMat, {
-        x: cx,
-        y: 2.22 + upperH * 0.5,
-        z: cz,
-        receiveShadow: true,
-        castShadow: true,
-      });
-      // Horizontal cedar sill, chair rail, nageshi beam & top plate (flush with wall length to avoid corner overlaps)
-      for (const [barY, barH, exT] of [
-        [0.04, 0.08, 0.04],
-        [0.46, 0.04, 0.04],
-        [2.16, 0.12, 0.05],
-        [hW - 0.04, 0.08, 0.04],
-      ]) {
-        batch.add(SHARED_GEOS.box, s.woodMat, {
-          x: cx,
-          y: barY,
-          z: cz,
-          sx: isEW ? railSx : width + exT,
-          sy: barH,
-          sz: isEW ? depth + exT : railSz,
-        });
-      }
-      // Inset shinkabe vertical cedar posts strictly inside 0.18m wall thickness
-      const postCount = span > 3.2 ? Math.max(2, Math.round(span / 2.4)) : 1;
-      const usableSpan = Math.max(0.1, span - 0.16);
-      for (let pi = 0; pi <= postCount; pi += 1) {
-        const off = -usableSpan * 0.5 + (usableSpan * pi) / postCount;
-        batch.add(SHARED_GEOS.box, s.woodMat, {
-          x: cx + (isEW ? off : 0),
-          y: hW * 0.5,
-          z: cz + (isEW ? 0 : off),
-          sx: 0.14,
-          sy: hW,
-          sz: 0.14,
-        });
-      }
-      continue;
-    }
-
-    if (w.wallStyle === "l188_courtyard_facade") {
-      // Photo-faithful 5-story pale-grey precast hotel courtyard facade with subtle hairline concrete panel joints
-      batch.add(getSharedBoxGeo(width, w.height, depth, 3.0), mats.wall, {
-        x: cx,
-        y: w.height * 0.5,
-        z: cz,
-        receiveShadow: true,
-        castShadow: true,
-      });
-      const isEW = width >= depth;
-      for (const seamY of [3.2, 6.4, 9.6, 12.8, 16.0]) {
-        if (seamY >= w.height - 0.1) continue;
-        batch.add(SHARED_GEOS.box, s.l188SeamMat, {
-          x: cx,
-          y: seamY,
-          z: cz,
-          sx: isEW ? width : depth + 0.018,
-          sy: 0.025,
-          sz: isEW ? depth + 0.018 : depth,
-        });
-      }
-      continue;
-    }
-
-    if (w.wallStyle === "l188_hotel_wall") {
-      // Clean matte modern airport-hotel interior drywall + sleek dark slate baseboard (flush ends for 0 corner overlap)
-      batch.add(getSharedBoxGeo(width, w.height, depth, 3.0), s.l188HotelWallMat, {
-        x: cx,
-        y: w.height * 0.5,
-        z: cz,
-        receiveShadow: true,
-        castShadow: true,
-      });
-      const isEW = width >= depth;
-      batch.add(SHARED_GEOS.box, s.l188BaseboardMat, {
-        x: cx,
-        y: 0.06,
-        z: cz,
-        sx: isEW ? width : depth + 0.02,
-        sy: 0.12,
-        sz: isEW ? depth + 0.02 : depth,
-      });
       continue;
     }
 
@@ -3224,7 +3006,7 @@ function buildChunkGroup(chunkData) {
 
     if (w.wallStyle === "l188_courtyard_facade") {
       // Photo-faithful 5-story pale-grey precast hotel courtyard facade with subtle hairline concrete panel joints
-      batch.add(getSharedBoxGeo(width, w.height, depth, 3.0), mats.wall, {
+      batch.add(getSharedBoxGeo(width, w.height, depth, 6.0), mats.wall, {
         x: cx,
         y: w.height * 0.5,
         z: cz,
@@ -3238,7 +3020,7 @@ function buildChunkGroup(chunkData) {
           x: cx,
           y: seamY,
           z: cz,
-          sx: isEW ? width : depth + 0.018,
+          sx: isEW ? width : width + 0.018,
           sy: 0.025,
           sz: isEW ? depth + 0.018 : depth,
         });
@@ -3260,7 +3042,7 @@ function buildChunkGroup(chunkData) {
         x: cx,
         y: 0.06,
         z: cz,
-        sx: isEW ? width : depth + 0.02,
+        sx: isEW ? width : width + 0.02,
         sy: 0.12,
         sz: isEW ? depth + 0.02 : depth,
       });
@@ -6504,14 +6286,14 @@ function buildChunkGroup(chunkData) {
       });
     } else if (prop.kind === "L188_COURTYARD_LAYOUT") {
       // Photo-faithful diagonal (~32deg) olive turf quadrants, central circular wood deck medallion, sweeping East patio & glass rail
-      const centerT = { x: 10.8, z: 11.2 };
+      const centerT = { x: 10.6, z: 11.2 };
       const rotT = 0.56;
       const cosT = Math.cos(rotT);
       const sinT = Math.sin(rotT);
-      for (const [sxOff, szOff] of [[-4.05, -3.65], [4.05, -3.65], [-4.05, 3.65], [4.05, 3.65]]) {
+      for (const [sxOff, szOff] of [[-4.25, -3.75], [4.25, -3.75], [-4.25, 3.75], [4.25, 3.75]]) {
         const qx = centerT.x + sxOff * cosT + szOff * sinT;
         const qz = centerT.z - sxOff * sinT + szOff * cosT;
-        batch.add(getSharedWorldPlaneGeo(5.8, 5.0, 2.4), s.l188TurfMat, {
+        batch.add(getSharedWorldPlaneGeo(6.4, 5.4, 2.4), s.l188TurfMat, {
           x: qx,
           y: 0.016,
           z: qz,
@@ -6534,10 +6316,11 @@ function buildChunkGroup(chunkData) {
         z: centerT.z,
         receiveShadow: true,
       });
-      batch.add(getSharedBoxGeo(3.0, 0.04, 19.6, 2.0), s.l188WoodDeckMat, {
+      batch.add(getSharedWorldPlaneGeo(3.0, 19.6, 2.4), s.l188WoodDeckMat, {
         x: 22.3,
         y: 0.02,
         z: 11.2,
+        rx: -Math.PI / 2,
         receiveShadow: true,
       });
       // Foreground glass balustrade framing South observation promenade inside courtyard
@@ -6551,15 +6334,15 @@ function buildChunkGroup(chunkData) {
         }
       }
     } else if (prop.kind === "L188_ATRIUM_ROOF") {
-      // Recessed dark perimeter ceiling lighting coves + chamfer trim ringing the flat enclosed white atrium canopy
-      const ry = (prop.y || h) - 0.14;
+      // Recessed dark slate perimeter ceiling coves ringing the clean flat white atrium canopy
+      const ry = (prop.y || h) - 0.11;
       for (const [tx, tz, tw, td] of [
-        [12.0, 0.35, 23.6, 0.32],
-        [12.0, 23.65, 23.6, 0.32],
-        [0.35, 12.0, 0.32, 23.0],
-        [23.65, 12.0, 0.32, 23.0],
+        [12.0, 0.30, 23.6, 0.28],
+        [12.0, 23.70, 23.6, 0.28],
+        [0.30, 12.0, 0.28, 23.1],
+        [23.70, 12.0, 0.28, 23.1],
       ]) {
-        batch.add(SHARED_GEOS.box, s.gantryMat, { x: tx, y: ry, z: tz, sx: tw, sy: 0.28, sz: td });
+        batch.add(SHARED_GEOS.box, s.l188BaseboardMat, { x: tx, y: ry, z: tz, sx: tw, sy: 0.22, sz: td });
       }
     } else if (prop.kind === "L188_UTILITY_UNIT") {
       batch.add(getSharedBoxGeo(1.6, 1.15, 0.95, 1.5), s.outletMat, {

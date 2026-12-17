@@ -3618,16 +3618,12 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       propColliders.push({ kind: "L188_GLASS_RAIL", minX: 2.4, maxX: 10.2, minZ: 21.7, maxZ: 21.92, height: 1.1 });
       propColliders.push({ kind: "L188_GLASS_RAIL", minX: 13.8, maxX: 21.6, minZ: 21.7, maxZ: 21.92, height: 1.1 });
 
-      for (const [lx, lz] of [[6.0, 6.0], [18.0, 6.0], [6.0, 18.0], [18.0, 18.0]]) {
-        lights.push({ x: lx, y: h188 - 0.35, z: lz, rotY: 0, flickerPhase: 0 });
-      }
-
       interactables.push({
         id: "l188_entry_window_l0",
         type: "EXIT_DOOR",
         triggerType: "EXIT_DOOR",
         label: "黄色い灯りが漏れる窓枠 [Level 0 へ戻る] (Eキー)",
-        x: 0.35,
+        x: 0.10,
         z: 12.0,
         lx: 0,
         lz: 4,
