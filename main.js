@@ -1368,6 +1368,7 @@ class LevelMaterialCache {
           level_11: makeHubLeafMat(0x8c969e),
           level_37: makeHubLeafMat(0x52c4cc),
           level_178_eta: makeHubLeafMat(0xd99b43),
+          level_188: makeHubLeafMat(0x9aa4ad),
           level_3999: makeHubLeafMat(0xd13bf7),
         },
         goldPhiMat: new THREE.MeshStandardMaterial({ color: 0xd9a832, roughness: 0.25, metalness: 0.88, envMapIntensity: 1.3 }),
@@ -1425,6 +1426,7 @@ class LevelMaterialCache {
           level_11: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "LEVEL 11", "#22272c", "#d0dae3") }),
           level_37: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "LEVEL 37", "#0d3540", "#9ff4ff") }),
           level_178_eta: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "LVL 178η", "#2d1d0d", "#ffd88f") }),
+          level_188: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "LVL 188", "#1d2226", "#e6eaee") }),
           level_3999: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "LVL 3999", "#2a0e3d", "#f59bff") }),
           manila_room: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "MANILA", "#332211", "#ffc375") }),
         },
@@ -1574,6 +1576,39 @@ class LevelMaterialCache {
           opacity: 0.22,
           depthWrite: false,
         }),
+        l188CarpetMat: new THREE.MeshStandardMaterial({
+          color: 0x545d68,
+          roughness: 0.92,
+          normalScale: new THREE.Vector2(0.85, 0.85),
+          polygonOffset: true,
+          polygonOffsetFactor: -1,
+          polygonOffsetUnits: -1,
+        }),
+        l188TurfMat: new THREE.MeshStandardMaterial({
+          color: 0x445935,
+          roughness: 0.94,
+          normalScale: new THREE.Vector2(0.95, 0.95),
+          polygonOffset: true,
+          polygonOffsetFactor: -1,
+          polygonOffsetUnits: -1,
+        }),
+        l188WindowFrameMat: new THREE.MeshStandardMaterial({ color: 0x222629, roughness: 0.48, metalness: 0.55 }),
+        l188ClosedGlassMat: new THREE.MeshStandardMaterial({ color: 0x2b3634, roughness: 0.22, metalness: 0.18, envMapIntensity: 1.1 }),
+        l188LitWarmMat: new THREE.MeshBasicMaterial({ color: 0xffe0a3 }),
+        l188LitCoolMat: new THREE.MeshBasicMaterial({ color: 0xcfe8ff }),
+        l188LitWhiteMat: new THREE.MeshBasicMaterial({ color: 0xf4f7fa }),
+        l188SilhouetteMat: new THREE.MeshBasicMaterial({ color: 0x161a1d }),
+        l188GlassRailMat: new THREE.MeshStandardMaterial({
+          color: 0xc8d8e0,
+          roughness: 0.08,
+          metalness: 0.18,
+          transparent: true,
+          opacity: 0.34,
+          depthWrite: false,
+        }),
+        l188WoodDeckMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("wood_grain", 1, 1), color: 0x807264, roughness: 0.82 }),
+        l188BedSheetMat: new THREE.MeshStandardMaterial({ color: 0xe8eaed, roughness: 0.9 }),
+        l188DoorWhiteMat: new THREE.MeshStandardMaterial({ color: 0xdfe2e5, roughness: 0.68 }),
         l178eCopperMat: new THREE.MeshStandardMaterial({ color: 0x4e392a, roughness: 0.4, metalness: 0.72 }),
         l178eFutonQuiltMat: new THREE.MeshStandardMaterial({ color: 0x3b4f6e, roughness: 0.92 }),
         l178eFutonSheetMat: new THREE.MeshStandardMaterial({ color: 0xf0ece0, roughness: 0.9 }),
@@ -1719,6 +1754,20 @@ class LevelMaterialCache {
         "./assets/textures/tex_l37_white_tile_nrm.jpg",
         "./assets/textures/tex_l37_white_tile_rgh.jpg",
         { repeat: [1, 1], slotName: "l37_white_tile" }
+      );
+      loadSharedPbr(
+        this.shared.l188CarpetMat,
+        "./assets/textures/tex_l188_carpet.jpg",
+        "./assets/textures/tex_l188_carpet_nrm.jpg",
+        "./assets/textures/tex_l188_carpet_rgh.jpg",
+        { repeat: [1, 1], slotName: "l188_carpet" }
+      );
+      loadSharedPbr(
+        this.shared.l188TurfMat,
+        "./assets/textures/tex_l188_turf.jpg",
+        "./assets/textures/tex_l188_turf_nrm.jpg",
+        "./assets/textures/tex_l188_turf_rgh.jpg",
+        { repeat: [1, 1], slotName: "l188_turf" }
       );
       for (const [dMat, texKind, rep] of detailPbrBindings) {
         loadSharedPbr(
@@ -2245,7 +2294,7 @@ function buildChunkGroup(chunkData) {
   const group = new THREE.Group();
   group.name = chunkData.key;
   group.userData = { cx: chunkData.cx, cz: chunkData.cz };
-  if (chunkData.isSkyVoid) {
+  if (chunkData.isSkyVoid || (chunkData.levelId === "level_188" && chunkData.areaId === "outer_edifice_void")) {
     return group;
   }
   const batch = new ChunkInstanceBatcher();
@@ -2498,14 +2547,48 @@ function buildChunkGroup(chunkData) {
           });
         }
       }
-    } else {
-      batch.add(getSharedBoxGeo(CHUNK_WORLD_SIZE, slabT, CHUNK_WORLD_SIZE, 3.0), mats.ceiling, {
-        x: centerX,
-        y: h + slabT * 0.5,
-        z: centerZ,
-        receiveShadow: true,
-      });
-    }
+      } else {
+        // Level 188 hotel wing chunks get a 3.2m ceiling over ground hotel rooms & corridors (leaving 2F gallery & stairwell at 6.4m) + 18.6m edifice roofline
+        if (chunkData.levelId === "level_188" && !(chunkData.cx === 0 && chunkData.cz === 0)) {
+          batch.add(getSharedBoxGeo(CHUNK_WORLD_SIZE, slabT, CHUNK_WORLD_SIZE, 3.0), mats.ceiling, {
+            x: centerX,
+            y: h + slabT * 0.5,
+            z: centerZ,
+            receiveShadow: true,
+          });
+          const cx188 = chunkData.cx;
+          const cz188 = chunkData.cz;
+          const lowCeilRegions = [];
+          if (cx188 === 0 && cz188 === -1) lowCeilRegions.push([0.0, 24.0, -8.4, -0.4]);
+          else if (cx188 === -1 && cz188 === 0) lowCeilRegions.push([-8.4, -0.4, 0.0, 24.0]);
+          else if (cx188 === 1 && cz188 === 0) lowCeilRegions.push([24.4, 32.4, 0.0, 24.0]);
+          else if (cx188 === 0 && cz188 === 1) lowCeilRegions.push([0.0, 24.0, 29.4, 32.4]);
+          else if (cx188 === -1 && cz188 === -1) {
+            lowCeilRegions.push([-8.4, 0.0, -8.4, -5.4], [-8.4, -5.4, -5.4, 0.0]);
+          } else if (cx188 === 1 && cz188 === -1) {
+            lowCeilRegions.push([24.0, 32.4, -8.4, -5.4], [29.4, 32.4, -5.4, 0.0]);
+          } else if (cx188 === -1 && cz188 === 1) {
+            lowCeilRegions.push([-8.4, 0.0, 29.4, 32.4], [-8.4, -5.4, 24.0, 29.4]);
+          } else if (cx188 === 1 && cz188 === 1) {
+            lowCeilRegions.push([24.0, 32.4, 29.4, 32.4], [29.4, 32.4, 24.0, 29.4]);
+          }
+          for (const [lx0, lx1, lz0, lz1] of lowCeilRegions) {
+            batch.add(getSharedBoxGeo(lx1 - lx0, 0.24, lz1 - lz0, 3.0), s.outletMat, {
+              x: (lx0 + lx1) * 0.5,
+              y: 3.32,
+              z: (lz0 + lz1) * 0.5,
+              receiveShadow: true,
+            });
+          }
+        } else {
+          batch.add(getSharedBoxGeo(CHUNK_WORLD_SIZE, slabT, CHUNK_WORLD_SIZE, 3.0), mats.ceiling, {
+            x: centerX,
+            y: h + slabT * 0.5,
+            z: centerZ,
+            receiveShadow: true,
+          });
+        }
+      }
   }
 
   // Walls, Sculpted Arched Colonnades, Parking Pillars, High-Poly Sedans
@@ -2757,6 +2840,30 @@ function buildChunkGroup(chunkData) {
       continue;
     }
 
+    if (w.wallStyle === "l188_courtyard_facade") {
+      // Photo-faithful 5-story pale-grey precast hotel courtyard facade with clean floor-level horizontal joints
+      batch.add(getSharedBoxGeo(width, w.height, depth, 3.0), mats.wall, {
+        x: cx,
+        y: w.height * 0.5,
+        z: cz,
+        receiveShadow: true,
+        castShadow: true,
+      });
+      const isEW = width >= depth;
+      for (const seamY of [3.2, 6.4, 9.6, 12.8, 16.0]) {
+        if (seamY >= w.height - 0.1) continue;
+        batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, {
+          x: cx,
+          y: seamY,
+          z: cz,
+          sx: isEW ? width : depth + 0.03,
+          sy: 0.04,
+          sz: isEW ? depth + 0.03 : depth,
+        });
+      }
+      continue;
+    }
+
     if (w.wallStyle === "yukimi_shoji_wall") {
       // Kyoto snow-viewing shoji: wood kick-panel (0..0.38m) + clear courtyard view glass (0.38..1.18m) + upper shoji paper (1.18..2.02m)
       const isEW = width >= depth;
@@ -2896,6 +3003,30 @@ function buildChunkGroup(chunkData) {
       continue;
     }
 
+    if (w.wallStyle === "l188_courtyard_facade") {
+      // Photo-faithful 5-story pale-grey precast hotel courtyard facade with clean floor-level horizontal joints
+      batch.add(getSharedBoxGeo(width, w.height, depth, 3.0), mats.wall, {
+        x: cx,
+        y: w.height * 0.5,
+        z: cz,
+        receiveShadow: true,
+        castShadow: true,
+      });
+      const isEW = width >= depth;
+      for (const seamY of [3.2, 6.4, 9.6, 12.8, 16.0]) {
+        if (seamY >= w.height - 0.1) continue;
+        batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, {
+          x: cx,
+          y: seamY,
+          z: cz,
+          sx: isEW ? width : depth + 0.03,
+          sy: 0.04,
+          sz: isEW ? depth + 0.03 : depth,
+        });
+      }
+      continue;
+    }
+
     if (w.wallStyle === "fusuma_wall") {
       // Wikidot Photo 1 inner room divider: warm ivory fusuma door + cedar kamoi/nageshi + muted juraku earth upper plaster + shinkabe posts
       const isEW = width >= depth;
@@ -3010,6 +3141,30 @@ function buildChunkGroup(chunkData) {
           sx: 0.14,
           sy: hW,
           sz: 0.14,
+        });
+      }
+      continue;
+    }
+
+    if (w.wallStyle === "l188_courtyard_facade") {
+      // Photo-faithful 5-story pale-grey precast hotel courtyard facade with clean floor-level horizontal joints
+      batch.add(getSharedBoxGeo(width, w.height, depth, 3.0), mats.wall, {
+        x: cx,
+        y: w.height * 0.5,
+        z: cz,
+        receiveShadow: true,
+        castShadow: true,
+      });
+      const isEW = width >= depth;
+      for (const seamY of [3.2, 6.4, 9.6, 12.8, 16.0]) {
+        if (seamY >= w.height - 0.1) continue;
+        batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, {
+          x: cx,
+          y: seamY,
+          z: cz,
+          sx: isEW ? width : depth + 0.03,
+          sy: 0.04,
+          sz: isEW ? depth + 0.03 : depth,
         });
       }
       continue;
@@ -6250,6 +6405,315 @@ function buildChunkGroup(chunkData) {
         sy: 0.14,
         sz: 0.12,
       });
+    } else if (prop.kind === "L188_COURTYARD_LAYOUT") {
+      // Photo-faithful olive turf quadrants, central circular wood deck medallion, East patio & South foreground glass rail
+      for (const [qx, qz, qw, qd] of [
+        [6.3, 6.4, 8.4, 8.4],
+        [17.2, 6.4, 7.4, 8.4],
+        [6.3, 16.4, 8.4, 7.4],
+        [17.2, 16.4, 7.4, 7.4],
+      ]) {
+        batch.add(getSharedWorldPlaneGeo(qw, qd, 2.4), s.l188TurfMat, {
+          x: qx,
+          y: 0.016,
+          z: qz,
+          rx: -Math.PI / 2,
+          receiveShadow: true,
+        });
+      }
+      batch.add(getSharedPipeGeometry(3.1, 0.04, 28), s.l188WoodDeckMat, {
+        x: 12.0,
+        y: 0.024,
+        z: 11.4,
+        receiveShadow: true,
+      });
+      batch.add(getSharedBoxGeo(2.5, 0.04, 15.0, 2.0), s.l188WoodDeckMat, {
+        x: 22.5,
+        y: 0.02,
+        z: 12.0,
+        receiveShadow: true,
+      });
+      // Foreground glass balustrade framing South observation promenade inside courtyard
+      for (const [rx0, rx1] of [[2.4, 10.2], [13.8, 21.6]]) {
+        const rw = rx1 - rx0;
+        const rcx = (rx0 + rx1) * 0.5;
+        batch.add(SHARED_GEOS.box, s.l188GlassRailMat, { x: rcx, y: 0.52, z: 21.8, sx: rw, sy: 0.96, sz: 0.04 });
+        batch.add(SHARED_GEOS.box, s.rimMat, { x: rcx, y: 1.03, z: 21.8, sx: rw, sy: 0.06, sz: 0.08 });
+        for (let px = rx0; px <= rx1 + 0.05; px += 2.6) {
+          batch.add(SHARED_GEOS.box, s.rimMat, { x: px, y: 0.52, z: 21.8, sx: 0.05, sy: 1.02, sz: 0.06 });
+        }
+      }
+    } else if (prop.kind === "L188_ATRIUM_ROOF") {
+      // Recessed perimeter ceiling lighting coves ringing the flat enclosed white atrium canopy
+      const ry = (prop.y || h) - 0.14;
+      for (const [tx, tz, tw, td] of [
+        [12.0, 0.35, 23.6, 0.32],
+        [12.0, 23.65, 23.6, 0.32],
+        [0.35, 12.0, 0.32, 23.0],
+        [23.65, 12.0, 0.32, 23.0],
+      ]) {
+        batch.add(SHARED_GEOS.box, s.gantryMat, { x: tx, y: ry, z: tz, sx: tw, sy: 0.28, sz: td });
+      }
+    } else if (prop.kind === "L188_UTILITY_UNIT") {
+      batch.add(getSharedBoxGeo(1.6, 1.15, 0.95, 1.5), s.outletMat, {
+        x: prop.x,
+        y: 0.575,
+        z: prop.z,
+        castShadow: true,
+        receiveShadow: true,
+      });
+      batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, { x: prop.x - 0.38, y: 0.62, z: prop.z + 0.49, sx: 0.56, sy: 0.64, sz: 0.03 });
+      batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, { x: prop.x + 0.38, y: 0.62, z: prop.z + 0.49, sx: 0.56, sy: 0.64, sz: 0.03 });
+    } else if (prop.kind === "L188_FACADE_WINDOWS") {
+      // 5-story courtyard window array proud of facade surface (zero Z-fighting, deterministic lit/closed states)
+      const face = prop.wallFace;
+      const isNSWall = face === "north" || face === "south";
+      const bayCoords =
+        face === "north"
+          ? [3.0, 9.0, 15.0, 21.0]
+          : face === "south"
+          ? [4.5, 9.5, 14.5, 19.5]
+          : face === "west"
+          ? [2.1, 6.0, 9.8, 14.6, 19.9]
+          : [2.5, 7.7, 12.0, 16.3, 21.4];
+      const floorYs = [1.65, 4.85, 8.05, 11.25, 14.45];
+      const rot = prop.rotY || 0;
+      const inSign = face === "north" || face === "west" ? 1 : -1;
+      for (let fi = 0; fi < floorYs.length; fi += 1) {
+        for (let bi = 0; bi < bayCoords.length; bi += 1) {
+          if (face === "west" && fi === 0 && bi === 1) continue;
+          if (face === "east" && fi === 0 && bi === 2) continue;
+          if (face === "south" && fi === 1) continue;
+          const posAlong = bayCoords[bi];
+          const wx = isNSWall ? posAlong : prop.x + inSign * 0.015;
+          const wz = isNSWall ? prop.z + inSign * 0.015 : posAlong;
+          const wy = floorYs[fi];
+
+          // Lit pattern inspired directly by classic Level 188 photo & synced to ground-floor locked rooms
+          let paneMat = s.l188ClosedGlassMat;
+          let hasSilhouette = false;
+          if (face === "north") {
+            if ((fi === 0 && bi === 2) || (fi === 1 && bi === 2) || (fi === 4 && bi === 0) || (fi === 2 && bi === 3)) {
+              paneMat = s.l188LitWarmMat;
+            } else if (fi === 3 && bi === 2) {
+              paneMat = s.l188LitCoolMat;
+            } else if ((fi === 2 && bi === 2) || (fi === 4 && bi === 2)) {
+              paneMat = s.l188LitWhiteMat;
+              if (fi === 2 && bi === 2) hasSilhouette = true;
+            }
+          } else if (face === "west") {
+            if ((fi === 0 && bi === 2) || (fi === 3 && bi === 3)) paneMat = s.l188LitWarmMat;
+            else if (fi === 2 && bi === 1) paneMat = s.l188LitCoolMat;
+          } else if (face === "east") {
+            if ((fi === 0 && bi === 3) || (fi === 2 && bi === 1)) paneMat = s.l188LitWarmMat;
+            else if (fi === 4 && bi === 2) paneMat = s.l188LitCoolMat;
+          } else if (face === "south") {
+            if (fi === 3 && bi === 2) paneMat = s.l188LitWarmMat;
+          }
+
+          batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, {
+            x: wx,
+            y: wy,
+            z: wz,
+            ry: rot,
+            sx: 2.15,
+            sy: 1.62,
+            sz: 0.03,
+          });
+          batch.add(SHARED_GEOS.box, paneMat, {
+            x: isNSWall ? wx : wx + inSign * 0.018,
+            y: wy,
+            z: isNSWall ? wz + inSign * 0.018 : wz,
+            ry: rot,
+            sx: 1.92,
+            sy: 1.40,
+            sz: 0.012,
+          });
+          if (hasSilhouette) {
+            batch.add(SHARED_GEOS.box, s.l188SilhouetteMat, {
+              x: isNSWall ? wx - 0.25 : wx + inSign * 0.026,
+              y: wy - 0.22,
+              z: isNSWall ? wz + inSign * 0.026 : wz - 0.25,
+              ry: rot,
+              sx: 0.26,
+              sy: 0.85,
+              sz: 0.01,
+            });
+          }
+        }
+      }
+    } else if (prop.kind === "L188_COURTYARD_PORTAL") {
+      const rot = prop.rotY || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      // Solid concrete wall header above the 2.8m courtyard entrance up to 18.6m ceiling
+      batch.add(getSharedBoxGeo(2.4, h - 2.8, 0.40, 3.0), mats.wall, {
+        x: prop.x,
+        y: 2.8 + (h - 2.8) * 0.5,
+        z: prop.z,
+        ry: rot,
+        receiveShadow: true,
+      });
+      // Brushed aluminum automatic door transom & jambs
+      batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, { x: prop.x, y: 2.75, z: prop.z, ry: rot, sx: 2.4, sy: 0.14, sz: 0.44 });
+      for (const sgn of [-1, 1]) {
+        batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, {
+          x: prop.x + cosR * 1.14 * sgn,
+          y: 1.4,
+          z: prop.z - sinR * 1.14 * sgn,
+          ry: rot,
+          sx: 0.12,
+          sy: 2.7,
+          sz: 0.44,
+        });
+      }
+    } else if (prop.kind === "L188_SOUTH_UPPER_FACADE") {
+      // Upper Floors 3..5 (y=6.2..18.6) above South 2F panoramic glass gallery opening (X=2.4..21.6)
+      const uh = Math.max(1.0, h - 6.2);
+      batch.add(getSharedBoxGeo(19.2, uh, 0.40, 3.0), mats.wall, {
+        x: prop.x,
+        y: 6.2 + uh * 0.5,
+        z: prop.z,
+        receiveShadow: true,
+      });
+      batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, { x: prop.x, y: 6.2, z: prop.z, sx: 19.2, sy: 0.14, sz: 0.44 });
+    } else if (prop.kind === "L188_GALLERY_DECK") {
+      const gw = prop.w || 22.2;
+      const gd = prop.d || 4.6;
+      const fy = prop.floorY || 3.2;
+      // Solid architectural under-structure (y=0..fy) supporting 2nd-floor observation promenade
+      batch.add(getSharedBoxGeo(gw, fy - 0.04, gd, 3.0), mats.wall, {
+        x: prop.x,
+        y: (fy - 0.04) * 0.5,
+        z: prop.z,
+        receiveShadow: true,
+      });
+      // Carpeted 2nd-floor deck top (y=fy)
+      batch.add(getSharedBoxGeo(gw, 0.04, gd, 2.0), s.l188CarpetMat, {
+        x: prop.x,
+        y: fy - 0.02,
+        z: prop.z,
+        receiveShadow: true,
+      });
+      // Clear panoramic glass balustrade along North edge (Z=24.22..24.48, y=3.2..4.35)
+      batch.add(SHARED_GEOS.box, s.l188GlassRailMat, { x: 12.0, y: fy + 0.54, z: 24.44, sx: 19.2, sy: 1.06, sz: 0.04 });
+      batch.add(SHARED_GEOS.box, s.rimMat, { x: 12.0, y: fy + 1.10, z: 24.44, sx: 19.2, sy: 0.07, sz: 0.09 });
+      for (let gx = 2.6; gx <= 21.45; gx += 3.1) {
+        batch.add(SHARED_GEOS.box, s.rimMat, { x: gx, y: fy + 0.55, z: 24.44, sx: 0.06, sy: 1.10, sz: 0.07 });
+      }
+      // Gallery ceiling slab at y=6.4m
+      batch.add(getSharedBoxGeo(gw, 0.24, gd, 3.0), s.outletMat, {
+        x: prop.x,
+        y: 6.42,
+        z: prop.z,
+        receiveShadow: true,
+      });
+    } else if (prop.kind === "L188_STAIRWELL") {
+      // 16 non-overlapping hotel stairs ascending westward from X=29.2 (y=0.0) up to X=24.2 (y=3.2) in SE (1,1)
+      const steps = 16;
+      const startX = 29.2;
+      const endX = 24.2;
+      const stepW = (startX - endX) / steps;
+      const stepH = 3.2 / steps;
+      for (let si = 0; si < steps; si += 1) {
+        const topY = (si + 1) * stepH;
+        const sxPos = startX - (si + 0.5) * stepW;
+        batch.add(getSharedBoxGeo(stepW, topY, 4.4, 2.0), s.l188CarpetMat, {
+          x: sxPos,
+          y: topY * 0.5,
+          z: 26.7,
+          receiveShadow: true,
+          castShadow: true,
+        });
+        batch.add(SHARED_GEOS.box, s.gantryMat, {
+          x: sxPos + stepW * 0.45,
+          y: topY + 0.015,
+          z: 26.7,
+          sx: 0.03,
+          sy: 0.02,
+          sz: 4.38,
+        });
+      }
+      // Flat top landing (24.0..24.2) matching 2F gallery level seamlessly
+      batch.add(getSharedBoxGeo(0.22, 3.2, 4.4, 2.0), s.l188CarpetMat, {
+        x: 24.1,
+        y: 1.6,
+        z: 26.7,
+        receiveShadow: true,
+      });
+      // Brushed-steel sloped handrails along North & South walls
+      for (const rz of [24.58, 28.82]) {
+        batch.add(SHARED_GEOS.box, s.rimMat, {
+          x: 26.7,
+          y: 2.55,
+          z: rz,
+          rz: Math.atan2(3.2, 5.0),
+          sx: 5.95,
+          sy: 0.05,
+          sz: 0.06,
+        });
+      }
+      // Stairwell ceiling at y=6.4m
+      batch.add(getSharedBoxGeo(5.4, 0.24, 4.6, 3.0), s.outletMat, {
+        x: 26.7,
+        y: 6.42,
+        z: 26.7,
+        receiveShadow: true,
+      });
+    } else if (prop.kind === "L188_CARPET_FLOOR") {
+      batch.add(getSharedWorldPlaneGeo(prop.w || 3.0, prop.d || 12.0, 2.4), s.l188CarpetMat, {
+        x: prop.x,
+        y: 0.014,
+        z: prop.z,
+        rx: -Math.PI / 2,
+        receiveShadow: true,
+      });
+    } else if (prop.kind === "L188_HOTEL_BED") {
+      const rot = prop.rotY || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      batch.add(getSharedBoxGeo(1.36, 0.34, 2.05, 1.5), s.woodMat, { x: prop.x, y: 0.17, z: prop.z, ry: rot, castShadow: true });
+      batch.add(getSharedBoxGeo(1.32, 0.20, 1.98, 1.2), s.l188BedSheetMat, { x: prop.x, y: 0.44, z: prop.z, ry: rot, receiveShadow: true });
+      batch.add(getSharedBoxGeo(1.42, 0.95, 0.08, 1.2), s.woodMat, {
+        x: prop.x + 0.98 * sinR,
+        y: 0.56,
+        z: prop.z + 0.98 * cosR,
+        ry: rot,
+      });
+      batch.add(SHARED_GEOS.box, s.l188CarpetMat, { x: prop.x - 0.55 * sinR, y: 0.55, z: prop.z - 0.55 * cosR, ry: rot, sx: 1.34, sy: 0.03, sz: 0.55 });
+    } else if (prop.kind === "L188_HOTEL_DESK") {
+      const rot = prop.rotY || 0;
+      batch.add(getSharedBoxGeo(0.75, 0.74, 1.2, 1.2), s.woodMat, { x: prop.x, y: 0.37, z: prop.z, ry: rot, castShadow: true });
+      batch.add(getSharedPipeGeometry(0.12, 0.34, 10), s.l178eAndonPaperMat, { x: prop.x, y: 0.96, z: prop.z });
+    } else if (prop.kind === "L188_CLOSED_CURTAIN") {
+      const rot = prop.rotY || 0;
+      batch.add(getSharedBoxGeo(2.2, 2.4, 0.14, 1.5), s.l188ClosedGlassMat, { x: prop.x, y: 1.45, z: prop.z, ry: rot });
+      batch.add(SHARED_GEOS.box, s.rimMat, { x: prop.x, y: 2.68, z: prop.z, ry: rot, sx: 2.32, sy: 0.06, sz: 0.18 });
+    } else if (prop.kind === "L188_LOCKED_DOOR") {
+      const rot = prop.rotY || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, { x: prop.x, y: 1.18, z: prop.z, ry: rot, sx: 1.18, sy: 2.34, sz: 0.06 });
+      batch.add(SHARED_GEOS.box, s.l188DoorWhiteMat, { x: prop.x, y: 1.16, z: prop.z, ry: rot, sx: 1.04, sy: 2.26, sz: 0.09 });
+      batch.add(SHARED_GEOS.box, s.rimMat, {
+        x: prop.x + 0.38 * cosR + 0.06 * sinR,
+        y: 1.04,
+        z: prop.z - 0.38 * sinR + 0.06 * cosR,
+        ry: rot,
+        sx: 0.14,
+        sy: 0.04,
+        sz: 0.06,
+      });
+      batch.add(SHARED_GEOS.box, s.l188LitWhiteMat, { x: prop.x, y: 0.025, z: prop.z, ry: rot, sx: 1.02, sy: 0.03, sz: 0.12 });
+    } else if (prop.kind === "L188_ELEVATOR_BANK") {
+      const rot = prop.rotY || 0;
+      batch.add(SHARED_GEOS.box, s.gantryMat, { x: prop.x, y: 1.24, z: prop.z, ry: rot, sx: 2.6, sy: 2.48, sz: 0.14 });
+      batch.add(SHARED_GEOS.box, s.rimMat, { x: prop.x - 0.56 * Math.cos(rot), y: 1.18, z: prop.z + 0.56 * Math.sin(rot), ry: rot, sx: 0.96, sy: 2.34, sz: 0.18 });
+      batch.add(SHARED_GEOS.box, s.rimMat, { x: prop.x + 0.56 * Math.cos(rot), y: 1.18, z: prop.z - 0.56 * Math.sin(rot), ry: rot, sx: 0.96, sy: 2.34, sz: 0.18 });
+    } else if (prop.kind === "L188_ICE_MACHINE") {
+      const rot = prop.rotY || 0;
+      batch.add(getSharedBoxGeo(0.95, 1.62, 0.72, 1.5), s.rimMat, { x: prop.x, y: 0.81, z: prop.z, ry: rot, castShadow: true });
+      batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, { x: prop.x, y: 0.86, z: prop.z + 0.37, ry: rot, sx: 0.56, sy: 0.34, sz: 0.02 });
     }
   }
 
@@ -6416,6 +6880,18 @@ function buildChunkGroup(chunkData) {
         );
         badge.position.set(0, 2.54, 0);
         doorGroup.add(frameOuter, shojiLeaf, badge);
+      } else if (portalStyle === "l188_open_window") {
+        const frameOuter = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.65, 0.24), s.l188WindowFrameMat);
+        frameOuter.position.set(0, 1.35, 0);
+        const pane = new THREE.Mesh(new THREE.BoxGeometry(1.66, 1.42, 0.14), s.l188LitWarmMat);
+        pane.position.set(0, 1.35, 0);
+        const tgtId = item.context?.targetLevelId;
+        const badge = new THREE.Mesh(
+          new THREE.BoxGeometry(0.98, 0.3, 0.26),
+          tgtId && s.doorLabelMats[tgtId] ? s.doorLabelMats[tgtId] : s.l188WindowFrameMat
+        );
+        badge.position.set(0, 2.34, 0);
+        doorGroup.add(frameOuter, pane, badge);
       } else if (portalStyle === "revolving_door") {
         const drum = new THREE.Mesh(
           new THREE.CylinderGeometry(1.18, 1.18, 2.45, 20, 1, true),
@@ -6607,6 +7083,9 @@ function buildChunkGroup(chunkData) {
         batch.add(getSharedPipeGeometry(0.24, 0.04, 6), s.woodMat, { x: lt.x, y: lt.y - 0.34, z: lt.z });
         batch.add(getSharedPipeGeometry(0.24, 0.04, 6), s.woodMat, { x: lt.x, y: lt.y - 0.66, z: lt.z });
       }
+    } else if (chunkData.levelId === "level_188") {
+      batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, { x: lt.x, y: lt.y + 0.02, z: lt.z, ry, sx: 0.48, sy: 0.06, sz: 0.48 });
+      batch.add(SHARED_GEOS.box, s.l188LitWhiteMat, { x: lt.x, y: lt.y - 0.01, z: lt.z, ry, sx: 0.36, sy: 0.05, sz: 0.36 });
     } else if (chunkData.levelId === "level_3999") {
       if (lt.panelColor === "pink" || lt.panelColor === "cyan") {
         const panelMat = lt.panelColor === "pink" ? s.l3999PinkLightMat : s.l3999CyanLightMat;
@@ -6848,6 +7327,24 @@ function getLevelGroundY(levelId, x, z) {
         z <= sz.maxZ
       ) {
         return sz.floorY ?? -0.46;
+      }
+    }
+    return 0;
+  }
+  if (levelId === "level_188") {
+    const { cx, cz } = chunkManager.worldToChunk(x, z);
+    const chunk = chunkManager.chunks.get(`level_188:${cx}:${cz}`);
+    if (!chunk || !Array.isArray(chunk.subZones)) return 0;
+    for (const sz of chunk.subZones) {
+      if (sz.kind === "stair_ramp" && x >= sz.minX && x <= sz.maxX && z >= sz.minZ && z <= sz.maxZ) {
+        const span = sz.endX - sz.startX;
+        const t = Math.max(0, Math.min(1, span !== 0 ? (x - sz.startX) / span : 0));
+        return (sz.startY ?? 0) + t * ((sz.endY ?? 3.2) - (sz.startY ?? 0));
+      }
+    }
+    for (const sz of chunk.subZones) {
+      if (sz.kind === "gallery_2f" && x >= sz.minX && x <= sz.maxX && z >= sz.minZ && z <= sz.maxZ) {
+        return sz.floorY ?? 3.2;
       }
     }
     return 0;
@@ -7645,7 +8142,7 @@ function animate(now) {
         );
         let nextX = resolved.x;
         let nextZ = resolved.z;
-        if (state.currentLevelId === "level_178_eta") {
+        if (state.currentLevelId === "level_178_eta" || state.currentLevelId === "level_188") {
           const MAX_STEP_UP = 0.28;
           const curGroundY = getLevelGroundY(state.currentLevelId, prevPlayerX, prevPlayerZ);
           const refFeetY = state.player.grounded

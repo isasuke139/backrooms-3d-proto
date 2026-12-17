@@ -109,7 +109,7 @@ export const TRANSITION_GRAPH = Object.freeze([
   {
     id: "HUB_KEY_DOOR",
     from: "the_hub",
-    to: ["level_0", "level_1", "level_2", "level_3", "level_4", "level_11", "level_37", "level_178_eta", "level_3999"],
+    to: ["level_0", "level_1", "level_2", "level_3", "level_4", "level_11", "level_37", "level_178_eta", "level_188", "level_3999"],
     trigger: TRIGGER_TYPES.HUB_DOOR,
     label: "Object 2 (Level Key) による番号付き階層ドアの解錠遷移",
     wikiCitation: "https://backrooms.fandom.com/wiki/The_Hub#Exits",
@@ -161,6 +161,14 @@ export const TRANSITION_GRAPH = Object.freeze([
     trigger: TRIGGER_TYPES.EXIT_DOOR,
     label: "入口玄関 (Level 11)・温泉潜水 (Level 37)・【秘湯】暖簾 (Level 3999)・管理事務所 (The Hub)",
     wikiCitation: "https://backrooms.fandom.com/ja/wiki/Level_178_%CE%B7",
+  },
+  {
+    id: "L188_EXITS",
+    from: "level_188",
+    to: ["level_0", "level_11", "the_hub"],
+    trigger: TRIGGER_TYPES.EXIT_DOOR,
+    label: "開いた窓・非常階段・ホテル連絡扉による移動 (Level 0 / Level 11 / The Hub)",
+    wikiCitation: "https://backrooms.fandom.com/wiki/Level_188#Exits",
   },
   {
     id: "L3999_EXITS",
@@ -654,6 +662,36 @@ export function evaluateTransition({
         ruleId: "L178_ETA_NOCLIP",
         reason: `襖境界からのノークリップ → ${LEVELS[target].name}`,
         wikiCitation: "https://backrooms.fandom.com/ja/wiki/Level_178_%CE%B7",
+        spawnPos: defaultSpawnFor(target),
+        requiresKey: false,
+      };
+    }
+  }
+
+  // LEVEL 188 ("The Courtyard of Windows") rules
+  if (currentLevelId === "level_188") {
+    if (triggerType === TRIGGER_TYPES.STAIRWELL || triggerType === TRIGGER_TYPES.EXIT_DOOR) {
+      const allowedTargets = ["level_0", "level_11", "the_hub"];
+      const target = allowedTargets.includes(context.targetLevelId) ? context.targetLevelId : "level_0";
+      return {
+        allowed: true,
+        targetLevelId: target,
+        ruleId: `L188_TO_${target.toUpperCase()}`,
+        reason: `ホテル中庭・連絡扉から ${LEVELS[target].name} へ移動しました`,
+        wikiCitation: "https://backrooms.fandom.com/wiki/Level_188#Exits",
+        spawnPos: defaultSpawnFor(target),
+        requiresKey: false,
+      };
+    }
+    if (triggerType === TRIGGER_TYPES.NOCLIP_WALL) {
+      const roll = deterministicRoll(worldSeed, "l188_noclip", cx, cz);
+      const target = roll < 0.6 ? "level_0" : "level_11";
+      return {
+        allowed: true,
+        targetLevelId: target,
+        ruleId: "L188_NOCLIP",
+        reason: `ホテル中庭外壁からのノークリップ → ${LEVELS[target].name}`,
+        wikiCitation: "https://backrooms.fandom.com/wiki/Level_188#Exits",
         spawnPos: defaultSpawnFor(target),
         requiresKey: false,
       };

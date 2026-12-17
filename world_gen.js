@@ -1940,6 +1940,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         { lx: 1, lz: 0, north: true, id: "hub_door_level_3", target: "level_3", label: "金属扉 [Level 3: 錆銅電気扉] (Level Key必要 - Eキー)", tint: 0xa85d32 },
         { lx: 3, lz: 0, north: true, id: "hub_door_level_4", target: "level_4", label: "金属扉 [Level 4: 灰青オフィス扉] (Level Key必要 - Eキー)", tint: 0x6b9c87 },
         { lx: 5, lz: 0, north: true, id: "hub_door_level_11", target: "level_11", label: "金属扉 [Level 11: 鋼鉄都市扉] (Level Key必要 - Eキー)", tint: 0x8c969e },
+        { lx: 6, lz: 0, north: true, id: "hub_door_level_188", target: "level_188", label: "ホテル扉 [Level 188: The Courtyard of Windows] (Level Key必要 - Eキー)", tint: 0x9aa4ad },
         { lx: 1, lz: 3, north: false, id: "hub_door_level_37", target: "level_37", label: "白タイル扉 [Level 37: Poolrooms] (Level Key必要 - Eキー)", tint: 0x45c4c0 },
         { lx: 3, lz: 3, north: false, id: "hub_door_level_178_eta", target: "level_178_eta", label: "杉戸 [Level 178 η: 京都の夢] (Level Key必要 - Eキー)", tint: 0x8c6d46 },
         { lx: 5, lz: 3, north: false, id: "hub_door_level_3999", target: "level_3999", label: "金属扉 [Level 3999: 虹色ネオン扉] (Level Key必要 - Eキー)", tint: 0xd13bf7 },
@@ -3593,6 +3594,411 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         lz: 1,
         context: {},
       });
+    }
+  } else if (levelId === "level_188") {
+    // Level 188: "The Courtyard of Windows" — Photo-faithful enclosed 3x3 hotel edifice:
+    // (0,0) Open 5-story courtyard (24x24x18.6m) with olive turf quads, central wood medallion & flat canopy roof
+    // (-1..1, -1..1) Ground-floor hotel corridor ring, enterable closed-window rooms, locked lit-window rooms & 2F glass gallery
+    applyCrossChunkSeams(grid, seedNum, levelId, cx, cz);
+    const h188 = levelData.environment.ceilingHeight; // 18.6m
+    prebuiltWalls = [];
+
+    if (Math.abs(cx) > 1 || Math.abs(cz) > 1) {
+      areaId = "outer_edifice_void";
+      areaName = "閉鎖ホテル外郭 (Exterior Void)";
+    } else if (cx === 0 && cz === 0) {
+      areaId = "courtyard_of_windows";
+      areaName = "窓の中庭・5階建屋内アトリウム (Courtyard of Windows)";
+
+      props.push({ kind: "L188_COURTYARD_LAYOUT", x: 12.0, z: 12.0 });
+      props.push({ kind: "L188_ATRIUM_ROOF", x: 12.0, z: 12.0, y: h188 });
+      props.push({ kind: "L188_UTILITY_UNIT", x: 22.6, z: 1.5 });
+      propColliders.push({ kind: "L188_UTILITY_UNIT", minX: 21.7, maxX: 23.5, minZ: 0.9, maxZ: 2.1, height: 1.35 });
+      // Low foreground glass walkway rail inside courtyard near South terrace
+      propColliders.push({ kind: "L188_GLASS_RAIL", minX: 2.4, maxX: 10.2, minZ: 21.7, maxZ: 21.92, height: 1.1 });
+      propColliders.push({ kind: "L188_GLASS_RAIL", minX: 13.8, maxX: 21.6, minZ: 21.7, maxZ: 21.92, height: 1.1 });
+
+      for (const [lx, lz] of [[6.0, 6.0], [18.0, 6.0], [6.0, 18.0], [18.0, 18.0]]) {
+        lights.push({ x: lx, y: h188 - 0.35, z: lz, rotY: 0, flickerPhase: 0 });
+      }
+
+      interactables.push({
+        id: "l188_entry_window_l0",
+        type: "EXIT_DOOR",
+        triggerType: "EXIT_DOOR",
+        label: "黄色い灯りが漏れる窓枠 [Level 0 へ戻る] (Eキー)",
+        x: 0.35,
+        z: 12.0,
+        lx: 0,
+        lz: 4,
+        context: { targetLevelId: "level_0", portalStyle: "l188_open_window", rotY: Math.PI / 2 },
+      });
+      interactables.push({
+        id: "l188_courtyard_observe",
+        type: "PROP_INTERACT",
+        triggerType: "LORE_HINT",
+        label: "中庭の中央ウッドデッキから見上げる (Eキー)",
+        x: 12.0,
+        z: 12.0,
+        lx: 4,
+        lz: 4,
+        context: {
+          msg: "四方を5階建ての灰色のホテル壁と黒枠の窓が取り囲み、上空は平らなオフホワイトの天井で閉ざされている。大半の窓は暗いカーテンで閉ざされ、わずかな窓だけが静かに灯っている。",
+        },
+      });
+      interactables.push({
+        id: "l188_glitch_wall",
+        type: "GLITCH_WALL",
+        triggerType: "NOCLIP_WALL",
+        label: "中庭外壁境界 (Nキーでノークリップ)",
+        x: 0.35,
+        z: 18.0,
+        lx: 0,
+        lz: 6,
+        context: {},
+      });
+    } else if (cx === 0 && cz === -1) {
+      areaId = "hotel_wing_north";
+      areaName = "北棟・無記名客室＆廊下 (North Hotel Wing)";
+      // Courtyard North facade (Z=[-0.40..0.0]) with 5-story windows facing +Z into courtyard
+      addWallBox(prebuiltWalls, 0.0, 24.0, -0.40, 0.0, h188, "l188_courtyard_facade");
+      props.push({
+        kind: "L188_FACADE_WINDOWS",
+        wallFace: "north",
+        x: 12.0,
+        z: 0.02,
+        rotY: 0,
+      });
+
+      // North Guest Rooms (Z=[-5.22..-0.40]): rooms 0,1,3 unlocked; room 2 [12..18] locked (lit window bay)
+      const doorWalls = [
+        [0.0, 2.4], [3.6, 6.0],
+        [6.0, 8.4], [9.6, 12.0],
+        [12.0, 18.0],
+        [18.0, 20.4], [21.6, 24.0],
+      ];
+      for (const [x0, x1] of doorWalls) {
+        addWallBox(prebuiltWalls, x0, x1, -5.40, -5.22, 3.2, "manila_wall");
+      }
+      // NS partitions strictly inside Z=[-5.22..-0.40]
+      for (const [x0, x1] of [[0.0, 0.18], [5.91, 6.09], [11.91, 12.09], [17.91, 18.09], [23.82, 24.0]]) {
+        addWallBox(prebuiltWalls, x0, x1, -5.22, -0.40, 3.2, "manila_wall");
+      }
+      // Upper floor 2..5 solid enclosure backing behind facade above ground rooms (h=3.2..18.6 via corridor/outer enclosure)
+      addWallBox(prebuiltWalls, 0.0, 24.0, -8.80, -8.40, h188, "manila_wall");
+
+      // Guest room furnishings & curtain/lock interactables
+      for (const [bx, isLocked, tag] of [
+        [3.0, false, "n1"],
+        [9.0, false, "n2"],
+        [15.0, true, "n3"],
+        [21.0, false, "n4"],
+      ]) {
+        if (isLocked) {
+          props.push({ kind: "L188_LOCKED_DOOR", x: bx, z: -5.42, rotY: Math.PI });
+          interactables.push({
+            id: `l188_locked_${tag}`,
+            type: "PROP_INTERACT",
+            triggerType: "LORE_HINT",
+            label: "無記名の客室扉 — 扉の隙間から白い光が漏れている (Eキー)",
+            x: bx,
+            z: -5.85,
+            lx: Math.floor(bx / 3),
+            lz: 6,
+            context: {
+              msg: "ノブを回したがびくともしない。中庭側から内部が光って見えた「開いた窓」の部屋は、例外なく謎の力で固く施錠されている。",
+            },
+          });
+        } else {
+          props.push({ kind: "L188_HOTEL_BED", x: bx - 1.35, z: -2.0, rotY: 0 });
+          propColliders.push({ kind: "L188_HOTEL_BED", minX: bx - 2.05, maxX: bx - 0.65, minZ: -3.05, maxZ: -0.95, height: 0.65 });
+          props.push({ kind: "L188_HOTEL_DESK", x: bx + 1.55, z: -2.4, rotY: -Math.PI / 2 });
+          propColliders.push({ kind: "L188_HOTEL_DESK", minX: bx + 1.15, maxX: bx + 1.95, minZ: -3.0, maxZ: -1.8, height: 0.78 });
+          props.push({ kind: "L188_CLOSED_CURTAIN", x: bx, z: -0.52, rotY: 0 });
+          interactables.push({
+            id: `l188_curtain_${tag}`,
+            type: "PROP_INTERACT",
+            triggerType: "LORE_HINT",
+            label: "閉じた暗色のホテル窓カーテンを調べる (Eキー)",
+            x: bx,
+            z: -1.1,
+            lx: Math.floor(bx / 3),
+            lz: 7,
+            context: {
+              msg: "分厚い暗緑色のカーテンが閉ざされている。M.E.G. の記録によれば「閉じた窓のカーテンを開けた探索者は一人残らず姿を消した」と警告されているため、開けずにそっとしておいた。",
+            },
+          });
+          lights.push({ x: bx, y: 3.12, z: -2.8, rotY: 0, flickerPhase: 0 });
+        }
+      }
+
+      // North Hotel Corridor carpet, elevator bank, ice machine & corridor lights
+      props.push({ kind: "L188_CARPET_FLOOR", x: 12.0, z: -6.9, w: 24.0, d: 3.0 });
+      props.push({ kind: "L188_ELEVATOR_BANK", x: 12.0, z: -8.35, rotY: 0 });
+      props.push({ kind: "L188_ICE_MACHINE", x: 3.2, z: -8.02, rotY: 0 });
+      propColliders.push({ kind: "L188_ICE_MACHINE", minX: 2.65, maxX: 3.75, minZ: -8.4, maxZ: -7.64, height: 1.65 });
+      for (const lx of [3.0, 9.0, 15.0, 21.0]) {
+        lights.push({ x: lx, y: 3.12, z: -6.9, rotY: 0, flickerPhase: 0 });
+      }
+    } else if (cx === -1 && cz === 0) {
+      areaId = "hotel_wing_west";
+      areaName = "西棟・中庭入口＆出口回廊 (West Hotel Wing)";
+      // West facade wall (X=[-0.40..0.0]) split for ground courtyard entrance doorway Z=[4.8..7.2]
+      addWallBox(prebuiltWalls, -0.40, 0.0, 0.0, 4.8, h188, "l188_courtyard_facade");
+      addWallBox(prebuiltWalls, -0.40, 0.0, 7.2, 24.0, h188, "l188_courtyard_facade");
+      props.push({ kind: "L188_COURTYARD_PORTAL", x: -0.20, z: 6.0, rotY: Math.PI / 2 });
+      props.push({ kind: "L188_FACADE_WINDOWS", wallFace: "west", x: 0.02, z: 12.0, rotY: Math.PI / 2 });
+
+      // Corridor-side NS wall (X=[-5.40..-5.22]) open for vestibule Z=[4.8..7.2] and rooms Z=[1.5..2.7], [13.2..14.4], [19.4..20.6]
+      const corrSegments = [
+        [0.0, 1.5], [2.7, 4.8],
+        [7.2, 11.8],
+        [11.8, 13.2], [14.4, 15.8],
+        [15.8, 19.4], [20.6, 24.0],
+      ];
+      for (const [z0, z1] of corrSegments) {
+        addWallBox(prebuiltWalls, -5.40, -5.22, z0, z1, 3.2, "manila_wall");
+      }
+      // EW partitions strictly between X=[-5.22..-0.40]
+      for (const [z0, z1] of [[0.0, 0.18], [4.02, 4.20], [7.80, 7.98], [11.71, 11.89], [15.71, 15.89], [23.82, 24.0]]) {
+        addWallBox(prebuiltWalls, -5.22, -0.40, z0, z1, 3.2, "manila_wall");
+      }
+      // Outer West Wall
+      addWallBox(prebuiltWalls, -8.80, -8.40, 0.0, 24.0, h188, "manila_wall");
+
+      // West guest rooms (room [7.8..11.8] is anomalously locked)
+      for (const [bz, isLocked, tag] of [
+        [2.1, false, "w1"],
+        [9.8, true, "w2"],
+        [13.8, false, "w3"],
+        [19.9, false, "w4"],
+      ]) {
+        if (isLocked) {
+          props.push({ kind: "L188_LOCKED_DOOR", x: -5.42, z: bz, rotY: -Math.PI / 2 });
+          interactables.push({
+            id: `l188_locked_${tag}`,
+            type: "PROP_INTERACT",
+            triggerType: "LORE_HINT",
+            label: "無記名の客室扉 — 鍵がかかっている (Eキー)",
+            x: -5.85,
+            z: bz,
+            lx: 6,
+            lz: Math.floor(bz / 3),
+            context: {
+              msg: "内側で明かりが点いているはずの部屋だが、ドアは溶接されたかのように微動だにしない。",
+            },
+          });
+        } else {
+          props.push({ kind: "L188_HOTEL_BED", x: -2.0, z: bz - 0.9, rotY: Math.PI / 2 });
+          propColliders.push({ kind: "L188_HOTEL_BED", minX: -3.05, maxX: -0.95, minZ: bz - 1.6, maxZ: bz - 0.2, height: 0.65 });
+          props.push({ kind: "L188_CLOSED_CURTAIN", x: -0.52, z: bz, rotY: Math.PI / 2 });
+          interactables.push({
+            id: `l188_curtain_${tag}`,
+            type: "PROP_INTERACT",
+            triggerType: "LORE_HINT",
+            label: "閉じた暗色のホテル窓カーテンを調べる (Eキー)",
+            x: -1.1,
+            z: bz,
+            lx: 7,
+            lz: Math.floor(bz / 3),
+            context: {
+              msg: "閉ざされたカーテン越しに中庭の微かな気配だけが感じられる。開けるべきではない。",
+            },
+          });
+          lights.push({ x: -2.8, y: 3.12, z: bz, rotY: 0, flickerPhase: 0 });
+        }
+      }
+
+      // West Corridor carpet + Level 11 / The Hub exit doors
+      props.push({ kind: "L188_CARPET_FLOOR", x: -6.9, z: 12.0, w: 3.0, d: 24.0 });
+      props.push({ kind: "L188_CARPET_FLOOR", x: -2.8, z: 6.0, w: 5.2, d: 3.6 });
+      for (const lz of [3.0, 9.0, 15.0, 21.0]) {
+        lights.push({ x: -6.9, y: 3.12, z: lz, rotY: 0, flickerPhase: 0 });
+      }
+      interactables.push({
+        id: "l188_stair_l11",
+        type: "EXIT_DOOR",
+        triggerType: "EXIT_DOOR",
+        label: "非常階段扉 [Level 11 都市ホテル街へ] (Eキー)",
+        x: -8.25,
+        z: 6.0,
+        lx: 5,
+        lz: 2,
+        context: { targetLevelId: "level_11", portalStyle: "wood_door", rotY: Math.PI / 2 },
+      });
+      interactables.push({
+        id: "l188_door_hub",
+        type: "EXIT_DOOR",
+        triggerType: "EXIT_DOOR",
+        label: "従業員用バックドア [The Hub へ] (Eキー)",
+        x: -8.25,
+        z: 18.0,
+        lx: 5,
+        lz: 6,
+        context: { targetLevelId: "the_hub", portalStyle: "wood_door", rotY: Math.PI / 2 },
+      });
+    } else if (cx === 1 && cz === 0) {
+      areaId = "hotel_wing_east";
+      areaName = "東棟・中庭入口＆無記名客室 (East Hotel Wing)";
+      // East facade wall (X=[24.0..24.4]) split for ground courtyard entrance doorway Z=[10.8..13.2]
+      addWallBox(prebuiltWalls, 24.0, 24.4, 0.0, 10.8, h188, "l188_courtyard_facade");
+      addWallBox(prebuiltWalls, 24.0, 24.4, 13.2, 24.0, h188, "l188_courtyard_facade");
+      props.push({ kind: "L188_COURTYARD_PORTAL", x: 24.20, z: 12.0, rotY: -Math.PI / 2 });
+      props.push({ kind: "L188_FACADE_WINDOWS", wallFace: "east", x: 23.98, z: 12.0, rotY: -Math.PI / 2 });
+
+      // Corridor-side NS wall (X=[29.22..29.40]) open for vestibule Z=[10.8..13.2] and rooms
+      for (const [z0, z1] of [
+        [0.0, 1.9], [3.1, 5.1],
+        [5.1, 7.1], [8.3, 10.2],
+        [13.8, 18.9],
+        [18.9, 20.8], [22.0, 24.0],
+      ]) {
+        addWallBox(prebuiltWalls, 29.22, 29.40, z0, z1, 3.2, "manila_wall");
+      }
+      // EW partitions strictly between X=[24.40..29.22]
+      for (const [z0, z1] of [[0.0, 0.18], [5.01, 5.19], [10.11, 10.29], [13.71, 13.89], [18.81, 18.99], [23.82, 24.0]]) {
+        addWallBox(prebuiltWalls, 24.40, 29.22, z0, z1, 3.2, "manila_wall");
+      }
+      addWallBox(prebuiltWalls, 32.40, 32.80, 0.0, 24.0, h188, "manila_wall");
+
+      for (const [bz, isLocked, tag] of [
+        [2.5, false, "e1"],
+        [7.7, false, "e2"],
+        [16.3, true, "e3"],
+        [21.4, false, "e4"],
+      ]) {
+        if (isLocked) {
+          props.push({ kind: "L188_LOCKED_DOOR", x: 29.42, z: bz, rotY: Math.PI / 2 });
+          interactables.push({
+            id: `l188_locked_${tag}`,
+            type: "PROP_INTERACT",
+            triggerType: "LORE_HINT",
+            label: "無記名の客室扉 — 扉が施錠されている (Eキー)",
+            x: 29.85,
+            z: bz,
+            lx: 1,
+            lz: Math.floor(bz / 3),
+            context: {
+              msg: "中庭側で明かりがついていたはずの部屋だ。ドアノブは冷たく、内側から完全に閉ざされている。",
+            },
+          });
+        } else {
+          props.push({ kind: "L188_HOTEL_BED", x: 26.0, z: bz - 0.85, rotY: -Math.PI / 2 });
+          propColliders.push({ kind: "L188_HOTEL_BED", minX: 24.95, maxX: 27.05, minZ: bz - 1.55, maxZ: bz - 0.15, height: 0.65 });
+          props.push({ kind: "L188_HOTEL_DESK", x: 26.4, z: bz + 1.45, rotY: 0 });
+          propColliders.push({ kind: "L188_HOTEL_DESK", minX: 25.8, maxX: 27.0, minZ: bz + 1.05, maxZ: bz + 1.85, height: 0.78 });
+          props.push({ kind: "L188_CLOSED_CURTAIN", x: 24.52, z: bz, rotY: -Math.PI / 2 });
+          interactables.push({
+            id: `l188_curtain_${tag}`,
+            type: "PROP_INTERACT",
+            triggerType: "LORE_HINT",
+            label: "閉じた暗色のホテル窓カーテンを調べる (Eキー)",
+            x: 25.1,
+            z: bz,
+            lx: 0,
+            lz: Math.floor(bz / 3),
+            context: {
+              msg: "カーテンはきっちり閉じられ、カーペットもベッドシーツも不自然なほど乱れがない。",
+            },
+          });
+          lights.push({ x: 26.8, y: 3.12, z: bz, rotY: 0, flickerPhase: 0 });
+        }
+      }
+
+      props.push({ kind: "L188_CARPET_FLOOR", x: 30.9, z: 12.0, w: 3.0, d: 24.0 });
+      props.push({ kind: "L188_CARPET_FLOOR", x: 26.8, z: 12.0, w: 5.2, d: 3.4 });
+      props.push({ kind: "L188_ELEVATOR_BANK", x: 32.35, z: 12.0, rotY: -Math.PI / 2 });
+      for (const lz of [3.0, 9.0, 15.0, 21.0]) {
+        lights.push({ x: 30.9, y: 3.12, z: lz, rotY: 0, flickerPhase: 0 });
+      }
+    } else if (cx === 0 && cz === 1) {
+      areaId = "observation_gallery_south";
+      areaName = "南棟・2階ガラス展望回廊＆下階廊下 (South Observation Gallery)";
+      // Courtyard South facade (Z=[24.0..24.4]): end piers h=18.6, center X=[2.4..21.6] has h=3.20 wall + glass railing + upper floors prop (y=6.2..18.6)
+      addWallBox(prebuiltWalls, 0.0, 2.4, 24.0, 24.4, h188, "l188_courtyard_facade");
+      addWallBox(prebuiltWalls, 2.4, 21.6, 24.0, 24.4, 3.2, "l188_courtyard_facade");
+      addWallBox(prebuiltWalls, 21.6, 24.0, 24.0, 24.4, h188, "l188_courtyard_facade");
+      propColliders.push({ kind: "L188_GLASS_RAIL", minX: 2.4, maxX: 21.6, minZ: 24.0, maxZ: 24.45, height: 4.4 });
+
+      props.push({ kind: "L188_SOUTH_UPPER_FACADE", x: 12.0, z: 24.2 });
+      props.push({ kind: "L188_FACADE_WINDOWS", wallFace: "south", x: 12.0, z: 23.98, rotY: Math.PI });
+
+      // Elevated 2nd-floor panoramic glass gallery [1.8..24.0] x [24.4..29.0] at floorY = 3.2m
+      subZones.push({ kind: "gallery_2f", minX: 1.8, maxX: 24.0, minZ: 24.4, maxZ: 29.0, floorY: 3.2 });
+      props.push({ kind: "L188_GALLERY_DECK", x: 12.9, z: 26.7, w: 22.2, d: 4.6, floorY: 3.2 });
+      // Solid West end cap of gallery + continuous dividing wall at Z=[29.0..29.4] + Outer South wall [32.4..32.8]
+      addWallBox(prebuiltWalls, 0.0, 1.8, 24.4, 29.0, 6.4, "manila_wall");
+      addWallBox(prebuiltWalls, 0.0, 24.0, 29.0, 29.4, 6.4, "manila_wall");
+      addWallBox(prebuiltWalls, 0.0, 24.0, 32.4, 32.8, h188, "manila_wall");
+
+      // Ground-floor South Corridor (Z=[29.4..32.4])
+      props.push({ kind: "L188_CARPET_FLOOR", x: 12.0, z: 30.9, w: 24.0, d: 3.0 });
+      for (const lx of [3.0, 9.0, 15.0, 21.0]) {
+        lights.push({ x: lx, y: 3.12, z: 30.9, rotY: 0, flickerPhase: 0 });
+        lights.push({ x: lx, y: 6.32, z: 26.7, rotY: 0, flickerPhase: 0 });
+      }
+      interactables.push({
+        id: "l188_gallery_view",
+        type: "PROP_INTERACT",
+        triggerType: "LORE_HINT",
+        label: "2階ガラス展望手すりから中庭を見渡す (Eキー)",
+        x: 12.0,
+        z: 25.2,
+        lx: 4,
+        lz: 0,
+        context: {
+          msg: "公式写真と同じ構図が目の前に広がる。4層の芝パネルと中央の丸い木製デッキ、そして規則正しく並ぶ暗い四角い窓群の上を、白い天井板が静かに覆っている。",
+        },
+      });
+    } else {
+      // Four Corner Links: (-1,-1), (1,-1), (-1,1), (1,1) sealing the outer perimeter and turning the 3.0m corridors
+      areaId = "hotel_corner_link";
+      areaName = "ホテル隅角・連続周回廊下 (Hotel Corner Corridor)";
+      if (cx === -1 && cz === -1) {
+        addWallBox(prebuiltWalls, -8.8, 0.0, -8.8, -8.4, h188, "manila_wall");
+        addWallBox(prebuiltWalls, -8.8, -8.4, -8.4, 0.0, h188, "manila_wall");
+        addWallBox(prebuiltWalls, -5.4, 0.0, -5.4, 0.0, h188, "manila_wall");
+        props.push({ kind: "L188_CARPET_FLOOR", x: -4.2, z: -6.9, w: 8.4, d: 3.0 });
+        props.push({ kind: "L188_CARPET_FLOOR", x: -6.9, z: -2.7, w: 3.0, d: 5.4 });
+        lights.push({ x: -6.9, y: 3.12, z: -6.9, rotY: 0, flickerPhase: 0 });
+      } else if (cx === 1 && cz === -1) {
+        addWallBox(prebuiltWalls, 24.0, 32.8, -8.8, -8.4, h188, "manila_wall");
+        addWallBox(prebuiltWalls, 32.4, 32.8, -8.4, 0.0, h188, "manila_wall");
+        addWallBox(prebuiltWalls, 24.0, 29.4, -5.4, 0.0, h188, "manila_wall");
+        props.push({ kind: "L188_CARPET_FLOOR", x: 28.2, z: -6.9, w: 8.4, d: 3.0 });
+        props.push({ kind: "L188_CARPET_FLOOR", x: 30.9, z: -2.7, w: 3.0, d: 5.4 });
+        lights.push({ x: 30.9, y: 3.12, z: -6.9, rotY: 0, flickerPhase: 0 });
+      } else if (cx === -1 && cz === 1) {
+        addWallBox(prebuiltWalls, -8.8, 0.0, 32.4, 32.8, h188, "manila_wall");
+        addWallBox(prebuiltWalls, -8.8, -8.4, 24.0, 32.4, h188, "manila_wall");
+        addWallBox(prebuiltWalls, -5.4, 0.0, 24.0, 29.4, h188, "manila_wall");
+        props.push({ kind: "L188_CARPET_FLOOR", x: -4.2, z: 30.9, w: 8.4, d: 3.0 });
+        props.push({ kind: "L188_CARPET_FLOOR", x: -6.9, z: 26.7, w: 3.0, d: 5.4 });
+        lights.push({ x: -6.9, y: 3.12, z: 30.9, rotY: 0, flickerPhase: 0 });
+      } else {
+        // SE Corner (1, 1): Outer East/South walls + Climbable 16-step staircase from East Corridor up to 2F Glass Gallery
+        areaName = "南東階段室・2階展望回廊連絡 (SE Stairwell & Corridor)";
+        addWallBox(prebuiltWalls, 24.0, 32.8, 32.4, 32.8, h188, "manila_wall");
+        addWallBox(prebuiltWalls, 32.4, 32.8, 24.0, 32.4, h188, "manila_wall");
+        addWallBox(prebuiltWalls, 24.0, 29.4, 24.0, 24.4, h188, "manila_wall");
+        addWallBox(prebuiltWalls, 24.0, 29.4, 29.0, 29.4, 6.4, "manila_wall");
+        subZones.push({
+          kind: "stair_ramp",
+          minX: 24.0,
+          maxX: 29.4,
+          minZ: 24.4,
+          maxZ: 29.0,
+          startX: 29.2,
+          endX: 24.2,
+          startY: 0.0,
+          endY: 3.2,
+        });
+        props.push({ kind: "L188_STAIRWELL", x: 26.7, z: 26.7 });
+        props.push({ kind: "L188_CARPET_FLOOR", x: 28.2, z: 30.9, w: 8.4, d: 3.0 });
+        props.push({ kind: "L188_CARPET_FLOOR", x: 30.9, z: 26.7, w: 3.0, d: 5.4 });
+        lights.push({ x: 30.9, y: 3.12, z: 30.9, rotY: 0, flickerPhase: 0 });
+        lights.push({ x: 26.7, y: 6.32, z: 26.7, rotY: 0, flickerPhase: 0 });
+      }
     }
   } else if (levelId === "level_3999") {
     // Level 3999 / 399: Official 4-photo architecture — Sunset Cinema Lobby & Arcade (0,0), Neon Natatorium (1,0), Rosatin Hotel (0,1)

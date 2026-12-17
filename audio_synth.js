@@ -464,6 +464,33 @@ export class BackroomsAudio {
         osc.start(now);
         this.activeNodes.push(osc, g);
       }
+    } else if (levelId === "level_188") {
+      // Enclosed airport-hotel atrium stillness: ultra-quiet low HVAC airflow + faint duct hum
+      const hvac = this.ctx.createBufferSource();
+      hvac.buffer = this._createNoiseBuffer(4);
+      hvac.loop = true;
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = 180;
+      const hg = this.ctx.createGain();
+      hg.gain.value = 0.06;
+      hvac.connect(lp);
+      lp.connect(hg);
+      hg.connect(this.ambientGain);
+      hvac.start(now);
+      this.activeNodes.push(hvac, lp, hg);
+
+      for (const [freq, amp] of [[92, 0.009], [138, 0.007]]) {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        g.gain.value = amp;
+        osc.connect(g);
+        g.connect(this.ambientGain);
+        osc.start(now);
+        this.activeNodes.push(osc, g);
+      }
     }
   }
 
