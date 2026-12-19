@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.4.8",
+  version: "v0.4.9",
   updatedAt: "2026-12-17",
-  summary: "Level 188 テクスチャ未反映/白抜け/黄土色フォールバック修正（level188専用プロシージャルフォールバック追加・初期マップ設定・fallbackTex.dispose null安全化・HTTPキャッシュバスティング）",
+  summary: "Level 188 原作準拠5階建て全層探索実装（1F〜5F折り返し階段・全周ホテル廊下・2Fガラス展望回廊連絡開口・全窓1対1対応客室・3D垂直衝突＆階別インタラクト対応）",
 });
 
 export const LEVELS = Object.freeze({
@@ -1174,7 +1174,7 @@ export const LEVELS = Object.freeze({
     ],
     ambientLogs: [
       "[LEVEL 188] 四方を5階建ての窓壁と高い屋内天井に囲まれた無人のホテル中庭。かすかな空調音だけが響いています。",
-      "[EXPLORATION] 東・西の入口から周回ホテル廊下へ進入可能。南東階段から2階ガラス展望回廊へ登れます。",
+      "[EXPLORATION] 東・西の入口から周回ホテル廊下へ進入可能。南東の折り返し階段から2階ガラス展望回廊および3〜5階全周客室フロアへ昇降できます。",
       "[CAUTION] 外側で内部が光っている「開いた窓」に対応する客室扉は、例外なく謎の力で施錠されています。",
     ],
   },

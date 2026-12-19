@@ -1607,6 +1607,13 @@ class LevelMaterialCache {
         l188BaseboardMat: new THREE.MeshStandardMaterial({ color: 0x2e343a, roughness: 0.65 }),
         l188SeamMat: new THREE.MeshStandardMaterial({ color: 0xb1b5b8, roughness: 0.9 }),
         l188StairSignMat: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "STAIRS  1F - 5F", "#1e2429", "#e6eaee") }),
+        l188FloorSigns: [
+          new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "1F  COURTYARD", "#1e2429", "#e6eaee") }),
+          new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "2F  GALLERY", "#1e2429", "#e6eaee") }),
+          new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "3F  ROOMS", "#1e2429", "#e6eaee") }),
+          new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "4F  ROOMS", "#1e2429", "#e6eaee") }),
+          new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "5F  TOP FLOOR", "#1e2429", "#e6eaee") }),
+        ],
         l188GlassRailMat: new THREE.MeshStandardMaterial({
           color: 0xc8d8e0,
           roughness: 0.08,
@@ -2590,7 +2597,7 @@ function buildChunkGroup(chunkData) {
         }
       }
       } else {
-        // Level 188 hotel wing chunks get a 3.2m ceiling over ground hotel rooms & corridors (leaving 2F gallery & stairwell at 6.4m) + 18.6m edifice roofline
+        // Level 188 hotel wing chunks get 5 stacked floor slabs (0.16m thick at y=3.12, 6.32, 9.52, 12.72, 15.92) + 18.6m edifice roofline
         if (chunkData.levelId === "level_188" && !(chunkData.cx === 0 && chunkData.cz === 0)) {
           batch.add(getSharedBoxGeo(CHUNK_WORLD_SIZE, slabT, CHUNK_WORLD_SIZE, 3.0), mats.ceiling, {
             x: centerX,
@@ -2600,24 +2607,36 @@ function buildChunkGroup(chunkData) {
           });
           const cx188 = chunkData.cx;
           const cz188 = chunkData.cz;
-          const lowCeilRegions = [];
-          if (cx188 === 0 && cz188 === -1) lowCeilRegions.push([0.0, 24.0, -8.4, -0.4]);
-          else if (cx188 === -1 && cz188 === 0) lowCeilRegions.push([-8.4, -0.4, 0.0, 24.0]);
-          else if (cx188 === 1 && cz188 === 0) lowCeilRegions.push([24.4, 32.4, 0.0, 24.0]);
-          else if (cx188 === 0 && cz188 === 1) lowCeilRegions.push([0.0, 24.0, 29.4, 32.4]);
-          else if (cx188 === -1 && cz188 === -1) {
-            lowCeilRegions.push([-8.4, 0.0, -8.4, -5.4], [-8.4, -5.4, -5.4, 0.0]);
+          const slabEntries = [];
+          const pushAllFloors = (lx0, lx1, lz0, lz1, floors = [0, 1, 2, 3, 4]) => {
+            for (const fi of floors) slabEntries.push([lx0, lx1, lz0, lz1, fi]);
+          };
+          if (cx188 === 0 && cz188 === -1) pushAllFloors(0.0, 24.0, -8.4, -0.4);
+          else if (cx188 === -1 && cz188 === 0) pushAllFloors(-8.4, -0.4, 0.0, 24.0);
+          else if (cx188 === 1 && cz188 === 0) pushAllFloors(24.4, 32.4, 0.0, 24.0);
+          else if (cx188 === 0 && cz188 === 1) {
+            pushAllFloors(0.0, 24.0, 29.4, 32.4);
+            // South rooms slab only on 3F..5F (1F is gallery podium, 2F roof is L188_GALLERY_DECK)
+            pushAllFloors(0.0, 24.0, 24.4, 29.0, [2, 3, 4]);
+          } else if (cx188 === -1 && cz188 === -1) {
+            pushAllFloors(-8.4, 0.0, -8.4, -5.4);
+            pushAllFloors(-8.4, -5.4, -5.4, 0.0);
           } else if (cx188 === 1 && cz188 === -1) {
-            lowCeilRegions.push([24.0, 32.4, -8.4, -5.4], [29.4, 32.4, -5.4, 0.0]);
+            pushAllFloors(24.0, 32.4, -8.4, -5.4);
+            pushAllFloors(29.4, 32.4, -5.4, 0.0);
           } else if (cx188 === -1 && cz188 === 1) {
-            lowCeilRegions.push([-8.4, 0.0, 29.4, 32.4], [-8.4, -5.4, 24.0, 29.4]);
+            pushAllFloors(-8.4, 0.0, 29.4, 32.4);
+            pushAllFloors(-8.4, -5.4, 24.0, 29.4);
           } else if (cx188 === 1 && cz188 === 1) {
-            lowCeilRegions.push([24.0, 32.4, 29.4, 32.4], [29.4, 32.4, 24.0, 29.4]);
+            // Leave stairwell shaft [24.4..29.4, 24.4..29.0] open between floors; L188_STAIRWELL draws its landings & 5F roof
+            pushAllFloors(24.0, 32.4, 29.4, 32.4);
+            pushAllFloors(29.4, 32.4, 24.0, 29.4);
           }
-          for (const [lx0, lx1, lz0, lz1] of lowCeilRegions) {
-            batch.add(getSharedBoxGeo(lx1 - lx0, 0.24, lz1 - lz0, 3.0), s.outletMat, {
+          for (const [lx0, lx1, lz0, lz1, fi] of slabEntries) {
+            const slabY = (fi + 1) * 3.2 - 0.08;
+            batch.add(getSharedBoxGeo(lx1 - lx0, 0.16, lz1 - lz0, 3.0), s.outletMat, {
               x: (lx0 + lx1) * 0.5,
-              y: 3.32,
+              y: slabY,
               z: (lz0 + lz1) * 0.5,
               receiveShadow: true,
             });
@@ -3012,16 +3031,17 @@ function buildChunkGroup(chunkData) {
 
     if (w.wallStyle === "l188_courtyard_facade") {
       // Photo-faithful 5-story pale-grey precast hotel courtyard facade with subtle hairline concrete panel joints
+      const minY = w.minY || 0;
       batch.add(getSharedBoxGeo(width, w.height, depth, 6.0), mats.wall, {
         x: cx,
-        y: w.height * 0.5,
+        y: minY + w.height * 0.5,
         z: cz,
         receiveShadow: true,
         castShadow: true,
       });
       const isEW = width >= depth;
       for (const seamY of [3.2, 6.4, 9.6, 12.8, 16.0]) {
-        if (seamY >= w.height - 0.1) continue;
+        if (seamY <= minY + 0.1 || seamY >= minY + w.height - 0.1) continue;
         batch.add(SHARED_GEOS.box, s.l188SeamMat, {
           x: cx,
           y: seamY,
@@ -3036,9 +3056,10 @@ function buildChunkGroup(chunkData) {
 
     if (w.wallStyle === "l188_hotel_wall") {
       // Clean matte modern airport-hotel interior drywall + sleek dark slate baseboard (flush ends for 0 corner overlap)
+      const minY = w.minY || 0;
       batch.add(getSharedBoxGeo(width, w.height, depth, 3.0), s.l188HotelWallMat, {
         x: cx,
-        y: w.height * 0.5,
+        y: minY + w.height * 0.5,
         z: cz,
         receiveShadow: true,
         castShadow: true,
@@ -3046,7 +3067,7 @@ function buildChunkGroup(chunkData) {
       const isEW = width >= depth;
       batch.add(SHARED_GEOS.box, s.l188BaseboardMat, {
         x: cx,
-        y: 0.06,
+        y: minY + 0.06,
         z: cz,
         sx: isEW ? width : width + 0.02,
         sy: 0.12,
@@ -6450,15 +6471,7 @@ function buildChunkGroup(chunkData) {
       const rot = prop.rotY || 0;
       const cosR = Math.cos(rot);
       const sinR = Math.sin(rot);
-      // Solid concrete wall header above the 2.8m courtyard entrance up to 18.6m ceiling
-      batch.add(getSharedBoxGeo(2.4, h - 2.8, 0.40, 3.0), mats.wall, {
-        x: prop.x,
-        y: 2.8 + (h - 2.8) * 0.5,
-        z: prop.z,
-        ry: rot,
-        receiveShadow: true,
-      });
-      // Brushed aluminum automatic door transom & jambs
+      // Brushed aluminum automatic door transom & jambs (upper concrete facade wall is now a collider-backed wall)
       batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, { x: prop.x, y: 2.75, z: prop.z, ry: rot, sx: 2.4, sy: 0.14, sz: 0.44 });
       for (const sgn of [-1, 1]) {
         batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, {
@@ -6472,15 +6485,8 @@ function buildChunkGroup(chunkData) {
         });
       }
     } else if (prop.kind === "L188_SOUTH_UPPER_FACADE") {
-      // Upper Floors 3..5 (y=6.2..18.6) above South 2F panoramic glass gallery opening (X=2.4..21.6)
-      const uh = Math.max(1.0, h - 6.2);
-      batch.add(getSharedBoxGeo(19.2, uh, 0.40, 3.0), mats.wall, {
-        x: prop.x,
-        y: 6.2 + uh * 0.5,
-        z: prop.z,
-        receiveShadow: true,
-      });
-      batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, { x: prop.x, y: 6.2, z: prop.z, sx: 19.2, sy: 0.14, sz: 0.44 });
+      // Aluminum horizontal lintel beam above South 2F panoramic glass gallery (upper wall is collider-backed in prebuiltWalls)
+      batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, { x: prop.x, y: 6.22, z: prop.z, sx: 19.2, sy: 0.14, sz: 0.44 });
     } else if (prop.kind === "L188_GALLERY_DECK") {
       const gw = prop.w || 22.2;
       const gd = prop.d || 4.6;
@@ -6505,112 +6511,188 @@ function buildChunkGroup(chunkData) {
       for (let gx = 2.6; gx <= 21.45; gx += 3.1) {
         batch.add(SHARED_GEOS.box, s.rimMat, { x: gx, y: fy + 0.55, z: 24.44, sx: 0.06, sy: 1.10, sz: 0.07 });
       }
-      // Gallery ceiling slab at y=6.4m
-      batch.add(getSharedBoxGeo(gw, 0.24, gd, 3.0), s.outletMat, {
+      // Gallery ceiling slab (top flush with 3F floor at y=6.40)
+      batch.add(getSharedBoxGeo(gw, 0.16, gd, 3.0), s.outletMat, {
         x: prop.x,
-        y: 6.42,
+        y: 6.32,
         z: prop.z,
         receiveShadow: true,
       });
     } else if (prop.kind === "L188_STAIRWELL") {
-      // 16 non-overlapping hotel stairs ascending westward from X=29.2 (y=0.0) up to X=24.2 (y=3.2) in SE (1,1)
-      const steps = 16;
-      const startX = 29.2;
-      const endX = 24.2;
-      const stepW = (startX - endX) / steps;
-      const stepH = 3.2 / steps;
-      for (let si = 0; si < steps; si += 1) {
-        const topY = (si + 1) * stepH;
-        const sxPos = startX - (si + 0.5) * stepW;
-        batch.add(getSharedBoxGeo(stepW, topY, 4.4, 2.0), s.l188CarpetMat, {
-          x: sxPos,
-          y: topY * 0.5,
+      // 5-story switchback hotel stairwell connecting 1F <-> 2F <-> 3F <-> 4F <-> 5F
+      const stepsPerFlight = 8;
+      const runLen = 3.0; // X=[25.6..28.6]
+      const stepW = runLen / stepsPerFlight;
+      const stepH = 1.6 / stepsPerFlight; // 0.20m rise per step
+      const slopeAng = Math.atan2(1.6, runLen);
+      const railLen = Math.hypot(runLen, 1.6);
+
+      for (let fi = 0; fi < 4; fi += 1) {
+        const baseY = fi * 3.2;
+        const midY = baseY + 1.6;
+        const topY = baseY + 3.2;
+
+        // Flight A (South lane Z=[26.78..29.0], ascending West X: 28.6 -> 25.6)
+        for (let si = 0; si < stepsPerFlight; si += 1) {
+          const topStepY = baseY + (si + 1) * stepH;
+          const sxPos = 28.6 - (si + 0.5) * stepW;
+          batch.add(getSharedBoxGeo(stepW, 0.22, 2.22, 2.0), s.l188CarpetMat, {
+            x: sxPos,
+            y: topStepY - 0.11,
+            z: 27.89,
+            receiveShadow: true,
+            castShadow: true,
+          });
+          batch.add(SHARED_GEOS.box, s.gantryMat, {
+            x: sxPos + stepW * 0.45,
+            y: topStepY + 0.012,
+            z: 27.89,
+            sx: 0.03,
+            sy: 0.02,
+            sz: 2.2,
+          });
+        }
+        // Flight A sloped handrails (south wall + center divider)
+        for (const rz of [26.86, 28.92]) {
+          batch.add(SHARED_GEOS.box, s.rimMat, {
+            x: 27.1,
+            y: baseY + 1.75,
+            z: rz,
+            rz: -slopeAng,
+            sx: railLen,
+            sy: 0.045,
+            sz: 0.055,
+          });
+        }
+
+        // West mid-landing slab [24.4..25.6, 24.4..29.0] at midY
+        batch.add(getSharedBoxGeo(1.2, 0.16, 4.6, 2.0), s.l188CarpetMat, {
+          x: 25.0,
+          y: midY - 0.08,
           z: 26.7,
           receiveShadow: true,
-          castShadow: true,
         });
-        batch.add(SHARED_GEOS.box, s.gantryMat, {
-          x: sxPos + stepW * 0.45,
-          y: topY + 0.015,
-          z: 26.7,
-          sx: 0.03,
-          sy: 0.02,
-          sz: 4.38,
+
+        // Flight B (North lane Z=[24.4..26.62], ascending East X: 25.6 -> 28.6)
+        for (let si = 0; si < stepsPerFlight; si += 1) {
+          const topStepY = midY + (si + 1) * stepH;
+          const sxPos = 25.6 + (si + 0.5) * stepW;
+          batch.add(getSharedBoxGeo(stepW, 0.22, 2.22, 2.0), s.l188CarpetMat, {
+            x: sxPos,
+            y: topStepY - 0.11,
+            z: 25.51,
+            receiveShadow: true,
+            castShadow: true,
+          });
+          batch.add(SHARED_GEOS.box, s.gantryMat, {
+            x: sxPos - stepW * 0.45,
+            y: topStepY + 0.012,
+            z: 25.51,
+            sx: 0.03,
+            sy: 0.02,
+            sz: 2.2,
+          });
+        }
+        // Flight B sloped handrails (north wall + center divider)
+        for (const rz of [24.48, 26.54]) {
+          batch.add(SHARED_GEOS.box, s.rimMat, {
+            x: 27.1,
+            y: midY + 1.75,
+            z: rz,
+            rz: slopeAng,
+            sx: railLen,
+            sy: 0.045,
+            sz: 0.055,
+          });
+        }
+
+        // East landing slab [28.6..29.4, 24.4..29.4] at topY (connects Flight B to corridor & next Flight A)
+        batch.add(getSharedBoxGeo(0.8, 0.16, 5.0, 2.0), s.l188CarpetMat, {
+          x: 29.0,
+          y: topY - 0.08,
+          z: 26.9,
+          receiveShadow: true,
         });
       }
-      // Flat top landing (24.0..24.2) matching 2F gallery level seamlessly
-      batch.add(getSharedBoxGeo(0.22, 3.2, 4.4, 2.0), s.l188CarpetMat, {
-        x: 24.1,
-        y: 1.6,
-        z: 26.7,
-        receiveShadow: true,
-      });
-      // Brushed-steel sloped handrails along North & South walls
-      for (const rz of [24.58, 28.82]) {
-        batch.add(SHARED_GEOS.box, s.rimMat, {
-          x: 26.7,
-          y: 2.55,
-          z: rz,
-          rz: Math.atan2(3.2, 5.0),
-          sx: 5.95,
-          sy: 0.05,
-          sz: 0.06,
+
+      // 5F safety glass railing across unused Flight A opening at X=28.55, Z=[26.78..29.0], y=12.8
+      batch.add(SHARED_GEOS.box, s.l188GlassRailMat, { x: 28.55, y: 13.34, z: 27.89, sx: 0.04, sy: 1.06, sz: 2.2 });
+      batch.add(SHARED_GEOS.box, s.rimMat, { x: 28.55, y: 13.9, z: 27.89, sx: 0.08, sy: 0.06, sz: 2.22 });
+
+      // Floor level signage on 1F..5F (stairwell north wall + east corridor entrance)
+      for (let fi = 0; fi < 5; fi += 1) {
+        const fy = fi * 3.2;
+        const signMat = s.l188FloorSigns[fi] || s.l188StairSignMat;
+        batch.add(SHARED_GEOS.box, signMat, {
+          x: 29.1,
+          y: fy + 2.25,
+          z: 24.44,
+          sx: 1.2,
+          sy: 0.34,
+          sz: 0.04,
+        });
+        batch.add(SHARED_GEOS.box, signMat, {
+          x: 29.44,
+          y: fy + 2.2,
+          z: 29.18,
+          ry: Math.PI / 2,
+          sx: 1.1,
+          sy: 0.32,
+          sz: 0.04,
         });
       }
-      // Stairwell signage + ceiling at y=6.4m
-      batch.add(SHARED_GEOS.box, s.l188StairSignMat, {
-        x: 29.1,
-        y: 2.25,
-        z: 24.44,
-        sx: 1.15,
-        sy: 0.34,
-        sz: 0.04,
-      });
-      batch.add(getSharedBoxGeo(5.4, 0.24, 4.6, 3.0), s.outletMat, {
-        x: 26.7,
-        y: 6.42,
+
+      // Stairwell roof slab closing top of 5F shaft at y=15.92 (flush with 5F ceiling top 16.0)
+      batch.add(getSharedBoxGeo(5.0, 0.16, 4.6, 3.0), s.outletMat, {
+        x: 26.9,
+        y: 15.92,
         z: 26.7,
         receiveShadow: true,
       });
     } else if (prop.kind === "L188_CARPET_FLOOR") {
+      const by = prop.baseY || 0;
       batch.add(getSharedWorldPlaneGeo(prop.w || 3.0, prop.d || 12.0, 2.4), s.l188CarpetMat, {
         x: prop.x,
-        y: 0.014,
+        y: by + 0.014,
         z: prop.z,
         rx: -Math.PI / 2,
         receiveShadow: true,
       });
     } else if (prop.kind === "L188_HOTEL_BED") {
+      const by = prop.baseY || 0;
       const rot = prop.rotY || 0;
       const cosR = Math.cos(rot);
       const sinR = Math.sin(rot);
-      batch.add(getSharedBoxGeo(1.36, 0.34, 2.05, 1.5), s.woodMat, { x: prop.x, y: 0.17, z: prop.z, ry: rot, castShadow: true });
-      batch.add(getSharedBoxGeo(1.32, 0.20, 1.98, 1.2), s.l188BedSheetMat, { x: prop.x, y: 0.44, z: prop.z, ry: rot, receiveShadow: true });
+      batch.add(getSharedBoxGeo(1.36, 0.34, 2.05, 1.5), s.woodMat, { x: prop.x, y: by + 0.17, z: prop.z, ry: rot, castShadow: true });
+      batch.add(getSharedBoxGeo(1.32, 0.20, 1.98, 1.2), s.l188BedSheetMat, { x: prop.x, y: by + 0.44, z: prop.z, ry: rot, receiveShadow: true });
       batch.add(getSharedBoxGeo(1.42, 0.95, 0.08, 1.2), s.woodMat, {
         x: prop.x + 0.98 * sinR,
-        y: 0.56,
+        y: by + 0.56,
         z: prop.z + 0.98 * cosR,
         ry: rot,
       });
-      batch.add(SHARED_GEOS.box, s.l188CarpetMat, { x: prop.x - 0.55 * sinR, y: 0.55, z: prop.z - 0.55 * cosR, ry: rot, sx: 1.34, sy: 0.03, sz: 0.55 });
+      batch.add(SHARED_GEOS.box, s.l188CarpetMat, { x: prop.x - 0.55 * sinR, y: by + 0.55, z: prop.z - 0.55 * cosR, ry: rot, sx: 1.34, sy: 0.03, sz: 0.55 });
     } else if (prop.kind === "L188_HOTEL_DESK") {
+      const by = prop.baseY || 0;
       const rot = prop.rotY || 0;
-      batch.add(getSharedBoxGeo(0.75, 0.74, 1.2, 1.2), s.woodMat, { x: prop.x, y: 0.37, z: prop.z, ry: rot, castShadow: true });
-      batch.add(getSharedPipeGeometry(0.12, 0.34, 10), s.l178eAndonPaperMat, { x: prop.x, y: 0.96, z: prop.z });
+      batch.add(getSharedBoxGeo(0.75, 0.74, 1.2, 1.2), s.woodMat, { x: prop.x, y: by + 0.37, z: prop.z, ry: rot, castShadow: true });
+      batch.add(getSharedPipeGeometry(0.12, 0.34, 10), s.l178eAndonPaperMat, { x: prop.x, y: by + 0.96, z: prop.z });
     } else if (prop.kind === "L188_CLOSED_CURTAIN") {
+      const by = prop.baseY || 0;
       const rot = prop.rotY || 0;
-      batch.add(getSharedBoxGeo(2.2, 2.4, 0.14, 1.5), s.l188ClosedGlassMat, { x: prop.x, y: 1.45, z: prop.z, ry: rot });
-      batch.add(SHARED_GEOS.box, s.rimMat, { x: prop.x, y: 2.68, z: prop.z, ry: rot, sx: 2.32, sy: 0.06, sz: 0.18 });
+      batch.add(getSharedBoxGeo(2.2, 2.4, 0.14, 1.5), s.l188ClosedGlassMat, { x: prop.x, y: by + 1.45, z: prop.z, ry: rot });
+      batch.add(SHARED_GEOS.box, s.rimMat, { x: prop.x, y: by + 2.68, z: prop.z, ry: rot, sx: 2.32, sy: 0.06, sz: 0.18 });
     } else if (prop.kind === "L188_AJAR_DOOR") {
       // Unmarked white hotel door slightly swung open into room (~55 deg) without obstructing doorway
+      const by = prop.baseY || 0;
       const rot = prop.rotY || 0;
       const cosR = Math.cos(rot);
       const sinR = Math.sin(rot);
-      batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, { x: prop.x, y: 2.34, z: prop.z, ry: rot, sx: 1.24, sy: 0.08, sz: 0.22 });
+      batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, { x: prop.x, y: by + 2.34, z: prop.z, ry: rot, sx: 1.24, sy: 0.08, sz: 0.22 });
       for (const sgn of [-1, 1]) {
         batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, {
           x: prop.x + cosR * 0.58 * sgn,
-          y: 1.15,
+          y: by + 1.15,
           z: prop.z - sinR * 0.58 * sgn,
           ry: rot,
           sx: 0.08,
@@ -6623,32 +6705,35 @@ function buildChunkGroup(chunkData) {
       const hz = prop.z + sinR * 0.52;
       const leafX = hx + Math.cos(openAng) * 0.52;
       const leafZ = hz - Math.sin(openAng) * 0.52;
-      batch.add(SHARED_GEOS.box, s.l188DoorWhiteMat, { x: leafX, y: 1.14, z: leafZ, ry: openAng, sx: 1.02, sy: 2.24, sz: 0.05 });
+      batch.add(SHARED_GEOS.box, s.l188DoorWhiteMat, { x: leafX, y: by + 1.14, z: leafZ, ry: openAng, sx: 1.02, sy: 2.24, sz: 0.05 });
     } else if (prop.kind === "L188_LOCKED_DOOR") {
+      const by = prop.baseY || 0;
       const rot = prop.rotY || 0;
       const cosR = Math.cos(rot);
       const sinR = Math.sin(rot);
-      batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, { x: prop.x, y: 1.18, z: prop.z, ry: rot, sx: 1.18, sy: 2.34, sz: 0.06 });
-      batch.add(SHARED_GEOS.box, s.l188DoorWhiteMat, { x: prop.x, y: 1.17, z: prop.z, ry: rot, sx: 1.04, sy: 2.26, sz: 0.09 });
+      batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, { x: prop.x, y: by + 1.18, z: prop.z, ry: rot, sx: 1.18, sy: 2.34, sz: 0.06 });
+      batch.add(SHARED_GEOS.box, s.l188DoorWhiteMat, { x: prop.x, y: by + 1.17, z: prop.z, ry: rot, sx: 1.04, sy: 2.26, sz: 0.09 });
       batch.add(SHARED_GEOS.box, s.rimMat, {
         x: prop.x + 0.38 * cosR + 0.06 * sinR,
-        y: 1.04,
+        y: by + 1.04,
         z: prop.z - 0.38 * sinR + 0.06 * cosR,
         ry: rot,
         sx: 0.14,
         sy: 0.04,
         sz: 0.06,
       });
-      batch.add(SHARED_GEOS.box, s.l188LitWhiteMat, { x: prop.x, y: 0.015, z: prop.z, ry: rot, sx: 1.02, sy: 0.02, sz: 0.12 });
+      batch.add(SHARED_GEOS.box, s.l188LitWhiteMat, { x: prop.x, y: by + 0.015, z: prop.z, ry: rot, sx: 1.02, sy: 0.02, sz: 0.12 });
     } else if (prop.kind === "L188_ELEVATOR_BANK") {
+      const by = prop.baseY || 0;
       const rot = prop.rotY || 0;
-      batch.add(SHARED_GEOS.box, s.gantryMat, { x: prop.x, y: 1.24, z: prop.z, ry: rot, sx: 2.6, sy: 2.48, sz: 0.14 });
-      batch.add(SHARED_GEOS.box, s.rimMat, { x: prop.x - 0.56 * Math.cos(rot), y: 1.18, z: prop.z + 0.56 * Math.sin(rot), ry: rot, sx: 0.96, sy: 2.34, sz: 0.18 });
-      batch.add(SHARED_GEOS.box, s.rimMat, { x: prop.x + 0.56 * Math.cos(rot), y: 1.18, z: prop.z - 0.56 * Math.sin(rot), ry: rot, sx: 0.96, sy: 2.34, sz: 0.18 });
+      batch.add(SHARED_GEOS.box, s.gantryMat, { x: prop.x, y: by + 1.24, z: prop.z, ry: rot, sx: 2.6, sy: 2.48, sz: 0.14 });
+      batch.add(SHARED_GEOS.box, s.rimMat, { x: prop.x - 0.56 * Math.cos(rot), y: by + 1.18, z: prop.z + 0.56 * Math.sin(rot), ry: rot, sx: 0.96, sy: 2.34, sz: 0.18 });
+      batch.add(SHARED_GEOS.box, s.rimMat, { x: prop.x + 0.56 * Math.cos(rot), y: by + 1.18, z: prop.z - 0.56 * Math.sin(rot), ry: rot, sx: 0.96, sy: 2.34, sz: 0.18 });
     } else if (prop.kind === "L188_ICE_MACHINE") {
+      const by = prop.baseY || 0;
       const rot = prop.rotY || 0;
-      batch.add(getSharedBoxGeo(0.95, 1.62, 0.72, 1.5), s.rimMat, { x: prop.x, y: 0.81, z: prop.z, ry: rot, castShadow: true });
-      batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, { x: prop.x, y: 0.86, z: prop.z + 0.37, ry: rot, sx: 0.56, sy: 0.34, sz: 0.02 });
+      batch.add(getSharedBoxGeo(0.95, 1.62, 0.72, 1.5), s.rimMat, { x: prop.x, y: by + 0.81, z: prop.z, ry: rot, castShadow: true });
+      batch.add(SHARED_GEOS.box, s.l188WindowFrameMat, { x: prop.x, y: by + 0.86, z: prop.z + 0.37, ry: rot, sx: 0.56, sy: 0.34, sz: 0.02 });
     }
   }
 
@@ -7236,7 +7321,7 @@ function switchLevel(targetLevelId, spawnPos = { x: 1.5, z: 1.5 }, reason = "", 
   updateHudTelemetry();
 }
 
-function getLevelGroundY(levelId, x, z) {
+function getLevelGroundY(levelId, x, z, refFeetY = 0) {
   if (levelId === "the_hub") {
     const cz = Math.floor(z / CHUNK_WORLD_SIZE);
     if (cz % 2 === 0) {
@@ -7273,19 +7358,24 @@ function getLevelGroundY(levelId, x, z) {
     const { cx, cz } = chunkManager.worldToChunk(x, z);
     const chunk = chunkManager.chunks.get(`level_188:${cx}:${cz}`);
     if (!chunk || !Array.isArray(chunk.subZones)) return 0;
+    const candidates = [0];
     for (const sz of chunk.subZones) {
-      if (sz.kind === "stair_ramp" && x >= sz.minX && x <= sz.maxX && z >= sz.minZ && z <= sz.maxZ) {
-        const span = sz.endX - sz.startX;
-        const t = Math.max(0, Math.min(1, span !== 0 ? (x - sz.startX) / span : 0));
-        return (sz.startY ?? 0) + t * ((sz.endY ?? 3.2) - (sz.startY ?? 0));
+      if (x < sz.minX || x > sz.maxX || z < sz.minZ || z > sz.maxZ) continue;
+      if (sz.kind === "floor_slab" || sz.kind === "gallery_2f") {
+        candidates.push(sz.floorY ?? 0);
+      } else if (sz.kind === "stair_ramp") {
+        const span = sz.axis === "z" ? sz.endZ - sz.startZ : sz.endX - sz.startX;
+        const pos = sz.axis === "z" ? z : x;
+        const start = sz.axis === "z" ? sz.startZ : sz.startX;
+        const t = Math.max(0, Math.min(1, span !== 0 ? (pos - start) / span : 0));
+        candidates.push((sz.startY ?? 0) + t * ((sz.endY ?? 3.2) - (sz.startY ?? 0)));
       }
     }
-    for (const sz of chunk.subZones) {
-      if (sz.kind === "gallery_2f" && x >= sz.minX && x <= sz.maxX && z >= sz.minZ && z <= sz.maxZ) {
-        return sz.floorY ?? 3.2;
-      }
+    const reachable = candidates.filter((y) => y <= refFeetY + 0.55);
+    if (reachable.length > 0) {
+      return Math.max(...reachable);
     }
-    return 0;
+    return Math.min(...candidates);
   }
   return 0;
 }
@@ -7310,7 +7400,7 @@ function toggleSpectatorMode(forceVal = null) {
     l2SmilerGroup.visible = false;
     addLog("[TEST] スペクテイターモード ON（WASD: 3D飛行 / Space: 上昇 / C・Ctrl: 下降 / Shift: 高速 / T: 解除）");
   } else {
-    const groundY = getLevelGroundY(state.currentLevelId, state.player.x, state.player.z);
+    const groundY = getLevelGroundY(state.currentLevelId, state.player.x, state.player.z, state.player.feetY);
     const resolved = chunkManager.resolveCollision(state.player.x, state.player.z, PLAYER_RADIUS, groundY);
     state.player.x = resolved.x;
     state.player.z = resolved.z;
@@ -7325,9 +7415,13 @@ function toggleSpectatorMode(forceVal = null) {
 function updateHudTelemetry() {
   const { cx, cz } = chunkManager.worldToChunk(state.player.x, state.player.z);
   const distOrigin = Math.hypot(state.player.x, state.player.z);
+  const l188FloorTag =
+    !state.spectatorMode && state.currentLevelId === "level_188"
+      ? `${Math.max(1, Math.min(5, Math.floor((state.player.feetY + 0.6) / 3.2) + 1))}F | `
+      : "";
   ui.hudCoords.textContent = state.spectatorMode
     ? `X:${state.player.x.toFixed(1)}m Y:${(state.player.feetY + state.player.eyeHeight).toFixed(1)}m Z:${state.player.z.toFixed(1)}m`
-    : `X:${state.player.x.toFixed(1)}m Z:${state.player.z.toFixed(1)}m (原点距離 ${distOrigin.toFixed(0)}m)`;
+    : `${l188FloorTag}X:${state.player.x.toFixed(1)}m Z:${state.player.z.toFixed(1)}m (原点距離 ${distOrigin.toFixed(0)}m)`;
   ui.hudChunk.textContent = `(${cx}, ${cz})`;
   ui.hudActiveChunks.textContent = `${chunkManager.chunks.size}`;
   ui.hudSeed.textContent = `${state.worldSeedStr} (#${state.worldSeed})`;
@@ -7343,7 +7437,7 @@ function updateHudTelemetry() {
 // Interaction & Noclip Handlers
 // ---------------------------------------------------------------------------
 function executeInteraction() {
-  const item = chunkManager.findNearestInteractable(state.player.x, state.player.z, 3.0);
+  const item = chunkManager.findNearestInteractable(state.player.x, state.player.z, 3.0, state.player.feetY);
   if (!item) {
     addLog("周囲にインタラクト可能な対象がありません。");
     return;
@@ -7419,7 +7513,7 @@ function executeInteraction() {
 
 function executeNoclip() {
   const col = chunkManager.resolveCollision(state.player.x, state.player.z, PLAYER_RADIUS, state.player.feetY);
-  const nearest = chunkManager.findNearestInteractable(state.player.x, state.player.z, 3.2);
+  const nearest = chunkManager.findNearestInteractable(state.player.x, state.player.z, 3.2, state.player.feetY);
   const triggerType =
     state.currentLevelId === "level_1" &&
     (col.nearbyGlitchWall?.cellType === CELL_TYPES.OUTLET_WALL ||
@@ -7610,7 +7704,8 @@ function updatePointLightPool(elapsedSec, currentLightHex, levelData) {
         if (isolatedOnly && !lt.subZone) continue;
         const ddx = lt.x - state.player.x;
         const ddz = lt.z - state.player.z;
-        candidates.push({ lt, distSq: ddx * ddx + ddz * ddz });
+        const ddy = lt.y - 1.5 - state.player.feetY;
+        candidates.push({ lt, distSq: ddx * ddx + ddz * ddz + ddy * ddy * 4.0 });
       }
     }
   }
@@ -8081,15 +8176,15 @@ function animate(now) {
         let nextX = resolved.x;
         let nextZ = resolved.z;
         if (state.currentLevelId === "level_178_eta" || state.currentLevelId === "level_188") {
-          const MAX_STEP_UP = 0.28;
-          const curGroundY = getLevelGroundY(state.currentLevelId, prevPlayerX, prevPlayerZ);
+          const MAX_STEP_UP = state.currentLevelId === "level_188" ? 0.42 : 0.28;
+          const curGroundY = getLevelGroundY(state.currentLevelId, prevPlayerX, prevPlayerZ, state.player.feetY);
           const refFeetY = state.player.grounded
             ? Math.max(state.player.feetY, curGroundY)
             : state.player.feetY;
-          if (getLevelGroundY(state.currentLevelId, nextX, prevPlayerZ) - refFeetY > MAX_STEP_UP) {
+          if (getLevelGroundY(state.currentLevelId, nextX, prevPlayerZ, refFeetY) - refFeetY > MAX_STEP_UP) {
             nextX = prevPlayerX;
           }
-          if (getLevelGroundY(state.currentLevelId, nextX, nextZ) - refFeetY > MAX_STEP_UP) {
+          if (getLevelGroundY(state.currentLevelId, nextX, nextZ, refFeetY) - refFeetY > MAX_STEP_UP) {
             nextZ = prevPlayerZ;
           }
         }
@@ -8161,7 +8256,7 @@ function animate(now) {
       }
 
       // Ground elevation (The Hub raised sidewalk curb vs roadbed; Level 178 η machiya raised floor vs sunken courtyard/doma & steps)
-      const groundY = getLevelGroundY(state.currentLevelId, state.player.x, state.player.z);
+      const groundY = getLevelGroundY(state.currentLevelId, state.player.x, state.player.z, state.player.feetY);
       if (state.player.grounded && state.player.feetY > groundY + 0.14) {
         state.player.grounded = false;
       }
@@ -8170,7 +8265,17 @@ function animate(now) {
       if (!state.player.grounded) {
         state.player.vy -= GRAVITY * dt;
         state.player.feetY += state.player.vy * dt;
-        const maxFeetY = Math.max(groundY, levelData.environment.ceilingHeight - state.player.eyeHeight - 0.14);
+        const inL188Courtyard =
+          state.currentLevelId === "level_188" &&
+          state.player.x >= 0 &&
+          state.player.x <= 24 &&
+          state.player.z >= 0 &&
+          state.player.z <= 24;
+        const localCeilY =
+          state.currentLevelId === "level_188" && !inL188Courtyard
+            ? groundY + 3.04
+            : levelData.environment.ceilingHeight;
+        const maxFeetY = Math.max(groundY, localCeilY - state.player.eyeHeight - 0.14);
         if (state.player.feetY > maxFeetY) {
           state.player.feetY = maxFeetY;
           if (state.player.vy > 0) state.player.vy = 0;
@@ -8272,7 +8377,7 @@ function animate(now) {
       camera.rotation.y = state.player.yaw;
       camera.rotation.x = state.player.pitch;
 
-      const nearest = chunkManager.findNearestInteractable(state.player.x, state.player.z, 3.0);
+      const nearest = chunkManager.findNearestInteractable(state.player.x, state.player.z, 3.0, state.player.feetY);
       const colProbe = chunkManager.resolveCollision(state.player.x, state.player.z, PLAYER_RADIUS, state.player.feetY);
       if (nearest) {
         ui.hudPrompt.textContent = nearest.label;
