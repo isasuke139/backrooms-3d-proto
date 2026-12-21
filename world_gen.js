@@ -4340,8 +4340,17 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         props.push({ kind: "L3999_ROSATIN_BOARD", x: nx + 8.6, z: nz + 20.4 });
         propColliders.push({ kind: "L3999_ROSATIN_DESK", minX: nx + 6.7, maxX: nx + 10.5, minZ: nz + 20.0, maxZ: nz + 20.8, height: 1.1 });
 
-        for (const [lxPos, lzPos] of [[3.0, 3.0], [11.0, 3.0], [19.0, 4.0], [3.0, 15.0], [11.0, 15.0], [19.0, 19.5]]) {
-          lights.push({ x: nx + lxPos, y: h3999 - 0.05, z: nz + lzPos, rotY: 0, flickerPhase: 0 });
+        for (const [lxPos, lzPos, tintHex] of [
+          [3.5, 4.5, 0xb642ff],   // NW soffit purple cove indirect wash
+          [11.0, 2.8, 0xffa64d],  // North curtain wall warm sunset spill
+          [15.8, 2.4, 0xff9a3d],  // North curtain wall sunset rim
+          [12.8, 5.2, 0x5ceeff],  // Center atrium cyan curved neon
+          [18.2, 6.4, 0xff4fa8],  // Curved ticket booth magenta/red neon
+          [3.0, 15.0, 0x9b59ff],  // SW arcade purple wash
+          [11.0, 15.0, 0x5be8ff], // Center arcade cyan glow
+          [19.0, 18.8, 0xffd27a], // SE kitchen warm counter light
+        ]) {
+          lights.push({ x: nx + lxPos, y: h3999 - 0.05, z: nz + lzPos, rotY: 0, flickerPhase: 0, lightTint: tintHex });
         }
       } else if (zoneRoll === 1) {
         areaId = "neon_natatorium";
@@ -4363,8 +4372,14 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
           props.push({ kind: "L3999_DECK_CHAIR", x: nx + dcX, z: nz + 7.2, rotY: 0 });
           propColliders.push({ kind: "L3999_DECK_CHAIR", minX: nx + dcX - 0.45, maxX: nx + dcX + 0.45, minZ: nz + 6.4, maxZ: nz + 8.0, height: 0.7 });
         }
-        for (const [lxPos, lzPos] of [[3.0, 3.0], [12.8, 4.5], [20.5, 13.5], [3.0, 20.5]]) {
-          lights.push({ x: nx + lxPos, y: h3999 - 0.05, z: nz + lzPos, rotY: 0, flickerPhase: 0 });
+        for (const [lxPos, lzPos, tintHex] of [
+          [3.0, 3.0, 0xffa64d],
+          [12.8, 4.5, 0x5ceeff],
+          [12.8, 13.5, 0xe63bff],
+          [20.5, 13.5, 0xd13bf7],
+          [3.0, 20.5, 0x5be8ff],
+        ]) {
+          lights.push({ x: nx + lxPos, y: h3999 - 0.05, z: nz + lzPos, rotY: 0, flickerPhase: 0, lightTint: tintHex });
         }
       } else {
         areaId = "rosatin_hotel";
@@ -4383,7 +4398,15 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
 
         const panelCoords = [[4.0, 5.0], [11.5, 5.0], [18.5, 5.0], [4.0, 12.5], [11.5, 12.5], [18.5, 12.5], [7.5, 17.2], [16.0, 17.2]];
         panelCoords.forEach(([lxPos, lzPos], pIdx) => {
-          lights.push({ x: nx + lxPos, y: h3999 - 0.04, z: nz + lzPos, rotY: 0, flickerPhase: 0, panelColor: pIdx % 2 === 0 ? "pink" : "cyan" });
+          lights.push({
+            x: nx + lxPos,
+            y: h3999 - 0.04,
+            z: nz + lzPos,
+            rotY: 0,
+            flickerPhase: 0,
+            panelColor: pIdx % 2 === 0 ? "pink" : "cyan",
+            lightTint: pIdx % 2 === 0 ? 0xff6bd6 : 0x62eeff,
+          });
         });
       }
 

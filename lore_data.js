@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.4.9",
-  updatedAt: "2026-12-17",
-  summary: "Level 188 原作準拠5階建て全層探索実装（1F〜5F折り返し階段・全周ホテル廊下・2Fガラス展望回廊連絡開口・全窓1対1対応客室・3D垂直衝突＆階別インタラクト対応）",
+  version: "v0.5.0",
+  updatedAt: "2026-12-21",
+  summary: "Level 3999 ビジュアル全面改修（夕暮れ逆光DirectionalLight＆シャドウ・夕陽/ネオン専用PMREM＆低roughness床反射・下がり天井＆紫コーブ間接光・曲面チケットブース・リアル観葉植物＆丸みソファ・スカイドーム読込バグ修正）",
 });
 
 export const LEVELS = Object.freeze({
@@ -1199,20 +1199,20 @@ export const LEVELS = Object.freeze({
     mmoInstanceMode: "shared_shard",
     environment: {
       ceilingHeight: 6.2,
-      fogColor: 0x261a3d,
-      fogDensity: 0.014,
-      ambientColor: 0xc2b0e8,
-      ambientIntensity: 0.72,
-      hemiSkyColor: 0xffd1f8,
-      hemiGroundColor: 0x3b2a5c,
-      hemiIntensity: 0.48,
+      fogColor: 0x1e1432,
+      fogDensity: 0.011,
+      ambientColor: 0x3b2a58,
+      ambientIntensity: 0.24,
+      hemiSkyColor: 0x9970c8,
+      hemiGroundColor: 0x2a1c36,
+      hemiIntensity: 0.22,
       lightColor: 0xffb3f6,
-      lightIntensity: 1.75,
-      exposure: 1.10,
+      lightIntensity: 2.05,
+      exposure: 1.04,
       lightFlicker: false,
       blackoutIntervalSec: 0,
       blackoutDurationSec: 0,
-      hueShiftColors: [0x64e8f7, 0xff5fd2, 0xffd166, 0x9b6bff],
+      hueShiftColors: null,
       temperatureC: 24.0,
       humidity: "Comfortable 24C mall / 34C Neon Natatorium",
       description:
