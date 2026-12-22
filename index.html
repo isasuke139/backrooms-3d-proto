@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The Backrooms Wiki 3D FPS Prototype v0.6.4 (CC-BY-SA-3.0)</title>
-  <link rel="stylesheet" href="./style.css?v=0.6.4" />
+  <title>The Backrooms Wiki 3D FPS Prototype v0.6.5 (CC-BY-SA-3.0)</title>
+  <link rel="stylesheet" href="./style.css?v=0.6.5" />
   <script type="importmap">
     {
       "imports": {
@@ -16,6 +16,7 @@
 <body>
   <div id="viewport"></div>
   <div id="camcorder-vignette"></div>
+  <div id="underwater-vignette"></div>
   <div id="glitch-flash" class="hidden"></div>
   <div id="blackout-banner" class="hidden">BLACKOUT DETECTED — PRESS [F] FOR FLASHLIGHT</div>
   <div id="spectator-banner" class="hidden">TEST SPECTATOR MODE [T] — WASD: 3D飛行 / Space: 上昇 / C・Ctrl: 下降 / Shift: 高速</div>
@@ -23,7 +24,7 @@
   <!-- Start / Menu Overlay -->
   <div id="start-overlay">
     <div class="panel">
-      <div class="eyebrow">THE BACKROOMS WIKI — GODOT 4.3 MMO PROTOTYPE <span id="start-version" class="version-pill">v0.6.4</span></div>
+      <div class="eyebrow">THE BACKROOMS WIKI — GODOT 4.3 MMO PROTOTYPE <span id="start-version" class="version-pill">v0.6.5</span></div>
       <h1>LEVEL 0 // INFINITE EXPLORATION</h1>
       <p class="subtitle">
         Fandom版「The Backrooms Wiki」一次記事・紐付け画像に準拠した決定論的チャンク無限迷宮 &amp; ノークリップ遷移プロトタイプ
@@ -106,7 +107,7 @@
         <span>懐中電灯:</span><strong id="hud-flashlight">OFF</strong>
         <span>視点モード:</span><strong id="hud-mode">通常探索</strong>
         <span>MMOモード:</span><strong id="hud-mmo-mode">Solo Isolated</strong>
-        <span>バージョン:</span><strong id="hud-version">v0.6.4</strong>
+        <span>バージョン:</span><strong id="hud-version">v0.6.5</strong>
       </div>
     </div>
 
@@ -137,6 +138,6 @@
     </div>
   </div>
 
-  <script type="module" src="./main.js?v=0.6.4"></script>
+  <script type="module" src="./main.js?v=0.6.5"></script>
 </body>
 </html>

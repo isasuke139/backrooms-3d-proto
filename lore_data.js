@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.6.4",
+  version: "v0.6.5",
   updatedAt: "2026-12-22",
-  summary: "Level 37 当たり判定と見た目の厳密一致化（ブリッジ重複解消・手すり開口化＆3D衝突化・曲線壁テッセレーション高密度化・低暗アーチ／アーチ柱／床スリット／プール階段／対比扉の全コライダー完備）",
+  summary: "Level 37 原作寄せ強化（床タイルの白磁格子統一＆8倍縮小バグ修正、暖色クリーム斜光×ジェイド影・Beer-Lambert吸収チューニング、濡れ水位線帯、L37_DEEP_PIT連続ステップ化＆螺旋降下・遊泳・水中フォグ/音響実装）",
 });
 
 export const LEVELS = Object.freeze({
@@ -886,16 +886,16 @@ export const LEVELS = Object.freeze({
     mmoInstanceMode: "solo_isolated",
     environment: {
       ceilingHeight: 7.2,
-      fogColor: 0x1e4441,
-      fogDensity: 0.019,
-      ambientColor: 0xd0e8e4,
-      ambientIntensity: 0.34,
-      hemiSkyColor: 0xf8fbf6,
-      hemiGroundColor: 0x4b9990,
-      hemiIntensity: 0.28,
-      lightColor: 0xfff8e8,
-      lightIntensity: 1.9,
-      exposure: 1.03,
+      fogColor: 0x18302b,
+      fogDensity: 0.020,
+      ambientColor: 0xd6e2dc,
+      ambientIntensity: 0.28,
+      hemiSkyColor: 0xf7f1dc,
+      hemiGroundColor: 0x1d7a69,
+      hemiIntensity: 0.25,
+      lightColor: 0xfff3d4,
+      lightIntensity: 2.05,
+      exposure: 1.04,
       lightFlicker: false,
       blackoutIntervalSec: 0,
       blackoutDurationSec: 0,
@@ -919,12 +919,12 @@ export const LEVELS = Object.freeze({
       floor: {
         wikiFile: "File:Level-37-7.gif",
         datasetPath: "dataset/images/Level_37_7__80485f3763.gif",
-        bundledPath: "./assets/textures/tex_l37_submerged_tile.jpg",
-        normalPath: "./assets/textures/tex_l37_submerged_tile_nrm.jpg",
-        roughnessPath: "./assets/textures/tex_l37_submerged_tile_rgh.jpg",
-        normalScale: 0.9,
+        bundledPath: "./assets/textures/tex_l37_white_tile.jpg",
+        normalPath: "./assets/textures/tex_l37_white_tile_nrm.jpg",
+        roughnessPath: "./assets/textures/tex_l37_white_tile_rgh.jpg",
+        normalScale: 0.92,
         aiRegenerated: true,
-        proceduralStyle: "level37_water",
+        proceduralStyle: "level37_tile",
       },
       ceiling: {
         wikiFile: "File:Poolrooms-4.gif",

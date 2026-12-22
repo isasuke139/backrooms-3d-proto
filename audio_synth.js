@@ -13,10 +13,12 @@ export class BackroomsAudio {
   constructor() {
     this.ctx = null;
     this.masterGain = null;
+    this.underwaterFilter = null;
     this.ambientGain = null;
     this.sfxGain = null;
     this.activeNodes = [];
     this.currentLevelId = null;
+    this.underwaterActive = false;
     this.muted = false;
     this.initialized = false;
   }
@@ -33,17 +35,23 @@ export class BackroomsAudio {
     if (!AudioCtx) return false;
 
     this.ctx = new AudioCtx();
+    this.underwaterFilter = this.ctx.createBiquadFilter();
+    this.underwaterFilter.type = "lowpass";
+    this.underwaterFilter.frequency.value = 20000;
+    this.underwaterFilter.Q.value = 0.7;
+
     this.masterGain = this.ctx.createGain();
     this.masterGain.gain.value = this.muted ? 0 : 0.45;
+    this.underwaterFilter.connect(this.masterGain);
     this.masterGain.connect(this.ctx.destination);
 
     this.ambientGain = this.ctx.createGain();
     this.ambientGain.gain.value = 0.5;
-    this.ambientGain.connect(this.masterGain);
+    this.ambientGain.connect(this.underwaterFilter);
 
     this.sfxGain = this.ctx.createGain();
     this.sfxGain.gain.value = 0.75;
-    this.sfxGain.connect(this.masterGain);
+    this.sfxGain.connect(this.underwaterFilter);
 
     this.initialized = true;
     if (this.ctx.state === "suspended") {
@@ -66,6 +74,16 @@ export class BackroomsAudio {
 
   toggleMute() {
     return this.setMuted(!this.muted);
+  }
+
+  setUnderwater(active, depthM = 0) {
+    const isSub = Boolean(active);
+    this.underwaterActive = isSub;
+    if (!this.underwaterFilter || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    const clampedD = Math.max(0, Math.min(5.0, depthM));
+    const targetHz = isSub ? Math.max(165, 360 - clampedD * 38) : 20000;
+    this.underwaterFilter.frequency.setTargetAtTime(targetHz, t, isSub ? 0.12 : 0.16);
   }
 
   _createNoiseBuffer(seconds = 2) {
