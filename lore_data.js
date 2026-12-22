@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.5.2",
+  version: "v0.5.3",
   updatedAt: "2026-12-22",
-  summary: "Level 4 IMG_2175 確認修正（L4_OFFICE_DOOR の上部まぐさ壁欠落による天井スリット抜け解消・1.8m開口一致の内開き両開きドア化・廊下側への飛び出し修正）",
+  summary: "Level 4 他媒体整合性刷新（クール灰白壁・全壁濃色巾木・天井抜け穴/消灯トラファー・クランク壁＆閉じ扉による視線制御・主廊下への雨＋濃霧窓配置・冷水機/EXIT/配線ポール追加）",
 });
 
 export const LEVELS = Object.freeze({
@@ -681,16 +681,16 @@ export const LEVELS = Object.freeze({
     mmoInstanceMode: "shared_shard",
     environment: {
       ceilingHeight: 2.95,
-      fogColor: 0x6f7a7e,
-      fogDensity: 0.017,
-      ambientColor: 0xc2cbc9,
-      ambientIntensity: 0.36,
-      hemiSkyColor: 0xdce4e2,
-      hemiGroundColor: 0x4b4652,
-      hemiIntensity: 0.24,
-      lightColor: 0xf4f7f2,
-      lightIntensity: 1.75,
-      exposure: 0.98,
+      fogColor: 0x5d676c,
+      fogDensity: 0.019,
+      ambientColor: 0xbfd0d2,
+      ambientIntensity: 0.30,
+      hemiSkyColor: 0xd4e0e2,
+      hemiGroundColor: 0x454952,
+      hemiIntensity: 0.22,
+      lightColor: 0xedf4f3,
+      lightIntensity: 1.52,
+      exposure: 0.96,
       lightFlicker: false,
       blackoutIntervalSec: 0,
       blackoutDurationSec: 0,

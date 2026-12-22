@@ -2349,7 +2349,8 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       });
     }
   } else if (levelId === "level_4") {
-    // Level 4: Continuously connected repeating commercial office rooms, perimeter corridors & interior doors
+    // Level 4: Cross-media aligned abandoned office — repeating suites, controlled sightlines (crank baffles & closed doors),
+    // corridor-visible rainy fog windows (Fandom primary), missing dark ceiling panels, and iconic office fixtures.
     applyCrossChunkSeams(grid, seedNum, levelId, cx, cz);
     const l4Ox = cx * CHUNK_WORLD_SIZE;
     const l4Oz = cz * CHUNK_WORLD_SIZE;
@@ -2368,22 +2369,47 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       addWallBox(prebuiltWalls, l4Ox + x0, l4Ox + x1, l4Oz + 0.0, l4Oz + 0.22, h4);
       addWallBox(prebuiltWalls, l4Ox + x0, l4Ox + x1, l4Oz + 23.78, l4Oz + 24.0, h4);
     }
+    // Rain + thick-fog windows along the North & West perimeter corridors (clearly visible from main walkway)
+    props.push({ kind: "L4_RAIN_WINDOW", x: l4Ox + 7.4, z: l4Oz + 0.31, rotY: 0 });
+    props.push({ kind: "L4_RAIN_WINDOW", x: l4Ox + 0.31, z: l4Oz + 7.4, rotY: Math.PI / 2 });
+    if (zoneRoll !== 1) {
+      props.push({ kind: "L4_RAIN_WINDOW", x: l4Ox + 20.0, z: l4Oz + 0.31, rotY: 0 });
+      props.push({ kind: "L4_RAIN_WINDOW", x: l4Ox + 0.31, z: l4Oz + 20.0, rotY: Math.PI / 2 });
+    }
+
     // Interior corridor walls separating the NW L-shaped hallway (~3.78m wide) from continuous room suites
-    for (const [x0, x1] of [[4.22, 6.8], [8.6, 11.0], [12.8, 19.0], [20.8, 23.78]]) {
+    // Reduced doorway density vs v0.5.2 to avoid Swiss-cheese perforations & excessive sightlines
+    const ewCorridorSegs = zoneRoll === 0
+      ? [[4.22, 6.8], [8.6, 11.0], [12.8, 23.78]]
+      : [[4.22, 6.8], [8.6, 23.78]];
+    const nsCorridorSegs = zoneRoll === 0
+      ? [[4.22, 6.8], [8.6, 11.0], [12.8, 23.78]]
+      : [[4.22, 6.8], [8.6, 23.78]];
+    for (const [x0, x1] of ewCorridorSegs) {
       addWallBox(prebuiltWalls, l4Ox + x0, l4Ox + x1, l4Oz + 4.0, l4Oz + 4.22, h4);
     }
-    for (const [z0, z1] of [[4.22, 6.8], [8.6, 11.0], [12.8, 19.0], [20.8, 23.78]]) {
+    for (const [z0, z1] of nsCorridorSegs) {
       addWallBox(prebuiltWalls, l4Ox + 4.0, l4Ox + 4.22, l4Oz + z0, l4Oz + z1, h4);
     }
-    // Repeating interior office doors along corridor walls & cross-chunk ports
+
+    // Primary open/inward-swung doors + solid-mounted closed doors (Level4altbg.png style)
     props.push({ kind: "L4_OFFICE_DOOR", x: l4Ox + 7.7, z: l4Oz + 4.11, rotY: 0 });
-    props.push({ kind: "L4_OFFICE_DOOR", x: l4Ox + 11.9, z: l4Oz + 4.11, rotY: 0 });
-    props.push({ kind: "L4_OFFICE_DOOR", x: l4Ox + 19.9, z: l4Oz + 4.11, rotY: 0 });
     props.push({ kind: "L4_OFFICE_DOOR", x: l4Ox + 4.11, z: l4Oz + 7.7, rotY: Math.PI / 2 });
-    props.push({ kind: "L4_OFFICE_DOOR", x: l4Ox + 4.11, z: l4Oz + 11.9, rotY: Math.PI / 2 });
-    props.push({ kind: "L4_OFFICE_DOOR", x: l4Ox + 4.11, z: l4Oz + 19.9, rotY: Math.PI / 2 });
+    if (zoneRoll === 0) {
+      props.push({ kind: "L4_OFFICE_DOOR", x: l4Ox + 11.9, z: l4Oz + 4.11, rotY: 0 });
+      props.push({ kind: "L4_OFFICE_DOOR", x: l4Ox + 4.11, z: l4Oz + 11.9, rotY: Math.PI / 2 });
+    }
+    // Solid-backed closed corporate suite doors (no sightline leak, breaks blank drywall stretches)
+    props.push({ kind: "L4_CLOSED_DOOR", x: l4Ox + 18.6, z: l4Oz + 3.96, rotY: Math.PI });
+    props.push({ kind: "L4_CLOSED_DOOR", x: l4Ox + 3.96, z: l4Oz + 18.6, rotY: -Math.PI / 2 });
+    // Cross-chunk secondary doorway frames
     props.push({ kind: "L4_OFFICE_DOOR", x: l4Ox + 11.9, z: l4Oz + 23.89, rotY: 0, openWide: true });
     props.push({ kind: "L4_OFFICE_DOOR", x: l4Ox + 23.89, z: l4Oz + 11.9, rotY: Math.PI / 2, openWide: true });
+
+    // Subtle corridor EXIT sign & iconic office water cooler
+    props.push({ kind: "L4_EXIT_SIGN", x: l4Ox + 7.7, z: l4Oz + 3.94, rotY: Math.PI });
+    props.push({ kind: "L4_WATER_COOLER", x: l4Ox + 15.2, z: l4Oz + 3.60, rotY: Math.PI });
+    propColliders.push({ kind: "L4_WATER_COOLER", minX: l4Ox + 14.92, maxX: l4Ox + 15.48, minZ: l4Oz + 3.32, maxZ: l4Oz + 3.88, height: 1.4 });
 
     for (const [px, pz] of [[5.8, 5.8], [17.8, 5.8], [5.8, 17.8], [17.8, 17.8]]) {
       addWallBox(
@@ -2401,9 +2427,11 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
     if (zoneRoll === 0) {
       areaId = "workrooms_main";
       areaName = "商業オフィス・連続執務室＆会議室 (Workrooms)";
-      for (const wx of [7.8, 16.0, 20.4]) {
-        props.push({ kind: "L4_RAIN_WINDOW", x: l4Ox + wx, z: l4Oz + 23.70, rotY: Math.PI });
-      }
+      props.push({ kind: "L4_RAIN_WINDOW", x: l4Ox + 7.8, z: l4Oz + 23.69, rotY: Math.PI });
+      props.push({ kind: "L4_RAIN_WINDOW", x: l4Ox + 18.6, z: l4Oz + 23.69, rotY: Math.PI });
+      // Utility power poles (Level4altbg.png)
+      props.push({ kind: "L4_POWER_POLE", x: l4Ox + 6.4, z: l4Oz + 11.4 });
+      props.push({ kind: "L4_POWER_POLE", x: l4Ox + 16.4, z: l4Oz + 11.4 });
       addWallBox(prebuiltWalls, l4Ox + 18.0, l4Ox + 23.0, l4Oz + 12.0, l4Oz + 12.22, h4);
       addWallBox(prebuiltWalls, l4Ox + 18.0, l4Ox + 18.22, l4Oz + 12.22, l4Oz + 14.8, h4);
       addWallBox(
@@ -2436,9 +2464,17 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
 
       props.push({ kind: "L4_VENDING_MACHINE", x: l4Ox + 19.6, z: l4Oz + 12.66, rotY: 0 });
       propColliders.push({ kind: "L4_VENDING_MACHINE", minX: l4Ox + 19.08, maxX: l4Ox + 20.12, minZ: l4Oz + 12.24, maxZ: l4Oz + 13.08, height: 2.05 });
+
+      // Sparse missing ceiling panels & dead troffers in bright spawn workroom
+      props.push({ kind: "L4_DEAD_TROFFER", x: l4Ox + 14.5, z: l4Oz + 18.8 });
+      props.push({ kind: "L4_CEILING_GAP", x: l4Ox + 21.2, z: l4Oz + 2.4 });
     } else if (zoneRoll === 1) {
       areaId = "executive_suites";
       areaName = "個別執務室・連続スイート群 (Executive Suites)";
+      // Staggered corridor crank baffles break infinite straight sightline while staying 1.53m–1.75m passable
+      addWallBox(prebuiltWalls, l4Ox + 15.2, l4Ox + 15.42, l4Oz + 0.22, l4Oz + 2.25, h4);
+      addWallBox(prebuiltWalls, l4Ox + 1.75, l4Ox + 4.0, l4Oz + 15.2, l4Oz + 15.42, h4);
+
       for (const [z0, z1] of [[4.22, 10.6], [13.02, 19.4], [21.2, 23.78]]) {
         addWallBox(prebuiltWalls, l4Ox + 12.8, l4Ox + 13.02, l4Oz + z0, l4Oz + z1, h4);
       }
@@ -2449,8 +2485,8 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       props.push({ kind: "L4_OFFICE_DOOR", x: l4Ox + 19.9, z: l4Oz + 12.91, rotY: 0 });
       props.push({ kind: "L4_OFFICE_DOOR", x: l4Ox + 12.91, z: l4Oz + 20.3, rotY: Math.PI / 2 });
 
-      props.push({ kind: "L4_RAIN_WINDOW", x: l4Ox + 7.8, z: l4Oz + 23.70, rotY: Math.PI });
-      props.push({ kind: "L4_RAIN_WINDOW", x: l4Ox + 18.2, z: l4Oz + 23.70, rotY: Math.PI });
+      props.push({ kind: "L4_RAIN_WINDOW", x: l4Ox + 7.8, z: l4Oz + 23.69, rotY: Math.PI });
+      props.push({ kind: "L4_RAIN_WINDOW", x: l4Ox + 18.2, z: l4Oz + 23.69, rotY: Math.PI });
       props.push({ kind: "L4_GLASS_PARTITION", x: l4Ox + 18.4, z: l4Oz + 9.0, rotY: 0 });
       propColliders.push({ kind: "L4_GLASS_WALL", minX: l4Ox + 14.8, maxX: l4Ox + 22.0, minZ: l4Oz + 6.85, maxZ: l4Oz + 7.05, height: h4 });
       propColliders.push({ kind: "L4_GLASS_WALL", minX: l4Ox + 14.8, maxX: l4Ox + 15.0, minZ: l4Oz + 7.05, maxZ: l4Oz + 11.05, height: h4 });
@@ -2465,9 +2501,18 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       }
       props.push({ kind: "L4_CUBICLE", x: l4Ox + 10.6, z: l4Oz + 18.8, rotY: 0 });
       propColliders.push({ kind: "L4_CUBICLE", minX: l4Ox + 9.75, maxX: l4Ox + 11.45, minZ: l4Oz + 17.95, maxZ: l4Oz + 19.65, height: 1.35 });
+      props.push({ kind: "L4_CEILING_GAP", x: l4Ox + 9.8, z: l4Oz + 2.2 });
+      props.push({ kind: "L4_CEILING_GAP", x: l4Ox + 18.6, z: l4Oz + 15.8 });
+      props.push({ kind: "L4_DEAD_TROFFER", x: l4Ox + 2.4, z: l4Oz + 11.6 });
     } else {
       areaId = "barren_hall";
       areaName = "空虚な連続空きオフィス (Barren Empty Rooms)";
+      // Moody Fandom RewriteBG vibe: corridor columns + crank walls cut long sightline; lots of missing dark ceiling tiles
+      addWallBox(prebuiltWalls, l4Ox + 10.2, l4Ox + 10.9, l4Oz + 1.15, l4Oz + 1.85, h4, "office_pillar", CELL_TYPES.PILLAR);
+      addWallBox(prebuiltWalls, l4Ox + 1.15, l4Ox + 1.85, l4Oz + 10.2, l4Oz + 10.9, h4, "office_pillar", CELL_TYPES.PILLAR);
+      addWallBox(prebuiltWalls, l4Ox + 18.2, l4Ox + 18.42, l4Oz + 1.75, l4Oz + 4.0, h4);
+      addWallBox(prebuiltWalls, l4Ox + 0.22, l4Ox + 2.25, l4Oz + 18.2, l4Oz + 18.42, h4);
+
       for (const [z0, z1] of [[4.22, 6.8], [8.6, 19.0], [20.8, 23.78]]) {
         addWallBox(prebuiltWalls, l4Ox + 13.0, l4Ox + 13.22, l4Oz + z0, l4Oz + z1, h4);
       }
@@ -2478,12 +2523,20 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       props.push({ kind: "L4_OFFICE_DOOR", x: l4Ox + 13.11, z: l4Oz + 19.9, rotY: Math.PI / 2 });
       props.push({ kind: "L4_OFFICE_DOOR", x: l4Ox + 7.7, z: l4Oz + 13.11, rotY: 0 });
       props.push({ kind: "L4_OFFICE_DOOR", x: l4Ox + 19.9, z: l4Oz + 13.11, rotY: 0 });
-      props.push({ kind: "L4_RAIN_WINDOW", x: l4Ox + 16.5, z: l4Oz + 23.70, rotY: Math.PI });
+      props.push({ kind: "L4_RAIN_WINDOW", x: l4Ox + 16.5, z: l4Oz + 23.69, rotY: Math.PI });
+      props.push({ kind: "L4_RAIN_WINDOW", x: l4Ox + 7.8, z: l4Oz + 23.69, rotY: Math.PI });
       const loneX = 9.0 + jit(1.4);
       const loneZ = 18.0 + jit(1.4);
       props.push({ kind: "L4_OFFICE_DESK", x: l4Ox + loneX, z: l4Oz + loneZ, rotY: jit(1.1) });
       propColliders.push({ kind: "L4_OFFICE_DESK", minX: l4Ox + loneX - 0.72, maxX: l4Ox + loneX + 0.72, minZ: l4Oz + loneZ - 0.42, maxZ: l4Oz + loneZ + 0.42, height: 0.8 });
       props.push({ kind: "CARPET_INDENT", x: l4Ox + 18.2, z: l4Oz + 9.2, w: 1.8, d: 1.4, rotY: 0 });
+      // Prominent missing ceiling tile cavities & dead panels (Level4RewriteBackground.gif)
+      for (const [gx, gz] of [[2.2, 2.2], [7.8, 2.4], [14.8, 2.2], [2.4, 15.2], [8.6, 8.6], [16.4, 8.4], [18.6, 17.8], [9.2, 20.6]]) {
+        props.push({ kind: "L4_CEILING_GAP", x: l4Ox + gx, z: l4Oz + gz });
+      }
+      props.push({ kind: "L4_DEAD_TROFFER", x: l4Ox + 10.7, z: l4Oz + 3.0 });
+      props.push({ kind: "L4_DEAD_TROFFER", x: l4Ox + 3.0, z: l4Oz + 14.8 });
+      props.push({ kind: "L4_DEAD_TROFFER", x: l4Ox + 10.8, z: l4Oz + 16.4 });
     }
 
     if (cx === 0 && cz === 0) {
@@ -2560,8 +2613,9 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
     props.push({ kind: "CARPET_INDENT", x: l4Ox + 10.6, z: l4Oz + 20.8, w: 1.5, d: 1.2, rotY: 0 });
     const l4Lights = [[3.0, 3.0], [10.7, 3.0], [19.5, 3.0], [3.0, 14.8], [10.8, 16.4], [20.5, 19.6]];
     l4Lights.forEach(([lxPos, lzPos], idx) => {
-      const skipMod = zoneRoll === 2 ? 3 : 6;
-      if ((idx + Math.abs(cx * 3 + cz)) % skipMod === skipMod - 1) return;
+      if (zoneRoll === 2 && idx !== 0 && idx !== 4) return;
+      const skipMod = zoneRoll === 1 ? 4 : 6;
+      if (zoneRoll !== 2 && (idx + Math.abs(cx * 3 + cz)) % skipMod === skipMod - 1) return;
       lights.push({ x: l4Ox + lxPos, y: h4 - 0.04, z: l4Oz + lzPos, rotY: 0, flickerPhase: 0 });
     });
   } else if (levelId === "level_11") {

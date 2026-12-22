@@ -933,6 +933,7 @@ class LevelMaterialCache {
 
       const mat = new THREE.MeshStandardMaterial({
         map: procTex,
+        color: levelId === "level_4" && slot === "wall" ? 0xe3edf0 : 0xffffff,
         roughness:
           levelId === "level_3999" && slot === "floor"
             ? 0.24
@@ -1557,8 +1558,16 @@ class LevelMaterialCache {
         }),
         l4CurtainMat: new THREE.MeshStandardMaterial({ color: 0xcfc9be, roughness: 0.92, side: THREE.DoubleSide }),
         l4BlindsMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("office_blinds", 3, 1), color: 0xffffff, roughness: 0.78, normalScale: new THREE.Vector2(0.8, 0.8) }),
-        l4WhitePillarMat: new THREE.MeshStandardMaterial({ color: 0xe6e8e5, roughness: 0.84 }),
-        l4OfficeDoorMat: new THREE.MeshStandardMaterial({ color: 0xd9d6ce, roughness: 0.64, metalness: 0.06 }),
+        l4WhitePillarMat: new THREE.MeshStandardMaterial({ color: 0xe2e7e8, roughness: 0.84 }),
+        l4BaseboardMat: new THREE.MeshStandardMaterial({ color: 0x262a2f, roughness: 0.78, metalness: 0.08 }),
+        l4DoorFrameMat: new THREE.MeshStandardMaterial({ color: 0x879194, roughness: 0.44, metalness: 0.46 }),
+        l4KickplateMat: new THREE.MeshStandardMaterial({ color: 0x9fa7a9, roughness: 0.34, metalness: 0.72 }),
+        l4OfficeDoorMat: new THREE.MeshStandardMaterial({ color: 0xc8d0cb, roughness: 0.62, metalness: 0.06 }),
+        l4CeilingGapMat: new THREE.MeshStandardMaterial({ color: 0x0b0e11, roughness: 0.96, metalness: 0.02 }),
+        l4DeadTrofferMat: new THREE.MeshStandardMaterial({ color: 0x8f9698, roughness: 0.56, metalness: 0.12 }),
+        l4ExitSignMat: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "EXIT", "#4d1212", "#ff7066") }),
+        l4CoolerBodyMat: new THREE.MeshStandardMaterial({ color: 0xe6ebec, roughness: 0.46, metalness: 0.14 }),
+        l4CoolerBottleMat: new THREE.MeshStandardMaterial({ color: 0x5ca4d6, roughness: 0.14, metalness: 0.08, transparent: true, opacity: 0.72 }),
         vendingChassisMat: new THREE.MeshStandardMaterial({ color: 0x283645, roughness: 0.38, metalness: 0.6 }),
         vendingFrontMat: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "ALMOND H2O", "#132c3d", "#9be2ff") }),
         trafficRedMat: new THREE.MeshBasicMaterial({ color: 0xff2b2b }),
@@ -2884,7 +2893,7 @@ function buildChunkGroup(chunkData) {
         receiveShadow: true,
         castShadow: true,
       });
-      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, {
+      batch.add(SHARED_GEOS.box, s.l4BaseboardMat, {
         x: cx,
         y: 0.06,
         z: cz,
@@ -3380,6 +3389,18 @@ function buildChunkGroup(chunkData) {
         sx: crSx,
         sy: 0.045,
         sz: crSz,
+      });
+    }
+
+    if (chunkData.levelId === "level_4" && w.cellType !== CELL_TYPES.GLITCH_WALL) {
+      const isEwWall4 = width >= depth;
+      batch.add(SHARED_GEOS.box, s.l4BaseboardMat, {
+        x: cx,
+        y: 0.055,
+        z: cz,
+        sx: isEwWall4 ? Math.max(0.05, width - 0.006) : width + 0.026,
+        sy: 0.11,
+        sz: isEwWall4 ? depth + 0.026 : Math.max(0.05, depth - 0.006),
       });
     }
 
@@ -4764,10 +4785,10 @@ function buildChunkGroup(chunkData) {
         ry: rot,
         receiveShadow: true,
       });
-      // Outer aluminum header & jamb frame (flush with wall thickness + 0.015m reveal each side)
-      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: prop.x, y: 2.18, z: prop.z, ry: rot, sx: 1.88, sy: 0.1, sz: 0.25 });
+      // Outer brushed pale aluminum header & jamb frame (softened vs stark black, Level4altbg.png)
+      batch.add(SHARED_GEOS.box, s.l4DoorFrameMat, { x: prop.x, y: 2.18, z: prop.z, ry: rot, sx: 1.88, sy: 0.1, sz: 0.25 });
       for (const sgn of [-1, 1]) {
-        batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, {
+        batch.add(SHARED_GEOS.box, s.l4DoorFrameMat, {
           x: prop.x + cosR * halfW * sgn,
           y: 1.09,
           z: prop.z - sinR * halfW * sgn,
@@ -4795,6 +4816,15 @@ function buildChunkGroup(chunkData) {
           sy: leafH,
           sz: 0.045,
         });
+        batch.add(SHARED_GEOS.box, s.l4KickplateMat, {
+          x: hxL + Math.cos(angL) * (leafW * 0.5),
+          y: 0.14,
+          z: hzL - Math.sin(angL) * (leafW * 0.5),
+          ry: angL,
+          sx: leafW - 0.02,
+          sy: 0.22,
+          sz: 0.052,
+        });
         batch.add(SHARED_GEOS.box, s.rimMat, {
           x: hxL + Math.cos(angL) * 0.74,
           y: 0.98,
@@ -4817,6 +4847,15 @@ function buildChunkGroup(chunkData) {
           sy: leafH,
           sz: 0.045,
         });
+        batch.add(SHARED_GEOS.box, s.l4KickplateMat, {
+          x: hxR - Math.cos(angR) * (leafW * 0.5),
+          y: 0.14,
+          z: hzR + Math.sin(angR) * (leafW * 0.5),
+          ry: angR,
+          sx: leafW - 0.02,
+          sy: 0.22,
+          sz: 0.052,
+        });
         batch.add(SHARED_GEOS.box, s.rimMat, {
           x: hxR - Math.cos(angR) * 0.74,
           y: 0.98,
@@ -4827,6 +4866,94 @@ function buildChunkGroup(chunkData) {
           sz: 0.11,
         });
       }
+    } else if (prop.kind === "L4_CLOSED_DOOR") {
+      // Solid-backed closed corporate suite door (Level4altbg.png style, zero sightline leak)
+      const rot = prop.rotY || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      batch.add(SHARED_GEOS.box, s.l4DoorFrameMat, { x: prop.x, y: 2.18, z: prop.z, ry: rot, sx: 1.06, sy: 0.09, sz: 0.09 });
+      for (const sgn of [-1, 1]) {
+        batch.add(SHARED_GEOS.box, s.l4DoorFrameMat, {
+          x: prop.x + cosR * 0.50 * sgn,
+          y: 1.09,
+          z: prop.z - sinR * 0.50 * sgn,
+          ry: rot,
+          sx: 0.07,
+          sy: 2.18,
+          sz: 0.09,
+        });
+      }
+      batch.add(SHARED_GEOS.box, s.l4OfficeDoorMat, { x: prop.x, y: 1.07, z: prop.z, ry: rot, sx: 0.93, sy: 2.14, sz: 0.065 });
+      batch.add(SHARED_GEOS.box, s.l4KickplateMat, { x: prop.x + sinR * 0.008, y: 0.14, z: prop.z + cosR * 0.008, ry: rot, sx: 0.89, sy: 0.22, sz: 0.07 });
+      batch.add(SHARED_GEOS.box, s.rimMat, {
+        x: prop.x + cosR * 0.34 + sinR * 0.055,
+        y: 0.98,
+        z: prop.z - sinR * 0.34 + cosR * 0.055,
+        ry: rot,
+        sx: 0.11,
+        sy: 0.03,
+        sz: 0.06,
+      });
+      // Dead/missing switch plate next to door (Fandom lore detail)
+      batch.add(SHARED_GEOS.box, s.l4WhitePillarMat, {
+        x: prop.x + cosR * 0.68 + sinR * 0.04,
+        y: 1.18,
+        z: prop.z - sinR * 0.68 + cosR * 0.04,
+        ry: rot,
+        sx: 0.09,
+        sy: 0.13,
+        sz: 0.02,
+      });
+    } else if (prop.kind === "L4_CEILING_GAP") {
+      // Missing dark acoustic ceiling panel cavity (Level4RewriteBackground.gif)
+      batch.add(SHARED_GEOS.box, s.l4DoorFrameMat, { x: prop.x, y: h - 0.015, z: prop.z, sx: 1.24, sy: 0.03, sz: 0.64 });
+      batch.add(SHARED_GEOS.box, s.l4CeilingGapMat, { x: prop.x, y: h - 0.025, z: prop.z, sx: 1.16, sy: 0.03, sz: 0.56 });
+    } else if (prop.kind === "L4_DEAD_TROFFER") {
+      // Unlit non-functional drop-ceiling fluorescent troffer
+      batch.add(SHARED_GEOS.box, s.l4DoorFrameMat, { x: prop.x, y: h - 0.015, z: prop.z, sx: 1.24, sy: 0.03, sz: 0.64 });
+      batch.add(SHARED_GEOS.box, s.l4DeadTrofferMat, { x: prop.x, y: h - 0.025, z: prop.z, sx: 1.16, sy: 0.025, sz: 0.56 });
+    } else if (prop.kind === "L4_WATER_COOLER") {
+      // Iconic Wikidot / Escape the Backrooms water cooler dispenser
+      const rot = prop.rotY || 0;
+      const sinR = Math.sin(rot);
+      const cosR = Math.cos(rot);
+      batch.add(SHARED_GEOS.box, s.l4CoolerBodyMat, { x: prop.x, y: 0.48, z: prop.z, ry: rot, sx: 0.34, sy: 0.96, sz: 0.34, castShadow: true });
+      batch.add(SHARED_GEOS.box, s.l4DoorFrameMat, {
+        x: prop.x + sinR * 0.14,
+        y: 0.72,
+        z: prop.z + cosR * 0.14,
+        ry: rot,
+        sx: 0.24,
+        sy: 0.04,
+        sz: 0.1,
+      });
+      batch.add(SHARED_GEOS.box, s.l4BaseboardMat, {
+        x: prop.x + sinR * 0.145,
+        y: 0.84,
+        z: prop.z + cosR * 0.145,
+        ry: rot,
+        sx: 0.18,
+        sy: 0.14,
+        sz: 0.06,
+      });
+      batch.add(getSharedPipeGeometry(0.135, 0.38, 12), s.l4CoolerBottleMat, { x: prop.x, y: 1.15, z: prop.z });
+      batch.add(getSharedPipeGeometry(0.055, 0.06, 10), s.l4CoolerBottleMat, { x: prop.x, y: 0.98, z: prop.z });
+    } else if (prop.kind === "L4_EXIT_SIGN") {
+      const rot = prop.rotY || 0;
+      batch.add(SHARED_GEOS.box, s.l4WhitePillarMat, { x: prop.x, y: 2.48, z: prop.z, ry: rot, sx: 0.44, sy: 0.22, sz: 0.06 });
+      batch.add(SHARED_GEOS.box, s.l4ExitSignMat, {
+        x: prop.x + Math.sin(rot) * 0.032,
+        y: 2.48,
+        z: prop.z + Math.cos(rot) * 0.032,
+        ry: rot,
+        sx: 0.38,
+        sy: 0.16,
+        sz: 0.015,
+      });
+    } else if (prop.kind === "L4_POWER_POLE") {
+      // Thin vertical steel electrical utility pole (Level4altbg.png)
+      batch.add(getSharedPipeGeometry(0.032, h, 8), s.l4DoorFrameMat, { x: prop.x, y: h * 0.5, z: prop.z });
+      batch.add(SHARED_GEOS.box, s.l4BaseboardMat, { x: prop.x, y: 0.04, z: prop.z, sx: 0.12, sy: 0.08, sz: 0.12 });
     } else if (prop.kind === "L4_CUBICLE") {
       batch.add(getSharedBoxGeo(1.65, 1.32, 0.1, 1.5), s.cubicleMat, { x: prop.x, y: 0.66, z: prop.z - 0.78, receiveShadow: true });
       batch.add(getSharedBoxGeo(0.1, 1.32, 1.55, 1.5), s.cubicleMat, { x: prop.x - 0.78, y: 0.66, z: prop.z + 0.05, receiveShadow: true });
@@ -7466,10 +7593,10 @@ function buildChunkGroup(chunkData) {
       batch.add(SHARED_GEOS.box, s.gantryMat, { x: lt.x, y: lt.y + 0.03, z: lt.z, ry, sx: 1.4, sy: 0.08, sz: 0.22 });
       batch.add(SHARED_GEOS.box, bulbMat, { x: lt.x, y: lt.y - 0.02, z: lt.z, ry, sx: 1.25, sy: 0.08, sz: 0.14 });
     } else if (chunkData.levelId === "level_4") {
-      // Recessed suspended ceiling T-bar troffer with slight depth reveal
-      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: lt.x, y: lt.y + 0.03, z: lt.z, ry, sx: 1.28, sy: 0.06, sz: 0.66 });
-      batch.add(SHARED_GEOS.box, s.l4WhitePillarMat, { x: lt.x, y: lt.y + 0.015, z: lt.z, ry, sx: 1.22, sy: 0.04, sz: 0.6 });
-      batch.add(SHARED_GEOS.box, s.maintLightMat, { x: lt.x, y: lt.y, z: lt.z, ry, sx: 1.14, sy: 0.04, sz: 0.52 });
+      // Flush suspended T-bar fluorescent troffer (thin pale silver trim matching drop ceiling)
+      batch.add(SHARED_GEOS.box, s.l4DoorFrameMat, { x: lt.x, y: lt.y + 0.02, z: lt.z, ry, sx: 1.24, sy: 0.03, sz: 0.64 });
+      batch.add(SHARED_GEOS.box, s.l4WhitePillarMat, { x: lt.x, y: lt.y + 0.012, z: lt.z, ry, sx: 1.19, sy: 0.025, sz: 0.59 });
+      batch.add(SHARED_GEOS.box, s.maintLightMat, { x: lt.x, y: lt.y + 0.004, z: lt.z, ry, sx: 1.14, sy: 0.022, sz: 0.52 });
     } else if (chunkData.levelId === "level_37") {
       // Recessed 0.46m-deep Poolrooms skylight coffer shaft + luminous diffuser panel
       for (const [fx, fz, fw, fd] of [
