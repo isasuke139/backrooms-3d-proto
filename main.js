@@ -4749,12 +4749,23 @@ function buildChunkGroup(chunkData) {
         });
       }
     } else if (prop.kind === "L4_OFFICE_DOOR") {
-      // Repeating commercial office doorway frame + slightly ajar neutral door leaf + lever handle
+      // Repeating commercial office doorway: upper lintel wall to ceiling + aluminum frame + inward-opening double doors
       const rot = prop.rotY || 0;
       const cosR = Math.cos(rot);
       const sinR = Math.sin(rot);
       const halfW = 0.9;
-      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: prop.x, y: 2.18, z: prop.z, ry: rot, sx: 1.88, sy: 0.1, sz: 0.26 });
+      const headerTopY = 2.23;
+      const lintelH = Math.max(0.1, h - headerTopY);
+      // Continuous upper lintel wall sealing opening up to ceiling (fixes vertical sky/ceiling slit)
+      batch.add(getSharedBoxGeo(1.8, lintelH, 0.22, 3.0), mats.wall, {
+        x: prop.x,
+        y: headerTopY + lintelH * 0.5,
+        z: prop.z,
+        ry: rot,
+        receiveShadow: true,
+      });
+      // Outer aluminum header & jamb frame (flush with wall thickness + 0.015m reveal each side)
+      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: prop.x, y: 2.18, z: prop.z, ry: rot, sx: 1.88, sy: 0.1, sz: 0.25 });
       for (const sgn of [-1, 1]) {
         batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, {
           x: prop.x + cosR * halfW * sgn,
@@ -4763,24 +4774,57 @@ function buildChunkGroup(chunkData) {
           ry: rot,
           sx: 0.08,
           sy: 2.18,
-          sz: 0.26,
+          sz: 0.25,
         });
       }
       if (!prop.openWide) {
-        const openAng = rot + 0.92;
-        const hx = prop.x - cosR * 0.84;
-        const hz = prop.z + sinR * 0.84;
-        const leafX = hx + Math.cos(openAng) * 0.48;
-        const leafZ = hz - Math.sin(openAng) * 0.48;
-        batch.add(SHARED_GEOS.box, s.l4OfficeDoorMat, { x: leafX, y: 1.06, z: leafZ, ry: openAng, sx: 0.96, sy: 2.1, sz: 0.05 });
+        // Matched double doors (0.86m x 2 = 1.72m exact fit inside frame), both swinging ~68 deg INWARD toward rooms
+        const leafW = 0.86;
+        const leafH = 2.13;
+        const swing = 1.18;
+        // Left leaf hinged at inner left jamb (-0.86)
+        const angL = rot - swing;
+        const hxL = prop.x - cosR * 0.86;
+        const hzL = prop.z + sinR * 0.86;
+        batch.add(SHARED_GEOS.box, s.l4OfficeDoorMat, {
+          x: hxL + Math.cos(angL) * (leafW * 0.5),
+          y: leafH * 0.5,
+          z: hzL - Math.sin(angL) * (leafW * 0.5),
+          ry: angL,
+          sx: leafW,
+          sy: leafH,
+          sz: 0.045,
+        });
         batch.add(SHARED_GEOS.box, s.rimMat, {
-          x: hx + Math.cos(openAng) * 0.84 + Math.sin(openAng) * 0.04,
+          x: hxL + Math.cos(angL) * 0.74,
           y: 0.98,
-          z: hz - Math.sin(openAng) * 0.84 + Math.cos(openAng) * 0.04,
-          ry: openAng,
+          z: hzL - Math.sin(angL) * 0.74,
+          ry: angL,
           sx: 0.12,
           sy: 0.03,
-          sz: 0.08,
+          sz: 0.11,
+        });
+        // Right leaf hinged at inner right jamb (+0.86)
+        const angR = rot + swing;
+        const hxR = prop.x + cosR * 0.86;
+        const hzR = prop.z - sinR * 0.86;
+        batch.add(SHARED_GEOS.box, s.l4OfficeDoorMat, {
+          x: hxR - Math.cos(angR) * (leafW * 0.5),
+          y: leafH * 0.5,
+          z: hzR + Math.sin(angR) * (leafW * 0.5),
+          ry: angR,
+          sx: leafW,
+          sy: leafH,
+          sz: 0.045,
+        });
+        batch.add(SHARED_GEOS.box, s.rimMat, {
+          x: hxR - Math.cos(angR) * 0.74,
+          y: 0.98,
+          z: hzR + Math.sin(angR) * 0.74,
+          ry: angR,
+          sx: 0.12,
+          sy: 0.03,
+          sz: 0.11,
         });
       }
     } else if (prop.kind === "L4_CUBICLE") {

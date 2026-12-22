@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.5.1",
+  version: "v0.5.2",
   updatedAt: "2026-12-22",
-  summary: "Level 4 連続部屋構造化＆ビジュアル整合性修正（4方向チャンク接続の廊下・内部オフィス扉L4_OFFICE_DOOR・陰影ある環境光とPMREM・横型ブラインド＆雨窓改良＆カーテン・会議室全周枠・椅子/モニター接地・自販機回転修正・天井フォールバック修正）",
+  summary: "Level 4 IMG_2175 確認修正（L4_OFFICE_DOOR の上部まぐさ壁欠落による天井スリット抜け解消・1.8m開口一致の内開き両開きドア化・廊下側への飛び出し修正）",
 });
 
 export const LEVELS = Object.freeze({
