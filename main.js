@@ -1661,7 +1661,7 @@ class LevelMaterialCache {
         }),
         l37MagentaArchMat: new THREE.MeshStandardMaterial({ color: 0xd938b8, emissive: 0xb01e94, emissiveIntensity: 0.65, roughness: 0.25 }),
         l37SunPatchMat: new THREE.MeshBasicMaterial({
-          map: glowWarm,
+          map: createGlowSpriteTexture("#fff6e0"),
           color: 0xfffaf0,
           transparent: true,
           opacity: 0.22,

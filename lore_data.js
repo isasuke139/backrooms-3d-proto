@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.5.4",
+  version: "v0.5.5",
   updatedAt: "2026-12-22",
-  summary: "Level 37 Dream Pools刷新（アニメーションコースティクス・斜光DirectionalLight＋影・光沢純白タイル＆ターコイズPMREMカラーブリード・透明エメラルド水・手すり無し螺旋階段・円形螺旋深淵ピット・乾いた外周デッキ撤去）",
+  summary: "緊急ホットフィックス: v0.5.4 の initSharedMaterials 内未定義参照 glowWarm (ReferenceError) による起動時即時クラッシュを修正",
 });
 
 export const LEVELS = Object.freeze({
