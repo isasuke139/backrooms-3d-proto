@@ -691,6 +691,156 @@ function createPoolCausticsTexture() {
   return tex;
 }
 
+/**
+ * Generates a real analytical water-depth DataTexture (128x128 linear-filtered, 0..5.0m range)
+ * for Level 37 Beer-Lambert spectral absorption shader.
+ */
+function createL37DepthTexture(chunkData, waterY = 0.28) {
+  const size = 128;
+  const data = new Uint8Array(size * size * 4);
+  const ox = chunkData.cx * CHUNK_WORLD_SIZE;
+  const oz = chunkData.cz * CHUNK_WORLD_SIZE;
+  const basins = (chunkData.subZones || []).filter((z) => z.kind === "sunken_basin");
+  const ledges = (chunkData.props || []).filter((p) => p.kind === "L37_TILE_LEDGE");
+  const octBasins = (chunkData.props || []).filter((p) => p.kind === "L37_SUNKEN_BASIN" && p.octagonal);
+  const pits = (chunkData.props || []).filter((p) => p.kind === "L37_DEEP_PIT");
+  const ramps = (chunkData.subZones || []).filter((z) => z.kind === "stair_ramp");
+
+  for (let iz = 0; iz < size; iz += 1) {
+    const wz = oz + ((iz + 0.5) / size) * CHUNK_WORLD_SIZE;
+    for (let ix = 0; ix < size; ix += 1) {
+      const wx = ox + ((ix + 0.5) / size) * CHUNK_WORLD_SIZE;
+      let floorY = 0.0;
+
+      for (const b of basins) {
+        if (octBasins.some((ob) => Math.abs(ob.x - (b.minX + b.maxX) * 0.5) < 0.2 && Math.abs(ob.z - (b.minZ + b.maxZ) * 0.5) < 0.2)) {
+          continue;
+        }
+        if (wx >= b.minX && wx <= b.maxX && wz >= b.minZ && wz <= b.maxZ) {
+          floorY = Math.min(floorY, b.floorY ?? -0.55);
+        }
+      }
+      for (const ob of octBasins) {
+        const dx = Math.abs(wx - ob.x);
+        const dz = Math.abs(wz - ob.z);
+        const r = (ob.w || 7.4) * 0.5;
+        const dOct = Math.max(dx, dz, (dx + dz) * 0.70710678);
+        if (dOct < r * 0.52) floorY = Math.min(floorY, -(ob.depth ?? 0.66));
+        else if (dOct < r * 0.74) floorY = Math.min(floorY, -(ob.depth ?? 0.66) * 0.67);
+        else if (dOct < r * 0.96) floorY = Math.min(floorY, -(ob.depth ?? 0.66) * 0.34);
+      }
+      for (const pit of pits) {
+        const d = Math.hypot(wx - pit.x, wz - pit.z);
+        if (d < 1.88) {
+          const t = 1 - d / 1.88;
+          floorY = Math.min(floorY, -4.8 * Math.pow(t, 1.25));
+        }
+      }
+      for (const l of ledges) {
+        const hw = (l.w || 3.2) * 0.5;
+        const hd = (l.d || 1.1) * 0.5;
+        if (wx >= l.x - hw && wx <= l.x + hw && wz >= l.z - hd && wz <= l.z + hd) {
+          floorY = Math.max(floorY, l.h ?? 0.52);
+        }
+      }
+      for (const rm of ramps) {
+        if (wx >= rm.minX && wx <= rm.maxX && wz >= rm.minZ && wz <= rm.maxZ) {
+          const span = rm.axis === "z" ? rm.endZ - rm.startZ : rm.endX - rm.startX;
+          const pos = rm.axis === "z" ? wz : wx;
+          const start = rm.axis === "z" ? rm.startZ : rm.startX;
+          const t = Math.max(0, Math.min(1, span !== 0 ? (pos - start) / span : 0));
+          floorY = Math.max(floorY, (rm.startY ?? 0) + t * ((rm.endY ?? 1) - (rm.startY ?? 0)));
+        }
+      }
+
+      const depthM = Math.max(0, waterY - floorY);
+      const byteVal = Math.max(0, Math.min(255, Math.round((depthM / 5.0) * 255)));
+      const idx = (iz * size + ix) * 4;
+      data[idx] = byteVal;
+      data[idx + 1] = byteVal;
+      data[idx + 2] = byteVal;
+      data[idx + 3] = 255;
+    }
+  }
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearFilter;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function createL37WaterShaderMaterial(depthTex, normalTex, originX, originZ, fogColorHex = 0x1e4441, fogDensity = 0.019) {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: {
+      uDepthTex: { value: depthTex },
+      uNormalTex: { value: normalTex },
+      uOriginXZ: { value: new THREE.Vector2(originX, originZ) },
+      uTime: { value: 0 },
+      uFogColor: { value: new THREE.Color(fogColorHex) },
+      uFogDensity: { value: fogDensity },
+    },
+    vertexShader: `
+      varying vec2 vWorldXZ;
+      varying vec3 vWorldPos;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        vWorldXZ = wp.xz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      uniform sampler2D uDepthTex;
+      uniform sampler2D uNormalTex;
+      uniform vec2 uOriginXZ;
+      uniform float uTime;
+      uniform vec3 uFogColor;
+      uniform float uFogDensity;
+      varying vec2 vWorldXZ;
+      varying vec3 vWorldPos;
+      void main() {
+        vec2 depthUV = clamp((vWorldXZ - uOriginXZ) / 24.0, 0.0, 1.0);
+        float depthM = texture2D(uDepthTex, depthUV).r * 5.0;
+        if (depthM < 0.012) discard;
+
+        // Dual counter-scrolling normal ripples for organic Poolrooms calm surface
+        vec2 uvA = vWorldXZ * 0.14 + vec2(uTime * 0.032, uTime * 0.021);
+        vec2 uvB = vWorldXZ * 0.21 + vec2(-uTime * 0.023, uTime * 0.029);
+        vec3 nA = texture2D(uNormalTex, uvA).rgb * 2.0 - 1.0;
+        vec3 nB = texture2D(uNormalTex, uvB).rgb * 2.0 - 1.0;
+        vec3 N = normalize(vec3((nA.x + nB.x) * 0.14, 1.0, (nA.y + nB.y) * 0.14));
+        vec3 V = normalize(cameraPosition - vWorldPos);
+        float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.6);
+
+        // Physical Beer-Lambert round-trip spectral absorption (red absorbed fastest, blue slowest)
+        vec3 sigma = vec3(0.86, 0.21, 0.14);
+        vec3 transmittance = exp(-depthM * sigma * 2.0);
+        vec3 shallowTint = vec3(0.20, 0.72, 0.67);
+        vec3 deepScatter = vec3(0.018, 0.22, 0.24);
+        vec3 bodyColor = mix(shallowTint, deepScatter, smoothstep(0.18, 3.6, depthM));
+
+        // Gentle specular glint from warm overhead skylight
+        vec3 L = normalize(vec3(0.55, 0.75, -0.35));
+        vec3 H = normalize(L + V);
+        float spec = pow(max(dot(N, H), 0.0), 48.0) * 0.42;
+
+        vec3 col = bodyColor * (1.0 - transmittance * 0.62) + vec3(0.84, 0.96, 0.95) * fresnel * 0.36 + vec3(1.0, 0.97, 0.90) * spec;
+        float alpha = clamp(0.16 + (1.0 - dot(transmittance, vec3(0.65, 0.25, 0.10))) * 0.80 + fresnel * 0.14, 0.14, 0.96);
+
+        float dist = length(cameraPosition - vWorldPos);
+        float fogF = 1.0 - exp(-pow(uFogDensity * dist, 2.0));
+        col = mix(col, uFogColor, clamp(fogF, 0.0, 1.0));
+
+        gl_FragColor = vec4(col, alpha);
+      }
+    `,
+  });
+}
+
 const skyDomeTexCache = new Map();
 const skyDomeRequested = new Set();
 const skyDomeLoader = new THREE.TextureLoader();
@@ -2523,6 +2673,9 @@ function disposeChunkGroup(group) {
     if (obj.isMesh && obj.userData?.ownMaterial && obj.material) {
       obj.material.dispose();
     }
+    if (obj.userData?.ownDepthTex) {
+      obj.userData.ownDepthTex.dispose();
+    }
     if (obj.isSprite && obj.material && !obj.material.userData?.sharedMat) {
       obj.material.dispose();
     }
@@ -2759,6 +2912,78 @@ function buildChunkGroup(chunkData) {
           sy: 0.09,
           sz: fd + 0.02,
         });
+      }
+    }
+  } else if (chunkData.levelId === "level_37") {
+    // True 3D recessed floor cutouts around every sunken_basin & deep abyss pit (no flat y=0 floor blocking depth!)
+    const rectCutouts = [];
+    for (const sz of chunkData.subZones || []) {
+      if (sz.kind === "sunken_basin") {
+        rectCutouts.push({ minX: sz.minX, maxX: sz.maxX, minZ: sz.minZ, maxZ: sz.maxZ, floorY: sz.floorY ?? -0.55, kind: "basin" });
+      }
+    }
+    for (const pit of chunkData.props || []) {
+      if (pit.kind === "L37_DEEP_PIT") {
+        rectCutouts.push({ minX: pit.x - 1.88, maxX: pit.x + 1.88, minZ: pit.z - 1.88, maxZ: pit.z + 1.88, floorY: -4.2, kind: "pit", cx: pit.x, cz: pit.z });
+      }
+    }
+    const dedup = (vals, minB, maxB) => {
+      vals.sort((a, b) => a - b);
+      const out = [];
+      for (const v of vals) {
+        const cl = Math.max(minB, Math.min(maxB, v));
+        if (out.length === 0 || Math.abs(out[out.length - 1] - cl) > 0.02) out.push(cl);
+      }
+      return out;
+    };
+    const xs = dedup([originX, originX + CHUNK_WORLD_SIZE, ...rectCutouts.flatMap((c) => [c.minX, c.maxX])], originX, originX + CHUNK_WORLD_SIZE);
+    const zs = dedup([originZ, originZ + CHUNK_WORLD_SIZE, ...rectCutouts.flatMap((c) => [c.minZ, c.maxZ])], originZ, originZ + CHUNK_WORLD_SIZE);
+    for (let xi = 0; xi < xs.length - 1; xi += 1) {
+      for (let zi = 0; zi < zs.length - 1; zi += 1) {
+        const x0 = xs[xi];
+        const x1 = xs[xi + 1];
+        const z0 = zs[zi];
+        const z1 = zs[zi + 1];
+        const sw = x1 - x0;
+        const sd = z1 - z0;
+        if (sw <= 0.04 || sd <= 0.04) continue;
+        const mx = (x0 + x1) * 0.5;
+        const mz = (z0 + z1) * 0.5;
+        const inCut = rectCutouts.some((c) => mx >= c.minX && mx <= c.maxX && mz >= c.minZ && mz <= c.maxZ);
+        if (!inCut) {
+          batch.add(getSharedBoxGeo(sw, 0.08, sd, 2.0), mats.floor, { x: mx, y: -0.04, z: mz, receiveShadow: true });
+          if (s.l37CausticsMat) {
+            batch.add(SHARED_GEOS.plane, s.l37CausticsMat, { x: mx, y: 0.012, z: mz, rx: -Math.PI / 2, sx: sw, sy: sd });
+          }
+          if (s.l37CausticsMatB) {
+            batch.add(SHARED_GEOS.plane, s.l37CausticsMatB, { x: mx, y: 0.018, z: mz, rx: -Math.PI / 2, sx: sw, sy: sd });
+          }
+        }
+      }
+    }
+    // Fill flat corners outside circular abyss pit rim so square cutout has zero gap at y=0
+    for (const c of rectCutouts) {
+      if (c.kind === "pit") {
+        const sqShape = new THREE.Shape();
+        sqShape.moveTo(-1.88, -1.88);
+        sqShape.lineTo(1.88, -1.88);
+        sqShape.lineTo(1.88, 1.88);
+        sqShape.lineTo(-1.88, 1.88);
+        sqShape.closePath();
+        const pitHole = new THREE.Path();
+        pitHole.absarc(0, 0, 1.82, 0, Math.PI * 2, true);
+        sqShape.holes.push(pitHole);
+        const capGeo = new THREE.ShapeGeometry(sqShape, 24);
+        capGeo.rotateX(-Math.PI / 2);
+        const capUv = capGeo.attributes.uv;
+        for (let ui = 0; ui < capUv.count; ui += 1) {
+          capUv.setXY(ui, capUv.getX(ui) * 0.5, capUv.getY(ui) * 0.5);
+        }
+        capUv.needsUpdate = true;
+        const capMesh = new THREE.Mesh(capGeo, s.tileL37Mat);
+        capMesh.position.set(c.cx, 0.002, c.cz);
+        capMesh.receiveShadow = true;
+        group.add(capMesh);
       }
     }
   } else {
@@ -5453,35 +5678,23 @@ function buildChunkGroup(chunkData) {
         });
       }
     } else if (prop.kind === "L37_WATER_PLANE") {
-      // Dual counter-scrolling caustics layers projected onto submerged floor tiles beneath crystal emerald water
-      if (s.l37CausticsMat) {
-        batch.add(SHARED_GEOS.plane, s.l37CausticsMat, {
-          x: prop.x,
-          y: 0.032,
-          z: prop.z,
-          rx: -Math.PI / 2,
-          sx: prop.w || 24.0,
-          sy: prop.d || 24.0,
-        });
-      }
-      if (s.l37CausticsMatB) {
-        batch.add(SHARED_GEOS.plane, s.l37CausticsMatB, {
-          x: prop.x,
-          y: 0.039,
-          z: prop.z,
-          rx: -Math.PI / 2,
-          sx: prop.w || 24.0,
-          sy: prop.d || 24.0,
-        });
-      }
-      batch.add(SHARED_GEOS.plane, s.l37WaterMat, {
-        x: prop.x,
-        y: prop.y || 0.28,
-        z: prop.z,
-        rx: -Math.PI / 2,
-        sx: prop.w || 24.0,
-        sy: prop.d || 24.0,
-      });
+      // Real GLSL Beer-Lambert optical water depth absorption (encodes true sunken basins, octagons & circular abyss pit!)
+      const l37Env = LEVELS.level_37.environment;
+      const depthTex = createL37DepthTexture(chunkData, prop.y || 0.28);
+      const waterShaderMat = createL37WaterShaderMaterial(
+        depthTex,
+        s.poolWaterNormalTex,
+        originX,
+        originZ,
+        l37Env.fogColor,
+        l37Env.fogDensity
+      );
+      const wMesh = new THREE.Mesh(SHARED_GEOS.plane, waterShaderMat);
+      wMesh.position.set(prop.x, prop.y || 0.28, prop.z);
+      wMesh.rotation.x = -Math.PI / 2;
+      wMesh.scale.set(prop.w || 24.0, prop.d || 24.0, 1);
+      wMesh.userData = { ownMaterial: true, ownDepthTex: depthTex, isL37WaterShader: true };
+      group.add(wMesh);
     } else if (prop.kind === "L37_CURVED_WALL") {
       const geo = getSharedCurvedWallGeo(prop.radius || 5.0, prop.thickness || 0.52, h, prop.startAng ?? 0, prop.endAng ?? Math.PI * 0.5, 16);
       batch.add(geo, s.tileL37Mat, { x: prop.x, y: 0, z: prop.z, castShadow: true, receiveShadow: true });
@@ -5611,45 +5824,98 @@ function buildChunkGroup(chunkData) {
         receiveShadow: true,
       });
     } else if (prop.kind === "L37_SUNKEN_BASIN") {
-      // Recessed deep emerald pool zone (PDF 2.4: deeper water absorbs more red light -> richer green-teal tint)
+      // Real recessed 3D tiled pool walls & floor plunging below y=0 (NO fake dark-green surface sheet!)
       const bw = prop.w || 3.4;
       const bd = prop.d || 3.4;
       const depth = prop.depth ?? 0.55;
       if (prop.octagonal) {
         const rad = bw * 0.5;
-        for (let step = 0; step < 3; step += 1) {
-          const rOuter = rad - step * 0.62;
-          batch.add(getSharedPipeGeometry(rOuter, 0.14, 8), s.l37PitWallMat, {
-            x: prop.x,
-            y: -0.06 - step * 0.18,
-            z: prop.z,
-            ry: Math.PI / 8,
-          });
+        // Fill square cutout corners flush at y=0 outside outer octagon
+        const sqOut = new THREE.Shape();
+        sqOut.moveTo(-rad, -rad);
+        sqOut.lineTo(rad, -rad);
+        sqOut.lineTo(rad, rad);
+        sqOut.lineTo(-rad, rad);
+        sqOut.closePath();
+        const octHole = new THREE.Path();
+        for (let oi = 0; oi < 8; oi += 1) {
+          const oa = (oi / 8) * Math.PI * 2 + Math.PI / 8;
+          const oxP = Math.cos(oa) * rad;
+          const ozP = Math.sin(oa) * rad;
+          if (oi === 0) octHole.moveTo(oxP, ozP);
+          else octHole.lineTo(oxP, ozP);
         }
-        batch.add(getSharedPipeGeometry(rad * 0.92, 0.04, 8), s.l37DeepWaterMat, {
-          x: prop.x,
-          y: 0.255,
-          z: prop.z,
-          ry: Math.PI / 8,
-        });
+        octHole.closePath();
+        sqOut.holes.push(octHole);
+        const octCapGeo = new THREE.ShapeGeometry(sqOut);
+        const octUv = octCapGeo.attributes.uv;
+        for (let ui = 0; ui < octUv.count; ui += 1) {
+          octUv.setXY(ui, octUv.getX(ui) * 0.5, octUv.getY(ui) * 0.5);
+        }
+        octUv.needsUpdate = true;
+        const octCap = new THREE.Mesh(octCapGeo, s.tileL37Mat);
+        octCap.rotation.x = -Math.PI / 2;
+        octCap.position.set(prop.x, 0.002, prop.z);
+        octCap.receiveShadow = true;
+        group.add(octCap);
+        // True hollow descending octagonal steps down to -depth
+        const stepH = depth / 3;
+        for (let tier = 0; tier < 3; tier += 1) {
+          const rOuter = rad * (1 - tier * 0.22);
+          const rInner = rad * (1 - (tier + 1) * 0.22);
+          const yTop = -tier * stepH;
+          if (tier < 2) {
+            const ringShape = new THREE.Shape();
+            for (let oi = 0; oi < 8; oi += 1) {
+              const oa = (oi / 8) * Math.PI * 2 + Math.PI / 8;
+              if (oi === 0) ringShape.moveTo(Math.cos(oa) * rOuter, Math.sin(oa) * rOuter);
+              else ringShape.lineTo(Math.cos(oa) * rOuter, Math.sin(oa) * rOuter);
+            }
+            ringShape.closePath();
+            const innerH = new THREE.Path();
+            for (let oi = 0; oi < 8; oi += 1) {
+              const oa = (oi / 8) * Math.PI * 2 + Math.PI / 8;
+              if (oi === 0) innerH.moveTo(Math.cos(oa) * rInner, Math.sin(oa) * rInner);
+              else innerH.lineTo(Math.cos(oa) * rInner, Math.sin(oa) * rInner);
+            }
+            innerH.closePath();
+            ringShape.holes.push(innerH);
+            const rGeo = new THREE.ExtrudeGeometry(ringShape, { depth: stepH, bevelEnabled: false });
+            rGeo.rotateX(Math.PI / 2);
+            const rMesh = new THREE.Mesh(rGeo, s.tileL37Mat);
+            rMesh.position.set(prop.x, yTop, prop.z);
+            rMesh.receiveShadow = true;
+            group.add(rMesh);
+          } else {
+            batch.add(getSharedPipeGeometry(rOuter, 0.10, 8), s.tileL37Mat, {
+              x: prop.x,
+              y: -depth - 0.05,
+              z: prop.z,
+              ry: Math.PI / 8,
+              receiveShadow: true,
+            });
+          }
+        }
       } else {
-        batch.add(SHARED_GEOS.box, s.l37DeepWaterMat, {
+        // Real recessed white-tiled floor slab at y=-depth + 4 vertical basin walls (-depth..0.0)
+        batch.add(getSharedBoxGeo(bw, 0.08, bd, 2.0), s.tileL37Mat, {
           x: prop.x,
-          y: 0.26,
+          y: -depth - 0.04,
           z: prop.z,
-          sx: bw,
-          sy: 0.03,
-          sz: bd,
+          receiveShadow: true,
         });
+        if (s.l37CausticsMat) {
+          batch.add(SHARED_GEOS.plane, s.l37CausticsMat, { x: prop.x, y: -depth + 0.014, z: prop.z, rx: -Math.PI / 2, sx: bw - 0.08, sy: bd - 0.08 });
+        }
         for (const [rx, rz, rw, rd] of [
-          [0, -bd * 0.5, bw + 0.12, 0.16],
-          [0, bd * 0.5, bw + 0.12, 0.16],
-          [-bw * 0.5, 0, 0.16, bd],
-          [bw * 0.5, 0, 0.16, bd],
+          [0, -bd * 0.5, bw + 0.08, 0.12],
+          [0, bd * 0.5, bw + 0.08, 0.12],
+          [-bw * 0.5, 0, 0.12, bd],
+          [bw * 0.5, 0, 0.12, bd],
         ]) {
-          batch.add(getSharedBoxGeo(rw, depth, rd, 1.5), s.tileL37Mat, {
+          batch.add(getSharedBoxGeo(rw, depth + 0.04, rd, 1.5), s.tileL37Mat, {
             x: prop.x + rx,
-            y: -depth * 0.5 + 0.08,
+            y: -depth * 0.5,
             z: prop.z + rz,
             receiveShadow: true,
           });
@@ -5792,24 +6058,26 @@ function buildChunkGroup(chunkData) {
         z: prop.z,
       });
     } else if (prop.kind === "L37_DEEP_PIT") {
-      // Circular abyss shaft with descending submerged spiral steps (Level_37_6.gif "Descent")
-      // Layering: caustics(0.035) < outer teal rim(top 0.060) < pitch-black void disc(top 0.068) < steps(0.08..0.24) < water(0.28)
-      batch.add(getSharedPipeGeometry(1.96, 0.04, 28), s.l37PitWallMat, {
+      // Real open circular 3D shaft plunging to -4.2m with spiral steps descending into genuine abyssal depth (Level_37_6.gif)
+      const shaftGeo = new THREE.CylinderGeometry(1.82, 1.82, 4.2, 28, 1, true);
+      const shaftMat = s.tileL37Mat.clone();
+      shaftMat.side = THREE.BackSide;
+      const shaftMesh = new THREE.Mesh(shaftGeo, shaftMat);
+      shaftMesh.position.set(prop.x, -2.1, prop.z);
+      shaftMesh.userData = { ownMaterial: true };
+      group.add(shaftMesh);
+      batch.add(getSharedPipeGeometry(1.84, 0.12, 28), s.l37PitVoidMat, {
         x: prop.x,
-        y: 0.04,
+        y: -4.2,
         z: prop.z,
       });
-      batch.add(getSharedPipeGeometry(1.80, 0.04, 28), s.l37PitVoidMat, {
-        x: prop.x,
-        y: 0.048,
-        z: prop.z,
-      });
-      for (let si = 0; si < 14; si += 1) {
-        const ang = si * 0.42;
-        const rad = 1.56 - si * 0.04;
-        batch.add(getSharedBoxGeo(0.62, 0.10, 0.36, 1.0), s.l37PitWallMat, {
+      // Descending submerged tiled spiral steps curving down into the real hole
+      for (let si = 0; si < 20; si += 1) {
+        const ang = si * 0.36;
+        const rad = 1.46;
+        batch.add(getSharedBoxGeo(0.68, 0.14, 0.38, 1.0), s.tileL37Mat, {
           x: prop.x + Math.cos(ang) * rad,
-          y: 0.24 - si * 0.012,
+          y: -0.10 - si * 0.20,
           z: prop.z + Math.sin(ang) * rad,
           ry: -ang,
         });
@@ -9089,6 +9357,15 @@ function updateAtmosphere(dt, elapsedSec) {
   if (s?.l37CausticsTexB && state.currentLevelId === "level_37") {
     s.l37CausticsTexB.offset.x = (-elapsedSec * 0.019) % 1;
     s.l37CausticsTexB.offset.y = (elapsedSec * 0.024) % 1;
+  }
+  if (state.currentLevelId === "level_37") {
+    for (const grp of chunkMeshes.values()) {
+      grp.traverse((obj) => {
+        if (obj.userData?.isL37WaterShader && obj.material?.uniforms?.uTime) {
+          obj.material.uniforms.uTime.value = elapsedSec;
+        }
+      });
+    }
   }
   const { cx: areaCx, cz: areaCz } = chunkManager.worldToChunk(state.player.x, state.player.z);
   const curAreaChunk = chunkManager.chunks.get(`${state.currentLevelId}:${areaCx}:${areaCz}`);

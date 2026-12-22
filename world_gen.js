@@ -2809,23 +2809,25 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
     const isBorderPortCell = (c, r) =>
       (c === 2 && r === 0) || (c === 2 && r === 4) || (c === 0 && r === 2) || (c === 4 && r === 2);
 
-    // Helper to register smooth approximate AABB colliders along a circular arc wall (zero pass-through)
-    const addArcColliders = (cxArc, czArc, midR, thickness, startAng, endAng, segs, height = h37) => {
-      for (let i = 0; i < segs; i += 1) {
-        const a = startAng + ((i + 0.5) / segs) * (endAng - startAng);
-        const sx = cxArc + Math.cos(a) * midR;
-        const sz = czArc + Math.sin(a) * midR;
-        const halfArc = Math.max(thickness * 0.55, (midR * Math.abs(endAng - startAng)) / segs * 0.52);
-        const hSpan = Math.max(thickness * 0.5, Math.min(halfArc, 0.72));
-        propColliders.push({
-          kind: "L37_CURVED_WALL",
-          minX: sx - hSpan,
-          maxX: sx + hSpan,
-          minZ: sz - hSpan,
-          maxZ: sz + hSpan,
-          height,
-        });
-      }
+    // Exact analytical circular-arc collider matching rendered ExtrudeGeometry curves millimeter-for-millimeter
+    const addArcCollider = (cxArc, czArc, innerR, thickness, startAng, endAng, height = h37) => {
+      const a0 = Math.min(startAng, endAng);
+      const a1 = Math.max(startAng, endAng);
+      propColliders.push({
+        kind: "L37_CURVED_WALL",
+        shape: "arc",
+        cx: cxArc,
+        cz: czArc,
+        innerR,
+        outerR: innerR + thickness,
+        startAng: a0,
+        endAng: a1,
+        minY: 0,
+        height,
+      });
+    };
+    const addRoundPillarCollider = (cxP, czP, r = 0.60, height = h37, kind = "L37_ROUND_PILLAR") => {
+      propColliders.push({ kind, shape: "cylinder", cx: cxP, cz: czP, r, minY: 0, height });
     };
 
     // Non-repeating Level 37 distribution: unique spawn atrium (0,0), rare non-adjacent octagonal & sunken halls,
@@ -2859,11 +2861,15 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       // Fully submerged chamber edge-to-edge (0.28m calm emerald water)
       props.push({ kind: "L37_WATER_PLANE", x: px + 12.0, z: pz + 12.0, y: 0.28, w: 24.0, d: 24.0 });
 
-      // Smooth rounded quarter-arc interior corner walls (PNG 2 / 11 organic pool geometry)
+      // Smooth rounded quarter-arc interior corner walls with exact analytical arc colliders
       props.push({ kind: "L37_CURVED_CORNER", x: px + 6.9, z: pz + 6.9, radius: 2.35, startAng: Math.PI, endAng: Math.PI * 1.5 });
+      addArcCollider(px + 6.9, pz + 6.9, 2.35, 0.42, Math.PI, Math.PI * 1.5);
       props.push({ kind: "L37_CURVED_CORNER", x: px + 17.7, z: pz + 6.9, radius: 2.35, startAng: -Math.PI * 0.5, endAng: 0 });
+      addArcCollider(px + 17.7, pz + 6.9, 2.35, 0.42, -Math.PI * 0.5, 0);
       props.push({ kind: "L37_CURVED_CORNER", x: px + 17.7, z: pz + 17.7, radius: 2.35, startAng: 0, endAng: Math.PI * 0.5 });
+      addArcCollider(px + 17.7, pz + 17.7, 2.35, 0.42, 0, Math.PI * 0.5);
       props.push({ kind: "L37_CURVED_CORNER", x: px + 6.9, z: pz + 17.7, radius: 2.35, startAng: Math.PI * 0.5, endAng: Math.PI });
+      addArcCollider(px + 6.9, pz + 17.7, 2.35, 0.42, Math.PI * 0.5, Math.PI);
 
       // Elevated 2F upper gallery (North & East) + overpass cross-bridge spanning OVER the flooded atrium (y = +3.0m)
       const galY = 3.0;
@@ -2891,7 +2897,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
 
       // Central pure-white handrail-free spiral staircase (walkable radial ramp: 0.0 -> +3.0m, rising to circular opening)
       props.push({ kind: "L37_SPIRAL_STAIR", x: px + 12.3, z: pz + 11.2 });
-      propColliders.push({ kind: "L37_SPIRAL_STAIR", minX: px + 11.82, maxX: px + 12.78, minZ: pz + 10.72, maxZ: pz + 11.68, height: h37 });
+      addRoundPillarCollider(px + 12.3, pz + 11.2, 0.46, h37, "L37_SPIRAL_STAIR");
       subZones.push({
         kind: "spiral_ramp",
         cx: px + 12.3,
@@ -2911,7 +2917,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
 
       for (const [colX, colZ] of [[8.8, 8.6], [15.4, 13.6]]) {
         props.push({ kind: "L37_ROUND_PILLAR", x: px + colX, z: pz + colZ });
-        propColliders.push({ kind: "L37_ROUND_PILLAR", minX: px + colX - 0.62, maxX: px + colX + 0.62, minZ: pz + colZ - 0.62, maxZ: pz + colZ + 0.62, height: h37 });
+        addRoundPillarCollider(px + colX, pz + colZ, 0.60, h37);
       }
       props.push({ kind: "L37_ARCH_TUNNEL", x: px + 12.3, z: pz + 4.28, rotY: 0 });
       props.push({ kind: "L37_ARCH_TUNNEL", x: px + 12.3, z: pz + 20.32, rotY: 0 });
@@ -2965,7 +2971,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         slitCount: slitCnt,
         twilight: isTwilight,
       });
-      addArcColliders(px + 12.0, pz + 12.0, outerR + 0.29, 0.58, rotOff + 0.22, rotOff + Math.PI * 0.48, 7);
+      addArcCollider(px + 12.0, pz + 12.0, outerR, 0.58, rotOff + 0.22, rotOff + Math.PI * 0.48);
 
       props.push({
         kind: "L37_CURVED_SLIT_WALL",
@@ -2978,7 +2984,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         slitCount: slitCnt,
         twilight: isTwilight,
       });
-      addArcColliders(px + 12.0, pz + 12.0, outerR + 0.29, 0.58, rotOff + Math.PI + 0.22, rotOff + Math.PI * 1.48, 7);
+      addArcCollider(px + 12.0, pz + 12.0, outerR, 0.58, rotOff + Math.PI + 0.22, rotOff + Math.PI * 1.48);
 
       // Opposite sweeping curved solid walls shaping the organic S-curve bend
       props.push({
@@ -2990,7 +2996,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         startAng: rotOff + Math.PI * 0.58,
         endAng: rotOff + Math.PI * 0.94,
       });
-      addArcColliders(px + 12.0, pz + 12.0, 5.16, 0.52, rotOff + Math.PI * 0.58, rotOff + Math.PI * 0.94, 5);
+      addArcCollider(px + 12.0, pz + 12.0, 4.9, 0.52, rotOff + Math.PI * 0.58, rotOff + Math.PI * 0.94);
 
       props.push({
         kind: "L37_CURVED_WALL",
@@ -3001,12 +3007,13 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         startAng: rotOff - Math.PI * 0.42,
         endAng: rotOff - Math.PI * 0.06,
       });
-      addArcColliders(px + 12.0, pz + 12.0, 5.16, 0.52, rotOff - Math.PI * 0.42, rotOff - Math.PI * 0.06, 5);
+      addArcCollider(px + 12.0, pz + 12.0, 4.9, 0.52, rotOff - Math.PI * 0.42, rotOff - Math.PI * 0.06);
 
-      // Inner circular porthole gallery wall (PNG 14)
+      // Inner circular porthole gallery wall (PNG 14) with exact rotated OBB collision
       props.push({ kind: "L37_PORTHOLE_WALL", x: px + 7.2, z: pz + 7.2, w: 4.2, rotY: Math.PI * 0.25 });
+      propColliders.push({ kind: "L37_PORTHOLE_WALL", shape: "obb", cx: px + 7.2, cz: pz + 7.2, hw: 2.1, hd: 0.22, rotY: Math.PI * 0.25, minY: 0, height: Math.min(h37, 4.8) });
       props.push({ kind: "L37_ROUND_PILLAR", x: px + 12.0, z: pz + 12.0 });
-      propColliders.push({ kind: "L37_ROUND_PILLAR", minX: px + 11.38, maxX: px + 12.62, minZ: pz + 11.38, maxZ: pz + 12.62, height: h37 });
+      addRoundPillarCollider(px + 12.0, pz + 12.0, 0.60, h37);
 
       // Glowing light drawn around the curve (guiding player silently)
       lights.push({
@@ -3060,7 +3067,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       props.push({ kind: "L37_DIAGONAL_BEAM", x: px + 12.0, z: pz + 12.0, len: 23.4, rotY: Math.PI / 2, y: h37 - 0.28 });
       for (const [cxP, czP] of [[9.1, 9.1], [14.9, 14.9]]) {
         props.push({ kind: "L37_ROUND_PILLAR", x: px + cxP, z: pz + czP });
-        propColliders.push({ kind: "L37_ROUND_PILLAR", minX: px + cxP - 0.62, maxX: px + cxP + 0.62, minZ: pz + czP - 0.62, maxZ: pz + czP + 0.62, height: h37 });
+        addRoundPillarCollider(px + cxP, pz + czP, 0.60, h37);
       }
       props.push({ kind: "L37_SUN_PATCH", x: px + 12.0, z: pz + 12.0 });
       props.push({ kind: "L37_SUN_BEAM", x: px + 12.0, z: pz + 12.0, y: h37 * 0.52 });
@@ -3161,9 +3168,11 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         props.push({ kind: "L37_ARCH_TUNNEL", x: ac.x, z: ac.z, w: 4.30, d: 0.50, rotY: ac.rotY });
       }
 
-      // Soften interior corners with large rounded curved corner walls
+      // Soften interior corners with large rounded curved corner walls + exact arc colliders
       props.push({ kind: "L37_CURVED_CORNER", x: px + 2.4, z: pz + 2.4, radius: 1.9, startAng: Math.PI, endAng: Math.PI * 1.5 });
+      addArcCollider(px + 2.4, pz + 2.4, 1.9, 0.42, Math.PI, Math.PI * 1.5);
       props.push({ kind: "L37_CURVED_CORNER", x: px + 21.6, z: pz + 21.6, radius: 1.9, startAng: 0, endAng: Math.PI * 0.5 });
+      addArcCollider(px + 21.6, pz + 21.6, 1.9, 0.42, 0, Math.PI * 0.5);
 
       const alcoveCells = [];
       for (let r = 0; r < 5; r += 1) {
@@ -3184,7 +3193,11 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         const pzCol = pz + (p2.r + 0.5) * L37_CELL + (p2.r < 2 ? -0.9 : 0.9);
         const isSq = ((chunkHash >>> 3) & 1) === 1;
         props.push({ kind: isSq ? "L37_SQUARE_PILLAR" : "L37_ROUND_PILLAR", x: pxCol, z: pzCol, w: 1.05 });
-        propColliders.push({ kind: isSq ? "L37_SQUARE_PILLAR" : "L37_ROUND_PILLAR", minX: pxCol - 0.62, maxX: pxCol + 0.62, minZ: pzCol - 0.62, maxZ: pzCol + 0.62, height: h37 });
+        if (isSq) {
+          propColliders.push({ kind: "L37_SQUARE_PILLAR", minX: pxCol - 0.53, maxX: pxCol + 0.53, minZ: pzCol - 0.53, maxZ: pzCol + 0.53, height: h37 });
+        } else {
+          addRoundPillarCollider(pxCol, pzCol, 0.60, h37);
+        }
       }
       if (alcoveCells.length >= 3 && chunkHash % 2 === 0) {
         const p3 = alcoveCells[2];
@@ -3230,16 +3243,20 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       props.push({ kind: "L37_SUNKEN_BASIN", x: px + 12.0, z: pz + 12.0, w: 7.4, d: 7.4, depth: 0.66, octagonal: true });
       subZones.push({ kind: "sunken_basin", minX: px + 8.3, maxX: px + 15.7, minZ: pz + 8.3, maxZ: pz + 15.7, floorY: -0.66 });
 
-      // Rounded corner arcs softening outer walls
+      // Rounded corner arcs softening outer walls + exact analytical arc colliders
       props.push({ kind: "L37_CURVED_CORNER", x: px + 3.2, z: pz + 3.2, radius: 2.65, startAng: Math.PI, endAng: Math.PI * 1.5 });
+      addArcCollider(px + 3.2, pz + 3.2, 2.65, 0.42, Math.PI, Math.PI * 1.5);
       props.push({ kind: "L37_CURVED_CORNER", x: px + 20.8, z: pz + 3.2, radius: 2.65, startAng: -Math.PI * 0.5, endAng: 0 });
+      addArcCollider(px + 20.8, pz + 3.2, 2.65, 0.42, -Math.PI * 0.5, 0);
       props.push({ kind: "L37_CURVED_CORNER", x: px + 20.8, z: pz + 20.8, radius: 2.65, startAng: 0, endAng: Math.PI * 0.5 });
+      addArcCollider(px + 20.8, pz + 20.8, 2.65, 0.42, 0, Math.PI * 0.5);
       props.push({ kind: "L37_CURVED_CORNER", x: px + 3.2, z: pz + 20.8, radius: 2.65, startAng: Math.PI * 0.5, endAng: Math.PI });
+      addArcCollider(px + 3.2, pz + 20.8, 2.65, 0.42, Math.PI * 0.5, Math.PI);
 
-      // Surrounding glazed white columns echoing PNG 18 / 20
+      // Surrounding glazed white columns echoing PNG 18 / 20 with exact circular colliders
       for (const [cxP, czP] of [[5.6, 5.6], [18.4, 5.6], [5.6, 18.4], [18.4, 18.4], [6.4, 12.0], [17.6, 12.0]]) {
         props.push({ kind: "L37_ROUND_PILLAR", x: px + cxP, z: pz + czP });
-        propColliders.push({ kind: "L37_ROUND_PILLAR", minX: px + cxP - 0.62, maxX: px + cxP + 0.62, minZ: pz + czP - 0.62, maxZ: pz + czP + 0.62, height: h37 });
+        addRoundPillarCollider(px + cxP, pz + czP, 0.60, h37);
       }
       // Dual warm-vs-dark portal focal alcoves anchored flush on solid North outer wall (zero floating plates!)
       props.push({ kind: "L37_CONTRAST_PORTAL", x: px + 6.4, z: pz + 0.60, warm: true, rotY: 0 });
@@ -4918,7 +4935,117 @@ export class ChunkManager {
     }
 
     for (let pass = 0; pass < 2; pass += 1) {
+      const TWO_PI = Math.PI * 2;
+      const pushFromPoint = (qx, qz, tag) => {
+        const dx = px - qx;
+        const dz = pz - qz;
+        const distSq = dx * dx + dz * dz;
+        if (distSq < radius * radius) {
+          collided = true;
+          if (!hitCellTypes.includes(tag)) hitCellTypes.push(tag);
+          if (distSq > 1e-10) {
+            const dist = Math.sqrt(distSq);
+            px += (dx / dist) * (radius - dist);
+            pz += (dz / dist) * (radius - dist);
+          } else {
+            px += radius;
+          }
+        }
+      };
+      const pushFromSegment = (ax, az, bx, bz, tag) => {
+        const vx = bx - ax;
+        const vz = bz - az;
+        const lenSq = vx * vx + vz * vz;
+        const t = lenSq > 1e-10 ? Math.max(0, Math.min(1, ((px - ax) * vx + (pz - az) * vz) / lenSq)) : 0;
+        pushFromPoint(ax + vx * t, az + vz * t, tag);
+      };
+
       for (const wall of candidateWalls) {
+        if (wall.shape === "cylinder") {
+          const dx = px - wall.cx;
+          const dz = pz - wall.cz;
+          const minDist = wall.r + radius;
+          const distSq = dx * dx + dz * dz;
+          if (distSq < minDist * minDist) {
+            collided = true;
+            const tag = wall.kind || "CYLINDER";
+            if (!hitCellTypes.includes(tag)) hitCellTypes.push(tag);
+            const dist = Math.sqrt(distSq);
+            if (dist > 1e-6) {
+              px = wall.cx + (dx / dist) * minDist;
+              pz = wall.cz + (dz / dist) * minDist;
+            } else {
+              px = wall.cx + minDist;
+            }
+          }
+          continue;
+        }
+        if (wall.shape === "arc") {
+          const tag = wall.kind || "ARC_WALL";
+          const dx = px - wall.cx;
+          const dz = pz - wall.cz;
+          const r = Math.hypot(dx, dz);
+          const span = wall.endAng - wall.startAng;
+          const ang = Math.atan2(dz, dx);
+          const rel = (((ang - wall.startAng) % TWO_PI) + TWO_PI) % TWO_PI;
+          if (rel <= span) {
+            // Radially within curved arc span: exact smooth radial pushout (zero staircase bumps!)
+            if (r > wall.innerR - radius && r < wall.outerR + radius) {
+              collided = true;
+              if (!hitCellTypes.includes(tag)) hitCellTypes.push(tag);
+              const midR = (wall.innerR + wall.outerR) * 0.5;
+              const targetR = r < midR ? Math.max(0, wall.innerR - radius) : wall.outerR + radius;
+              const nx = r > 1e-6 ? dx / r : Math.cos(wall.startAng + span * 0.5);
+              const nz = r > 1e-6 ? dz / r : Math.sin(wall.startAng + span * 0.5);
+              px = wall.cx + nx * targetR;
+              pz = wall.cz + nz * targetR;
+            }
+          } else {
+            // Outside angular span: exact circle-vs-radial-end-cap segment pushout
+            const c0 = Math.cos(wall.startAng);
+            const s0 = Math.sin(wall.startAng);
+            const c1 = Math.cos(wall.endAng);
+            const s1 = Math.sin(wall.endAng);
+            pushFromSegment(wall.cx + c0 * wall.innerR, wall.cz + s0 * wall.innerR, wall.cx + c0 * wall.outerR, wall.cz + s0 * wall.outerR, tag);
+            pushFromSegment(wall.cx + c1 * wall.innerR, wall.cz + s1 * wall.innerR, wall.cx + c1 * wall.outerR, wall.cz + s1 * wall.outerR, tag);
+          }
+          continue;
+        }
+        if (wall.shape === "obb") {
+          const tag = wall.kind || "OBB_WALL";
+          const cosR = Math.cos(wall.rotY || 0);
+          const sinR = Math.sin(wall.rotY || 0);
+          const rx = px - wall.cx;
+          const rz = pz - wall.cz;
+          // World -> local (rotate by -rotY matching Three.js Y-axis rotation: +X=(cos,-sin), +Z=(sin,cos))
+          const lx = rx * cosR - rz * sinR;
+          const lz = rx * sinR + rz * cosR;
+          const clx = Math.max(-wall.hw, Math.min(lx, wall.hw));
+          const clz = Math.max(-wall.hd, Math.min(lz, wall.hd));
+          let dlx = lx - clx;
+          let dlz = lz - clz;
+          const dSq = dlx * dlx + dlz * dlz;
+          if (dSq < radius * radius) {
+            collided = true;
+            if (!hitCellTypes.includes(tag)) hitCellTypes.push(tag);
+            let nlx = lx;
+            let nlz = lz;
+            if (dSq > 1e-10) {
+              const d = Math.sqrt(dSq);
+              nlx = clx + (dlx / d) * radius;
+              nlz = clz + (dlz / d) * radius;
+            } else {
+              const penX = wall.hw - Math.abs(lx);
+              const penZ = wall.hd - Math.abs(lz);
+              if (penX < penZ) nlx = (lx >= 0 ? 1 : -1) * (wall.hw + radius);
+              else nlz = (lz >= 0 ? 1 : -1) * (wall.hd + radius);
+            }
+            // Local -> world (rotate by +rotY)
+            px = wall.cx + nlx * cosR + nlz * sinR;
+            pz = wall.cz - nlx * sinR + nlz * cosR;
+          }
+          continue;
+        }
         const closestX = Math.max(wall.minX, Math.min(px, wall.maxX));
         const closestZ = Math.max(wall.minZ, Math.min(pz, wall.maxZ));
         const dx = px - closestX;

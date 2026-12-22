@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.6.1",
+  version: "v0.6.2",
   updatedAt: "2026-12-22",
-  summary: "Level 37 スクショ(IMG_2176-2180)修正（無地ティール化していた天井を純白タイル化＆PMREM緩和・非反復化＆90°回転/固有バリエーション・浮いた暖光扉/梁/黒円盤/手すり端を建築定着・コースティクス微細化）",
+  summary: "Level 37 物理精度刷新（曲線壁/円柱/回転壁の厳密な解析コリジョン arc/cylinder/obb・偽平面キャップを撤去し床くり抜き実3D凹みプール＆深淵縦穴化・GLSL Beer-Lambert 実水深吸収グラデーションシェーダー実装）",
 });
 
 export const LEVELS = Object.freeze({
