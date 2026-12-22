@@ -2349,7 +2349,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       });
     }
   } else if (levelId === "level_4") {
-    // Level 4: 3 zones — Level4Workrooms1 symmetrical cubicle aisle, private suites & eerie barren floor
+    // Level 4: Continuously connected repeating commercial office rooms, perimeter corridors & interior doors
     applyCrossChunkSeams(grid, seedNum, levelId, cx, cz);
     const l4Ox = cx * CHUNK_WORLD_SIZE;
     const l4Oz = cz * CHUNK_WORLD_SIZE;
@@ -2357,6 +2357,33 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
     prebuiltWalls = [];
     const zoneRoll = cx === 0 && cz === 0 ? 0 : chunkHash % 3;
     const jit = (span) => (rng() - 0.5) * span;
+
+    // 4-sided cross-chunk continuous boundary walls (strictly non-overlapping corners)
+    // Open hallway ports: X=[1.0..4.0] & Z=[1.0..4.0]; secondary doorway ports: X=[11.0..12.8] & Z=[11.0..12.8]
+    for (const [z0, z1] of [[0.0, 1.0], [4.0, 11.0], [12.8, 24.0]]) {
+      addWallBox(prebuiltWalls, l4Ox + 0.0, l4Ox + 0.22, l4Oz + z0, l4Oz + z1, h4);
+      addWallBox(prebuiltWalls, l4Ox + 23.78, l4Ox + 24.0, l4Oz + z0, l4Oz + z1, h4);
+    }
+    for (const [x0, x1] of [[0.22, 1.0], [4.0, 11.0], [12.8, 23.78]]) {
+      addWallBox(prebuiltWalls, l4Ox + x0, l4Ox + x1, l4Oz + 0.0, l4Oz + 0.22, h4);
+      addWallBox(prebuiltWalls, l4Ox + x0, l4Ox + x1, l4Oz + 23.78, l4Oz + 24.0, h4);
+    }
+    // Interior corridor walls separating the NW L-shaped hallway (~3.78m wide) from continuous room suites
+    for (const [x0, x1] of [[4.22, 6.8], [8.6, 11.0], [12.8, 19.0], [20.8, 23.78]]) {
+      addWallBox(prebuiltWalls, l4Ox + x0, l4Ox + x1, l4Oz + 4.0, l4Oz + 4.22, h4);
+    }
+    for (const [z0, z1] of [[4.22, 6.8], [8.6, 11.0], [12.8, 19.0], [20.8, 23.78]]) {
+      addWallBox(prebuiltWalls, l4Ox + 4.0, l4Ox + 4.22, l4Oz + z0, l4Oz + z1, h4);
+    }
+    // Repeating interior office doors along corridor walls & cross-chunk ports
+    props.push({ kind: "L4_OFFICE_DOOR", x: l4Ox + 7.7, z: l4Oz + 4.11, rotY: 0 });
+    props.push({ kind: "L4_OFFICE_DOOR", x: l4Ox + 11.9, z: l4Oz + 4.11, rotY: 0 });
+    props.push({ kind: "L4_OFFICE_DOOR", x: l4Ox + 19.9, z: l4Oz + 4.11, rotY: 0 });
+    props.push({ kind: "L4_OFFICE_DOOR", x: l4Ox + 4.11, z: l4Oz + 7.7, rotY: Math.PI / 2 });
+    props.push({ kind: "L4_OFFICE_DOOR", x: l4Ox + 4.11, z: l4Oz + 11.9, rotY: Math.PI / 2 });
+    props.push({ kind: "L4_OFFICE_DOOR", x: l4Ox + 4.11, z: l4Oz + 19.9, rotY: Math.PI / 2 });
+    props.push({ kind: "L4_OFFICE_DOOR", x: l4Ox + 11.9, z: l4Oz + 23.89, rotY: 0, openWide: true });
+    props.push({ kind: "L4_OFFICE_DOOR", x: l4Ox + 23.89, z: l4Oz + 11.9, rotY: Math.PI / 2, openWide: true });
 
     for (const [px, pz] of [[5.8, 5.8], [17.8, 5.8], [5.8, 17.8], [17.8, 17.8]]) {
       addWallBox(
@@ -2373,10 +2400,9 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
 
     if (zoneRoll === 0) {
       areaId = "workrooms_main";
-      areaName = "商業オフィス・ガラス会議室 (Workrooms)";
-      addWallBox(prebuiltWalls, l4Ox + 5.6, l4Ox + 18.0, l4Oz + 23.38, l4Oz + 23.60, h4);
-      for (const wx of [7.8, 11.8, 15.8]) {
-        props.push({ kind: "L4_RAIN_WINDOW", x: l4Ox + wx, z: l4Oz + 23.34, rotY: Math.PI });
+      areaName = "商業オフィス・連続執務室＆会議室 (Workrooms)";
+      for (const wx of [7.8, 16.0, 20.4]) {
+        props.push({ kind: "L4_RAIN_WINDOW", x: l4Ox + wx, z: l4Oz + 23.70, rotY: Math.PI });
       }
       addWallBox(prebuiltWalls, l4Ox + 18.0, l4Ox + 23.0, l4Oz + 12.0, l4Oz + 12.22, h4);
       addWallBox(prebuiltWalls, l4Ox + 18.0, l4Ox + 18.22, l4Oz + 12.22, l4Oz + 14.8, h4);
@@ -2412,36 +2438,52 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       propColliders.push({ kind: "L4_VENDING_MACHINE", minX: l4Ox + 19.08, maxX: l4Ox + 20.12, minZ: l4Oz + 12.24, maxZ: l4Oz + 13.08, height: 2.05 });
     } else if (zoneRoll === 1) {
       areaId = "executive_suites";
-      areaName = "個別執務室・会議スイート (Executive Suites)";
-      const shiftX = jit(1.4);
-      addWallBox(prebuiltWalls, l4Ox + 4.4, l4Ox + 10.6 + shiftX, l4Oz + 4.4, l4Oz + 4.62, h4);
-      addWallBox(prebuiltWalls, l4Ox + 13.4 + shiftX, l4Ox + 19.6, l4Oz + 4.4, l4Oz + 4.62, h4);
-      addWallBox(prebuiltWalls, l4Ox + 12.0 + shiftX, l4Ox + 12.22, l4Oz + 4.62, l4Oz + 11.4, h4);
-      addWallBox(prebuiltWalls, l4Ox + 5.0, l4Ox + 18.8, l4Oz + 19.8, l4Oz + 20.02, h4);
-      props.push({ kind: "L4_RAIN_WINDOW", x: l4Ox + 8.8, z: l4Oz + 19.74, rotY: Math.PI });
-      props.push({ kind: "L4_RAIN_WINDOW", x: l4Ox + 15.2, z: l4Oz + 19.74, rotY: Math.PI });
-      props.push({ kind: "L4_GLASS_PARTITION", x: l4Ox + 15.6, z: l4Oz + 15.2, rotY: 0 });
-      propColliders.push({ kind: "L4_GLASS_WALL", minX: l4Ox + 12.0, maxX: l4Ox + 19.2, minZ: l4Oz + 13.05, maxZ: l4Oz + 13.25, height: h4 });
-      propColliders.push({ kind: "L4_CONF_TABLE", minX: l4Ox + 14.1, maxX: l4Ox + 17.1, minZ: l4Oz + 14.65, maxZ: l4Oz + 15.75, height: 0.85 });
-      for (const [dx, dz] of [[7.6, 8.2], [7.8, 14.8]]) {
-        const jx = dx + jit(0.8);
-        const jz = dz + jit(0.8);
-        const rot = (rng() - 0.5) * 0.4;
-        props.push({ kind: "L4_OFFICE_DESK", x: l4Ox + jx, z: l4Oz + jz, rotY: rot });
-        propColliders.push({ kind: "L4_OFFICE_DESK", minX: l4Ox + jx - 0.72, maxX: l4Ox + jx + 0.72, minZ: l4Oz + jz - 0.42, maxZ: l4Ox + jz + 0.42, height: 0.8 });
+      areaName = "個別執務室・連続スイート群 (Executive Suites)";
+      for (const [z0, z1] of [[4.22, 10.6], [13.02, 19.4], [21.2, 23.78]]) {
+        addWallBox(prebuiltWalls, l4Ox + 12.8, l4Ox + 13.02, l4Oz + z0, l4Oz + z1, h4);
       }
-      props.push({ kind: "L4_CUBICLE", x: l4Ox + 15.8, z: l4Oz + 7.8, rotY: 0 });
-      propColliders.push({ kind: "L4_CUBICLE", minX: l4Ox + 14.95, maxX: l4Ox + 16.65, minZ: l4Oz + 6.95, maxZ: l4Oz + 8.65, height: 1.35 });
+      for (const [x0, x1] of [[4.22, 6.8], [8.6, 12.8], [13.02, 19.0], [20.8, 23.78]]) {
+        addWallBox(prebuiltWalls, l4Ox + x0, l4Ox + x1, l4Oz + 12.8, l4Oz + 13.02, h4);
+      }
+      props.push({ kind: "L4_OFFICE_DOOR", x: l4Ox + 7.7, z: l4Oz + 12.91, rotY: 0 });
+      props.push({ kind: "L4_OFFICE_DOOR", x: l4Ox + 19.9, z: l4Oz + 12.91, rotY: 0 });
+      props.push({ kind: "L4_OFFICE_DOOR", x: l4Ox + 12.91, z: l4Oz + 20.3, rotY: Math.PI / 2 });
+
+      props.push({ kind: "L4_RAIN_WINDOW", x: l4Ox + 7.8, z: l4Oz + 23.70, rotY: Math.PI });
+      props.push({ kind: "L4_RAIN_WINDOW", x: l4Ox + 18.2, z: l4Oz + 23.70, rotY: Math.PI });
+      props.push({ kind: "L4_GLASS_PARTITION", x: l4Ox + 18.4, z: l4Oz + 9.0, rotY: 0 });
+      propColliders.push({ kind: "L4_GLASS_WALL", minX: l4Ox + 14.8, maxX: l4Ox + 22.0, minZ: l4Oz + 6.85, maxZ: l4Oz + 7.05, height: h4 });
+      propColliders.push({ kind: "L4_GLASS_WALL", minX: l4Ox + 14.8, maxX: l4Ox + 15.0, minZ: l4Oz + 7.05, maxZ: l4Oz + 11.05, height: h4 });
+      propColliders.push({ kind: "L4_GLASS_WALL", minX: l4Ox + 21.8, maxX: l4Ox + 22.0, minZ: l4Oz + 7.05, maxZ: l4Oz + 11.05, height: h4 });
+      propColliders.push({ kind: "L4_CONF_TABLE", minX: l4Ox + 16.9, maxX: l4Ox + 19.9, minZ: l4Oz + 8.45, maxZ: l4Oz + 9.55, height: 0.85 });
+      for (const [dx, dz] of [[8.4, 8.2], [8.2, 17.6], [19.0, 17.8]]) {
+        const jx = dx + jit(0.6);
+        const jz = dz + jit(0.6);
+        const rot = (rng() - 0.5) * 0.3;
+        props.push({ kind: "L4_OFFICE_DESK", x: l4Ox + jx, z: l4Oz + jz, rotY: rot });
+        propColliders.push({ kind: "L4_OFFICE_DESK", minX: l4Ox + jx - 0.72, maxX: l4Ox + jx + 0.72, minZ: l4Oz + jz - 0.42, maxZ: l4Oz + jz + 0.42, height: 0.8 });
+      }
+      props.push({ kind: "L4_CUBICLE", x: l4Ox + 10.6, z: l4Oz + 18.8, rotY: 0 });
+      propColliders.push({ kind: "L4_CUBICLE", minX: l4Ox + 9.75, maxX: l4Ox + 11.45, minZ: l4Oz + 17.95, maxZ: l4Oz + 19.65, height: 1.35 });
     } else {
       areaId = "barren_hall";
-      areaName = "空虚な無人大フロア (Barren Empty Floor)";
-      addWallBox(prebuiltWalls, l4Ox + 11.4, l4Ox + 17.6, l4Oz + 23.2, l4Oz + 23.42, h4);
-      props.push({ kind: "L4_RAIN_WINDOW", x: l4Ox + 14.5, z: l4Oz + 23.16, rotY: Math.PI });
-      const loneX = 11.5 + jit(2.4);
-      const loneZ = 11.5 + jit(2.4);
-      props.push({ kind: "L4_OFFICE_DESK", x: l4Ox + loneX, z: l4Oz + loneZ, rotY: jit(1.4) });
+      areaName = "空虚な連続空きオフィス (Barren Empty Rooms)";
+      for (const [z0, z1] of [[4.22, 6.8], [8.6, 19.0], [20.8, 23.78]]) {
+        addWallBox(prebuiltWalls, l4Ox + 13.0, l4Ox + 13.22, l4Oz + z0, l4Oz + z1, h4);
+      }
+      for (const [x0, x1] of [[4.22, 6.8], [8.6, 13.0], [13.22, 19.0], [20.8, 23.78]]) {
+        addWallBox(prebuiltWalls, l4Ox + x0, l4Ox + x1, l4Oz + 13.0, l4Oz + 13.22, h4);
+      }
+      props.push({ kind: "L4_OFFICE_DOOR", x: l4Ox + 13.11, z: l4Oz + 7.7, rotY: Math.PI / 2 });
+      props.push({ kind: "L4_OFFICE_DOOR", x: l4Ox + 13.11, z: l4Oz + 19.9, rotY: Math.PI / 2 });
+      props.push({ kind: "L4_OFFICE_DOOR", x: l4Ox + 7.7, z: l4Oz + 13.11, rotY: 0 });
+      props.push({ kind: "L4_OFFICE_DOOR", x: l4Ox + 19.9, z: l4Oz + 13.11, rotY: 0 });
+      props.push({ kind: "L4_RAIN_WINDOW", x: l4Ox + 16.5, z: l4Oz + 23.70, rotY: Math.PI });
+      const loneX = 9.0 + jit(1.4);
+      const loneZ = 18.0 + jit(1.4);
+      props.push({ kind: "L4_OFFICE_DESK", x: l4Ox + loneX, z: l4Oz + loneZ, rotY: jit(1.1) });
       propColliders.push({ kind: "L4_OFFICE_DESK", minX: l4Ox + loneX - 0.72, maxX: l4Ox + loneX + 0.72, minZ: l4Oz + loneZ - 0.42, maxZ: l4Oz + loneZ + 0.42, height: 0.8 });
-      props.push({ kind: "CARPET_INDENT", x: l4Ox + 15.8, z: l4Oz + 9.2, w: 1.8, d: 1.4, rotY: 0 });
+      props.push({ kind: "CARPET_INDENT", x: l4Ox + 18.2, z: l4Oz + 9.2, w: 1.8, d: 1.4, rotY: 0 });
     }
 
     if (cx === 0 && cz === 0) {
@@ -4986,11 +5028,37 @@ export function createProceduralTextureCanvas(
     for (let y = 0; y < height; y += 32) {
       ctx.strokeRect(0, y, width, 32);
     }
-  } else if (style === "level4_wall" || style === "level4_carpet") {
-    ctx.fillStyle = style === "level4_carpet" ? "#4f5f6d" : "#bac7d0";
-    ctx.fillRect(0, 0, width, height);
-    ctx.strokeStyle = "rgba(255,255,255,0.12)";
-    ctx.strokeRect(4, 4, width - 8, height - 8);
+  } else if (style === "level4_wall" || style === "level4_carpet" || style === "level4_ceiling") {
+    if (style === "level4_ceiling") {
+      ctx.fillStyle = "#e0e3e1";
+      ctx.fillRect(0, 0, width, height);
+      ctx.strokeStyle = "#adb3b1";
+      ctx.lineWidth = 3;
+      for (let i = 0; i <= width; i += 64) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i, height);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, i);
+        ctx.lineTo(width, i);
+        ctx.stroke();
+      }
+    } else if (style === "level4_carpet") {
+      ctx.fillStyle = "#565a66";
+      ctx.fillRect(0, 0, width, height);
+      for (let i = 0; i < 2000; i += 1) {
+        const x = Math.floor(rng() * width);
+        const y = Math.floor(rng() * height);
+        ctx.fillStyle = rng() > 0.5 ? "rgba(110,114,128,0.28)" : "rgba(48,50,60,0.3)";
+        ctx.fillRect(x, y, 2, 2);
+      }
+    } else {
+      ctx.fillStyle = "#d5dad7";
+      ctx.fillRect(0, 0, width, height);
+      ctx.strokeStyle = "rgba(120,126,124,0.14)";
+      ctx.strokeRect(4, 4, width - 8, height - 8);
+    }
   } else if (style === "level11_facade" || style === "level11_road") {
     ctx.fillStyle = style === "level11_road" ? "#383b40" : "#788088";
     ctx.fillRect(0, 0, width, height);

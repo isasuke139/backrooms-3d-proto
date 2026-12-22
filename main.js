@@ -475,28 +475,45 @@ function createDetailTexture(kind, repeatX = 1, repeatY = 1) {
       ctx.fillRect((i * 37) % 256, (i * 61) % 256, 3, 2);
     }
   } else if (kind === "office_blinds") {
-    ctx.fillStyle = "#dfe3e8";
+    // Horizontal commercial venetian blind slats with realistic tilt shading
+    ctx.fillStyle = "#c9ced0";
     ctx.fillRect(0, 0, 256, 256);
-    for (let x = 0; x < 256; x += 8) {
-      ctx.fillStyle = "#b8bec6";
-      ctx.fillRect(x, 0, 3, 256);
-      ctx.fillStyle = "#eef1f5";
-      ctx.fillRect(x + 3, 0, 5, 256);
+    for (let y = 0; y < 256; y += 12) {
+      ctx.fillStyle = "#e8eceb";
+      ctx.fillRect(0, y, 256, 7);
+      ctx.fillStyle = "#b5bcbe";
+      ctx.fillRect(0, y + 7, 256, 3);
+      ctx.fillStyle = "#7a8286";
+      ctx.fillRect(0, y + 10, 256, 2);
+    }
+    // Subtle vertical ladder cords
+    ctx.fillStyle = "rgba(95, 100, 104, 0.45)";
+    for (const cx of [48, 128, 208]) {
+      ctx.fillRect(cx, 0, 2, 256);
     }
   } else if (kind === "rain_window") {
     const g = ctx.createLinearGradient(0, 0, 0, 256);
-    g.addColorStop(0, "#243542");
-    g.addColorStop(1, "#3f5766");
+    g.addColorStop(0, "#75858c");
+    g.addColorStop(0.55, "#8b9aa0");
+    g.addColorStop(1, "#4e5d64");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 256, 256);
-    ctx.strokeStyle = "rgba(180, 220, 245, 0.35)";
-    ctx.lineWidth = 1.5;
-    for (let i = 0; i < 80; i += 1) {
+    // Soft overcast distant city silhouettes blurred by heavy rain & fog
+    ctx.fillStyle = "rgba(62, 74, 80, 0.35)";
+    for (const [bx, bw, bh] of [[10, 44, 120], [64, 38, 155], [116, 54, 105], [182, 48, 140], [234, 24, 90]]) {
+      ctx.fillRect(bx, 256 - bh, bw, bh);
+    }
+    ctx.fillStyle = "rgba(210, 222, 226, 0.14)";
+    ctx.fillRect(0, 140, 256, 116);
+    // Layered diagonal heavy rain streaks & droplet beads
+    ctx.lineWidth = 1.4;
+    for (let i = 0; i < 120; i += 1) {
       const rx = (i * 47) % 256;
-      const ry = (i * 83) % 230;
+      const ry = (i * 83) % 235;
+      ctx.strokeStyle = i % 3 === 0 ? "rgba(225, 238, 244, 0.42)" : "rgba(185, 205, 214, 0.25)";
       ctx.beginPath();
       ctx.moveTo(rx, ry);
-      ctx.lineTo(rx - 4, ry + 18 + (i % 14));
+      ctx.lineTo(rx - 3, ry + 16 + (i % 16));
       ctx.stroke();
     }
   } else if (kind === "city_brick_tower") {
@@ -921,11 +938,13 @@ class LevelMaterialCache {
             ? 0.24
             : levelId === "level_3999" && (slot === "wall" || slot === "ceiling")
               ? 0.72
-              : slot === "floor"
-                ? 0.88
-                : slot === "door"
-                  ? 0.45
-                  : 0.85,
+              : levelId === "level_4" && slot === "floor"
+                ? 0.72
+                : slot === "floor"
+                  ? 0.88
+                  : slot === "door"
+                    ? 0.45
+                    : 0.85,
         metalness:
           levelId === "level_3999" && slot === "floor"
             ? 0.10
@@ -937,13 +956,15 @@ class LevelMaterialCache {
             ? 1.45
             : levelId === "level_3999" && (slot === "wall" || slot === "ceiling")
               ? 0.65
-              : slot === "door"
-                ? 0.9
-                : levelId === "the_hub" && slot === "floor"
-                  ? 1.15
-                  : levelId === "level_1" && slot === "floor"
-                    ? 1.05
-                    : 0.45,
+              : levelId === "level_4" && slot === "floor"
+                ? 0.65
+                : slot === "door"
+                  ? 0.9
+                  : levelId === "the_hub" && slot === "floor"
+                    ? 1.15
+                    : levelId === "level_1" && slot === "floor"
+                      ? 1.05
+                      : 0.45,
       });
       if (spec?.normalScale) {
         mat.normalScale = new THREE.Vector2(spec.normalScale, spec.normalScale);
@@ -1511,31 +1532,33 @@ class LevelMaterialCache {
         }),
         rainWindowMat: new THREE.MeshStandardMaterial({
           map: createDetailTexture("rain_window", 2, 1),
-          color: 0xdce8f2,
-          emissive: 0x162430,
-          emissiveIntensity: 0.28,
-          roughness: 0.12,
-          metalness: 0.35,
+          color: 0xd8e3e6,
+          emissive: 0x5c7280,
+          emissiveIntensity: 0.48,
+          roughness: 0.14,
+          metalness: 0.18,
           transparent: true,
-          opacity: 0.72,
-          normalScale: new THREE.Vector2(0.95, 0.95),
+          opacity: 0.86,
+          depthWrite: false,
+          normalScale: new THREE.Vector2(0.85, 0.85),
         }),
-        cubicleMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("cubicle_fabric", 1, 1), color: 0xf0f4f8, roughness: 0.88, normalScale: new THREE.Vector2(0.85, 0.85) }),
-        deskWoodMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("wood_grain", 1, 1), color: 0xf2e8dc, roughness: 0.72, normalScale: new THREE.Vector2(0.85, 0.85) }),
-        monitorScreenMat: new THREE.MeshBasicMaterial({ color: 0x2f5e73 }),
-        l4OfficeChairMat: new THREE.MeshStandardMaterial({ color: 0x24282e, roughness: 0.75 }),
-        l4GlassFrameMat: new THREE.MeshStandardMaterial({ color: 0x1a1d22, roughness: 0.32, metalness: 0.82 }),
+        cubicleMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("cubicle_fabric", 1, 1), color: 0xe6ebee, roughness: 0.9, normalScale: new THREE.Vector2(0.85, 0.85) }),
+        deskWoodMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("wood_grain", 1, 1), color: 0xdfd3c4, roughness: 0.68, normalScale: new THREE.Vector2(0.8, 0.8) }),
+        monitorScreenMat: new THREE.MeshBasicMaterial({ color: 0x264857 }),
+        l4OfficeChairMat: new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.84, metalness: 0.08 }),
+        l4GlassFrameMat: new THREE.MeshStandardMaterial({ color: 0x23272c, roughness: 0.40, metalness: 0.58 }),
         l4GlassPaneMat: new THREE.MeshStandardMaterial({
-          color: 0x8ea8b5,
-          roughness: 0.08,
-          metalness: 0.15,
+          color: 0xaab9b8,
+          roughness: 0.14,
+          metalness: 0.12,
           transparent: true,
-          opacity: 0.36,
+          opacity: 0.28,
           depthWrite: false,
         }),
-        l4CurtainMat: new THREE.MeshStandardMaterial({ color: 0xdfd8c8, roughness: 0.9 }),
-        l4BlindsMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("office_blinds", 3, 1), color: 0xffffff, roughness: 0.75, normalScale: new THREE.Vector2(0.9, 0.9) }),
-        l4WhitePillarMat: new THREE.MeshStandardMaterial({ color: 0xf0f2f4, roughness: 0.82 }),
+        l4CurtainMat: new THREE.MeshStandardMaterial({ color: 0xcfc9be, roughness: 0.92, side: THREE.DoubleSide }),
+        l4BlindsMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("office_blinds", 3, 1), color: 0xffffff, roughness: 0.78, normalScale: new THREE.Vector2(0.8, 0.8) }),
+        l4WhitePillarMat: new THREE.MeshStandardMaterial({ color: 0xe6e8e5, roughness: 0.84 }),
+        l4OfficeDoorMat: new THREE.MeshStandardMaterial({ color: 0xd9d6ce, roughness: 0.64, metalness: 0.06 }),
         vendingChassisMat: new THREE.MeshStandardMaterial({ color: 0x283645, roughness: 0.38, metalness: 0.6 }),
         vendingFrontMat: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "ALMOND H2O", "#132c3d", "#9be2ff") }),
         trafficRedMat: new THREE.MeshBasicMaterial({ color: 0xff2b2b }),
@@ -2014,7 +2037,7 @@ const LEVEL_PMREM_PALETTES = {
   the_hub: { bg: 0x1b1206, top: 0xffb43b, side: 0x6e471a },
   level_2: { bg: 0x0c100d, top: 0xb0c2b5, side: 0x252d27 },
   level_3: { bg: 0x3b2a1c, top: 0xffdcb8, side: 0x7a573d },
-  level_4: { bg: 0xd0d9de, top: 0xf7fbff, side: 0xaab4bc },
+  level_4: { bg: 0x626b6e, top: 0xd8e0de, side: 0x8a9396 },
   level_11: { bg: 0xa7b0b8, top: 0xedf2f5, side: 0x879098 },
   level_37: { bg: 0x63c9d4, top: 0xf5fbff, side: 0xb8e6ec },
   level_178_eta: { bg: 0xb8c9cf, top: 0xfff0d4, side: 0x8f7458 },
@@ -4677,24 +4700,20 @@ function buildChunkGroup(chunkData) {
       const rot = prop.rotY || 0;
       const cosR = Math.cos(rot);
       const sinR = Math.sin(rot);
-      // Aluminum outer window frame + vertical mullions + sill at y=0.72 + upper venetian blind valance
-      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, {
-        x: prop.x,
-        y: 0.72,
-        z: prop.z,
-        ry: rot,
-        sx: 3.45,
-        sy: 0.1,
-        sz: 0.16,
-      });
+      const inX = sinR;
+      const inZ = cosR;
+      // Full 4-sided aluminum sash frame (sill, header, outer jambs & center mullions)
+      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: prop.x, y: 0.72, z: prop.z, ry: rot, sx: 3.48, sy: 0.1, sz: 0.18 });
+      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: prop.x, y: 2.72, z: prop.z, ry: rot, sx: 3.48, sy: 0.12, sz: 0.18 });
+      // Rain glass plane slightly recessed behind blind valance (zero Z-fighting)
       batch.add(SHARED_GEOS.box, s.rainWindowMat, {
-        x: prop.x,
+        x: prop.x - inX * 0.025,
         y: 1.72,
-        z: prop.z,
+        z: prop.z - inZ * 0.025,
         ry: rot,
         sx: 3.32,
         sy: 1.9,
-        sz: 0.06,
+        sz: 0.04,
       });
       for (const mx of [-1.66, -0.55, 0.55, 1.66]) {
         batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, {
@@ -4703,46 +4722,82 @@ function buildChunkGroup(chunkData) {
           z: prop.z - mx * sinR,
           ry: rot,
           sx: 0.08,
-          sy: 2.02,
-          sz: 0.12,
+          sy: 2.04,
+          sz: 0.14,
         });
       }
+      // Horizontal venetian blind valance offset cleanly inside room face
       batch.add(SHARED_GEOS.box, s.l4BlindsMat, {
-        x: prop.x,
-        y: 2.52,
-        z: prop.z,
+        x: prop.x + inX * 0.06,
+        y: 2.48,
+        z: prop.z + inZ * 0.06,
         ry: rot,
-        sx: 3.3,
-        sy: 0.34,
-        sz: 0.08,
+        sx: 3.26,
+        sy: 0.36,
+        sz: 0.06,
       });
+      // Subtle pleated office drapery panels framing left & right edges (uses l4CurtainMat)
+      for (const sx of [-1.52, 1.52]) {
+        batch.add(SHARED_GEOS.box, s.l4CurtainMat, {
+          x: prop.x + sx * cosR + inX * 0.11,
+          y: 1.72,
+          z: prop.z - sx * sinR + inZ * 0.11,
+          ry: rot,
+          sx: 0.28,
+          sy: 1.96,
+          sz: 0.06,
+        });
+      }
+    } else if (prop.kind === "L4_OFFICE_DOOR") {
+      // Repeating commercial office doorway frame + slightly ajar neutral door leaf + lever handle
+      const rot = prop.rotY || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      const halfW = 0.9;
+      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: prop.x, y: 2.18, z: prop.z, ry: rot, sx: 1.88, sy: 0.1, sz: 0.26 });
+      for (const sgn of [-1, 1]) {
+        batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, {
+          x: prop.x + cosR * halfW * sgn,
+          y: 1.09,
+          z: prop.z - sinR * halfW * sgn,
+          ry: rot,
+          sx: 0.08,
+          sy: 2.18,
+          sz: 0.26,
+        });
+      }
+      if (!prop.openWide) {
+        const openAng = rot + 0.92;
+        const hx = prop.x - cosR * 0.84;
+        const hz = prop.z + sinR * 0.84;
+        const leafX = hx + Math.cos(openAng) * 0.48;
+        const leafZ = hz - Math.sin(openAng) * 0.48;
+        batch.add(SHARED_GEOS.box, s.l4OfficeDoorMat, { x: leafX, y: 1.06, z: leafZ, ry: openAng, sx: 0.96, sy: 2.1, sz: 0.05 });
+        batch.add(SHARED_GEOS.box, s.rimMat, {
+          x: hx + Math.cos(openAng) * 0.84 + Math.sin(openAng) * 0.04,
+          y: 0.98,
+          z: hz - Math.sin(openAng) * 0.84 + Math.cos(openAng) * 0.04,
+          ry: openAng,
+          sx: 0.12,
+          sy: 0.03,
+          sz: 0.08,
+        });
+      }
     } else if (prop.kind === "L4_CUBICLE") {
-      batch.add(getSharedBoxGeo(1.65, 1.32, 0.1, 1.5), s.cubicleMat, {
-        x: prop.x,
-        y: 0.66,
-        z: prop.z - 0.78,
-        receiveShadow: true,
-      });
-      batch.add(getSharedBoxGeo(0.1, 1.32, 1.55, 1.5), s.cubicleMat, {
-        x: prop.x - 0.78,
-        y: 0.66,
-        z: prop.z + 0.05,
-        receiveShadow: true,
-      });
-      batch.add(getSharedBoxGeo(1.35, 0.74, 0.64, 1.2), s.deskWoodMat, {
-        x: prop.x + 0.05,
-        y: 0.37,
-        z: prop.z - 0.4,
-        castShadow: true,
-      });
-      batch.add(SHARED_GEOS.box, s.monitorScreenMat, {
-        x: prop.x + 0.05,
-        y: 0.96,
-        z: prop.z - 0.52,
-        sx: 0.44,
-        sy: 0.32,
-        sz: 0.05,
-      });
+      batch.add(getSharedBoxGeo(1.65, 1.32, 0.1, 1.5), s.cubicleMat, { x: prop.x, y: 0.66, z: prop.z - 0.78, receiveShadow: true });
+      batch.add(getSharedBoxGeo(0.1, 1.32, 1.55, 1.5), s.cubicleMat, { x: prop.x - 0.78, y: 0.66, z: prop.z + 0.05, receiveShadow: true });
+      // Aluminum top rail & dark kick baseboard trim
+      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: prop.x, y: 1.33, z: prop.z - 0.78, sx: 1.67, sy: 0.04, sz: 0.12 });
+      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: prop.x - 0.78, y: 1.33, z: prop.z + 0.05, sx: 0.12, sy: 0.04, sz: 1.57 });
+      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: prop.x, y: 0.05, z: prop.z - 0.78, sx: 1.67, sy: 0.1, sz: 0.11 });
+      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: prop.x - 0.78, y: 0.05, z: prop.z + 0.05, sx: 0.11, sy: 0.1, sz: 1.57 });
+      // Desk (top y=0.74) + grounded monitor (stand base + neck + bezel + screen) + keyboard
+      batch.add(getSharedBoxGeo(1.35, 0.74, 0.64, 1.2), s.deskWoodMat, { x: prop.x + 0.05, y: 0.37, z: prop.z - 0.4, castShadow: true });
+      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: prop.x + 0.05, y: 0.752, z: prop.z - 0.52, sx: 0.2, sy: 0.02, sz: 0.16 });
+      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: prop.x + 0.05, y: 0.82, z: prop.z - 0.54, sx: 0.05, sy: 0.13, sz: 0.04 });
+      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: prop.x + 0.05, y: 0.99, z: prop.z - 0.52, sx: 0.48, sy: 0.32, sz: 0.04 });
+      batch.add(SHARED_GEOS.box, s.monitorScreenMat, { x: prop.x + 0.05, y: 0.99, z: prop.z - 0.495, sx: 0.43, sy: 0.27, sz: 0.01 });
+      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: prop.x + 0.05, y: 0.755, z: prop.z - 0.26, sx: 0.42, sy: 0.02, sz: 0.15 });
     } else if (prop.kind === "L4_CUBICLE_ROW") {
       const rot = prop.rotY || 0;
       const cosR = Math.cos(rot);
@@ -4750,96 +4805,108 @@ function buildChunkGroup(chunkData) {
       for (const off of [-1.45, 0, 1.45]) {
         const px = prop.x + off * cosR;
         const pz = prop.z - off * sinR;
-        batch.add(getSharedBoxGeo(1.34, 0.74, 0.64, 1.2), s.deskWoodMat, {
-          x: px,
-          y: 0.37,
-          z: pz,
-          ry: rot,
-          castShadow: true,
-        });
-        batch.add(getSharedBoxGeo(1.36, 1.32, 0.08, 1.2), s.cubicleMat, {
-          x: px - 0.35 * sinR,
-          y: 0.66,
-          z: pz - 0.35 * cosR,
-          ry: rot,
-        });
-        batch.add(SHARED_GEOS.box, s.monitorScreenMat, {
-          x: px - 0.14 * sinR,
-          y: 0.96,
-          z: pz - 0.14 * cosR,
-          ry: rot,
-          sx: 0.44,
-          sy: 0.32,
-          sz: 0.05,
-        });
-        // Rolling ergonomic chair (pedestal + seat + backrest)
+        batch.add(getSharedBoxGeo(1.34, 0.74, 0.64, 1.2), s.deskWoodMat, { x: px, y: 0.37, z: pz, ry: rot, castShadow: true });
+        batch.add(getSharedBoxGeo(1.36, 1.32, 0.08, 1.2), s.cubicleMat, { x: px - 0.35 * sinR, y: 0.66, z: pz - 0.35 * cosR, ry: rot });
+        batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: px - 0.35 * sinR, y: 1.33, z: pz - 0.35 * cosR, ry: rot, sx: 1.38, sy: 0.04, sz: 0.1 });
+        batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: px - 0.35 * sinR, y: 0.05, z: pz - 0.35 * cosR, ry: rot, sx: 1.38, sy: 0.1, sz: 0.09 });
+        // Grounded monitor with stand + bezel + screen + keyboard
+        batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: px - 0.14 * sinR, y: 0.752, z: pz - 0.14 * cosR, ry: rot, sx: 0.2, sy: 0.02, sz: 0.16 });
+        batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: px - 0.16 * sinR, y: 0.82, z: pz - 0.16 * cosR, ry: rot, sx: 0.05, sy: 0.13, sz: 0.04 });
+        batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: px - 0.14 * sinR, y: 0.99, z: pz - 0.14 * cosR, ry: rot, sx: 0.48, sy: 0.32, sz: 0.04 });
+        batch.add(SHARED_GEOS.box, s.monitorScreenMat, { x: px - 0.115 * sinR, y: 0.99, z: pz - 0.115 * cosR, ry: rot, sx: 0.43, sy: 0.27, sz: 0.01 });
+        batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: px + 0.12 * sinR, y: 0.755, z: pz + 0.12 * cosR, ry: rot, sx: 0.42, sy: 0.02, sz: 0.15 });
+        // Multi-piece rolling ergonomic chair (cross base + pedestal + seat + backrest + armrests)
         const cxChair = px + 0.6 * sinR;
         const czChair = pz + 0.6 * cosR;
-        batch.add(getSharedPipeGeometry(0.04, 0.42, 8), s.l4GlassFrameMat, { x: cxChair, y: 0.21, z: czChair });
-        batch.add(getSharedBoxGeo(0.48, 0.08, 0.46, 1.0), s.l4OfficeChairMat, { x: cxChair, y: 0.45, z: czChair, ry: rot });
-        batch.add(getSharedBoxGeo(0.46, 0.46, 0.07, 1.0), s.l4OfficeChairMat, {
-          x: cxChair + 0.2 * sinR,
-          y: 0.72,
-          z: czChair + 0.2 * cosR,
-          ry: rot,
-        });
+        batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: cxChair, y: 0.04, z: czChair, ry: rot, sx: 0.48, sy: 0.04, sz: 0.06 });
+        batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: cxChair, y: 0.04, z: czChair, ry: rot + Math.PI / 2, sx: 0.48, sy: 0.04, sz: 0.06 });
+        batch.add(getSharedPipeGeometry(0.035, 0.4, 8), s.l4GlassFrameMat, { x: cxChair, y: 0.24, z: czChair });
+        batch.add(getSharedBoxGeo(0.48, 0.07, 0.46, 1.0), s.l4OfficeChairMat, { x: cxChair, y: 0.46, z: czChair, ry: rot });
+        batch.add(getSharedBoxGeo(0.46, 0.46, 0.06, 1.0), s.l4OfficeChairMat, { x: cxChair + 0.2 * sinR, y: 0.72, z: czChair + 0.2 * cosR, ry: rot });
+        for (const ax of [-0.24, 0.24]) {
+          batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: cxChair + ax * cosR, y: 0.59, z: czChair - ax * sinR, ry: rot, sx: 0.04, sy: 0.04, sz: 0.3 });
+        }
       }
     } else if (prop.kind === "L4_GLASS_PARTITION") {
-      // Full enclosed glass conference room (7.2m x 4.2m) with open south entry, conference table & 6 chairs
+      // Full enclosed 3-sided aluminum-framed glass conference room (7.2m x 4.2m) + table & 6 multi-piece chairs
       batch.add(SHARED_GEOS.box, s.l4GlassPaneMat, { x: prop.x, y: h * 0.5, z: prop.z - 2.05, sx: 7.1, sy: h - 0.16, sz: 0.04 });
       batch.add(SHARED_GEOS.box, s.l4GlassPaneMat, { x: prop.x - 3.55, y: h * 0.5, z: prop.z, sx: 0.04, sy: h - 0.16, sz: 4.1 });
       batch.add(SHARED_GEOS.box, s.l4GlassPaneMat, { x: prop.x + 3.55, y: h * 0.5, z: prop.z, sx: 0.04, sy: h - 0.16, sz: 4.1 });
+      // North frame mullions + header + floor track
       for (const mx of [-3.55, -1.2, 1.2, 3.55]) {
         batch.add(getSharedBoxGeo(0.08, h, 0.08, 1.0), s.l4GlassFrameMat, { x: prop.x + mx, y: h * 0.5, z: prop.z - 2.05 });
       }
       batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: prop.x, y: h - 0.06, z: prop.z - 2.05, sx: 7.2, sy: 0.12, sz: 0.09 });
+      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: prop.x, y: 0.04, z: prop.z - 2.05, sx: 7.2, sy: 0.08, sz: 0.09 });
+      // West & East frame mullions + headers + floor tracks
+      for (const sx of [-3.55, 3.55]) {
+        for (const mz of [0.0, 2.05]) {
+          batch.add(getSharedBoxGeo(0.08, h, 0.08, 1.0), s.l4GlassFrameMat, { x: prop.x + sx, y: h * 0.5, z: prop.z + mz });
+        }
+        batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: prop.x + sx, y: h - 0.06, z: prop.z, sx: 0.09, sy: 0.12, sz: 4.18 });
+        batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: prop.x + sx, y: 0.04, z: prop.z, sx: 0.09, sy: 0.08, sz: 4.18 });
+      }
       batch.add(getSharedBoxGeo(3.0, 0.76, 1.1, 1.5), s.deskWoodMat, { x: prop.x, y: 0.38, z: prop.z, castShadow: true });
       for (const cxOff of [-0.95, 0, 0.95]) {
         for (const czOff of [-0.78, 0.78]) {
-          batch.add(getSharedBoxGeo(0.46, 0.48, 0.46, 1.0), s.l4OfficeChairMat, { x: prop.x + cxOff, y: 0.36, z: prop.z + czOff });
+          const chX = prop.x + cxOff;
+          const chZ = prop.z + czOff;
+          const backSign = czOff > 0 ? 1 : -1;
+          batch.add(getSharedPipeGeometry(0.03, 0.42, 8), s.l4GlassFrameMat, { x: chX, y: 0.21, z: chZ });
+          batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: chX, y: 0.03, z: chZ, sx: 0.44, sy: 0.04, sz: 0.06 });
+          batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: chX, y: 0.03, z: chZ, sx: 0.06, sy: 0.04, sz: 0.44 });
+          batch.add(getSharedBoxGeo(0.46, 0.07, 0.44, 1.0), s.l4OfficeChairMat, { x: chX, y: 0.45, z: chZ });
+          batch.add(getSharedBoxGeo(0.44, 0.44, 0.06, 1.0), s.l4OfficeChairMat, { x: chX, y: 0.7, z: chZ + backSign * 0.19 });
         }
       }
     } else if (prop.kind === "L4_OFFICE_DESK") {
       const rot = prop.rotY || 0;
       const cosR = Math.cos(rot);
       const sinR = Math.sin(rot);
-      batch.add(getSharedBoxGeo(1.42, 0.76, 0.72, 1.5), s.deskWoodMat, {
-        x: prop.x,
-        y: 0.38,
-        z: prop.z,
-        ry: rot,
-        castShadow: true,
-      });
-      batch.add(SHARED_GEOS.box, s.monitorScreenMat, {
-        x: prop.x - 0.12 * sinR,
-        y: 0.98,
-        z: prop.z - 0.12 * cosR,
-        ry: rot,
-        sx: 0.48,
-        sy: 0.34,
-        sz: 0.06,
-      });
-      batch.add(getSharedBoxGeo(0.48, 0.5, 0.46, 1.0), s.l4OfficeChairMat, {
-        x: prop.x + 0.58 * sinR,
-        y: 0.38,
-        z: prop.z + 0.58 * cosR,
-        ry: rot,
-      });
+      batch.add(getSharedBoxGeo(1.42, 0.76, 0.72, 1.5), s.deskWoodMat, { x: prop.x, y: 0.38, z: prop.z, ry: rot, castShadow: true });
+      // Grounded monitor stand + bezel + screen + keyboard
+      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: prop.x - 0.14 * sinR, y: 0.772, z: prop.z - 0.14 * cosR, ry: rot, sx: 0.2, sy: 0.02, sz: 0.16 });
+      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: prop.x - 0.16 * sinR, y: 0.84, z: prop.z - 0.16 * cosR, ry: rot, sx: 0.05, sy: 0.13, sz: 0.04 });
+      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: prop.x - 0.14 * sinR, y: 1.01, z: prop.z - 0.14 * cosR, ry: rot, sx: 0.5, sy: 0.34, sz: 0.04 });
+      batch.add(SHARED_GEOS.box, s.monitorScreenMat, { x: prop.x - 0.115 * sinR, y: 1.01, z: prop.z - 0.115 * cosR, ry: rot, sx: 0.45, sy: 0.29, sz: 0.01 });
+      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: prop.x + 0.14 * sinR, y: 0.775, z: prop.z + 0.14 * cosR, ry: rot, sx: 0.44, sy: 0.02, sz: 0.15 });
+      // Multi-piece office chair
+      const cxChair = prop.x + 0.62 * sinR;
+      const czChair = prop.z + 0.62 * cosR;
+      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: cxChair, y: 0.04, z: czChair, ry: rot, sx: 0.46, sy: 0.04, sz: 0.06 });
+      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: cxChair, y: 0.04, z: czChair, ry: rot + Math.PI / 2, sx: 0.46, sy: 0.04, sz: 0.06 });
+      batch.add(getSharedPipeGeometry(0.035, 0.4, 8), s.l4GlassFrameMat, { x: cxChair, y: 0.24, z: czChair });
+      batch.add(getSharedBoxGeo(0.48, 0.07, 0.46, 1.0), s.l4OfficeChairMat, { x: cxChair, y: 0.46, z: czChair, ry: rot });
+      batch.add(getSharedBoxGeo(0.46, 0.46, 0.06, 1.0), s.l4OfficeChairMat, { x: cxChair + 0.2 * sinR, y: 0.72, z: czChair + 0.2 * cosR, ry: rot });
     } else if (prop.kind === "L4_VENDING_MACHINE") {
+      const rot = prop.rotY || 0;
+      const sinR = Math.sin(rot);
+      const cosR = Math.cos(rot);
       batch.add(getSharedBoxGeo(0.98, 2.02, 0.78, 1.5), s.vendingChassisMat, {
         x: prop.x,
         y: 1.01,
         z: prop.z,
-        ry: prop.rotY || 0,
+        ry: rot,
         castShadow: true,
       });
+      // Properly rotated front illuminated display panel + bezel + dark dispensing slot
       batch.add(SHARED_GEOS.box, s.vendingFrontMat, {
-        x: prop.x,
-        y: 1.15,
-        z: prop.z + 0.40,
-        sx: 0.76,
-        sy: 1.12,
+        x: prop.x + 0.40 * sinR,
+        y: 1.24,
+        z: prop.z + 0.40 * cosR,
+        ry: rot,
+        sx: 0.74,
+        sy: 1.08,
         sz: 0.04,
+      });
+      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, {
+        x: prop.x + 0.40 * sinR,
+        y: 0.42,
+        z: prop.z + 0.40 * cosR,
+        ry: rot,
+        sx: 0.72,
+        sy: 0.34,
+        sz: 0.05,
       });
     } else if (prop.kind === "L11_SIDEWALK") {
       batch.add(getSharedBoxGeo(prop.w, 0.18, prop.d, 2.4), s.sidewalkMat, {
@@ -7355,8 +7422,10 @@ function buildChunkGroup(chunkData) {
       batch.add(SHARED_GEOS.box, s.gantryMat, { x: lt.x, y: lt.y + 0.03, z: lt.z, ry, sx: 1.4, sy: 0.08, sz: 0.22 });
       batch.add(SHARED_GEOS.box, bulbMat, { x: lt.x, y: lt.y - 0.02, z: lt.z, ry, sx: 1.25, sy: 0.08, sz: 0.14 });
     } else if (chunkData.levelId === "level_4") {
-      batch.add(SHARED_GEOS.box, s.l4WhitePillarMat, { x: lt.x, y: lt.y + 0.02, z: lt.z, ry, sx: 1.24, sy: 0.04, sz: 0.62 });
-      batch.add(SHARED_GEOS.box, s.maintLightMat, { x: lt.x, y: lt.y, z: lt.z, ry, sx: 1.16, sy: 0.05, sz: 0.54 });
+      // Recessed suspended ceiling T-bar troffer with slight depth reveal
+      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: lt.x, y: lt.y + 0.03, z: lt.z, ry, sx: 1.28, sy: 0.06, sz: 0.66 });
+      batch.add(SHARED_GEOS.box, s.l4WhitePillarMat, { x: lt.x, y: lt.y + 0.015, z: lt.z, ry, sx: 1.22, sy: 0.04, sz: 0.6 });
+      batch.add(SHARED_GEOS.box, s.maintLightMat, { x: lt.x, y: lt.y, z: lt.z, ry, sx: 1.14, sy: 0.04, sz: 0.52 });
     } else if (chunkData.levelId === "level_37") {
       // Recessed 0.46m-deep Poolrooms skylight coffer shaft + luminous diffuser panel
       for (const [fx, fz, fw, fd] of [
@@ -7511,9 +7580,19 @@ function applyLevelEnvironment(levelId) {
   hemiLight.groundColor.setHex(env.hemiGroundColor ?? env.fogColor);
   hemiLight.intensity = env.hemiIntensity ?? 0.28;
   if (levelId === "level_3999") {
+    sunsetDirLight.color.setHex(0xff9b42);
+    sunsetDirLight.position.set(14, 7.2, -22);
+    sunsetDirLight.target.position.set(12, 0, 10);
     sunsetDirLight.intensity = 2.6;
     sunsetDirLight.castShadow = true;
     renderer.shadowMap.needsUpdate = true;
+  } else if (levelId === "level_4") {
+    // Gentle cool overcast light entering from the south rain windows across repeating rooms
+    sunsetDirLight.color.setHex(0xcbdad9);
+    sunsetDirLight.position.set(12, 4.5, 22);
+    sunsetDirLight.target.position.set(12, 0, 8);
+    sunsetDirLight.intensity = 0.72;
+    sunsetDirLight.castShadow = false;
   } else {
     sunsetDirLight.intensity = 0;
     sunsetDirLight.castShadow = false;

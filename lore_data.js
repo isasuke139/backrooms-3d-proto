@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.5.0",
-  updatedAt: "2026-12-21",
-  summary: "Level 3999 ビジュアル全面改修（夕暮れ逆光DirectionalLight＆シャドウ・夕陽/ネオン専用PMREM＆低roughness床反射・下がり天井＆紫コーブ間接光・曲面チケットブース・リアル観葉植物＆丸みソファ・スカイドーム読込バグ修正）",
+  version: "v0.5.1",
+  updatedAt: "2026-12-22",
+  summary: "Level 4 連続部屋構造化＆ビジュアル整合性修正（4方向チャンク接続の廊下・内部オフィス扉L4_OFFICE_DOOR・陰影ある環境光とPMREM・横型ブラインド＆雨窓改良＆カーテン・会議室全周枠・椅子/モニター接地・自販機回転修正・天井フォールバック修正）",
 });
 
 export const LEVELS = Object.freeze({
@@ -681,16 +681,16 @@ export const LEVELS = Object.freeze({
     mmoInstanceMode: "shared_shard",
     environment: {
       ceilingHeight: 2.95,
-      fogColor: 0x8d9aa3,
-      fogDensity: 0.018,
-      ambientColor: 0xdce6ec,
-      ambientIntensity: 0.78,
-      hemiSkyColor: 0xf0f6fa,
-      hemiGroundColor: 0x5c6470,
-      hemiIntensity: 0.42,
-      lightColor: 0xf4faff,
-      lightIntensity: 1.55,
-      exposure: 1.06,
+      fogColor: 0x6f7a7e,
+      fogDensity: 0.017,
+      ambientColor: 0xc2cbc9,
+      ambientIntensity: 0.36,
+      hemiSkyColor: 0xdce4e2,
+      hemiGroundColor: 0x4b4652,
+      hemiIntensity: 0.24,
+      lightColor: 0xf4f7f2,
+      lightIntensity: 1.75,
+      exposure: 0.98,
       lightFlicker: false,
       blackoutIntervalSec: 0,
       blackoutDurationSec: 0,
@@ -729,7 +729,7 @@ export const LEVELS = Object.freeze({
         roughnessPath: "./assets/textures/tex_l4_ceiling_rgh.jpg",
         normalScale: 0.7,
         aiRegenerated: true,
-        proceduralStyle: "level0_ceiling",
+        proceduralStyle: "level4_ceiling",
       },
       door: {
         wikiFile: "File:Hubdoor.png",
@@ -757,8 +757,8 @@ export const LEVELS = Object.freeze({
       },
     ],
     ambientLogs: [
-      "[LEVEL 4] 白壁と灰紫カーペット・整列キュービクル・全面ガラス会議室が広がる静謐な無人オフィス。",
-      "[LOGISTICS] 窓外の豪雨音を聴きながら、自販機で Almond Water を補給できます。",
+      "[LEVEL 4] 白壁と灰紫カーペットの執務室・会議室・小部屋が廊下と扉で切れ目なく連なる静謐な無人オフィス。",
+      "[LOGISTICS] 窓外の豪雨音を聴きながら、各部屋の扉を巡り自販機で Almond Water を補給できます。",
       "[EXITS] 扉経由で Level 3 / Level 37 / Level 11 / The Hub へ移動できます。",
     ],
   },
