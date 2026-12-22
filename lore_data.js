@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.6.5",
+  version: "v0.6.6",
   updatedAt: "2026-12-22",
-  summary: "Level 37 原作寄せ強化（床タイルの白磁格子統一＆8倍縮小バグ修正、暖色クリーム斜光×ジェイド影・Beer-Lambert吸収チューニング、濡れ水位線帯、L37_DEEP_PIT連続ステップ化＆螺旋降下・遊泳・水中フォグ/音響実装）",
+  summary: "Level 37 サイズ感・沈降修正（全サーフェスの白磁タイルを18cm角=1.8m周期へ完全統一＆円柱/深淵縦穴/天井穴の引き伸ばしUV解消、天井高7.2m→5.6mで原典比率化、L37_DEEP_PIT即時沈降-1.35m/s＆潜水-2.8m/s＆浮上+2.9m/s修正）",
 });
 
 export const LEVELS = Object.freeze({
@@ -885,7 +885,7 @@ export const LEVELS = Object.freeze({
     },
     mmoInstanceMode: "solo_isolated",
     environment: {
-      ceilingHeight: 7.2,
+      ceilingHeight: 5.6,
       fogColor: 0x18302b,
       fogDensity: 0.020,
       ambientColor: 0xd6e2dc,

@@ -119,7 +119,7 @@ function createWorldScaledBoxGeometry(w, h, d, tileSize = 3.0) {
 /**
  * Build true curved colonnade wall section with arched cutout (Level 0 alt.png).
  */
-function createArchedDividerGeometry(width, height, depth) {
+function createArchedDividerGeometry(width, height, depth, tileSize = 3.0) {
   const shape = new THREE.Shape();
   const hw = width * 0.5;
   const kneeH = 1.05;
@@ -161,9 +161,9 @@ function createArchedDividerGeometry(width, height, depth) {
   for (let i = 0; i < pos.count; i += 1) {
     const nx = Math.abs(norm.getX(i));
     const ny = Math.abs(norm.getY(i));
-    if (nx > 0.5) uv.setXY(i, (pos.getZ(i) + depth * 0.5) / 3.0, pos.getY(i) / 3.0);
-    else if (ny > 0.5) uv.setXY(i, (pos.getX(i) + hw) / 3.0, (pos.getZ(i) + depth * 0.5) / 3.0);
-    else uv.setXY(i, (pos.getX(i) + hw) / 3.0, pos.getY(i) / 3.0);
+    if (nx > 0.5) uv.setXY(i, (pos.getZ(i) + depth * 0.5) / tileSize, pos.getY(i) / tileSize);
+    else if (ny > 0.5) uv.setXY(i, (pos.getX(i) + hw) / tileSize, (pos.getZ(i) + depth * 0.5) / tileSize);
+    else uv.setXY(i, (pos.getX(i) + hw) / tileSize, pos.getY(i) / tileSize);
   }
   uv.needsUpdate = true;
   return geo;
@@ -240,17 +240,65 @@ function getSharedWorldPlaneGeo(w, d, tileSize = 2.4) {
 }
 
 const SHARED_ARCH_CACHE = new Map();
-function getSharedArchedDividerGeo(w, h, d) {
-  const key = `${w.toFixed(2)}:${h.toFixed(2)}:${d.toFixed(2)}`;
+function getSharedArchedDividerGeo(w, h, d, tileSize = 3.0) {
+  const key = `${w.toFixed(2)}:${h.toFixed(2)}:${d.toFixed(2)}:${tileSize.toFixed(2)}`;
   if (SHARED_ARCH_CACHE.has(key)) return SHARED_ARCH_CACHE.get(key);
-  const geo = markSharedGeo(createArchedDividerGeometry(w, h, d));
+  const geo = markSharedGeo(createArchedDividerGeometry(w, h, d, tileSize));
   SHARED_ARCH_CACHE.set(key, geo);
   return geo;
 }
 
+const L37_TILE_SIZE = 1.8; // tex_l37_white_tile.jpg is 10x10 -> exact 18cm x 18cm square ceramic pool tiles everywhere
+
+function applyWorldPlanarUV(geo, tileSize = L37_TILE_SIZE) {
+  geo.computeVertexNormals();
+  const pos = geo.attributes.position;
+  const norm = geo.attributes.normal;
+  const uv = geo.attributes.uv;
+  if (!pos || !norm || !uv) return geo;
+  for (let i = 0; i < pos.count; i += 1) {
+    const nx = Math.abs(norm.getX(i));
+    const ny = Math.abs(norm.getY(i));
+    if (nx > 0.5) {
+      uv.setXY(i, pos.getZ(i) / tileSize, pos.getY(i) / tileSize);
+    } else if (ny > 0.5) {
+      uv.setXY(i, pos.getX(i) / tileSize, pos.getZ(i) / tileSize);
+    } else {
+      uv.setXY(i, pos.getX(i) / tileSize, pos.getY(i) / tileSize);
+    }
+  }
+  uv.needsUpdate = true;
+  return geo;
+}
+
+const SHARED_L37_CYL_CACHE = new Map();
+function getL37CylinderGeo(radius, height, radialSegs = 28, openEnded = false, tileSize = L37_TILE_SIZE) {
+  const key = `${radius.toFixed(3)}:${height.toFixed(2)}:${radialSegs}:${openEnded ? 1 : 0}:${tileSize.toFixed(2)}`;
+  if (SHARED_L37_CYL_CACHE.has(key)) return SHARED_L37_CYL_CACHE.get(key);
+  const geo = new THREE.CylinderGeometry(radius, radius, height, radialSegs, 1, openEnded);
+  const pos = geo.attributes.position;
+  const norm = geo.attributes.normal;
+  const uv = geo.attributes.uv;
+  const circ = 2 * Math.PI * radius;
+  for (let i = 0; i < pos.count; i += 1) {
+    const ny = Math.abs(norm.getY(i));
+    if (ny > 0.5) {
+      // Flat top/bottom caps: planar XZ world scale
+      uv.setXY(i, pos.getX(i) / tileSize, pos.getZ(i) / tileSize);
+    } else {
+      // Side wall: exact square tiles around circumference & vertically
+      uv.setXY(i, (uv.getX(i) * circ) / tileSize, (uv.getY(i) * height) / tileSize);
+    }
+  }
+  uv.needsUpdate = true;
+  markSharedGeo(geo);
+  SHARED_L37_CYL_CACHE.set(key, geo);
+  return geo;
+}
+
 const SHARED_CURVE_CACHE = new Map();
-function getSharedCurvedWallGeo(innerR, thickness, height, startAng, endAng, segs = 32, tileSize = 2.0) {
-  const key = `${innerR.toFixed(2)}:${thickness.toFixed(2)}:${height.toFixed(2)}:${startAng.toFixed(2)}:${endAng.toFixed(2)}:${segs}`;
+function getSharedCurvedWallGeo(innerR, thickness, height, startAng, endAng, segs = 32, tileSize = L37_TILE_SIZE) {
+  const key = `${innerR.toFixed(2)}:${thickness.toFixed(2)}:${height.toFixed(2)}:${startAng.toFixed(2)}:${endAng.toFixed(2)}:${segs}:${tileSize.toFixed(2)}`;
   if (SHARED_CURVE_CACHE.has(key)) return SHARED_CURVE_CACHE.get(key);
   const outerR = innerR + thickness;
   const shape = new THREE.Shape();
@@ -300,9 +348,9 @@ function createPortholeWallGeometry(width, height, depth, holeCount = 3, holeR =
   const norm = geo.attributes.normal;
   const uv = geo.attributes.uv;
   for (let i = 0; i < pos.count; i += 1) {
-    if (Math.abs(norm.getX(i)) > 0.5) uv.setXY(i, (pos.getZ(i) + depth * 0.5) / 2.0, pos.getY(i) / 2.0);
-    else if (Math.abs(norm.getY(i)) > 0.5) uv.setXY(i, (pos.getX(i) + hw) / 2.0, (pos.getZ(i) + depth * 0.5) / 2.0);
-    else uv.setXY(i, (pos.getX(i) + hw) / 2.0, pos.getY(i) / 2.0);
+    if (Math.abs(norm.getX(i)) > 0.5) uv.setXY(i, (pos.getZ(i) + depth * 0.5) / L37_TILE_SIZE, pos.getY(i) / L37_TILE_SIZE);
+    else if (Math.abs(norm.getY(i)) > 0.5) uv.setXY(i, (pos.getX(i) + hw) / L37_TILE_SIZE, (pos.getZ(i) + depth * 0.5) / L37_TILE_SIZE);
+    else uv.setXY(i, (pos.getX(i) + hw) / L37_TILE_SIZE, pos.getY(i) / L37_TILE_SIZE);
   }
   uv.needsUpdate = true;
   markSharedGeo(geo);
@@ -2973,7 +3021,7 @@ function buildChunkGroup(chunkData) {
         const mz = (z0 + z1) * 0.5;
         const inCut = rectCutouts.some((c) => mx >= c.minX && mx <= c.maxX && mz >= c.minZ && mz <= c.maxZ);
         if (!inCut) {
-          batch.add(getSharedBoxGeo(sw, 0.08, sd, 2.0), mats.floor, { x: mx, y: -0.04, z: mz, receiveShadow: true });
+          batch.add(getSharedBoxGeo(sw, 0.08, sd, L37_TILE_SIZE), mats.floor, { x: mx, y: -0.04, z: mz, receiveShadow: true });
           if (s.l37CausticsMat) {
             batch.add(SHARED_GEOS.plane, s.l37CausticsMat, { x: mx, y: 0.012, z: mz, rx: -Math.PI / 2, sx: sw, sy: sd });
           }
@@ -3000,7 +3048,7 @@ function buildChunkGroup(chunkData) {
         capGeo.rotateX(-Math.PI / 2);
         const capUv = capGeo.attributes.uv;
         for (let ui = 0; ui < capUv.count; ui += 1) {
-          capUv.setXY(ui, capUv.getX(ui) * 0.5, capUv.getY(ui) * 0.5);
+          capUv.setXY(ui, capUv.getX(ui) / L37_TILE_SIZE, capUv.getY(ui) / L37_TILE_SIZE);
         }
         capUv.needsUpdate = true;
         const capMesh = new THREE.Mesh(capGeo, s.tileL37Mat);
@@ -3223,15 +3271,15 @@ function buildChunkGroup(chunkData) {
           ceilGeo.rotateX(-Math.PI / 2);
           const cUv = ceilGeo.attributes.uv;
           for (let ui = 0; ui < cUv.count; ui += 1) {
-            cUv.setXY(ui, cUv.getX(ui) * 0.33, cUv.getY(ui) * 0.33);
+            cUv.setXY(ui, cUv.getX(ui) / L37_TILE_SIZE, cUv.getY(ui) / L37_TILE_SIZE);
           }
           cUv.needsUpdate = true;
           const ceilMesh = new THREE.Mesh(ceilGeo, mats.ceiling);
           ceilMesh.position.set(centerX, h, centerZ);
           ceilMesh.receiveShadow = true;
           group.add(ceilMesh);
-          // Hollow vertical tiled shaft wall rising upward inside the ceiling opening
-          const holeShaftGeo = new THREE.CylinderGeometry(holeR, holeR, 2.2, 28, 1, true);
+          // Hollow vertical tiled shaft wall rising upward inside the ceiling opening (exact 18cm square tiles!)
+          const holeShaftGeo = getL37CylinderGeo(holeR, 2.2, 32, true);
           const holeShaftMat = s.tileL37Mat.clone();
           holeShaftMat.side = THREE.BackSide;
           const holeShaft = new THREE.Mesh(holeShaftGeo, holeShaftMat);
@@ -3239,7 +3287,8 @@ function buildChunkGroup(chunkData) {
           holeShaft.userData = { ownMaterial: true };
           group.add(holeShaft);
         } else {
-          batch.add(getSharedBoxGeo(CHUNK_WORLD_SIZE, slabT, CHUNK_WORLD_SIZE, 3.0), mats.ceiling, {
+          const ceilTile = chunkData.levelId === "level_37" ? L37_TILE_SIZE : 3.0;
+          batch.add(getSharedBoxGeo(CHUNK_WORLD_SIZE, slabT, CHUNK_WORLD_SIZE, ceilTile), mats.ceiling, {
             x: centerX,
             y: h + slabT * 0.5,
             z: centerZ,
@@ -3793,12 +3842,13 @@ function buildChunkGroup(chunkData) {
         ? s.l11StripeTowerMat
         : mats.wall;
 
-    const wallTileSize =
+    const baseWallTileSize =
       w.wallStyle === "l11_building"
         ? 22.8
         : w.wallStyle === "l11_building_brick" || w.wallStyle === "l11_building_stripe"
           ? 15.2
           : 3.0;
+    const wallTileSize = chunkData.levelId === "level_37" ? L37_TILE_SIZE : baseWallTileSize;
     const wallGeo = getSharedBoxGeo(width, w.height, depth, wallTileSize);
     batch.add(wallGeo, mat, {
       x: cx,
@@ -5725,7 +5775,7 @@ function buildChunkGroup(chunkData) {
         [-10.15, 0, 3.7, 16.6],
         [10.15, 0, 3.7, 16.6],
       ]) {
-        batch.add(getSharedBoxGeo(dw, 0.06, dd, 2.0), s.tileL37Mat, {
+        batch.add(getSharedBoxGeo(dw, 0.06, dd, L37_TILE_SIZE), s.tileL37Mat, {
           x: prop.x + dx,
           y: 0.03,
           z: prop.z + dz,
@@ -5803,7 +5853,7 @@ function buildChunkGroup(chunkData) {
       const bw = prop.w || 2.2;
       const bd = prop.d || 9.0;
       const by = prop.y ?? 3.0;
-      batch.add(getSharedBoxGeo(bw, 0.16, bd, 2.0), s.tileL37Mat, {
+      batch.add(getSharedBoxGeo(bw, 0.16, bd, L37_TILE_SIZE), s.tileL37Mat, {
         x: prop.x,
         y: by - 0.08,
         z: prop.z,
@@ -5857,7 +5907,7 @@ function buildChunkGroup(chunkData) {
       const rise = y1 - y0;
       const slopeLen = Math.hypot(rd, rise);
       const tilt = Math.atan2(rise, rd) * (prop.dir === -1 ? 1 : -1);
-      batch.add(getSharedBoxGeo(rw, 0.16, slopeLen, 2.0), s.tileL37Mat, {
+      batch.add(getSharedBoxGeo(rw, 0.16, slopeLen, L37_TILE_SIZE), s.tileL37Mat, {
         x: prop.x,
         y: (y0 + y1) * 0.5 - 0.08,
         z: prop.z,
@@ -5894,7 +5944,7 @@ function buildChunkGroup(chunkData) {
       }
     } else if (prop.kind === "L37_DIAGONAL_BEAM") {
       // Flush ceiling beam anchored cleanly into walls (top touches ceiling underside)
-      batch.add(getSharedBoxGeo(prop.len || 18.0, 0.56, 0.68, 2.0), s.tileL37Mat, {
+      batch.add(getSharedBoxGeo(prop.len || 18.0, 0.56, 0.68, L37_TILE_SIZE), s.tileL37Mat, {
         x: prop.x,
         y: prop.y ?? h - 0.28,
         z: prop.z,
@@ -5929,7 +5979,7 @@ function buildChunkGroup(chunkData) {
         const octCapGeo = new THREE.ShapeGeometry(sqOut);
         const octUv = octCapGeo.attributes.uv;
         for (let ui = 0; ui < octUv.count; ui += 1) {
-          octUv.setXY(ui, octUv.getX(ui) * 0.5, octUv.getY(ui) * 0.5);
+          octUv.setXY(ui, octUv.getX(ui) / L37_TILE_SIZE, octUv.getY(ui) / L37_TILE_SIZE);
         }
         octUv.needsUpdate = true;
         const octCap = new THREE.Mesh(octCapGeo, s.tileL37Mat);
@@ -5961,6 +6011,7 @@ function buildChunkGroup(chunkData) {
             ringShape.holes.push(innerH);
             const rGeo = new THREE.ExtrudeGeometry(ringShape, { depth: stepH, bevelEnabled: false });
             rGeo.rotateX(Math.PI / 2);
+            applyWorldPlanarUV(rGeo, L37_TILE_SIZE);
             const rMesh = new THREE.Mesh(rGeo, s.tileL37Mat);
             rMesh.position.set(prop.x, yTop, prop.z);
             rMesh.receiveShadow = true;
@@ -5977,7 +6028,7 @@ function buildChunkGroup(chunkData) {
         }
       } else {
         // Real recessed white-tiled floor slab at y=-depth + 4 vertical basin walls (-depth..0.0)
-        batch.add(getSharedBoxGeo(bw, 0.08, bd, 2.0), s.tileL37Mat, {
+        batch.add(getSharedBoxGeo(bw, 0.08, bd, L37_TILE_SIZE), s.tileL37Mat, {
           x: prop.x,
           y: -depth - 0.04,
           z: prop.z,
@@ -5992,7 +6043,7 @@ function buildChunkGroup(chunkData) {
           [-bw * 0.5, 0, 0.12, bd],
           [bw * 0.5, 0, 0.12, bd],
         ]) {
-          batch.add(getSharedBoxGeo(rw, depth + 0.04, rd, 1.5), s.tileL37Mat, {
+          batch.add(getSharedBoxGeo(rw, depth + 0.04, rd, L37_TILE_SIZE), s.tileL37Mat, {
             x: prop.x + rx,
             y: -depth * 0.5,
             z: prop.z + rz,
@@ -6028,7 +6079,7 @@ function buildChunkGroup(chunkData) {
       const baseR = prop.radius || 5.8;
       const cy = prop.y ?? h;
       for (let tier = 0; tier < 4; tier += 1) {
-        batch.add(getSharedPipeGeometry(baseR - tier * 1.12, 0.16, 8), s.tileL37Mat, {
+        batch.add(getL37CylinderGeo(baseR - tier * 1.12, 0.16, 8, false), s.tileL37Mat, {
           x: prop.x,
           y: cy - 0.08 - tier * 0.15,
           z: prop.z,
@@ -6044,7 +6095,7 @@ function buildChunkGroup(chunkData) {
       const baseW = prop.w || 4.3;
       for (let ai = 0; ai < cnt; ai += 1) {
         const off = (ai - (cnt - 1) * 0.5) * 1.2;
-        batch.add(getSharedArchedDividerGeo(baseW, h, 0.42), s.tileL37Mat, {
+        batch.add(getSharedArchedDividerGeo(baseW, h, 0.42, L37_TILE_SIZE), s.tileL37Mat, {
           x: prop.x + sinR * off,
           y: 0,
           z: prop.z + cosR * off,
@@ -6071,7 +6122,7 @@ function buildChunkGroup(chunkData) {
       const sinR = Math.sin(rot);
       // Side jambs + header lintel framing the recessed doorway
       for (const sgn of [-1.18, 1.18]) {
-        batch.add(getSharedBoxGeo(0.42, 2.9, 0.56, 2.0), s.tileL37Mat, {
+        batch.add(getSharedBoxGeo(0.42, 2.9, 0.56, L37_TILE_SIZE), s.tileL37Mat, {
           x: prop.x + cosR * sgn,
           y: 1.45,
           z: prop.z - sinR * sgn,
@@ -6096,30 +6147,30 @@ function buildChunkGroup(chunkData) {
         sz: 0.10,
       });
     } else if (prop.kind === "L37_ROUND_PILLAR") {
-      // Seamless glazed white tiled cylinder plunging directly into water + subtle wet waterline meniscus band (PoolroomsThemeBg)
+      // Seamless glazed white tiled cylinder plunging directly into water + subtle wet waterline meniscus band (exact 18cm square tiles!)
       const pr = prop.r || 0.60;
-      batch.add(getSharedPipeGeometry(pr, h, 24), s.tileL37Mat, {
+      batch.add(getL37CylinderGeo(pr, h, 28, false), s.tileL37Mat, {
         x: prop.x,
         y: h * 0.5,
         z: prop.z,
         castShadow: true,
         receiveShadow: true,
       });
-      batch.add(getSharedPipeGeometry(pr + 0.004, 0.34, 24), s.l37WaterlineBandMat, {
+      batch.add(getSharedPipeGeometry(pr + 0.004, 0.34, 28), s.l37WaterlineBandMat, {
         x: prop.x,
         y: 0.17,
         z: prop.z,
       });
     } else if (prop.kind === "L37_SPIRAL_STAIR") {
       // Pure white-tiled floating spiral treads rising 0.0 -> +3.0m (matched to spiral_ramp, zero handrails — Level-37-1.gif)
-      batch.add(getSharedPipeGeometry(0.46, h, 24), s.tileL37Mat, {
+      batch.add(getL37CylinderGeo(0.46, h, 28, false), s.tileL37Mat, {
         x: prop.x,
         y: h * 0.5,
         z: prop.z,
         castShadow: true,
         receiveShadow: true,
       });
-      batch.add(getSharedPipeGeometry(0.464, 0.34, 24), s.l37WaterlineBandMat, {
+      batch.add(getSharedPipeGeometry(0.464, 0.34, 28), s.l37WaterlineBandMat, {
         x: prop.x,
         y: 0.17,
         z: prop.z,
@@ -6128,7 +6179,7 @@ function buildChunkGroup(chunkData) {
         const ang = (stepIdx / 24) * Math.PI * 2.0;
         const rMid = 0.98;
         const stepTopY = 0.14 + (stepIdx / 24) * 3.0;
-        batch.add(getSharedBoxGeo(1.12, 0.18, 0.46, 1.2), s.tileL37Mat, {
+        batch.add(getSharedBoxGeo(1.12, 0.18, 0.46, L37_TILE_SIZE), s.tileL37Mat, {
           x: prop.x + Math.cos(ang) * rMid,
           y: stepTopY - 0.09,
           z: prop.z + Math.sin(ang) * rMid,
@@ -6138,7 +6189,7 @@ function buildChunkGroup(chunkData) {
         });
       }
       // Spiral stair column rises cleanly through the real open circular hole in the ceiling (no cap blocking hole!)
-      batch.add(getSharedPipeGeometry(1.66, 0.24, 28), s.tileL37Mat, {
+      batch.add(getL37CylinderGeo(1.66, 0.24, 32, false), s.tileL37Mat, {
         x: prop.x,
         y: h + 2.2,
         z: prop.z,
@@ -6149,7 +6200,7 @@ function buildChunkGroup(chunkData) {
       const shaftR = Math.max(0.5, pitR - 0.06);
       const pitDepth = prop.depth || 4.2;
       const stepCount = prop.steps || 24;
-      const shaftGeo = new THREE.CylinderGeometry(shaftR, shaftR, pitDepth, 36, 1, true);
+      const shaftGeo = getL37CylinderGeo(shaftR, pitDepth, 36, true);
       const shaftMat = s.tileL37Mat.clone();
       shaftMat.side = THREE.BackSide;
       const shaftMesh = new THREE.Mesh(shaftGeo, shaftMat);
@@ -6178,7 +6229,7 @@ function buildChunkGroup(chunkData) {
       for (let si = 0; si < stepCount; si += 1) {
         const ang = (si / stepCount) * turnSpan;
         const topY = -0.04 - si * risePerStep;
-        batch.add(getSharedBoxGeo(0.76, stepThick, arcStepLen, 1.0), s.tileL37Mat, {
+        batch.add(getSharedBoxGeo(0.76, stepThick, arcStepLen, L37_TILE_SIZE), s.tileL37Mat, {
           x: prop.x + Math.cos(ang) * stepRad,
           y: topY - stepThick * 0.5,
           z: prop.z + Math.sin(ang) * stepRad,
@@ -6207,6 +6258,7 @@ function buildChunkGroup(chunkData) {
       hole.closePath();
       archShape.holes.push(hole);
       const aGeo = new THREE.ExtrudeGeometry(archShape, { depth: 0.72, bevelEnabled: false, curveSegments: 20 });
+      applyWorldPlanarUV(aGeo, L37_TILE_SIZE);
       const aMesh = new THREE.Mesh(aGeo, s.tileL37Mat);
       aMesh.position.set(prop.x - sinR * 0.36, 0, prop.z - cosR * 0.36);
       aMesh.rotation.y = rot;
@@ -6231,14 +6283,14 @@ function buildChunkGroup(chunkData) {
       const sw = prop.w || 1.75;
       const sh = prop.h || 0.66;
       for (const sgn of [-1, 1]) {
-        batch.add(getSharedBoxGeo(0.22, sh + 0.16, 0.32, 1.0), s.tileL37Mat, {
+        batch.add(getSharedBoxGeo(0.22, sh + 0.16, 0.32, L37_TILE_SIZE), s.tileL37Mat, {
           x: prop.x + cosR * (sw * 0.5 + 0.11) * sgn,
           y: 0.28 + sh * 0.5,
           z: prop.z - sinR * (sw * 0.5 + 0.11) * sgn,
           ry: rot,
         });
       }
-      batch.add(getSharedBoxGeo(sw + 0.44, 0.22, 0.32, 1.0), s.tileL37Mat, {
+      batch.add(getSharedBoxGeo(sw + 0.44, 0.22, 0.32, L37_TILE_SIZE), s.tileL37Mat, {
         x: prop.x,
         y: 0.28 + sh + 0.11,
         z: prop.z,
@@ -6254,7 +6306,7 @@ function buildChunkGroup(chunkData) {
         sz: 0.12,
       });
     } else if (prop.kind === "L37_ARCH_TUNNEL") {
-      batch.add(getSharedArchedDividerGeo(prop.w || 3.8, h, prop.d || 0.62), mats.wall, {
+      batch.add(getSharedArchedDividerGeo(prop.w || 3.8, h, prop.d || 0.62, L37_TILE_SIZE), mats.wall, {
         x: prop.x,
         y: 0,
         z: prop.z,
@@ -6265,7 +6317,7 @@ function buildChunkGroup(chunkData) {
     } else if (prop.kind === "L37_SQUARE_PILLAR") {
       // Seamless white-tiled monolith plunging directly underwater + subtle wet waterline meniscus band
       const pw = prop.w || 1.10;
-      batch.add(getSharedBoxGeo(pw, h, pw, 2.0), s.tileL37Mat, {
+      batch.add(getSharedBoxGeo(pw, h, pw, L37_TILE_SIZE), s.tileL37Mat, {
         x: prop.x,
         y: h * 0.5,
         z: prop.z,
@@ -6281,7 +6333,7 @@ function buildChunkGroup(chunkData) {
       const lw = prop.w || 3.2;
       const ld = prop.d || 1.1;
       const lh = prop.h || 0.54;
-      batch.add(getSharedBoxGeo(lw, lh, ld, 2.0), s.tileL37Mat, {
+      batch.add(getSharedBoxGeo(lw, lh, ld, L37_TILE_SIZE), s.tileL37Mat, {
         x: prop.x,
         y: lh * 0.5,
         z: prop.z,
@@ -6299,7 +6351,7 @@ function buildChunkGroup(chunkData) {
       for (let si = 0; si < steps; si += 1) {
         const sh = 0.88 - si * 0.16;
         const lz = (si - 2) * stepD;
-        batch.add(getSharedBoxGeo(sw, sh, stepD, 1.5), s.tileL37Mat, {
+        batch.add(getSharedBoxGeo(sw, sh, stepD, L37_TILE_SIZE), s.tileL37Mat, {
           x: prop.x + sinR * lz,
           y: sh * 0.5,
           z: prop.z + cosR * lz,
@@ -6310,7 +6362,7 @@ function buildChunkGroup(chunkData) {
       }
       const sideOff = sw * 0.5 + 0.12;
       for (const sgn of [-1, 1]) {
-        batch.add(getSharedBoxGeo(0.24, 0.94, steps * stepD, 1.5), s.tileL37Mat, {
+        batch.add(getSharedBoxGeo(0.24, 0.94, steps * stepD, L37_TILE_SIZE), s.tileL37Mat, {
           x: prop.x + cosR * sideOff * sgn,
           y: 0.47,
           z: prop.z - sinR * sideOff * sgn,
@@ -6329,16 +6381,16 @@ function buildChunkGroup(chunkData) {
         sy: 4.8,
       });
     } else if (prop.kind === "L37_SUN_BEAM") {
-      // Soft crossed gradient sunbeam planes instead of hard translucent cube
+      // Soft crossed gradient sunbeam planes scaled cleanly to ceiling height
       for (const ryBeam of [0, Math.PI / 2]) {
         batch.add(SHARED_GEOS.plane, s.l37SunBeamMat, {
           x: prop.x,
-          y: 2.85,
+          y: h * 0.46,
           z: prop.z,
           ry: ryBeam,
           rz: -0.26,
-          sx: 2.6,
-          sy: 5.5,
+          sx: 2.4,
+          sy: h * 0.88,
         });
       }
     } else if (prop.kind === "L178E_COURTYARD_GROUND") {
@@ -9101,7 +9153,7 @@ window.addEventListener("keydown", (ev) => {
     state.player.vy = JUMP_VELOCITY;
     state.player.grounded = false;
     audio.playJump();
-  } else if (code === "KeyC" && !state.spectatorMode && !state.player.swimming) {
+  } else if (code === "KeyC" && !state.spectatorMode && !state.player.swimming && !(state.currentLevelId === "level_37" && getL37DeepPitAt(state.player.x, state.player.z))) {
     state.player.crouching = !state.player.crouching;
   } else if (code === "KeyT") {
     toggleSpectatorMode();
@@ -9858,8 +9910,9 @@ function animate(now) {
           state.keysPressed.has("KeyC") ||
           state.keysPressed.has("ControlLeft") ||
           state.keysPressed.has("ControlRight");
-        const targetVy = swimUp ? 2.35 : swimDown ? -1.95 : -0.35;
-        state.player.vy += (targetVy - state.player.vy) * Math.min(1, dt * 6.0);
+        // Natural sink into the abyssal shaft (-1.35 m/s idle, -2.80 m/s dive, +2.90 m/s swim up)
+        const targetVy = swimUp ? 2.90 : swimDown ? -2.80 : -1.35;
+        state.player.vy += (targetVy - state.player.vy) * Math.min(1, dt * 8.5);
         state.player.feetY += state.player.vy * dt;
         if (state.player.feetY <= activePit.bottomY) {
           state.player.feetY = activePit.bottomY;
@@ -9878,7 +9931,7 @@ function animate(now) {
         }
         // Vertical Jump / Gravity / Ceiling Clearance / Landing Dip
         if (!state.player.grounded) {
-          state.player.vy -= (activePit ? 6.5 : GRAVITY) * dt;
+          state.player.vy -= (activePit ? 12.0 : GRAVITY) * dt;
           state.player.feetY += state.player.vy * dt;
           const inL188Courtyard =
             state.currentLevelId === "level_188" &&
