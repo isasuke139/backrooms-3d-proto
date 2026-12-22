@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.6.2",
+  version: "v0.6.3",
   updatedAt: "2026-12-22",
-  summary: "Level 37 物理精度刷新（曲線壁/円柱/回転壁の厳密な解析コリジョン arc/cylinder/obb・偽平面キャップを撤去し床くり抜き実3D凹みプール＆深淵縦穴化・GLSL Beer-Lambert 実水深吸収グラデーションシェーダー実装）",
+  summary: "Level 37 原典4名場面の厳密再現配置（0,0: Level-37-1 螺旋階段＆実くり抜き円形天井穴＆低暗アーチ / 1,0: Level-37-6 円形深淵螺旋縦穴 / 0,1: Level-37-7 曲線S字水路 / -1,0: PoolroomsThemeBg 丸角壁・大円柱・水面際横長暗穴）",
 });
 
 export const LEVELS = Object.freeze({

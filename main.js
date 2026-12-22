@@ -730,10 +730,12 @@ function createL37DepthTexture(chunkData, waterY = 0.28) {
         else if (dOct < r * 0.96) floorY = Math.min(floorY, -(ob.depth ?? 0.66) * 0.34);
       }
       for (const pit of pits) {
+        const pitR = pit.r || 1.88;
+        const pitDepth = pit.depth || 4.8;
         const d = Math.hypot(wx - pit.x, wz - pit.z);
-        if (d < 1.88) {
-          const t = 1 - d / 1.88;
-          floorY = Math.min(floorY, -4.8 * Math.pow(t, 1.25));
+        if (d < pitR) {
+          const t = 1 - d / pitR;
+          floorY = Math.min(floorY, -pitDepth * Math.pow(t, 1.25));
         }
       }
       for (const l of ledges) {
@@ -2924,7 +2926,8 @@ function buildChunkGroup(chunkData) {
     }
     for (const pit of chunkData.props || []) {
       if (pit.kind === "L37_DEEP_PIT") {
-        rectCutouts.push({ minX: pit.x - 1.88, maxX: pit.x + 1.88, minZ: pit.z - 1.88, maxZ: pit.z + 1.88, floorY: -4.2, kind: "pit", cx: pit.x, cz: pit.z });
+        const pitR = pit.r || 1.88;
+        rectCutouts.push({ minX: pit.x - pitR, maxX: pit.x + pitR, minZ: pit.z - pitR, maxZ: pit.z + pitR, floorY: -(pit.depth || 4.2), kind: "pit", cx: pit.x, cz: pit.z, r: pitR });
       }
     }
     const dedup = (vals, minB, maxB) => {
@@ -2964,16 +2967,17 @@ function buildChunkGroup(chunkData) {
     // Fill flat corners outside circular abyss pit rim so square cutout has zero gap at y=0
     for (const c of rectCutouts) {
       if (c.kind === "pit") {
+        const pr = c.r || 1.88;
         const sqShape = new THREE.Shape();
-        sqShape.moveTo(-1.88, -1.88);
-        sqShape.lineTo(1.88, -1.88);
-        sqShape.lineTo(1.88, 1.88);
-        sqShape.lineTo(-1.88, 1.88);
+        sqShape.moveTo(-pr, -pr);
+        sqShape.lineTo(pr, -pr);
+        sqShape.lineTo(pr, pr);
+        sqShape.lineTo(-pr, pr);
         sqShape.closePath();
         const pitHole = new THREE.Path();
-        pitHole.absarc(0, 0, 1.82, 0, Math.PI * 2, true);
+        pitHole.absarc(0, 0, Math.max(0.5, pr - 0.06), 0, Math.PI * 2, true);
         sqShape.holes.push(pitHole);
-        const capGeo = new THREE.ShapeGeometry(sqShape, 24);
+        const capGeo = new THREE.ShapeGeometry(sqShape, 28);
         capGeo.rotateX(-Math.PI / 2);
         const capUv = capGeo.attributes.uv;
         for (let ui = 0; ui < capUv.count; ui += 1) {
@@ -3183,6 +3187,38 @@ function buildChunkGroup(chunkData) {
               receiveShadow: true,
             });
           }
+        } else if (chunkData.levelId === "level_37" && chunkData.props?.some((p) => p.kind === "L37_SPIRAL_STAIR")) {
+          // Real circular ceiling hole directly above L37_SPIRAL_STAIR (exact Level-37-1.gif composition!)
+          const sp = chunkData.props.find((p) => p.kind === "L37_SPIRAL_STAIR");
+          const holeR = 1.66;
+          const ceilShape = new THREE.Shape();
+          ceilShape.moveTo(-CHUNK_WORLD_SIZE * 0.5, -CHUNK_WORLD_SIZE * 0.5);
+          ceilShape.lineTo(CHUNK_WORLD_SIZE * 0.5, -CHUNK_WORLD_SIZE * 0.5);
+          ceilShape.lineTo(CHUNK_WORLD_SIZE * 0.5, CHUNK_WORLD_SIZE * 0.5);
+          ceilShape.lineTo(-CHUNK_WORLD_SIZE * 0.5, CHUNK_WORLD_SIZE * 0.5);
+          ceilShape.closePath();
+          const cHole = new THREE.Path();
+          cHole.absarc(sp.x - centerX, -(sp.z - centerZ), holeR, 0, Math.PI * 2, true);
+          ceilShape.holes.push(cHole);
+          const ceilGeo = new THREE.ExtrudeGeometry(ceilShape, { depth: slabT, bevelEnabled: false, curveSegments: 28 });
+          ceilGeo.rotateX(-Math.PI / 2);
+          const cUv = ceilGeo.attributes.uv;
+          for (let ui = 0; ui < cUv.count; ui += 1) {
+            cUv.setXY(ui, cUv.getX(ui) * 0.33, cUv.getY(ui) * 0.33);
+          }
+          cUv.needsUpdate = true;
+          const ceilMesh = new THREE.Mesh(ceilGeo, mats.ceiling);
+          ceilMesh.position.set(centerX, h, centerZ);
+          ceilMesh.receiveShadow = true;
+          group.add(ceilMesh);
+          // Hollow vertical tiled shaft wall rising upward inside the ceiling opening
+          const holeShaftGeo = new THREE.CylinderGeometry(holeR, holeR, 2.2, 28, 1, true);
+          const holeShaftMat = s.tileL37Mat.clone();
+          holeShaftMat.side = THREE.BackSide;
+          const holeShaft = new THREE.Mesh(holeShaftGeo, holeShaftMat);
+          holeShaft.position.set(sp.x, h + 1.1, sp.z);
+          holeShaft.userData = { ownMaterial: true };
+          group.add(holeShaft);
         } else {
           batch.add(getSharedBoxGeo(CHUNK_WORLD_SIZE, slabT, CHUNK_WORLD_SIZE, 3.0), mats.ceiling, {
             x: centerX,
@@ -6046,42 +6082,110 @@ function buildChunkGroup(chunkData) {
           receiveShadow: true,
         });
       }
-      // Recessed white-tiled collar ring framing upper spiral stair ceiling opening (no floating black disc)
-      batch.add(getSharedPipeGeometry(1.78, 0.24, 28), s.tileL37Mat, {
+      // Spiral stair column rises cleanly through the real open circular hole in the ceiling (no cap blocking hole!)
+      batch.add(getSharedPipeGeometry(1.66, 0.24, 28), s.tileL37Mat, {
         x: prop.x,
-        y: h - 0.12,
-        z: prop.z,
-      });
-      batch.add(getSharedPipeGeometry(1.48, 0.08, 28), s.l37PitWallMat, {
-        x: prop.x,
-        y: h - 0.20,
+        y: h + 2.2,
         z: prop.z,
       });
     } else if (prop.kind === "L37_DEEP_PIT") {
-      // Real open circular 3D shaft plunging to -4.2m with spiral steps descending into genuine abyssal depth (Level_37_6.gif)
-      const shaftGeo = new THREE.CylinderGeometry(1.82, 1.82, 4.2, 28, 1, true);
+      // Real open circular 3D shaft plunging deep with continuous inner-wall tiled spiral steps (Level-37-6.gif "Descent")
+      const pitR = prop.r || 1.88;
+      const shaftR = Math.max(0.5, pitR - 0.06);
+      const pitDepth = prop.depth || 4.2;
+      const stepCount = prop.steps || 20;
+      const shaftGeo = new THREE.CylinderGeometry(shaftR, shaftR, pitDepth, 32, 1, true);
       const shaftMat = s.tileL37Mat.clone();
       shaftMat.side = THREE.BackSide;
       const shaftMesh = new THREE.Mesh(shaftGeo, shaftMat);
-      shaftMesh.position.set(prop.x, -2.1, prop.z);
+      shaftMesh.position.set(prop.x, -pitDepth * 0.5, prop.z);
       shaftMesh.userData = { ownMaterial: true };
       group.add(shaftMesh);
-      batch.add(getSharedPipeGeometry(1.84, 0.12, 28), s.l37PitVoidMat, {
+      batch.add(getSharedPipeGeometry(shaftR + 0.04, 0.12, 32), s.l37PitVoidMat, {
         x: prop.x,
-        y: -4.2,
+        y: -pitDepth,
         z: prop.z,
       });
-      // Descending submerged tiled spiral steps curving down into the real hole
-      for (let si = 0; si < 20; si += 1) {
-        const ang = si * 0.36;
-        const rad = 1.46;
-        batch.add(getSharedBoxGeo(0.68, 0.14, 0.38, 1.0), s.tileL37Mat, {
-          x: prop.x + Math.cos(ang) * rad,
-          y: -0.10 - si * 0.20,
-          z: prop.z + Math.sin(ang) * rad,
+      // Descending submerged tiled spiral steps curving tightly along inner cylinder wall
+      const stepRad = shaftR - 0.34;
+      const turnSpan = stepCount > 24 ? Math.PI * 3.4 : Math.PI * 2.2;
+      for (let si = 0; si < stepCount; si += 1) {
+        const ang = (si / stepCount) * turnSpan;
+        batch.add(getSharedBoxGeo(0.72, 0.14, 0.42, 1.0), s.tileL37Mat, {
+          x: prop.x + Math.cos(ang) * stepRad,
+          y: -0.06 - (si / stepCount) * (pitDepth - 0.35),
+          z: prop.z + Math.sin(ang) * stepRad,
           ry: -ang,
         });
       }
+    } else if (prop.kind === "L37_LOW_DARK_ARCH") {
+      // Exact Level-37-1.gif low semicircular dark tunnel opening right at waterline
+      const rot = prop.rotY || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      const aw = prop.w || 3.4;
+      const ah = prop.archH || 2.1;
+      const archShape = new THREE.Shape();
+      archShape.moveTo(-aw * 0.5, 0);
+      archShape.lineTo(aw * 0.5, 0);
+      archShape.lineTo(aw * 0.5, ah + 0.9);
+      archShape.lineTo(-aw * 0.5, ah + 0.9);
+      archShape.closePath();
+      const hole = new THREE.Path();
+      const hr = Math.min(aw * 0.42, ah * 0.72);
+      hole.moveTo(-hr, 0);
+      hole.lineTo(-hr, ah - hr);
+      hole.absarc(0, ah - hr, hr, Math.PI, 0, true);
+      hole.lineTo(hr, 0);
+      hole.closePath();
+      archShape.holes.push(hole);
+      const aGeo = new THREE.ExtrudeGeometry(archShape, { depth: 0.72, bevelEnabled: false, curveSegments: 20 });
+      const aMesh = new THREE.Mesh(aGeo, s.tileL37Mat);
+      aMesh.position.set(prop.x - sinR * 0.36, 0, prop.z - cosR * 0.36);
+      aMesh.rotation.y = rot;
+      aMesh.castShadow = true;
+      aMesh.receiveShadow = true;
+      group.add(aMesh);
+      // Pitch-black recessed back closure creating depth inside the low arch tunnel
+      batch.add(SHARED_GEOS.box, s.l37PitVoidMat, {
+        x: prop.x - sinR * 0.58,
+        y: ah * 0.5,
+        z: prop.z - cosR * 0.58,
+        ry: rot,
+        sx: hr * 2.1,
+        sy: ah,
+        sz: 0.14,
+      });
+    } else if (prop.kind === "L37_FLOOR_SLOT") {
+      // Exact PoolroomsThemeBg.jpg / Poolrooms-4.gif iconic low dark rectangular opening right above waterline
+      const rot = prop.rotY || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      const sw = prop.w || 1.75;
+      const sh = prop.h || 0.66;
+      for (const sgn of [-1, 1]) {
+        batch.add(getSharedBoxGeo(0.22, sh + 0.16, 0.32, 1.0), s.tileL37Mat, {
+          x: prop.x + cosR * (sw * 0.5 + 0.11) * sgn,
+          y: 0.28 + sh * 0.5,
+          z: prop.z - sinR * (sw * 0.5 + 0.11) * sgn,
+          ry: rot,
+        });
+      }
+      batch.add(getSharedBoxGeo(sw + 0.44, 0.22, 0.32, 1.0), s.tileL37Mat, {
+        x: prop.x,
+        y: 0.28 + sh + 0.11,
+        z: prop.z,
+        ry: rot,
+      });
+      batch.add(SHARED_GEOS.box, s.l37PitVoidMat, {
+        x: prop.x - sinR * 0.08,
+        y: 0.28 + sh * 0.5,
+        z: prop.z - cosR * 0.08,
+        ry: rot,
+        sx: sw,
+        sy: sh,
+        sz: 0.12,
+      });
     } else if (prop.kind === "L37_ARCH_TUNNEL") {
       batch.add(getSharedArchedDividerGeo(prop.w || 3.8, h, prop.d || 0.62), mats.wall, {
         x: prop.x,

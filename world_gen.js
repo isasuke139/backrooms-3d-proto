@@ -2830,19 +2830,28 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       propColliders.push({ kind, shape: "cylinder", cx: cxP, cz: czP, r, minY: 0, height });
     };
 
-    // Non-repeating Level 37 distribution: unique spawn atrium (0,0), rare non-adjacent octagonal & sunken halls,
-    // varied curved galleries, and dominant seeded DFS serpentine mazes so no two neighboring spots look identical.
+    // Canonical Backrooms Level 37 tour directly around spawn (0,0) — exact iconic layouts, zero repetition:
+    //   (0,0):  Level-37-1 "The Stairs" (spiral stair + real circular ceiling hole + low dark arch + 3D upper gallery/bridge)
+    //   (1,0):  Level-37-6 "Descent" (wide circular abyssal shaft with continuous inner-wall spiral steps)
+    //   (0,1):  Level-37-7 "Tunnels" (intimate parallel curved S-bend water corridor)
+    //   (-1,0): PoolroomsThemeBg / Poolrooms-4 "Halls" (bullnose rounded walls + round column + low waterline dark slot)
     const orthoParity = (Math.abs(cx) + Math.abs(cz)) % 2;
     const archetype =
       cx === 0 && cz === 0
         ? 0
-        : orthoParity === 1 && roll100 >= 78
-          ? 4
-          : orthoParity === 0 && roll100 >= 62 && roll100 < 88
-            ? 2
-            : roll100 < 36
-              ? 1
-              : 3;
+        : cx === 1 && cz === 0
+          ? 5
+          : cx === 0 && cz === 1
+            ? 6
+            : cx === -1 && cz === 0
+              ? 7
+              : orthoParity === 1 && roll100 >= 78
+                ? 4
+                : orthoParity === 0 && roll100 >= 62 && roll100 < 88
+                  ? 2
+                  : roll100 < 36
+                    ? 1
+                    : 3;
 
     if (archetype === 0) {
       // Multi-story sunlit atrium with walkable spiral stair, 2F upper gallery, overpass bridge, sunken basin, curved corners & diagonal beams
@@ -2923,6 +2932,8 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       props.push({ kind: "L37_ARCH_TUNNEL", x: px + 12.3, z: pz + 20.32, rotY: 0 });
       props.push({ kind: "L37_ARCH_TUNNEL", x: px + 4.28, z: pz + 12.3, rotY: Math.PI / 2 });
       props.push({ kind: "L37_ARCH_TUNNEL", x: px + 20.32, z: pz + 12.3, rotY: Math.PI / 2 });
+      // Low semicircular dark tunnel arch tucked behind spiral stair right wall (exact Level-37-1.gif composition)
+      props.push({ kind: "L37_LOW_DARK_ARCH", x: px + 17.6, z: pz + 19.65, w: 3.4, archH: 2.1, rotY: Math.PI });
       props.push({ kind: "L37_DEEP_PIT", x: px + 8.9, z: pz + 18.2 });
 
       // Structural ceiling beams flush to ceiling underside (h37=7.2) anchored into East/West walls, avoiding spiral opening
@@ -3223,6 +3234,90 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
           props.push({ kind: "L37_SUN_BEAM", x: sx, z: sz, y: h37 * 0.52 });
         }
       }
+    } else if (archetype === 5) {
+      // Exact Level-37-6.gif ("Descent"): quiet white-tiled chamber centered on wide circular abyss spiral shaft
+      areaId = "descent_shaft_hall";
+      areaName = "深淵螺旋縦穴の間 (Descent — Level-37-6)";
+      props.push({ kind: "L37_WATER_PLANE", x: px + 12.0, z: pz + 12.0, y: 0.28, w: 24.0, d: 24.0 });
+      for (const [x0, x1] of [[0.0, 9.6], [14.4, 24.0]]) {
+        addWallBox(prebuiltWalls, px + x0, px + x1, pz + 0.0, pz + 0.50, h37);
+        addWallBox(prebuiltWalls, px + x0, px + x1, pz + 23.50, pz + 24.0, h37);
+      }
+      for (const [z0, z1] of [[0.50, 9.6], [14.4, 23.50]]) {
+        addWallBox(prebuiltWalls, px + 0.0, px + 0.50, pz + z0, pz + z1, h37);
+        addWallBox(prebuiltWalls, px + 23.50, px + 24.0, pz + z0, pz + z1, h37);
+      }
+      props.push({ kind: "L37_CURVED_CORNER", x: px + 3.0, z: pz + 3.0, radius: 2.45, startAng: Math.PI, endAng: Math.PI * 1.5 });
+      addArcCollider(px + 3.0, pz + 3.0, 2.45, 0.42, Math.PI, Math.PI * 1.5);
+      props.push({ kind: "L37_CURVED_CORNER", x: px + 21.0, z: pz + 3.0, radius: 2.45, startAng: -Math.PI * 0.5, endAng: 0 });
+      addArcCollider(px + 21.0, pz + 3.0, 2.45, 0.42, -Math.PI * 0.5, 0);
+      props.push({ kind: "L37_CURVED_CORNER", x: px + 21.0, z: pz + 21.0, radius: 2.45, startAng: 0, endAng: Math.PI * 0.5 });
+      addArcCollider(px + 21.0, pz + 21.0, 2.45, 0.42, 0, Math.PI * 0.5);
+      props.push({ kind: "L37_CURVED_CORNER", x: px + 3.0, z: pz + 21.0, radius: 2.45, startAng: Math.PI * 0.5, endAng: Math.PI });
+      addArcCollider(px + 3.0, pz + 21.0, 2.45, 0.42, Math.PI * 0.5, Math.PI);
+      // Wide r=2.55m circular shaft plunging -5.2m with 36 continuous inner-wall tiled spiral steps
+      props.push({ kind: "L37_DEEP_PIT", x: px + 12.0, z: pz + 12.0, r: 2.55, depth: 5.2, steps: 36 });
+      // Subtle low dark arch tunnel on far wall framing the descent
+      props.push({ kind: "L37_LOW_DARK_ARCH", x: px + 19.6, z: pz + 7.2, w: 3.4, archH: 2.1, rotY: Math.PI / 2 });
+      lights.push({ x: px + 10.6, y: h37 - 0.04, z: pz + 10.6, rotY: 0, flickerPhase: 0 });
+      props.push({ kind: "L37_SUN_BEAM", x: px + 10.6, y: h37 * 0.52, z: pz + 10.6 });
+    } else if (archetype === 6) {
+      // Exact Level-37-7.gif ("Tunnels"): intimate curved parallel S-bend water corridor with sunlit bend
+      areaId = "curved_tunnel_s_bend";
+      areaName = "曲線S字水路トンネル (Tunnels — Level-37-7)";
+      props.push({ kind: "L37_WATER_PLANE", x: px + 12.0, z: pz + 12.0, y: 0.28, w: 24.0, d: 24.0 });
+      for (const [x0, x1] of [[0.0, 9.6], [14.4, 24.0]]) {
+        addWallBox(prebuiltWalls, px + x0, px + x1, pz + 0.0, pz + 0.50, h37);
+        addWallBox(prebuiltWalls, px + x0, px + x1, pz + 23.50, pz + 24.0, h37);
+      }
+      for (const [z0, z1] of [[0.50, 9.6], [14.4, 23.50]]) {
+        addWallBox(prebuiltWalls, px + 0.0, px + 0.50, pz + z0, pz + z1, h37);
+        addWallBox(prebuiltWalls, px + 23.50, px + 24.0, pz + z0, pz + z1, h37);
+      }
+      // Parallel sweeping curved walls creating an intimate ~3.6m curved channel around the chunk
+      props.push({ kind: "L37_CURVED_WALL", x: px + 5.6, z: pz + 12.0, radius: 4.0, thickness: 0.56, startAng: -Math.PI * 0.5, endAng: Math.PI * 0.5 });
+      addArcCollider(px + 5.6, pz + 12.0, 4.0, 0.56, -Math.PI * 0.5, Math.PI * 0.5);
+      props.push({ kind: "L37_CURVED_WALL", x: px + 5.6, z: pz + 12.0, radius: 8.2, thickness: 0.56, startAng: -Math.PI * 0.42, endAng: Math.PI * 0.42 });
+      addArcCollider(px + 5.6, pz + 12.0, 8.2, 0.56, -Math.PI * 0.42, Math.PI * 0.42);
+      // Opposite return arc framing the S-turn toward East/South exits
+      props.push({ kind: "L37_CURVED_WALL", x: px + 18.8, z: pz + 18.8, radius: 4.2, thickness: 0.56, startAng: Math.PI, endAng: Math.PI * 1.5 });
+      addArcCollider(px + 18.8, pz + 18.8, 4.2, 0.56, Math.PI, Math.PI * 1.5);
+      lights.push({ x: px + 11.4, y: h37 - 0.04, z: pz + 10.0, rotY: 0, flickerPhase: 0 });
+      props.push({ kind: "L37_SUN_PATCH", x: px + 11.4, z: pz + 10.0 });
+      props.push({ kind: "L37_SUN_BEAM", x: px + 11.4, z: pz + 10.0, y: h37 * 0.5 });
+    } else if (archetype === 7) {
+      // Exact PoolroomsThemeBg.jpg / Poolrooms-4.gif ("Halls"): rounded bullnose wall ends, large columns & low waterline dark slot
+      areaId = "halls_colonnade";
+      areaName = "丸角壁・大円柱と水面際暗穴の間 (Halls — Poolrooms)";
+      props.push({ kind: "L37_WATER_PLANE", x: px + 12.0, z: pz + 12.0, y: 0.28, w: 24.0, d: 24.0 });
+      for (const [x0, x1] of [[0.0, 9.6], [14.4, 24.0]]) {
+        addWallBox(prebuiltWalls, px + x0, px + x1, pz + 0.0, pz + 0.50, h37);
+        addWallBox(prebuiltWalls, px + x0, px + x1, pz + 23.50, pz + 24.0, h37);
+      }
+      for (const [z0, z1] of [[0.50, 9.6], [14.4, 23.50]]) {
+        addWallBox(prebuiltWalls, px + 0.0, px + 0.50, pz + z0, pz + z1, h37);
+        addWallBox(prebuiltWalls, px + 23.50, px + 24.0, pz + z0, pz + z1, h37);
+      }
+      // Signature thick bullnose rounded wall piers flanking the corridor view into dark shadow
+      addWallBox(prebuiltWalls, px + 4.8, px + 8.6, pz + 8.4, pz + 9.6, h37);
+      props.push({ kind: "L37_ROUND_PILLAR", x: px + 8.6, z: pz + 9.0, r: 0.62 });
+      addRoundPillarCollider(px + 8.6, pz + 9.0, 0.62, h37);
+
+      addWallBox(prebuiltWalls, px + 15.6, px + 19.6, pz + 14.4, pz + 15.6, h37);
+      props.push({ kind: "L37_ROUND_PILLAR", x: px + 15.6, z: pz + 15.0, r: 0.62 });
+      addRoundPillarCollider(px + 15.6, pz + 15.0, 0.62, h37);
+
+      // Foreground & midground giant smooth ceramic columns plunging directly into clear water
+      for (const [cxP, czP] of [[15.8, 7.6], [7.8, 16.4], [19.4, 7.2]]) {
+        props.push({ kind: "L37_ROUND_PILLAR", x: px + cxP, z: pz + czP });
+        addRoundPillarCollider(px + cxP, pz + czP, 0.60, h37);
+      }
+      // Iconic low dark floor-level rectangular slot on far back wall (PoolroomsThemeBg.jpg exact detail!)
+      props.push({ kind: "L37_FLOOR_SLOT", x: px + 6.4, z: pz + 0.62, w: 1.75, h: 0.66, rotY: 0 });
+      props.push({ kind: "L37_FLOOR_SLOT", x: px + 18.0, z: pz + 23.38, w: 1.75, h: 0.66, rotY: Math.PI });
+      lights.push({ x: px + 10.2, y: h37 - 0.04, z: pz + 12.0, rotY: 0, flickerPhase: 0 });
+      props.push({ kind: "L37_SUN_PATCH", x: px + 10.2, z: pz + 12.0 });
+      props.push({ kind: "L37_SUN_BEAM", x: px + 10.2, z: pz + 12.0, y: h37 * 0.5 });
     } else {
       // Octagonal stepped coffer chamber with warm-vs-dark dual portals & irregular colonnade (PNG 17 / 18 / 20)
       areaId = "octagonal_coffer_chamber";
