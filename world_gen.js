@@ -2829,6 +2829,73 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
     const addRoundPillarCollider = (cxP, czP, r = 0.60, height = h37, kind = "L37_ROUND_PILLAR") => {
       propColliders.push({ kind, shape: "cylinder", cx: cxP, cz: czP, r, minY: 0, height });
     };
+    const addOBBCollider = (cxO, czO, hw, hd, rotY = 0, height = h37, kind = "OBB_PROP", minY = 0) => {
+      propColliders.push({ kind, shape: "obb", cx: cxO, cz: czO, hw, hd, rotY, minY, height });
+    };
+    const addArchTunnelColliders = (ax, az, w = 3.8, d = 0.62, rotY = 0, height = h37, kind = "L37_ARCH_TUNNEL") => {
+      const cosR = Math.cos(rotY);
+      const sinR = Math.sin(rotY);
+      const hwTotal = w * 0.5;
+      const archHalfSpan = Math.max(0.45, hwTotal - 0.34);
+      const pillarW = hwTotal - archHalfSpan;
+      const hd = d * 0.5 + 0.02;
+      for (const sgn of [-1, 1]) {
+        const lx = sgn * (archHalfSpan + pillarW * 0.5);
+        addOBBCollider(ax + lx * cosR, az - lx * sinR, pillarW * 0.5 + 0.02, hd, rotY, height, kind);
+      }
+    };
+    const addLowDarkArchColliders = (ax, az, w = 3.4, archH = 2.1, rotY = 0) => {
+      const cosR = Math.cos(rotY);
+      const sinR = Math.sin(rotY);
+      const hwTotal = w * 0.5;
+      const hr = Math.min(w * 0.42, archH * 0.72);
+      const jambW = Math.max(0.12, hwTotal - hr);
+      const hTotal = archH + 0.9;
+      for (const sgn of [-1, 1]) {
+        const lx = sgn * (hr + jambW * 0.5);
+        addOBBCollider(ax + lx * cosR, az - lx * sinR, jambW * 0.5, 0.36, rotY, hTotal, "L37_LOW_DARK_ARCH");
+      }
+      // Pitch-black recessed back closure matching src/main.js (local z = -0.58)
+      addOBBCollider(ax - sinR * 0.58, az - cosR * 0.58, hr * 1.05, 0.07, rotY, archH, "L37_LOW_DARK_ARCH");
+    };
+    const addFloorSlotColliders = (sx, sz, w = 1.75, sh = 0.66, rotY = 0) => {
+      const cosR = Math.cos(rotY);
+      const sinR = Math.sin(rotY);
+      const hTotal = 0.28 + sh + 0.22;
+      for (const sgn of [-1, 1]) {
+        const lx = sgn * (w * 0.5 + 0.11);
+        addOBBCollider(sx + lx * cosR, sz - lx * sinR, 0.11, 0.16, rotY, hTotal, "L37_FLOOR_SLOT");
+      }
+      addOBBCollider(sx - sinR * 0.08, sz - cosR * 0.08, w * 0.5, 0.06, rotY, hTotal, "L37_FLOOR_SLOT");
+    };
+    const addPoolStairsColliders = (sx, sz, w = 2.1, rotY = 0) => {
+      const cosR = Math.cos(rotY);
+      const sinR = Math.sin(rotY);
+      const sideOff = w * 0.5 + 0.12;
+      for (const sgn of [-1, 1]) {
+        const lx = sgn * sideOff;
+        addOBBCollider(sx + lx * cosR, sz - lx * sinR, 0.12, 1.05, rotY, 0.94, "L37_POOL_STAIRS");
+      }
+      addOBBCollider(sx, sz, w * 0.5, 1.05, rotY, 0.88, "L37_POOL_STAIRS");
+    };
+    const addRailSegmentColliders = (railSegments, baseY, height = 1.05) => {
+      if (!Array.isArray(railSegments)) return;
+      for (const seg of railSegments) {
+        const dx = seg.x1 - seg.x0;
+        const dz = seg.z1 - seg.z0;
+        const len = Math.hypot(dx, dz);
+        if (len < 0.05) continue;
+        const cxR = (seg.x0 + seg.x1) * 0.5;
+        const czR = (seg.z0 + seg.z1) * 0.5;
+        if (Math.abs(dz) < 0.01) {
+          addOBBCollider(cxR, czR, len * 0.5, 0.04, 0, height, "L37_RAIL", baseY);
+        } else if (Math.abs(dx) < 0.01) {
+          addOBBCollider(cxR, czR, 0.04, len * 0.5, 0, height, "L37_RAIL", baseY);
+        } else {
+          addOBBCollider(cxR, czR, len * 0.5, 0.04, Math.atan2(-dz, dx), height, "L37_RAIL", baseY);
+        }
+      }
+    };
 
     // Canonical Backrooms Level 37 tour directly around spawn (0,0) — exact iconic layouts, zero repetition:
     //   (0,0):  Level-37-1 "The Stairs" (spiral stair + real circular ceiling hole + low dark arch + 3D upper gallery/bridge)
@@ -2881,25 +2948,45 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       addArcCollider(px + 6.9, pz + 17.7, 2.35, 0.42, Math.PI * 0.5, Math.PI);
 
       // Elevated 2F upper gallery (North & East) + overpass cross-bridge spanning OVER the flooded atrium (y = +3.0m)
+      // Strictly non-overlapping slab bounds, clear of all 4 curved corner arcs, with segmented handrails leaving every junction open!
       const galY = 3.0;
-      props.push({ kind: "L37_BRIDGE_SLAB", x: px + 12.3, z: pz + 6.1, w: 15.2, d: 2.9, y: galY, hasRail: true, railSide: "south" });
-      subZones.push({ kind: "floor_slab", minX: px + 4.7, maxX: px + 19.9, minZ: pz + 4.65, maxZ: pz + 7.55, floorY: galY });
-      props.push({ kind: "L37_BRIDGE_SLAB", x: px + 18.5, z: pz + 13.7, w: 2.9, d: 12.3, y: galY, hasRail: true, railSide: "west" });
-      subZones.push({ kind: "floor_slab", minX: px + 17.05, maxX: px + 19.95, minZ: pz + 7.55, maxZ: pz + 19.85, floorY: galY });
-      // True 3D overpass bridge crossing west-to-east at y = +3.0m (walkable both OVER and UNDER!)
-      props.push({ kind: "L37_BRIDGE_SLAB", x: px + 10.9, z: pz + 16.0, w: 12.4, d: 2.2, y: galY, hasRail: true, railSide: "both" });
-      subZones.push({ kind: "bridge_deck", minX: px + 4.7, maxX: px + 17.1, minZ: pz + 14.9, maxZ: pz + 17.1, floorY: galY });
-      // Walkable straight sloped ramp along West side rising 0.0 -> +3.0m onto North gallery (PNG 9 / 11)
-      props.push({ kind: "L37_SLOPE_RAMP", x: px + 5.9, z: pz + 11.2, w: 2.1, d: 7.2, startY: 0.0, endY: galY, axis: "z", dir: -1, hasRail: true });
+      const northRails = [
+        { x0: px + 4.55, z0: pz + 6.98, x1: px + 20.05, z1: pz + 6.98 },
+        { x0: px + 6.89, z0: pz + 8.92, x1: px + 17.63, z1: pz + 8.92 },
+      ];
+      props.push({ kind: "L37_BRIDGE_SLAB", x: px + 12.30, z: pz + 7.95, w: 15.50, d: 2.10, y: galY, railSegments: northRails });
+      subZones.push({ kind: "floor_slab", minX: px + 4.55, maxX: px + 20.05, minZ: pz + 6.90, maxZ: pz + 9.00, floorY: galY });
+      addRailSegmentColliders(northRails, galY);
+
+      const eastRails = [
+        { x0: px + 17.63, z0: pz + 8.92, x1: px + 17.63, z1: pz + 14.88 },
+        { x0: px + 17.63, z0: pz + 16.92, x1: px + 17.63, z1: pz + 17.62 },
+        { x0: px + 17.63, z0: pz + 17.62, x1: px + 20.05, z1: pz + 17.62 },
+      ];
+      props.push({ kind: "L37_BRIDGE_SLAB", x: px + 18.80, z: pz + 13.35, w: 2.50, d: 8.70, y: galY, railSegments: eastRails });
+      subZones.push({ kind: "floor_slab", minX: px + 17.55, maxX: px + 20.05, minZ: pz + 9.00, maxZ: pz + 17.70, floorY: galY });
+      addRailSegmentColliders(eastRails, galY);
+
+      // True 3D overpass bridge crossing west-to-east at y = +3.0m (0.00m flush seam with East gallery at x = px + 17.55)
+      const overpassRails = [
+        { x0: px + 4.55, z0: pz + 14.88, x1: px + 17.63, z1: pz + 14.88 },
+        { x0: px + 4.55, z0: pz + 16.92, x1: px + 17.63, z1: pz + 16.92 },
+      ];
+      props.push({ kind: "L37_BRIDGE_SLAB", x: px + 11.05, z: pz + 15.90, w: 13.00, d: 2.20, y: galY, railSegments: overpassRails });
+      subZones.push({ kind: "bridge_deck", minX: px + 4.55, maxX: px + 17.55, minZ: pz + 14.80, maxZ: pz + 17.00, floorY: galY });
+      addRailSegmentColliders(overpassRails, galY);
+
+      // Walkable straight sloped ramp along West side rising 0.0 -> +3.0m flush onto North gallery (z=9.00)
+      props.push({ kind: "L37_SLOPE_RAMP", x: px + 5.90, z: pz + 11.90, w: 2.10, d: 5.80, startY: 0.0, endY: galY, axis: "z", dir: -1, hasRail: true });
       subZones.push({
         kind: "stair_ramp",
         axis: "z",
         minX: px + 4.85,
         maxX: px + 6.95,
-        minZ: pz + 7.55,
-        maxZ: pz + 14.85,
-        startZ: pz + 14.85,
-        endZ: pz + 7.55,
+        minZ: pz + 9.00,
+        maxZ: pz + 14.80,
+        startZ: pz + 14.80,
+        endZ: pz + 9.00,
         startY: 0.0,
         endY: galY,
       });
@@ -2919,22 +3006,28 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         endY: galY,
       });
 
-      // Recessed sunken basin (-0.55m floor) with deeper emerald tint & pool ladder (PNG 4 / 13)
-      props.push({ kind: "L37_SUNKEN_BASIN", x: px + 15.1, z: pz + 9.6, w: 3.4, d: 3.2, depth: 0.55 });
-      subZones.push({ kind: "sunken_basin", minX: px + 13.4, maxX: px + 16.8, minZ: pz + 8.0, maxZ: pz + 11.2, floorY: -0.55 });
-      props.push({ kind: "L37_POOL_LADDER", x: px + 15.1, z: pz + 8.05, rotY: 0 });
+      // Recessed sunken basin (-0.55m floor) with deeper emerald tint & pool ladder (clear of North/East/Overpass slabs!)
+      props.push({ kind: "L37_SUNKEN_BASIN", x: px + 15.2, z: pz + 11.0, w: 3.2, d: 3.0, depth: 0.55 });
+      subZones.push({ kind: "sunken_basin", minX: px + 13.6, maxX: px + 16.8, minZ: pz + 9.5, maxZ: pz + 12.5, floorY: -0.55 });
+      props.push({ kind: "L37_POOL_LADDER", x: px + 15.2, z: pz + 9.55, rotY: 0 });
 
-      for (const [colX, colZ] of [[8.8, 8.6], [15.4, 13.6]]) {
+      for (const [colX, colZ] of [[8.4, 11.8], [15.4, 13.4]]) {
         props.push({ kind: "L37_ROUND_PILLAR", x: px + colX, z: pz + colZ });
         addRoundPillarCollider(px + colX, pz + colZ, 0.60, h37);
       }
-      props.push({ kind: "L37_ARCH_TUNNEL", x: px + 12.3, z: pz + 4.28, rotY: 0 });
-      props.push({ kind: "L37_ARCH_TUNNEL", x: px + 12.3, z: pz + 20.32, rotY: 0 });
-      props.push({ kind: "L37_ARCH_TUNNEL", x: px + 4.28, z: pz + 12.3, rotY: Math.PI / 2 });
-      props.push({ kind: "L37_ARCH_TUNNEL", x: px + 20.32, z: pz + 12.3, rotY: Math.PI / 2 });
-      // Low semicircular dark tunnel arch tucked behind spiral stair right wall (exact Level-37-1.gif composition)
-      props.push({ kind: "L37_LOW_DARK_ARCH", x: px + 17.6, z: pz + 19.65, w: 3.4, archH: 2.1, rotY: Math.PI });
-      props.push({ kind: "L37_DEEP_PIT", x: px + 8.9, z: pz + 18.2 });
+      for (const [ax, az, rot] of [
+        [px + 12.3, pz + 4.28, 0],
+        [px + 12.3, pz + 20.32, 0],
+        [px + 4.28, pz + 12.3, Math.PI / 2],
+        [px + 20.32, pz + 12.3, Math.PI / 2],
+      ]) {
+        props.push({ kind: "L37_ARCH_TUNNEL", x: ax, z: az, w: 3.8, d: 0.62, rotY: rot });
+        addArchTunnelColliders(ax, az, 3.8, 0.62, rot, h37);
+      }
+      // Low semicircular dark tunnel arch tucked cleanly on South straight wall (zero clip with SE curved corner)
+      props.push({ kind: "L37_LOW_DARK_ARCH", x: px + 16.0, z: pz + 19.69, w: 3.2, archH: 2.1, rotY: Math.PI });
+      addLowDarkArchColliders(px + 16.0, pz + 19.69, 3.2, 2.1, Math.PI);
+      props.push({ kind: "L37_DEEP_PIT", x: px + 8.9, z: pz + 18.45, r: 1.35 });
 
       // Structural ceiling beams flush to ceiling underside (h37=7.2) anchored into East/West walls, avoiding spiral opening
       props.push({ kind: "L37_DIAGONAL_BEAM", x: px + 12.3, z: pz + 7.55, len: 16.0, rotY: 0, y: h37 - 0.28 });
@@ -3064,10 +3157,15 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       props.push({ kind: "L37_TILE_LEDGE", x: px + 12.0, z: pz + 14.8, w: 19.6, d: 0.72, h: 0.52 });
       subZones.push({ kind: "floor_slab", minX: px + 2.2, maxX: px + 21.8, minZ: pz + 14.44, maxZ: pz + 15.16, floorY: 0.52 });
 
-      // Elevated 3D overpass cross-bridge (y = +2.3m) with north/south walkable sloped ramps!
+      // Elevated 3D overpass cross-bridge (y = +2.3m) with north/south walkable sloped ramps & solid rail colliders!
       const brY = 2.3;
-      props.push({ kind: "L37_BRIDGE_SLAB", x: px + 12.0, z: pz + 12.0, w: 2.3, d: 9.2, y: brY, hasRail: true, railSide: "ew" });
+      const brRails = [
+        { x0: px + 10.93, z0: pz + 7.4, x1: px + 10.93, z1: pz + 16.6 },
+        { x0: px + 13.07, z0: pz + 7.4, x1: px + 13.07, z1: pz + 16.6 },
+      ];
+      props.push({ kind: "L37_BRIDGE_SLAB", x: px + 12.0, z: pz + 12.0, w: 2.3, d: 9.2, y: brY, railSegments: brRails });
       subZones.push({ kind: "bridge_deck", minX: px + 10.85, maxX: px + 13.15, minZ: pz + 7.4, maxZ: pz + 16.6, floorY: brY });
+      addRailSegmentColliders(brRails, brY);
       props.push({ kind: "L37_SLOPE_RAMP", x: px + 12.0, z: pz + 4.9, w: 2.2, d: 5.0, startY: 0.0, endY: brY, axis: "z", dir: 1, hasRail: true });
       subZones.push({ kind: "stair_ramp", axis: "z", minX: px + 10.9, maxX: px + 13.1, minZ: pz + 2.4, maxZ: pz + 7.4, startZ: pz + 2.4, endZ: pz + 7.4, startY: 0.0, endY: brY });
       props.push({ kind: "L37_SLOPE_RAMP", x: px + 12.0, z: pz + 19.1, w: 2.2, d: 5.0, startY: 0.0, endY: brY, axis: "z", dir: -1, hasRail: true });
@@ -3171,12 +3269,20 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       if (archCandidates.length > 0) {
         const hero = archCandidates[0];
         props.push({ kind: "L37_ARCH_SERIES", x: hero.x, z: hero.z, w: 4.30, rotY: hero.rotY, count: 3, warmBacklight: true });
+        const cosH = Math.cos(hero.rotY);
+        const sinH = Math.sin(hero.rotY);
+        for (let ai = 0; ai < 3; ai += 1) {
+          const off = (ai - 1) * 1.2;
+          addArchTunnelColliders(hero.x + sinH * off, hero.z + cosH * off, 4.30, 0.42, hero.rotY, h37, "L37_ARCH_SERIES");
+        }
+        addOBBCollider(hero.x + sinH * 1.95, hero.z + cosH * 1.95, 1.1, 0.06, hero.rotY, 3.6, "L37_ARCH_SERIES");
         lights.push({ x: hero.x, y: 2.6, z: hero.z, rotY: 0, flickerPhase: 0, lightTint: 0xffb35c });
       }
       const maxArches = Math.min(4, archCandidates.length);
       for (let ai = 1; ai < maxArches; ai += 1) {
         const ac = archCandidates[ai];
         props.push({ kind: "L37_ARCH_TUNNEL", x: ac.x, z: ac.z, w: 4.30, d: 0.50, rotY: ac.rotY });
+        addArchTunnelColliders(ac.x, ac.z, 4.30, 0.50, ac.rotY, h37);
       }
 
       // Soften interior corners with large rounded curved corner walls + exact arc colliders
@@ -3196,7 +3302,9 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         const p1 = alcoveCells[0];
         const cxP = px + (p1.c + 0.5) * L37_CELL + jit(0.3);
         const czP = pz + (p1.r + 0.5) * L37_CELL + jit(0.3);
-        props.push({ kind: "L37_POOL_STAIRS", x: cxP, z: czP, w: 2.0, rotY: ((chunkHash >>> 2) % 4) * (Math.PI / 2) });
+        const psRot = ((chunkHash >>> 2) % 4) * (Math.PI / 2);
+        props.push({ kind: "L37_POOL_STAIRS", x: cxP, z: czP, w: 2.0, rotY: psRot });
+        addPoolStairsColliders(cxP, czP, 2.0, psRot);
       }
       if (alcoveCells.length >= 2) {
         const p2 = alcoveCells[1];
@@ -3257,8 +3365,9 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       addArcCollider(px + 3.0, pz + 21.0, 2.45, 0.42, Math.PI * 0.5, Math.PI);
       // Wide r=2.55m circular shaft plunging -5.2m with 36 continuous inner-wall tiled spiral steps
       props.push({ kind: "L37_DEEP_PIT", x: px + 12.0, z: pz + 12.0, r: 2.55, depth: 5.2, steps: 36 });
-      // Subtle low dark arch tunnel on far wall framing the descent
-      props.push({ kind: "L37_LOW_DARK_ARCH", x: px + 19.6, z: pz + 7.2, w: 3.4, archH: 2.1, rotY: Math.PI / 2 });
+      // Subtle low dark arch tunnel anchored flush on East wall facing West (-Math.PI/2) into the shaft hall
+      props.push({ kind: "L37_LOW_DARK_ARCH", x: px + 23.14, z: pz + 7.2, w: 3.4, archH: 2.1, rotY: -Math.PI / 2 });
+      addLowDarkArchColliders(px + 23.14, pz + 7.2, 3.4, 2.1, -Math.PI / 2);
       lights.push({ x: px + 10.6, y: h37 - 0.04, z: pz + 10.6, rotY: 0, flickerPhase: 0 });
       props.push({ kind: "L37_SUN_BEAM", x: px + 10.6, y: h37 * 0.52, z: pz + 10.6 });
     } else if (archetype === 6) {
@@ -3312,9 +3421,11 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         props.push({ kind: "L37_ROUND_PILLAR", x: px + cxP, z: pz + czP });
         addRoundPillarCollider(px + cxP, pz + czP, 0.60, h37);
       }
-      // Iconic low dark floor-level rectangular slot on far back wall (PoolroomsThemeBg.jpg exact detail!)
+      // Iconic low dark floor-level rectangular slot on far back walls (PoolroomsThemeBg.jpg exact detail!)
       props.push({ kind: "L37_FLOOR_SLOT", x: px + 6.4, z: pz + 0.62, w: 1.75, h: 0.66, rotY: 0 });
+      addFloorSlotColliders(px + 6.4, pz + 0.62, 1.75, 0.66, 0);
       props.push({ kind: "L37_FLOOR_SLOT", x: px + 18.0, z: pz + 23.38, w: 1.75, h: 0.66, rotY: Math.PI });
+      addFloorSlotColliders(px + 18.0, pz + 23.38, 1.75, 0.66, Math.PI);
       lights.push({ x: px + 10.2, y: h37 - 0.04, z: pz + 12.0, rotY: 0, flickerPhase: 0 });
       props.push({ kind: "L37_SUN_PATCH", x: px + 10.2, z: pz + 12.0 });
       props.push({ kind: "L37_SUN_BEAM", x: px + 10.2, z: pz + 12.0, y: h37 * 0.5 });
@@ -3356,6 +3467,12 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       // Dual warm-vs-dark portal focal alcoves anchored flush on solid North outer wall (zero floating plates!)
       props.push({ kind: "L37_CONTRAST_PORTAL", x: px + 6.4, z: pz + 0.60, warm: true, rotY: 0 });
       props.push({ kind: "L37_CONTRAST_PORTAL", x: px + 17.6, z: pz + 0.60, warm: false, rotY: 0 });
+      for (const ptx of [px + 6.4, px + 17.6]) {
+        for (const sgn of [-1.18, 1.18]) {
+          addOBBCollider(ptx + sgn, pz + 0.60, 0.21, 0.28, 0, 2.9, "L37_CONTRAST_PORTAL");
+        }
+        addOBBCollider(ptx, pz + 0.46, 0.97, 0.05, 0, 2.54, "L37_CONTRAST_PORTAL");
+      }
       lights.push({ x: px + 6.4, y: 2.4, z: pz + 2.6, rotY: 0, flickerPhase: 0, lightTint: 0xffaa70 });
       lights.push({ x: px + 12.0, y: h37 - 0.04, z: pz + 12.0, rotY: 0, flickerPhase: 0 });
     }

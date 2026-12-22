@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.6.3",
+  version: "v0.6.4",
   updatedAt: "2026-12-22",
-  summary: "Level 37 原典4名場面の厳密再現配置（0,0: Level-37-1 螺旋階段＆実くり抜き円形天井穴＆低暗アーチ / 1,0: Level-37-6 円形深淵螺旋縦穴 / 0,1: Level-37-7 曲線S字水路 / -1,0: PoolroomsThemeBg 丸角壁・大円柱・水面際横長暗穴）",
+  summary: "Level 37 当たり判定と見た目の厳密一致化（ブリッジ重複解消・手すり開口化＆3D衝突化・曲線壁テッセレーション高密度化・低暗アーチ／アーチ柱／床スリット／プール階段／対比扉の全コライダー完備）",
 });
 
 export const LEVELS = Object.freeze({

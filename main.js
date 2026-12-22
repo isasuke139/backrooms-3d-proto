@@ -248,7 +248,7 @@ function getSharedArchedDividerGeo(w, h, d) {
 }
 
 const SHARED_CURVE_CACHE = new Map();
-function getSharedCurvedWallGeo(innerR, thickness, height, startAng, endAng, segs = 16, tileSize = 2.0) {
+function getSharedCurvedWallGeo(innerR, thickness, height, startAng, endAng, segs = 32, tileSize = 2.0) {
   const key = `${innerR.toFixed(2)}:${thickness.toFixed(2)}:${height.toFixed(2)}:${startAng.toFixed(2)}:${endAng.toFixed(2)}:${segs}`;
   if (SHARED_CURVE_CACHE.has(key)) return SHARED_CURVE_CACHE.get(key);
   const outerR = innerR + thickness;
@@ -5732,10 +5732,12 @@ function buildChunkGroup(chunkData) {
       wMesh.userData = { ownMaterial: true, ownDepthTex: depthTex, isL37WaterShader: true };
       group.add(wMesh);
     } else if (prop.kind === "L37_CURVED_WALL") {
-      const geo = getSharedCurvedWallGeo(prop.radius || 5.0, prop.thickness || 0.52, h, prop.startAng ?? 0, prop.endAng ?? Math.PI * 0.5, 16);
+      const span = Math.abs((prop.endAng ?? Math.PI * 0.5) - (prop.startAng ?? 0));
+      const segs = span > 2.0 ? 48 : 32;
+      const geo = getSharedCurvedWallGeo(prop.radius || 5.0, prop.thickness || 0.52, h, prop.startAng ?? 0, prop.endAng ?? Math.PI * 0.5, segs);
       batch.add(geo, s.tileL37Mat, { x: prop.x, y: 0, z: prop.z, castShadow: true, receiveShadow: true });
     } else if (prop.kind === "L37_CURVED_CORNER") {
-      const geo = getSharedCurvedWallGeo(prop.radius || 2.1, 0.42, h, prop.startAng ?? 0, prop.endAng ?? Math.PI * 0.5, 12);
+      const geo = getSharedCurvedWallGeo(prop.radius || 2.1, 0.42, h, prop.startAng ?? 0, prop.endAng ?? Math.PI * 0.5, 24);
       batch.add(geo, s.tileL37Mat, { x: prop.x, y: 0, z: prop.z, castShadow: true, receiveShadow: true });
     } else if (prop.kind === "L37_CURVED_SLIT_WALL") {
       // Sweeping curved tiled gallery pierced with glowing vertical slit windows (PNG 12 twilight / PNG 19 daylight)
@@ -5746,14 +5748,14 @@ function buildChunkGroup(chunkData) {
       const slits = prop.slitCount || 5;
       const span = eAng - sAng;
       const slitMat = prop.twilight ? s.l37CoolSlitMat : s.l37DaySlitMat;
-      // Lower & upper continuous curved bands framing the slits
-      batch.add(getSharedCurvedWallGeo(rad, thk, 1.35, sAng, eAng, 16), s.tileL37Mat, { x: prop.x, y: 0, z: prop.z, castShadow: true, receiveShadow: true });
-      batch.add(getSharedCurvedWallGeo(rad, thk, Math.max(0.5, h - 4.45), sAng, eAng, 16), s.tileL37Mat, { x: prop.x, y: 4.45, z: prop.z, castShadow: true, receiveShadow: true });
+      // Lower & upper continuous curved bands framing the slits (high tessellation matches analytical arc collider)
+      batch.add(getSharedCurvedWallGeo(rad, thk, 1.35, sAng, eAng, 32), s.tileL37Mat, { x: prop.x, y: 0, z: prop.z, castShadow: true, receiveShadow: true });
+      batch.add(getSharedCurvedWallGeo(rad, thk, Math.max(0.5, h - 4.45), sAng, eAng, 32), s.tileL37Mat, { x: prop.x, y: 4.45, z: prop.z, castShadow: true, receiveShadow: true });
       const segStep = span / (slits * 2 + 1);
       for (let si = 0; si <= slits; si += 1) {
         const a0 = sAng + si * 2 * segStep;
         const a1 = a0 + segStep;
-        batch.add(getSharedCurvedWallGeo(rad, thk, 3.10, a0, a1, 4), s.tileL37Mat, { x: prop.x, y: 1.35, z: prop.z, castShadow: true, receiveShadow: true });
+        batch.add(getSharedCurvedWallGeo(rad, thk, 3.10, a0, a1, 8), s.tileL37Mat, { x: prop.x, y: 1.35, z: prop.z, castShadow: true, receiveShadow: true });
         if (si < slits) {
           const midA = a1 + segStep * 0.5;
           const sr = rad + thk * 0.72;
@@ -5789,7 +5791,28 @@ function buildChunkGroup(chunkData) {
         castShadow: true,
         receiveShadow: true,
       });
-      if (prop.hasRail) {
+      if (Array.isArray(prop.railSegments)) {
+        // Exact segmented handrails matching 3D colliders — leaves ramp/bridge junctions 100% open & overlap-free
+        for (const seg of prop.railSegments) {
+          const dx = seg.x1 - seg.x0;
+          const dz = seg.z1 - seg.z0;
+          const len = Math.hypot(dx, dz);
+          if (len < 0.05) continue;
+          const cxR = (seg.x0 + seg.x1) * 0.5;
+          const czR = (seg.z0 + seg.z1) * 0.5;
+          const ryR = Math.atan2(-dz, dx);
+          batch.add(SHARED_GEOS.box, s.l37SteelMat, { x: cxR, y: by + 0.92, z: czR, ry: ryR, sx: len + 0.04, sy: 0.04, sz: 0.04 });
+          const posts = Math.max(2, Math.round(len / 2.2));
+          for (let pi = 0; pi <= posts; pi += 1) {
+            const t = pi / posts;
+            batch.add(getSharedPipeGeometry(0.022, 0.92, 6), s.l37SteelMat, {
+              x: seg.x0 + dx * t,
+              y: by + 0.46,
+              z: seg.z0 + dz * t,
+            });
+          }
+        }
+      } else if (prop.hasRail) {
         const rs = prop.railSide || "both";
         const addRail = (rx, rz, rw, rd) => {
           batch.add(SHARED_GEOS.box, s.l37SteelMat, { x: prop.x + rx, y: by + 0.92, z: prop.z + rz, sx: rw, sy: 0.04, sz: rd });
@@ -5827,9 +5850,10 @@ function buildChunkGroup(chunkData) {
         const steps = 4;
         for (const sgn of [-1, 1]) {
           const rxRail = prop.x + sgn * (rw * 0.5 - 0.06);
+          // Exact +0.92m rail height aligned millimeter-for-millimeter with L37_BRIDGE_SLAB rails at both ends
           batch.add(SHARED_GEOS.box, s.l37SteelMat, {
             x: rxRail,
-            y: (y0 + y1) * 0.5 + 0.86,
+            y: (y0 + y1) * 0.5 + 0.92,
             z: prop.z,
             rx: tilt,
             sx: 0.04,
@@ -5841,9 +5865,9 @@ function buildChunkGroup(chunkData) {
             const t = pi / steps;
             const zOff = (t - 0.5) * rd;
             const localY = prop.dir === -1 ? y1 + (y0 - y1) * t : y0 + (y1 - y0) * t;
-            batch.add(getSharedPipeGeometry(0.022, 0.90, 6), s.l37SteelMat, {
+            batch.add(getSharedPipeGeometry(0.022, 0.92, 6), s.l37SteelMat, {
               x: rxRail,
-              y: localY + 0.42,
+              y: localY + 0.46,
               z: prop.z + zOff,
             });
           }
