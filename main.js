@@ -247,6 +247,67 @@ function getSharedArchedDividerGeo(w, h, d) {
   return geo;
 }
 
+const SHARED_CURVE_CACHE = new Map();
+function getSharedCurvedWallGeo(innerR, thickness, height, startAng, endAng, segs = 16, tileSize = 2.0) {
+  const key = `${innerR.toFixed(2)}:${thickness.toFixed(2)}:${height.toFixed(2)}:${startAng.toFixed(2)}:${endAng.toFixed(2)}:${segs}`;
+  if (SHARED_CURVE_CACHE.has(key)) return SHARED_CURVE_CACHE.get(key);
+  const outerR = innerR + thickness;
+  const shape = new THREE.Shape();
+  shape.absarc(0, 0, outerR, startAng, endAng, false);
+  shape.absarc(0, 0, innerR, endAng, startAng, true);
+  shape.closePath();
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false, curveSegments: segs });
+  // Rotate so XY arc lies flat on XZ floor, extruding vertically along +Y (0..height)
+  geo.rotateX(Math.PI / 2);
+  geo.translate(0, height, 0);
+  // Seamless cylindrical arc UVs so white ceramic tile grout flows naturally around curves
+  const pos = geo.attributes.position;
+  const uv = geo.attributes.uv;
+  const midR = innerR + thickness * 0.5;
+  for (let i = 0; i < pos.count; i += 1) {
+    const px = pos.getX(i);
+    const py = pos.getY(i);
+    const pz = pos.getZ(i);
+    const ang = Math.atan2(pz, px);
+    uv.setXY(i, (ang * midR) / tileSize, py / tileSize);
+  }
+  uv.needsUpdate = true;
+  geo.computeVertexNormals();
+  markSharedGeo(geo);
+  SHARED_CURVE_CACHE.set(key, geo);
+  return geo;
+}
+
+function createPortholeWallGeometry(width, height, depth, holeCount = 3, holeR = 0.72) {
+  const shape = new THREE.Shape();
+  const hw = width * 0.5;
+  shape.moveTo(-hw, 0);
+  shape.lineTo(hw, 0);
+  shape.lineTo(hw, height);
+  shape.lineTo(-hw, height);
+  shape.closePath();
+  const usable = width - holeR * 2 - 0.3;
+  for (let i = 0; i < holeCount; i += 1) {
+    const hx = holeCount === 1 ? 0 : -usable * 0.5 + (usable * i) / (holeCount - 1);
+    const hole = new THREE.Path();
+    hole.absarc(hx, Math.min(height * 0.44, 2.2), holeR, 0, Math.PI * 2, true);
+    shape.holes.push(hole);
+  }
+  const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 16 });
+  geo.translate(0, 0, -depth * 0.5);
+  const pos = geo.attributes.position;
+  const norm = geo.attributes.normal;
+  const uv = geo.attributes.uv;
+  for (let i = 0; i < pos.count; i += 1) {
+    if (Math.abs(norm.getX(i)) > 0.5) uv.setXY(i, (pos.getZ(i) + depth * 0.5) / 2.0, pos.getY(i) / 2.0);
+    else if (Math.abs(norm.getY(i)) > 0.5) uv.setXY(i, (pos.getX(i) + hw) / 2.0, (pos.getZ(i) + depth * 0.5) / 2.0);
+    else uv.setXY(i, (pos.getX(i) + hw) / 2.0, pos.getY(i) / 2.0);
+  }
+  uv.needsUpdate = true;
+  markSharedGeo(geo);
+  return geo;
+}
+
 const SHARED_PIPE_CACHE = new Map();
 function getSharedPipeGeometry(radius, length, radialSegs = 12) {
   const key = `${radius.toFixed(3)}:${length.toFixed(2)}:${radialSegs}`;
@@ -1634,6 +1695,7 @@ class LevelMaterialCache {
         l11JpRoofMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("kawara_tile", 1, 1), color: 0xf0f2f5, roughness: 0.72, normalScale: new THREE.Vector2(1.1, 1.1) }),
         poolWaterNormalTex: createPoolWaterNormalTexture(),
         l37CausticsTex: createPoolCausticsTexture(),
+        l37CausticsTexB: createPoolCausticsTexture(),
         l37WaterMat: new THREE.MeshStandardMaterial({
           color: 0x16bba8,
           emissive: 0x063833,
@@ -1646,9 +1708,24 @@ class LevelMaterialCache {
           opacity: 0.50,
           depthWrite: false,
         }),
+        l37DeepWaterMat: new THREE.MeshStandardMaterial({
+          color: 0x097367,
+          emissive: 0x032420,
+          emissiveIntensity: 0.08,
+          roughness: 0.06,
+          metalness: 0.22,
+          transparent: true,
+          opacity: 0.72,
+          depthWrite: false,
+        }),
         l37CausticsMat: null,
+        l37CausticsMatB: null,
         l37PitVoidMat: new THREE.MeshStandardMaterial({ color: 0x021211, roughness: 0.96 }),
         l37PitWallMat: new THREE.MeshStandardMaterial({ color: 0x0d5c55, roughness: 0.42, metalness: 0.06 }),
+        l37SteelMat: new THREE.MeshStandardMaterial({ color: 0xd0d8da, roughness: 0.22, metalness: 0.88 }),
+        l37WarmGlowMat: new THREE.MeshBasicMaterial({ color: 0xffbc75 }),
+        l37CoolSlitMat: new THREE.MeshBasicMaterial({ color: 0x9fc2ff }),
+        l37DaySlitMat: new THREE.MeshBasicMaterial({ color: 0xfffdf2 }),
         l37SkylightMat: new THREE.MeshBasicMaterial({ color: 0xfffef8 }),
         l37SunBeamMat: new THREE.MeshBasicMaterial({
           map: createDetailTexture("sunbeam_grad", 1, 1),
@@ -1900,11 +1977,20 @@ class LevelMaterialCache {
         haloMatCache: new Map(),
       };
       this.shared.l37WaterMat.normalMap = this.shared.poolWaterNormalTex;
+      this.shared.l37CausticsTexB.repeat.set(4.5, 4.5);
       this.shared.l37CausticsMat = new THREE.MeshBasicMaterial({
         map: this.shared.l37CausticsTex,
         color: 0xd9fffb,
         transparent: true,
-        opacity: 0.42,
+        opacity: 0.34,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      this.shared.l37CausticsMatB = new THREE.MeshBasicMaterial({
+        map: this.shared.l37CausticsTexB,
+        color: 0x9ef5ea,
+        transparent: true,
+        opacity: 0.24,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       });
@@ -5362,11 +5448,21 @@ function buildChunkGroup(chunkData) {
         });
       }
     } else if (prop.kind === "L37_WATER_PLANE") {
-      // Animated caustics web projected onto submerged floor tiles beneath crystal emerald water
+      // Dual counter-scrolling caustics layers projected onto submerged floor tiles beneath crystal emerald water
       if (s.l37CausticsMat) {
         batch.add(SHARED_GEOS.plane, s.l37CausticsMat, {
           x: prop.x,
-          y: 0.035,
+          y: 0.032,
+          z: prop.z,
+          rx: -Math.PI / 2,
+          sx: prop.w || 24.0,
+          sy: prop.d || 24.0,
+        });
+      }
+      if (s.l37CausticsMatB) {
+        batch.add(SHARED_GEOS.plane, s.l37CausticsMatB, {
+          x: prop.x,
+          y: 0.039,
           z: prop.z,
           rx: -Math.PI / 2,
           sx: prop.w || 24.0,
@@ -5381,6 +5477,241 @@ function buildChunkGroup(chunkData) {
         sx: prop.w || 24.0,
         sy: prop.d || 24.0,
       });
+    } else if (prop.kind === "L37_CURVED_WALL") {
+      const geo = getSharedCurvedWallGeo(prop.radius || 5.0, prop.thickness || 0.52, h, prop.startAng ?? 0, prop.endAng ?? Math.PI * 0.5, 16);
+      batch.add(geo, s.tileL37Mat, { x: prop.x, y: 0, z: prop.z, castShadow: true, receiveShadow: true });
+    } else if (prop.kind === "L37_CURVED_CORNER") {
+      const geo = getSharedCurvedWallGeo(prop.radius || 2.1, 0.42, h, prop.startAng ?? 0, prop.endAng ?? Math.PI * 0.5, 12);
+      batch.add(geo, s.tileL37Mat, { x: prop.x, y: 0, z: prop.z, castShadow: true, receiveShadow: true });
+    } else if (prop.kind === "L37_CURVED_SLIT_WALL") {
+      // Sweeping curved tiled gallery pierced with glowing vertical slit windows (PNG 12 twilight / PNG 19 daylight)
+      const rad = prop.radius || 8.6;
+      const thk = prop.thickness || 0.58;
+      const sAng = prop.startAng ?? 0;
+      const eAng = prop.endAng ?? Math.PI * 0.5;
+      const slits = prop.slitCount || 5;
+      const span = eAng - sAng;
+      const slitMat = prop.twilight ? s.l37CoolSlitMat : s.l37DaySlitMat;
+      // Lower & upper continuous curved bands framing the slits
+      batch.add(getSharedCurvedWallGeo(rad, thk, 1.35, sAng, eAng, 16), s.tileL37Mat, { x: prop.x, y: 0, z: prop.z, castShadow: true, receiveShadow: true });
+      batch.add(getSharedCurvedWallGeo(rad, thk, Math.max(0.5, h - 4.45), sAng, eAng, 16), s.tileL37Mat, { x: prop.x, y: 4.45, z: prop.z, castShadow: true, receiveShadow: true });
+      const segStep = span / (slits * 2 + 1);
+      for (let si = 0; si <= slits; si += 1) {
+        const a0 = sAng + si * 2 * segStep;
+        const a1 = a0 + segStep;
+        batch.add(getSharedCurvedWallGeo(rad, thk, 3.10, a0, a1, 4), s.tileL37Mat, { x: prop.x, y: 1.35, z: prop.z, castShadow: true, receiveShadow: true });
+        if (si < slits) {
+          const midA = a1 + segStep * 0.5;
+          const sr = rad + thk * 0.72;
+          batch.add(SHARED_GEOS.box, slitMat, {
+            x: prop.x + Math.cos(midA) * sr,
+            y: 2.90,
+            z: prop.z + Math.sin(midA) * sr,
+            ry: -midA,
+            sx: 0.08,
+            sy: 2.96,
+            sz: Math.max(0.32, sr * segStep * 0.92),
+          });
+        }
+      }
+    } else if (prop.kind === "L37_PORTHOLE_WALL") {
+      const pw = prop.w || 4.2;
+      const pGeo = createPortholeWallGeometry(pw, Math.min(h, 4.8), 0.44, 2, 0.72);
+      const pMesh = new THREE.Mesh(pGeo, s.tileL37Mat);
+      pMesh.position.set(prop.x, 0, prop.z);
+      pMesh.rotation.y = prop.rotY || 0;
+      pMesh.castShadow = true;
+      pMesh.receiveShadow = true;
+      group.add(pMesh);
+    } else if (prop.kind === "L37_BRIDGE_SLAB") {
+      // Elevated glazed white-tiled walkway/overpass slab (0.16m thick, walkable above & below)
+      const bw = prop.w || 2.2;
+      const bd = prop.d || 9.0;
+      const by = prop.y ?? 3.0;
+      batch.add(getSharedBoxGeo(bw, 0.16, bd, 2.0), s.tileL37Mat, {
+        x: prop.x,
+        y: by - 0.08,
+        z: prop.z,
+        castShadow: true,
+        receiveShadow: true,
+      });
+      if (prop.hasRail) {
+        const rs = prop.railSide || "both";
+        const addRail = (rx, rz, rw, rd) => {
+          batch.add(SHARED_GEOS.box, s.l37SteelMat, { x: prop.x + rx, y: by + 0.92, z: prop.z + rz, sx: rw, sy: 0.04, sz: rd });
+          const posts = Math.max(2, Math.round(Math.max(rw, rd) / 2.2));
+          for (let pi = 0; pi <= posts; pi += 1) {
+            const t = posts === 0 ? 0.5 : pi / posts;
+            const pxPost = prop.x + rx + (rw > rd ? (t - 0.5) * rw : 0);
+            const pzPost = prop.z + rz + (rd >= rw ? (t - 0.5) * rd : 0);
+            batch.add(getSharedPipeGeometry(0.022, 0.92, 6), s.l37SteelMat, { x: pxPost, y: by + 0.46, z: pzPost });
+          }
+        };
+        if (rs === "south" || rs === "both") addRail(0, bd * 0.5 - 0.08, bw, 0.04);
+        if (rs === "north" || rs === "both") addRail(0, -bd * 0.5 + 0.08, bw, 0.04);
+        if (rs === "west" || rs === "ew") addRail(-bw * 0.5 + 0.08, 0, 0.04, bd);
+        if (rs === "east" || rs === "ew") addRail(bw * 0.5 - 0.08, 0, 0.04, bd);
+      }
+    } else if (prop.kind === "L37_SLOPE_RAMP") {
+      // Smooth walkable sloped white-tiled ramp connecting lower & upper elevations
+      const rw = prop.w || 2.2;
+      const rd = prop.d || 5.0;
+      const y0 = prop.startY ?? 0;
+      const y1 = prop.endY ?? 3.0;
+      const rise = y1 - y0;
+      const slopeLen = Math.hypot(rd, rise);
+      const tilt = Math.atan2(rise, rd) * (prop.dir === -1 ? 1 : -1);
+      batch.add(getSharedBoxGeo(rw, 0.16, slopeLen, 2.0), s.tileL37Mat, {
+        x: prop.x,
+        y: (y0 + y1) * 0.5 - 0.08,
+        z: prop.z,
+        rx: tilt,
+        castShadow: true,
+        receiveShadow: true,
+      });
+      if (prop.hasRail) {
+        for (const sgn of [-1, 1]) {
+          batch.add(SHARED_GEOS.box, s.l37SteelMat, {
+            x: prop.x + sgn * (rw * 0.5 - 0.06),
+            y: (y0 + y1) * 0.5 + 0.86,
+            z: prop.z,
+            rx: tilt,
+            sx: 0.04,
+            sy: 0.04,
+            sz: slopeLen,
+          });
+        }
+      }
+    } else if (prop.kind === "L37_DIAGONAL_BEAM") {
+      batch.add(getSharedBoxGeo(prop.len || 18.0, 0.62, 0.72, 2.0), s.tileL37Mat, {
+        x: prop.x,
+        y: prop.y ?? h - 0.6,
+        z: prop.z,
+        ry: prop.rotY || 0,
+        castShadow: true,
+        receiveShadow: true,
+      });
+    } else if (prop.kind === "L37_SUNKEN_BASIN") {
+      // Recessed deep emerald pool zone (PDF 2.4: deeper water absorbs more red light -> richer green-teal tint)
+      const bw = prop.w || 3.4;
+      const bd = prop.d || 3.4;
+      const depth = prop.depth ?? 0.55;
+      if (prop.octagonal) {
+        const rad = bw * 0.5;
+        for (let step = 0; step < 3; step += 1) {
+          const rOuter = rad - step * 0.62;
+          batch.add(getSharedPipeGeometry(rOuter, 0.14, 8), s.l37PitWallMat, {
+            x: prop.x,
+            y: -0.06 - step * 0.18,
+            z: prop.z,
+            ry: Math.PI / 8,
+          });
+        }
+        batch.add(getSharedPipeGeometry(rad * 0.92, 0.04, 8), s.l37DeepWaterMat, {
+          x: prop.x,
+          y: 0.255,
+          z: prop.z,
+          ry: Math.PI / 8,
+        });
+      } else {
+        batch.add(SHARED_GEOS.box, s.l37DeepWaterMat, {
+          x: prop.x,
+          y: 0.26,
+          z: prop.z,
+          sx: bw,
+          sy: 0.03,
+          sz: bd,
+        });
+        for (const [rx, rz, rw, rd] of [
+          [0, -bd * 0.5, bw + 0.12, 0.16],
+          [0, bd * 0.5, bw + 0.12, 0.16],
+          [-bw * 0.5, 0, 0.16, bd],
+          [bw * 0.5, 0, 0.16, bd],
+        ]) {
+          batch.add(getSharedBoxGeo(rw, depth, rd, 1.5), s.tileL37Mat, {
+            x: prop.x + rx,
+            y: -depth * 0.5 + 0.08,
+            z: prop.z + rz,
+            receiveShadow: true,
+          });
+        }
+      }
+    } else if (prop.kind === "L37_POOL_LADDER") {
+      // Minimal stainless curved pool ladder on sunken basin rim (PNG 4 / 13)
+      const rot = prop.rotY || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      for (const sgn of [-0.24, 0.24]) {
+        batch.add(getSharedPipeGeometry(0.022, 1.32, 8), s.l37SteelMat, {
+          x: prop.x + cosR * sgn,
+          y: 0.34,
+          z: prop.z - sinR * sgn,
+        });
+      }
+      for (const ryRung of [-0.12, 0.16, 0.44]) {
+        batch.add(SHARED_GEOS.box, s.l37SteelMat, {
+          x: prop.x,
+          y: ryRung,
+          z: prop.z,
+          ry: rot,
+          sx: 0.48,
+          sy: 0.03,
+          sz: 0.04,
+        });
+      }
+    } else if (prop.kind === "L37_OCTAGONAL_COFFER") {
+      // Concentric stepped octagonal ceiling dome (PNG 17)
+      const baseR = prop.radius || 5.8;
+      const cy = prop.y ?? h;
+      for (let tier = 0; tier < 4; tier += 1) {
+        batch.add(getSharedPipeGeometry(baseR - tier * 1.15, 0.24, 8), s.tileL37Mat, {
+          x: prop.x,
+          y: cy - 0.12 - tier * 0.24,
+          z: prop.z,
+          ry: Math.PI / 8,
+        });
+      }
+    } else if (prop.kind === "L37_ARCH_SERIES") {
+      // Concentric layered arches framing warm backlit depth (PNG 7)
+      const rot = prop.rotY || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      const cnt = prop.count || 3;
+      const baseW = prop.w || 4.3;
+      for (let ai = 0; ai < cnt; ai += 1) {
+        const off = (ai - (cnt - 1) * 0.5) * 1.2;
+        batch.add(getSharedArchedDividerGeo(baseW, h, 0.42), s.tileL37Mat, {
+          x: prop.x + sinR * off,
+          y: 0,
+          z: prop.z + cosR * off,
+          ry: rot,
+          receiveShadow: true,
+          castShadow: true,
+        });
+      }
+      if (prop.warmBacklight) {
+        batch.add(SHARED_GEOS.box, s.l37WarmGlowMat, {
+          x: prop.x + sinR * (cnt * 0.65),
+          y: 1.9,
+          z: prop.z + cosR * (cnt * 0.65),
+          ry: rot,
+          sx: 2.2,
+          sy: 3.4,
+          sz: 0.08,
+        });
+      }
+    } else if (prop.kind === "L37_CONTRAST_PORTAL") {
+      // Dual contrast focal doorway pair: warm peach-gold vs pitch-black abyss (PNG 17)
+      const rot = prop.rotY || 0;
+      batch.add(SHARED_GEOS.box, prop.warm ? s.l37WarmGlowMat : s.l37PitVoidMat, {
+        x: prop.x,
+        y: 1.35,
+        z: prop.z,
+        ry: rot,
+        sx: 1.95,
+        sy: 2.7,
+        sz: 0.14,
+      });
     } else if (prop.kind === "L37_ROUND_PILLAR") {
       // Seamless glazed white tiled cylinder plunging directly into water (no stepped collar — PoolroomsThemeBg)
       batch.add(getSharedPipeGeometry(0.60, h, 24), s.tileL37Mat, {
@@ -5391,7 +5722,7 @@ function buildChunkGroup(chunkData) {
         receiveShadow: true,
       });
     } else if (prop.kind === "L37_SPIRAL_STAIR") {
-      // Pure white-tiled floating spiral treads rising into circular ceiling opening, zero handrails (Level_37_1.gif)
+      // Pure white-tiled floating spiral treads rising 0.0 -> +3.0m (matched to spiral_ramp, zero handrails — PNG 10)
       batch.add(getSharedPipeGeometry(0.46, h, 22), s.tileL37Mat, {
         x: prop.x,
         y: h * 0.5,
@@ -5399,20 +5730,20 @@ function buildChunkGroup(chunkData) {
         castShadow: true,
         receiveShadow: true,
       });
-      for (let stepIdx = 0; stepIdx < 22; stepIdx += 1) {
-        const ang = stepIdx * 0.34;
-        const rMid = 0.94;
-        batch.add(getSharedBoxGeo(1.06, 0.14, 0.46, 1.2), s.tileL37Mat, {
+      for (let stepIdx = 0; stepIdx < 24; stepIdx += 1) {
+        const ang = (stepIdx / 24) * Math.PI * 2.0;
+        const rMid = 0.96;
+        batch.add(getSharedBoxGeo(1.08, 0.14, 0.44, 1.2), s.tileL37Mat, {
           x: prop.x + Math.cos(ang) * rMid,
-          y: 0.14 + stepIdx * 0.23,
+          y: 0.08 + (stepIdx / 24) * 3.0,
           z: prop.z + Math.sin(ang) * rMid,
           ry: -ang,
           castShadow: true,
           receiveShadow: true,
         });
       }
-      // Subtle circular shadow recess ring framing the ceiling stair opening
-      batch.add(getSharedPipeGeometry(1.56, 0.05, 28), s.l37PitVoidMat, {
+      // Circular shadow recess ring framing the upper ceiling stair opening
+      batch.add(getSharedPipeGeometry(1.60, 0.05, 28), s.l37PitVoidMat, {
         x: prop.x,
         y: h - 0.02,
         z: prop.z,
@@ -8008,6 +8339,50 @@ function getLevelGroundY(levelId, x, z, refFeetY = 0) {
     }
     return Math.min(...candidates);
   }
+  if (levelId === "level_37") {
+    const { cx, cz } = chunkManager.worldToChunk(x, z);
+    const chunk = chunkManager.chunks.get(`level_37:${cx}:${cz}`);
+    if (!chunk || !Array.isArray(chunk.subZones)) return 0;
+    const candidates = [0];
+    let inSunken = false;
+    let sunkenY = 0;
+    for (const sz of chunk.subZones) {
+      if (sz.kind === "spiral_ramp") {
+        const dx = x - sz.cx;
+        const dz = z - sz.cz;
+        const dist = Math.hypot(dx, dz);
+        if (dist >= sz.rMin && dist <= sz.rMax) {
+          let ang = Math.atan2(dz, dx);
+          if (ang < 0) ang += Math.PI * 2;
+          const span = sz.endAng - sz.startAng;
+          const t = Math.max(0, Math.min(1, span !== 0 ? (ang - sz.startAng) / span : 0));
+          candidates.push(sz.startY + t * (sz.endY - sz.startY));
+        }
+        continue;
+      }
+      if (x < sz.minX || x > sz.maxX || z < sz.minZ || z > sz.maxZ) continue;
+      if (sz.kind === "floor_slab" || sz.kind === "bridge_deck") {
+        candidates.push(sz.floorY ?? 0);
+      } else if (sz.kind === "sunken_basin") {
+        inSunken = true;
+        sunkenY = Math.min(sunkenY, sz.floorY ?? -0.55);
+      } else if (sz.kind === "stair_ramp") {
+        const span = sz.axis === "z" ? sz.endZ - sz.startZ : sz.endX - sz.startX;
+        const pos = sz.axis === "z" ? z : x;
+        const start = sz.axis === "z" ? sz.startZ : sz.startX;
+        const t = Math.max(0, Math.min(1, span !== 0 ? (pos - start) / span : 0));
+        candidates.push((sz.startY ?? 0) + t * ((sz.endY ?? 3.0) - (sz.startY ?? 0)));
+      }
+    }
+    if (inSunken) {
+      const idx0 = candidates.indexOf(0);
+      if (idx0 !== -1) candidates.splice(idx0, 1);
+      candidates.push(sunkenY);
+    }
+    const reachable = candidates.filter((y) => y <= refFeetY + 0.55);
+    if (reachable.length > 0) return Math.max(...reachable);
+    return Math.min(...candidates);
+  }
   return 0;
 }
 
@@ -8668,6 +9043,10 @@ function updateAtmosphere(dt, elapsedSec) {
     s.l37CausticsTex.offset.x = (elapsedSec * 0.028) % 1;
     s.l37CausticsTex.offset.y = (-elapsedSec * 0.021) % 1;
   }
+  if (s?.l37CausticsTexB && state.currentLevelId === "level_37") {
+    s.l37CausticsTexB.offset.x = (-elapsedSec * 0.019) % 1;
+    s.l37CausticsTexB.offset.y = (elapsedSec * 0.024) % 1;
+  }
   const { cx: areaCx, cz: areaCz } = chunkManager.worldToChunk(state.player.x, state.player.z);
   const curAreaChunk = chunkManager.chunks.get(`${state.currentLevelId}:${areaCx}:${areaCz}`);
   if (curAreaChunk?.areaId && curAreaChunk.areaId !== state.currentAreaId) {
@@ -8810,8 +9189,8 @@ function animate(now) {
         );
         let nextX = resolved.x;
         let nextZ = resolved.z;
-        if (state.currentLevelId === "level_178_eta" || state.currentLevelId === "level_188") {
-          const MAX_STEP_UP = state.currentLevelId === "level_188" ? 0.42 : 0.28;
+        if (state.currentLevelId === "level_178_eta" || state.currentLevelId === "level_188" || state.currentLevelId === "level_37") {
+          const MAX_STEP_UP = state.currentLevelId === "level_178_eta" ? 0.28 : 0.42;
           const curGroundY = getLevelGroundY(state.currentLevelId, prevPlayerX, prevPlayerZ, state.player.feetY);
           const refFeetY = state.player.grounded
             ? Math.max(state.player.feetY, curGroundY)

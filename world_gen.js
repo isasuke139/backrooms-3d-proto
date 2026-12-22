@@ -2809,18 +2809,41 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
     const isBorderPortCell = (c, r) =>
       (c === 2 && r === 0) || (c === 2 && r === 4) || (c === 0 && r === 2) || (c === 4 && r === 2);
 
+    // Helper to register smooth approximate AABB colliders along a circular arc wall (zero pass-through)
+    const addArcColliders = (cxArc, czArc, midR, thickness, startAng, endAng, segs, height = h37) => {
+      for (let i = 0; i < segs; i += 1) {
+        const a = startAng + ((i + 0.5) / segs) * (endAng - startAng);
+        const sx = cxArc + Math.cos(a) * midR;
+        const sz = czArc + Math.sin(a) * midR;
+        const halfArc = Math.max(thickness * 0.55, (midR * Math.abs(endAng - startAng)) / segs * 0.52);
+        const hSpan = Math.max(thickness * 0.5, Math.min(halfArc, 0.72));
+        propColliders.push({
+          kind: "L37_CURVED_WALL",
+          minX: sx - hSpan,
+          maxX: sx + hSpan,
+          minZ: sz - hSpan,
+          maxZ: sz + hSpan,
+          height,
+        });
+      }
+    };
+
+    // 5 true-3D Dream Pools archetypes across chunk seeds (all preserve N/S/E/W 9.6..14.4 border ports)
     const archetype =
       (cx === 0 && cz === 0) || roll100 < 12
         ? 0
-        : roll100 < 52
+        : roll100 < 36
           ? 1
-          : roll100 < 80
+          : roll100 < 56
             ? 2
-            : 3;
+            : roll100 < 78
+              ? 3
+              : 4;
 
     if (archetype === 0) {
+      // Multi-story sunlit atrium with walkable spiral stair, 2F upper gallery, overpass bridge, sunken basin, curved corners & diagonal beams
       areaId = "sublimity_atrium";
-      areaName = "中央螺旋階段プールホール (Sublimity Atrium)";
+      areaName = "立体吹抜け螺旋プールホール (Sublimity Atrium)";
       addWallBox(prebuiltWalls, px + 4.0, px + 10.4, pz + 4.0, pz + 4.55, h37);
       addWallBox(prebuiltWalls, px + 14.2, px + 20.6, pz + 4.0, pz + 4.55, h37);
       addWallBox(prebuiltWalls, px + 4.0, px + 10.4, pz + 20.05, pz + 20.6, h37);
@@ -2831,43 +2854,224 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       addWallBox(prebuiltWalls, px + 20.05, px + 20.6, pz + 4.55, pz + 10.4, h37);
       addWallBox(prebuiltWalls, px + 20.05, px + 20.6, pz + 14.2, pz + 20.05, h37);
 
-      // Fully submerged chamber edge-to-edge (no dry pool deck rim — Jared Pike Dream Pools)
+      // Fully submerged chamber edge-to-edge (0.28m calm emerald water)
       props.push({ kind: "L37_WATER_PLANE", x: px + 12.0, z: pz + 12.0, y: 0.28, w: 24.0, d: 24.0 });
-      props.push({ kind: "L37_SPIRAL_STAIR", x: px + 12.3, z: pz + 12.3 });
-      propColliders.push({ kind: "L37_SPIRAL_STAIR", minX: px + 11.4, maxX: px + 13.2, minZ: pz + 11.4, maxZ: pz + 13.2, height: h37 });
-      for (const [colX, colZ] of [[7.5, 7.5], [17.1, 7.5], [7.5, 17.1]]) {
+
+      // Smooth rounded quarter-arc interior corner walls (PNG 2 / 11 organic pool geometry)
+      props.push({ kind: "L37_CURVED_CORNER", x: px + 6.9, z: pz + 6.9, radius: 2.35, startAng: Math.PI, endAng: Math.PI * 1.5 });
+      props.push({ kind: "L37_CURVED_CORNER", x: px + 17.7, z: pz + 6.9, radius: 2.35, startAng: -Math.PI * 0.5, endAng: 0 });
+      props.push({ kind: "L37_CURVED_CORNER", x: px + 17.7, z: pz + 17.7, radius: 2.35, startAng: 0, endAng: Math.PI * 0.5 });
+      props.push({ kind: "L37_CURVED_CORNER", x: px + 6.9, z: pz + 17.7, radius: 2.35, startAng: Math.PI * 0.5, endAng: Math.PI });
+
+      // Elevated 2F upper gallery (North & East) + overpass cross-bridge spanning OVER the flooded atrium (y = +3.0m)
+      const galY = 3.0;
+      props.push({ kind: "L37_BRIDGE_SLAB", x: px + 12.3, z: pz + 6.1, w: 15.2, d: 2.9, y: galY, hasRail: true, railSide: "south" });
+      subZones.push({ kind: "floor_slab", minX: px + 4.7, maxX: px + 19.9, minZ: pz + 4.65, maxZ: pz + 7.55, floorY: galY });
+      props.push({ kind: "L37_BRIDGE_SLAB", x: px + 18.5, z: pz + 13.7, w: 2.9, d: 12.3, y: galY, hasRail: true, railSide: "west" });
+      subZones.push({ kind: "floor_slab", minX: px + 17.05, maxX: px + 19.95, minZ: pz + 7.55, maxZ: pz + 19.85, floorY: galY });
+      // True 3D overpass bridge crossing west-to-east at y = +3.0m (walkable both OVER and UNDER!)
+      props.push({ kind: "L37_BRIDGE_SLAB", x: px + 10.9, z: pz + 16.0, w: 12.4, d: 2.2, y: galY, hasRail: true, railSide: "both" });
+      subZones.push({ kind: "bridge_deck", minX: px + 4.7, maxX: px + 17.1, minZ: pz + 14.9, maxZ: pz + 17.1, floorY: galY });
+      // Walkable straight sloped ramp along West side rising 0.0 -> +3.0m onto North gallery (PNG 9 / 11)
+      props.push({ kind: "L37_SLOPE_RAMP", x: px + 5.9, z: pz + 11.2, w: 2.1, d: 7.2, startY: 0.0, endY: galY, axis: "z", dir: -1, hasRail: true });
+      subZones.push({
+        kind: "stair_ramp",
+        axis: "z",
+        minX: px + 4.85,
+        maxX: px + 6.95,
+        minZ: pz + 7.55,
+        maxZ: pz + 14.85,
+        startZ: pz + 14.85,
+        endZ: pz + 7.55,
+        startY: 0.0,
+        endY: galY,
+      });
+
+      // Central pure-white handrail-free spiral staircase (walkable radial ramp: 0.0 -> +3.0m, rising to circular opening)
+      props.push({ kind: "L37_SPIRAL_STAIR", x: px + 12.3, z: pz + 11.2 });
+      propColliders.push({ kind: "L37_SPIRAL_STAIR", minX: px + 11.82, maxX: px + 12.78, minZ: pz + 10.72, maxZ: pz + 11.68, height: h37 });
+      subZones.push({
+        kind: "spiral_ramp",
+        cx: px + 12.3,
+        cz: pz + 11.2,
+        rMin: 0.50,
+        rMax: 1.56,
+        startAng: 0.0,
+        endAng: Math.PI * 2.0,
+        startY: 0.0,
+        endY: galY,
+      });
+
+      // Recessed sunken basin (-0.55m floor) with deeper emerald tint & pool ladder (PNG 4 / 13)
+      props.push({ kind: "L37_SUNKEN_BASIN", x: px + 15.1, z: pz + 9.6, w: 3.4, d: 3.2, depth: 0.55 });
+      subZones.push({ kind: "sunken_basin", minX: px + 13.4, maxX: px + 16.8, minZ: pz + 8.0, maxZ: pz + 11.2, floorY: -0.55 });
+      props.push({ kind: "L37_POOL_LADDER", x: px + 15.1, z: pz + 8.05, rotY: 0 });
+
+      for (const [colX, colZ] of [[8.8, 8.6], [15.4, 13.6]]) {
         props.push({ kind: "L37_ROUND_PILLAR", x: px + colX, z: pz + colZ });
-        propColliders.push({ kind: "L37_ROUND_PILLAR", minX: px + colX - 0.65, maxX: px + colX + 0.65, minZ: pz + colZ - 0.65, maxZ: pz + colZ + 0.65, height: h37 });
+        propColliders.push({ kind: "L37_ROUND_PILLAR", minX: px + colX - 0.62, maxX: px + colX + 0.62, minZ: pz + colZ - 0.62, maxZ: pz + colZ + 0.62, height: h37 });
       }
-      props.push({ kind: "L37_POOL_STAIRS", x: px + 6.8, z: pz + 14.8, w: 2.0, rotY: Math.PI / 2 });
       props.push({ kind: "L37_ARCH_TUNNEL", x: px + 12.3, z: pz + 4.28, rotY: 0 });
       props.push({ kind: "L37_ARCH_TUNNEL", x: px + 12.3, z: pz + 20.32, rotY: 0 });
       props.push({ kind: "L37_ARCH_TUNNEL", x: px + 4.28, z: pz + 12.3, rotY: Math.PI / 2 });
       props.push({ kind: "L37_ARCH_TUNNEL", x: px + 20.32, z: pz + 12.3, rotY: Math.PI / 2 });
-      props.push({ kind: "L37_DEEP_PIT", x: px + 16.6, z: pz + 16.6 });
+      props.push({ kind: "L37_DEEP_PIT", x: px + 8.9, z: pz + 18.2 });
 
-      props.push({ kind: "L37_SUN_PATCH", x: px + 9.8, z: pz + 9.8 });
-      props.push({ kind: "L37_SUN_PATCH", x: px + 14.8, z: pz + 14.8 });
-      props.push({ kind: "L37_SUN_BEAM", x: px + 9.8, z: pz + 9.8, y: h37 * 0.52 });
-      props.push({ kind: "L37_SUN_BEAM", x: px + 14.8, z: pz + 14.8, y: h37 * 0.52 });
-      // Asymmetric sunlit oasis lights so deep arch corners drop cleanly into shadow
-      for (const [skX, skZ] of [[9.8, 9.8], [14.8, 14.8], [14.8, 9.8]]) {
+      // Diagonal crisscrossing skylight ceiling beams (PNG 13 / 16)
+      props.push({ kind: "L37_DIAGONAL_BEAM", x: px + 12.3, z: pz + 12.3, len: 18.5, rotY: Math.PI * 0.25, y: h37 - 0.55 });
+      props.push({ kind: "L37_DIAGONAL_BEAM", x: px + 12.3, z: pz + 12.3, len: 18.5, rotY: -Math.PI * 0.25, y: h37 - 0.55 });
+
+      props.push({ kind: "L37_SUN_PATCH", x: px + 10.2, z: pz + 9.8 });
+      props.push({ kind: "L37_SUN_PATCH", x: px + 14.8, z: pz + 13.8 });
+      props.push({ kind: "L37_SUN_BEAM", x: px + 10.2, z: pz + 9.8, y: h37 * 0.5 });
+      props.push({ kind: "L37_SUN_BEAM", x: px + 14.8, z: pz + 13.8, y: h37 * 0.5 });
+      // Asymmetric sunlit oasis lights so far arch corners drop cleanly into shadow
+      for (const [skX, skZ] of [[10.2, 9.8], [14.8, 13.8], [14.8, 9.8]]) {
         lights.push({ x: px + skX, y: h37 - 0.04, z: pz + skZ, rotY: 0, flickerPhase: 0 });
       }
     } else if (archetype === 1) {
+      // Sweeping curved corridor with vertical slit windows (cool twilight or warm day) & porthole wall (PNG 2 / 12 / 14 / 19)
+      areaId = "curved_window_gallery";
+      areaName = "曲線スリット窓ギャラリー水路 (Curved Window Gallery)";
+      const isTwilight = chunkHash % 2 === 1;
+      props.push({ kind: "L37_WATER_PLANE", x: px + 12.0, z: pz + 12.0, y: 0.28, w: 24.0, d: 24.0 });
+
+      // Outer perimeter walls strictly respecting N/S/E/W 9.6..14.4 border ports
+      for (const [x0, x1] of [[0.0, 9.6], [14.4, 24.0]]) {
+        addWallBox(prebuiltWalls, px + x0, px + x1, pz + 0.0, pz + 0.50, h37);
+        addWallBox(prebuiltWalls, px + x0, px + x1, pz + 23.50, pz + 24.0, h37);
+      }
+      for (const [z0, z1] of [[0.50, 9.6], [14.4, 23.50]]) {
+        addWallBox(prebuiltWalls, px + 0.0, px + 0.50, pz + z0, pz + z1, h37);
+        addWallBox(prebuiltWalls, px + 23.50, px + 24.0, pz + z0, pz + z1, h37);
+      }
+
+      // Sweeping curved S-channel walls with slit window bays & circular portholes
+      props.push({
+        kind: "L37_CURVED_SLIT_WALL",
+        x: px + 12.0,
+        z: pz + 12.0,
+        radius: 8.6,
+        thickness: 0.58,
+        startAng: 0.22,
+        endAng: Math.PI * 0.48,
+        slitCount: 5,
+        twilight: isTwilight,
+      });
+      addArcColliders(px + 12.0, pz + 12.0, 8.89, 0.58, 0.22, Math.PI * 0.48, 7);
+
+      props.push({
+        kind: "L37_CURVED_SLIT_WALL",
+        x: px + 12.0,
+        z: pz + 12.0,
+        radius: 8.6,
+        thickness: 0.58,
+        startAng: Math.PI + 0.22,
+        endAng: Math.PI * 1.48,
+        slitCount: 5,
+        twilight: isTwilight,
+      });
+      addArcColliders(px + 12.0, pz + 12.0, 8.89, 0.58, Math.PI + 0.22, Math.PI * 1.48, 7);
+
+      // Opposite sweeping curved solid walls shaping the organic S-curve bend
+      props.push({
+        kind: "L37_CURVED_WALL",
+        x: px + 12.0,
+        z: pz + 12.0,
+        radius: 4.9,
+        thickness: 0.52,
+        startAng: Math.PI * 0.58,
+        endAng: Math.PI * 0.94,
+      });
+      addArcColliders(px + 12.0, pz + 12.0, 5.16, 0.52, Math.PI * 0.58, Math.PI * 0.94, 5);
+
+      props.push({
+        kind: "L37_CURVED_WALL",
+        x: px + 12.0,
+        z: pz + 12.0,
+        radius: 4.9,
+        thickness: 0.52,
+        startAng: -Math.PI * 0.42,
+        endAng: -Math.PI * 0.06,
+      });
+      addArcColliders(px + 12.0, pz + 12.0, 5.16, 0.52, -Math.PI * 0.42, -Math.PI * 0.06, 5);
+
+      // Inner circular porthole gallery wall (PNG 14)
+      props.push({ kind: "L37_PORTHOLE_WALL", x: px + 7.2, z: pz + 7.2, w: 4.2, rotY: Math.PI * 0.25 });
+      props.push({ kind: "L37_ROUND_PILLAR", x: px + 12.0, z: pz + 12.0 });
+      propColliders.push({ kind: "L37_ROUND_PILLAR", minX: px + 11.38, maxX: px + 12.62, minZ: pz + 11.38, maxZ: pz + 12.62, height: h37 });
+
+      // Glowing light drawn around the curve (guiding player silently)
+      lights.push({
+        x: px + 12.0,
+        y: h37 - 0.06,
+        z: pz + 12.0,
+        rotY: 0,
+        flickerPhase: 0,
+        lightTint: isTwilight ? 0x7da4e8 : 0xfff5d8,
+      });
+      props.push({ kind: "L37_SUN_PATCH", x: px + 16.5, z: pz + 16.5 });
+      props.push({ kind: "L37_SUN_BEAM", x: px + 7.4, z: pz + 16.5, y: h37 * 0.48 });
+    } else if (archetype === 2) {
+      // Multi-elevation sunken rectangular pools (+0.55m dry walkways, -0.55m recessed basins) + overpass bridge (PNG 11 / 13 / 15 / 16)
+      areaId = "sunken_bridges_hall";
+      areaName = "高低差水槽＆立体交差ブリッジホール (Sunken Bridges Hall)";
+      props.push({ kind: "L37_WATER_PLANE", x: px + 12.0, z: pz + 12.0, y: 0.28, w: 24.0, d: 24.0 });
+
+      for (const [x0, x1] of [[0.0, 9.6], [14.4, 24.0]]) {
+        addWallBox(prebuiltWalls, px + x0, px + x1, pz + 0.0, pz + 0.50, h37);
+        addWallBox(prebuiltWalls, px + x0, px + x1, pz + 23.50, pz + 24.0, h37);
+      }
+      for (const [z0, z1] of [[0.50, 9.6], [14.4, 23.50]]) {
+        addWallBox(prebuiltWalls, px + 0.0, px + 0.50, pz + z0, pz + z1, h37);
+        addWallBox(prebuiltWalls, px + 23.50, px + 24.0, pz + z0, pz + z1, h37);
+      }
+
+      // Four recessed sunken basins lower than the +0.55m dry cross-walkway rims
+      for (const [bx, bz] of [[5.6, 5.6], [18.4, 5.6], [5.6, 18.4], [18.4, 18.4]]) {
+        props.push({ kind: "L37_SUNKEN_BASIN", x: px + bx, z: pz + bz, w: 6.4, d: 6.4, depth: 0.55 });
+        subZones.push({ kind: "sunken_basin", minX: px + bx - 3.2, maxX: px + bx + 3.2, minZ: pz + bz - 3.2, maxZ: pz + bz + 3.2, floorY: -0.55 });
+        props.push({ kind: "L37_POOL_LADDER", x: px + bx + (bx < 12 ? 3.1 : -3.1), z: pz + bz, rotY: bx < 12 ? -Math.PI / 2 : Math.PI / 2 });
+      }
+      // Elevated dry tile rim walkways (+0.52m, above 0.28m water surface!) along the mid cross & perimeter bands
+      props.push({ kind: "L37_TILE_LEDGE", x: px + 12.0, z: pz + 9.2, w: 19.6, d: 0.72, h: 0.52 });
+      subZones.push({ kind: "floor_slab", minX: px + 2.2, maxX: px + 21.8, minZ: pz + 8.84, maxZ: pz + 9.56, floorY: 0.52 });
+      props.push({ kind: "L37_TILE_LEDGE", x: px + 12.0, z: pz + 14.8, w: 19.6, d: 0.72, h: 0.52 });
+      subZones.push({ kind: "floor_slab", minX: px + 2.2, maxX: px + 21.8, minZ: pz + 14.44, maxZ: pz + 15.16, floorY: 0.52 });
+
+      // Elevated 3D overpass cross-bridge (y = +2.3m) with north/south walkable sloped ramps!
+      const brY = 2.3;
+      props.push({ kind: "L37_BRIDGE_SLAB", x: px + 12.0, z: pz + 12.0, w: 2.3, d: 9.2, y: brY, hasRail: true, railSide: "ew" });
+      subZones.push({ kind: "bridge_deck", minX: px + 10.85, maxX: px + 13.15, minZ: pz + 7.4, maxZ: pz + 16.6, floorY: brY });
+      props.push({ kind: "L37_SLOPE_RAMP", x: px + 12.0, z: pz + 4.9, w: 2.2, d: 5.0, startY: 0.0, endY: brY, axis: "z", dir: 1, hasRail: true });
+      subZones.push({ kind: "stair_ramp", axis: "z", minX: px + 10.9, maxX: px + 13.1, minZ: pz + 2.4, maxZ: pz + 7.4, startZ: pz + 2.4, endZ: pz + 7.4, startY: 0.0, endY: brY });
+      props.push({ kind: "L37_SLOPE_RAMP", x: px + 12.0, z: pz + 19.1, w: 2.2, d: 5.0, startY: 0.0, endY: brY, axis: "z", dir: -1, hasRail: true });
+      subZones.push({ kind: "stair_ramp", axis: "z", minX: px + 10.9, maxX: px + 13.1, minZ: pz + 16.6, maxZ: pz + 21.6, startZ: pz + 21.6, endZ: pz + 16.6, startY: 0.0, endY: brY });
+
+      // Signature diagonal skylight beams + columns
+      props.push({ kind: "L37_DIAGONAL_BEAM", x: px + 12.0, z: pz + 12.0, len: 21.0, rotY: Math.PI * 0.25, y: h37 - 0.65 });
+      props.push({ kind: "L37_DIAGONAL_BEAM", x: px + 12.0, z: pz + 12.0, len: 21.0, rotY: -Math.PI * 0.25, y: h37 - 0.65 });
+      for (const [cxP, czP] of [[9.1, 9.1], [14.9, 14.9]]) {
+        props.push({ kind: "L37_ROUND_PILLAR", x: px + cxP, z: pz + czP });
+        propColliders.push({ kind: "L37_ROUND_PILLAR", minX: px + cxP - 0.62, maxX: px + cxP + 0.62, minZ: pz + czP - 0.62, maxZ: pz + czP + 0.62, height: h37 });
+      }
+      props.push({ kind: "L37_SUN_PATCH", x: px + 12.0, z: pz + 12.0 });
+      props.push({ kind: "L37_SUN_BEAM", x: px + 12.0, z: pz + 12.0, y: h37 * 0.52 });
+      lights.push({ x: px + 12.0, y: h37 - 0.04, z: pz + 12.0, rotY: 0, flickerPhase: 0 });
+      lights.push({ x: px + 18.4, y: h37 - 0.04, z: pz + 5.6, rotY: 0, flickerPhase: 0 });
+    } else if (archetype === 3) {
+      // Enhanced winding serpentine pool maze with rounded corners, backlit concentric arch series & undulating slope ramp (PNG 2 / 7 / 8)
       areaId = "winding_corridors";
-      areaName = "うねうねタイル水路迷宮 (Winding Pool Corridors)";
+      areaName = "うねうね曲線水路＆連続アーチ迷宮 (Winding Pool Corridors)";
       props.push({ kind: "L37_WATER_PLANE", x: px + 12.0, z: pz + 12.0, y: 0.28, w: 24.0, d: 24.0 });
 
       const hWall = Array.from({ length: 6 }, () => Array(5).fill(true));
       const vWall = Array.from({ length: 5 }, () => Array(6).fill(true));
-      // Open all 4 standardized chunk-border corridor ports (9.6..14.4)
       hWall[0][2] = false;
       hWall[5][2] = false;
       vWall[2][0] = false;
       vWall[2][5] = false;
 
-      // Seeded turn-biased DFS carver starting from (2, 2) for serpentine S/Z/U corridors
       const visited = Array.from({ length: 5 }, () => Array(5).fill(false));
       const cellOpenCount = Array.from({ length: 5 }, () => Array(5).fill(0));
       const stack = [[2, 2, -1, -1]];
@@ -2880,12 +3084,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         cellOpenCount[r1][c1] += 1;
         cellOpenCount[r2][c2] += 1;
       };
-      const DIRS = [
-        [1, 0],
-        [-1, 0],
-        [0, 1],
-        [0, -1],
-      ];
+      const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
       while (stack.length > 0) {
         const [cc, cr, pdx, pdy] = stack[stack.length - 1];
         const cands = [];
@@ -2908,7 +3107,6 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         stack.push([pick.nc, pick.nr, pick.dx, pick.dy]);
       }
 
-      // Open 2-3 extra internal loop transitions / pocket alcoves so rooms emerge unpredictably
       const pocketOffsets = [];
       for (let r = 0; r < 5; r += 1) {
         for (let c = 0; c < 4; c += 1) {
@@ -2932,93 +3130,71 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
 
       emitL37GridWalls(hWall, vWall);
 
-      // Place white-tile arch portals across 3-5 corridor transitions for rhythmic framing
+      // Rhythmic arches + signature concentric backlit golden arch series (PNG 7)
       const archCandidates = [];
       for (let r = 0; r < 5; r += 1) {
         for (let c = 1; c <= 4; c += 1) {
-          if (!vWall[r][c]) {
-            archCandidates.push({
-              x: px + c * L37_CELL,
-              z: pz + (r + 0.5) * L37_CELL,
-              rotY: Math.PI / 2,
-              score: rng(),
-            });
-          }
+          if (!vWall[r][c]) archCandidates.push({ x: px + c * L37_CELL, z: pz + (r + 0.5) * L37_CELL, rotY: Math.PI / 2, score: rng() });
         }
       }
       for (let r = 1; r <= 4; r += 1) {
         for (let c = 0; c < 5; c += 1) {
-          if (!hWall[r][c]) {
-            archCandidates.push({
-              x: px + (c + 0.5) * L37_CELL,
-              z: pz + r * L37_CELL,
-              rotY: 0,
-              score: rng(),
-            });
-          }
+          if (!hWall[r][c]) archCandidates.push({ x: px + (c + 0.5) * L37_CELL, z: pz + r * L37_CELL, rotY: 0, score: rng() });
         }
       }
       archCandidates.sort((a, b) => a.score - b.score);
+      if (archCandidates.length > 0) {
+        const hero = archCandidates[0];
+        props.push({ kind: "L37_ARCH_SERIES", x: hero.x, z: hero.z, w: 4.30, rotY: hero.rotY, count: 3, warmBacklight: true });
+        lights.push({ x: hero.x, y: 2.6, z: hero.z, rotY: 0, flickerPhase: 0, lightTint: 0xffb35c });
+      }
       const maxArches = Math.min(4, archCandidates.length);
-      for (let ai = 0; ai < maxArches; ai += 1) {
+      for (let ai = 1; ai < maxArches; ai += 1) {
         const ac = archCandidates[ai];
         props.push({ kind: "L37_ARCH_TUNNEL", x: ac.x, z: ac.z, w: 4.30, d: 0.50, rotY: ac.rotY });
       }
 
-      // Decorate safe corner/alcove cells (never blocking border ports) with pillars, ledges, stairs, or pits
+      // Soften interior corners with large rounded curved corner walls
+      props.push({ kind: "L37_CURVED_CORNER", x: px + 2.4, z: pz + 2.4, radius: 1.9, startAng: Math.PI, endAng: Math.PI * 1.5 });
+      props.push({ kind: "L37_CURVED_CORNER", x: px + 21.6, z: pz + 21.6, radius: 1.9, startAng: 0, endAng: Math.PI * 0.5 });
+
       const alcoveCells = [];
       for (let r = 0; r < 5; r += 1) {
         for (let c = 0; c < 5; c += 1) {
-          if (!isBorderPortCell(c, r) && !(c === 2 && r === 2)) {
-            alcoveCells.push({ c, r, deg: cellOpenCount[r][c], score: rng() });
-          }
+          if (!isBorderPortCell(c, r) && !(c === 2 && r === 2)) alcoveCells.push({ c, r, deg: cellOpenCount[r][c], score: rng() });
         }
       }
       alcoveCells.sort((a, b) => a.deg - b.deg || a.score - b.score);
       if (alcoveCells.length >= 1) {
         const p1 = alcoveCells[0];
-        const cxP = px + (p1.c + 0.5) * L37_CELL + jit(0.4);
-        const czP = pz + (p1.r + 0.5) * L37_CELL + jit(0.4);
-        if (chunkHash % 2 === 0) {
-          props.push({ kind: "L37_POOL_STAIRS", x: cxP, z: czP, w: 2.0, rotY: ((chunkHash >>> 2) % 4) * (Math.PI / 2) });
-        } else {
-          props.push({ kind: "L37_TILE_LEDGE", x: cxP, z: czP, w: 2.6, d: 1.0, h: 0.52, rotY: ((chunkHash >>> 2) % 2) * (Math.PI / 2) });
-        }
+        const cxP = px + (p1.c + 0.5) * L37_CELL + jit(0.3);
+        const czP = pz + (p1.r + 0.5) * L37_CELL + jit(0.3);
+        props.push({ kind: "L37_POOL_STAIRS", x: cxP, z: czP, w: 2.0, rotY: ((chunkHash >>> 2) % 4) * (Math.PI / 2) });
       }
       if (alcoveCells.length >= 2) {
         const p2 = alcoveCells[1];
-        const offX = p2.c < 2 ? -0.95 : 0.95;
-        const offZ = p2.r < 2 ? -0.95 : 0.95;
-        const pxCol = px + (p2.c + 0.5) * L37_CELL + offX;
-        const pzCol = pz + (p2.r + 0.5) * L37_CELL + offZ;
+        const pxCol = px + (p2.c + 0.5) * L37_CELL + (p2.c < 2 ? -0.9 : 0.9);
+        const pzCol = pz + (p2.r + 0.5) * L37_CELL + (p2.r < 2 ? -0.9 : 0.9);
         const isSq = ((chunkHash >>> 3) & 1) === 1;
         props.push({ kind: isSq ? "L37_SQUARE_PILLAR" : "L37_ROUND_PILLAR", x: pxCol, z: pzCol, w: 1.05 });
-        propColliders.push({
-          kind: isSq ? "L37_SQUARE_PILLAR" : "L37_ROUND_PILLAR",
-          minX: pxCol - 0.62,
-          maxX: pxCol + 0.62,
-          minZ: pzCol - 0.62,
-          maxZ: pzCol + 0.62,
-          height: h37,
-        });
+        propColliders.push({ kind: isSq ? "L37_SQUARE_PILLAR" : "L37_ROUND_PILLAR", minX: pxCol - 0.62, maxX: pxCol + 0.62, minZ: pzCol - 0.62, maxZ: pzCol + 0.62, height: h37 });
       }
-      if (alcoveCells.length >= 3 && (chunkHash % 3 === 0)) {
+      if (alcoveCells.length >= 3 && chunkHash % 2 === 0) {
         const p3 = alcoveCells[2];
         const lx3 = px + (p3.c + 0.5) * L37_CELL;
         const lz3 = pz + (p3.r + 0.5) * L37_CELL;
-        if (p3.deg === 1) {
-          props.push({ kind: "L37_DEEP_PIT", x: lx3, z: lz3 });
-        } else {
-          props.push({ kind: "L37_TILE_LEDGE", x: lx3 + 0.85, z: lz3, w: 0.95, d: 2.8, h: 0.48, rotY: 0 });
-        }
+        props.push({ kind: "L37_DEEP_PIT", x: lx3, z: lz3 });
       }
 
-      // Selective glowing skylight bends (dark corners pull contrast like Poolrooms-4 / POOLS)
-      const sunSpots = [
-        [2, 2],
-        [chunkHash % 2 === 0 ? 1 : 3, 1],
-      ];
-      for (const [sc, sr] of sunSpots) {
+      // Gentle mid-chunk undulating slope ramp (0.0 -> 0.80 -> 0.0m) in center cell
+      props.push({ kind: "L37_TILE_LEDGE", x: px + 12.0, z: pz + 12.0, w: 2.2, d: 1.2, h: 0.72 });
+      subZones.push({ kind: "floor_slab", minX: px + 10.9, maxX: px + 13.1, minZ: pz + 11.4, maxZ: pz + 12.6, floorY: 0.72 });
+      props.push({ kind: "L37_SLOPE_RAMP", x: px + 12.0, z: pz + 10.1, w: 2.2, d: 2.6, startY: 0.0, endY: 0.72, axis: "z", dir: 1 });
+      subZones.push({ kind: "stair_ramp", axis: "z", minX: px + 10.9, maxX: px + 13.1, minZ: pz + 8.8, maxZ: pz + 11.4, startZ: pz + 8.8, endZ: pz + 11.4, startY: 0.0, endY: 0.72 });
+      props.push({ kind: "L37_SLOPE_RAMP", x: px + 12.0, z: pz + 13.9, w: 2.2, d: 2.6, startY: 0.0, endY: 0.72, axis: "z", dir: -1 });
+      subZones.push({ kind: "stair_ramp", axis: "z", minX: px + 10.9, maxX: px + 13.1, minZ: pz + 12.6, maxZ: pz + 15.2, startZ: pz + 15.2, endZ: pz + 12.6, startY: 0.0, endY: 0.72 });
+
+      for (const [sc, sr] of [[2, 2], [chunkHash % 2 === 0 ? 1 : 3, 1]]) {
         const sx = px + (sc + 0.5) * L37_CELL;
         const sz = pz + (sr + 0.5) * L37_CELL;
         lights.push({ x: sx, y: h37 - 0.04, z: sz, rotY: 0, flickerPhase: 0 });
@@ -3027,141 +3203,42 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
           props.push({ kind: "L37_SUN_BEAM", x: sx, z: sz, y: h37 * 0.52 });
         }
       }
-    } else if (archetype === 2) {
-      areaId = "repeating_pool_chambers";
-      areaName = "反復タイル水槽群 (Repeating Pool Chambers)";
-      props.push({ kind: "L37_WATER_PLANE", x: px + 12.0, z: pz + 12.0, y: 0.28, w: 24.0, d: 24.0 });
-
-      const hWall = Array.from({ length: 6 }, () => Array(5).fill(false));
-      const vWall = Array.from({ length: 5 }, () => Array(6).fill(false));
-      // Outer chunk walls closed except all 4 standardized 9.6..14.4 border corridor ports
-      for (let i = 0; i < 5; i += 1) {
-        hWall[0][i] = i !== 2;
-        hWall[5][i] = i !== 2;
-        vWall[i][0] = i !== 2;
-        vWall[i][5] = i !== 2;
-      }
-
-      // Partition 5x5 into 4 distinct repeating tiled chambers separated at splitCol & splitRow (2 or 3)
-      const splitCol = 2 + (chunkHash % 2);
-      const splitRow = 2 + ((chunkHash >>> 1) % 2);
-      for (let r = 0; r < 5; r += 1) vWall[r][splitCol] = true;
-      for (let c = 0; c < 5; c += 1) hWall[splitRow][c] = true;
-
-      // Connect adjacent chambers with open white-tile arch portals
-      const ewDoors = [
-        [splitCol === 2 ? 0 : 1, splitRow],
-        [3, splitRow],
-      ];
-      const nsDoors = [
-        [splitCol, splitRow === 2 ? 0 : 1],
-        [splitCol, 3],
-      ];
-      for (const [dc, dr] of ewDoors) {
-        hWall[dr][dc] = false;
-        props.push({ kind: "L37_ARCH_TUNNEL", x: px + (dc + 0.5) * L37_CELL, z: pz + dr * L37_CELL, w: 4.30, d: 0.50, rotY: 0 });
-      }
-      for (const [dc, dr] of nsDoors) {
-        vWall[dr][dc] = false;
-        props.push({ kind: "L37_ARCH_TUNNEL", x: px + dc * L37_CELL, z: pz + (dr + 0.5) * L37_CELL, w: 4.30, d: 0.50, rotY: Math.PI / 2 });
-      }
-
-      emitL37GridWalls(hWall, vWall);
-
-      const chambers = [
-        { c0: 0, c1: splitCol - 1, r0: 0, r1: splitRow - 1 },
-        { c0: splitCol, c1: 4, r0: 0, r1: splitRow - 1 },
-        { c0: 0, c1: splitCol - 1, r0: splitRow, r1: 4 },
-        { c0: splitCol, c1: 4, r0: splitRow, r1: 4 },
-      ];
-      chambers.forEach((ch, idx) => {
-        const cxMid = px + ((ch.c0 + ch.c1 + 1) * 0.5) * L37_CELL;
-        const czMid = pz + ((ch.r0 + ch.r1 + 1) * 0.5) * L37_CELL;
-        const style = (idx + chunkHash) % 4;
-        if (style === 0) {
-          // Twin irregular columns (round + square) inside the chamber, kept away from port lanes
-          for (const sign of [-1, 1]) {
-            const pX = cxMid + sign * 1.45 + jit(0.3);
-            const pZ = czMid + sign * 0.85 + jit(0.3);
-            const kindP = (idx + (sign > 0 ? 1 : 0)) % 2 === 0 ? "L37_ROUND_PILLAR" : "L37_SQUARE_PILLAR";
-            props.push({ kind: kindP, x: pX, z: pZ, w: 1.05 });
-            propColliders.push({ kind: kindP, minX: pX - 0.62, maxX: pX + 0.62, minZ: pZ - 0.62, maxZ: pZ + 0.62, height: h37 });
-          }
-        } else if (style === 1) {
-          props.push({ kind: "L37_DEEP_PIT", x: cxMid + jit(0.4), z: czMid + jit(0.4) });
-        } else if (style === 2) {
-          props.push({ kind: "L37_POOL_STAIRS", x: cxMid - 0.9, z: czMid, w: 2.0, rotY: Math.PI / 2 });
-          props.push({ kind: "L37_TILE_LEDGE", x: cxMid + 1.4, z: czMid, w: 1.1, d: 2.6, h: 0.50, rotY: 0 });
-        } else {
-          props.push({ kind: "L37_SQUARE_PILLAR", x: cxMid, z: czMid, w: 1.15 });
-          propColliders.push({ kind: "L37_SQUARE_PILLAR", minX: cxMid - 0.66, maxX: cxMid + 0.66, minZ: czMid - 0.66, maxZ: czMid + 0.66, height: h37 });
-        }
-        if ((idx + chunkHash) % 2 === 0) {
-          lights.push({ x: cxMid, y: h37 - 0.04, z: czMid, rotY: 0, flickerPhase: 0 });
-          props.push({ kind: "L37_SUN_PATCH", x: cxMid, z: czMid });
-          props.push({ kind: "L37_SUN_BEAM", x: cxMid, z: czMid, y: h37 * 0.52 });
-        }
-      });
     } else {
-      areaId = "pillar_colonnade_hall";
-      areaName = "不規則タイル柱林ホール (Irregular Pillar Colonnade)";
+      // Octagonal stepped coffer chamber with warm-vs-dark dual portals & irregular colonnade (PNG 17 / 18 / 20)
+      areaId = "octagonal_coffer_chamber";
+      areaName = "八角形コファー＆対比二扉プール室 (Octagonal Coffer Chamber)";
       props.push({ kind: "L37_WATER_PLANE", x: px + 12.0, z: pz + 12.0, y: 0.28, w: 24.0, d: 24.0 });
 
-      const hWall = Array.from({ length: 6 }, () => Array(5).fill(false));
-      const vWall = Array.from({ length: 5 }, () => Array(6).fill(false));
-      // Perimeter walls closed except the 4 standardized 9.6..14.4 border corridor ports
-      for (let i = 0; i < 5; i += 1) {
-        hWall[0][i] = i !== 2;
-        hWall[5][i] = i !== 2;
-        vWall[i][0] = i !== 2;
-        vWall[i][5] = i !== 2;
+      for (const [x0, x1] of [[0.0, 9.6], [14.4, 24.0]]) {
+        addWallBox(prebuiltWalls, px + x0, px + x1, pz + 0.0, pz + 0.50, h37);
+        addWallBox(prebuiltWalls, px + x0, px + x1, pz + 23.50, pz + 24.0, h37);
       }
-      emitL37GridWalls(hWall, vWall);
-
-      // Frame the 4 border entryways with white-tile aqueduct arches + 2 central cross-hall arches
-      props.push({ kind: "L37_ARCH_TUNNEL", x: px + 12.0, z: pz + 4.8, w: 4.30, d: 0.50, rotY: 0 });
-      props.push({ kind: "L37_ARCH_TUNNEL", x: px + 12.0, z: pz + 19.2, w: 4.30, d: 0.50, rotY: 0 });
-      props.push({ kind: "L37_ARCH_TUNNEL", x: px + 4.8, z: pz + 12.0, w: 4.30, d: 0.50, rotY: Math.PI / 2 });
-      props.push({ kind: "L37_ARCH_TUNNEL", x: px + 19.2, z: pz + 12.0, w: 4.30, d: 0.50, rotY: Math.PI / 2 });
-
-      // Place 11-14 irregularly distributed round & square columns avoiding central cross lanes [9.4..14.6]
-      const placedCols = [];
-      const targetCols = 11 + (chunkHash % 4);
-      let attempts = 0;
-      while (placedCols.length < targetCols && attempts < 140) {
-        attempts += 1;
-        const cxLocal = 2.6 + rng() * 18.8;
-        const czLocal = 2.6 + rng() * 18.8;
-        // Keep border port corridors & central aqueduct arches clear
-        const nearEWPortLane = Math.abs(czLocal - 12.0) < 2.2;
-        const nearNSPortLane = Math.abs(cxLocal - 12.0) < 2.2;
-        if (nearEWPortLane || nearNSPortLane) continue;
-        if (placedCols.some(([ox, oz]) => Math.hypot(ox - cxLocal, oz - czLocal) < 2.55)) continue;
-        placedCols.push([cxLocal, czLocal]);
-        const isSq = rng() < 0.42;
-        const kindP = isSq ? "L37_SQUARE_PILLAR" : "L37_ROUND_PILLAR";
-        const pw = 1.0 + rng() * 0.25;
-        props.push({ kind: kindP, x: px + cxLocal, z: pz + czLocal, w: pw });
-        propColliders.push({
-          kind: kindP,
-          minX: px + cxLocal - 0.65,
-          maxX: px + cxLocal + 0.65,
-          minZ: pz + czLocal - 0.65,
-          maxZ: pz + czLocal + 0.65,
-          height: h37,
-        });
+      for (const [z0, z1] of [[0.50, 9.6], [14.4, 23.50]]) {
+        addWallBox(prebuiltWalls, px + 0.0, px + 0.50, pz + z0, pz + z1, h37);
+        addWallBox(prebuiltWalls, px + 23.50, px + 24.0, pz + z0, pz + z1, h37);
       }
 
-      props.push({ kind: "L37_DEEP_PIT", x: px + 7.2, z: pz + 16.8 });
-      props.push({ kind: "L37_POOL_STAIRS", x: px + 16.8, z: pz + 7.2, w: 2.1, rotY: 0 });
-      props.push({ kind: "L37_TILE_LEDGE", x: px + 7.2, z: pz + 7.2, w: 3.0, d: 1.05, h: 0.54, rotY: 0 });
-      props.push({ kind: "L37_TILE_LEDGE", x: px + 16.8, z: pz + 16.8, w: 1.05, d: 3.0, h: 0.54, rotY: 0 });
+      // Stepped octagonal sunken basin (-0.66m deep center) + concentric stepped coffer ceiling overhead
+      props.push({ kind: "L37_OCTAGONAL_COFFER", x: px + 12.0, z: pz + 12.0, radius: 5.8, y: h37 });
+      props.push({ kind: "L37_SUNKEN_BASIN", x: px + 12.0, z: pz + 12.0, w: 7.4, d: 7.4, depth: 0.66, octagonal: true });
+      subZones.push({ kind: "sunken_basin", minX: px + 8.3, maxX: px + 15.7, minZ: pz + 8.3, maxZ: pz + 15.7, floorY: -0.66 });
 
-      for (const [sxOff, szOff] of [[7.2, 7.2], [16.8, 12.0], [12.0, 16.8]]) {
-        lights.push({ x: px + sxOff, y: h37 - 0.04, z: pz + szOff, rotY: 0, flickerPhase: 0 });
-        props.push({ kind: "L37_SUN_PATCH", x: px + sxOff, z: pz + szOff });
-        props.push({ kind: "L37_SUN_BEAM", x: px + sxOff, z: pz + szOff, y: h37 * 0.52 });
+      // Rounded corner arcs softening outer walls
+      props.push({ kind: "L37_CURVED_CORNER", x: px + 3.2, z: pz + 3.2, radius: 2.65, startAng: Math.PI, endAng: Math.PI * 1.5 });
+      props.push({ kind: "L37_CURVED_CORNER", x: px + 20.8, z: pz + 3.2, radius: 2.65, startAng: -Math.PI * 0.5, endAng: 0 });
+      props.push({ kind: "L37_CURVED_CORNER", x: px + 20.8, z: pz + 20.8, radius: 2.65, startAng: 0, endAng: Math.PI * 0.5 });
+      props.push({ kind: "L37_CURVED_CORNER", x: px + 3.2, z: pz + 20.8, radius: 2.65, startAng: Math.PI * 0.5, endAng: Math.PI });
+
+      // Surrounding glazed white columns echoing PNG 18 / 20
+      for (const [cxP, czP] of [[5.6, 5.6], [18.4, 5.6], [5.6, 18.4], [18.4, 18.4], [6.4, 12.0], [17.6, 12.0]]) {
+        props.push({ kind: "L37_ROUND_PILLAR", x: px + cxP, z: pz + czP });
+        propColliders.push({ kind: "L37_ROUND_PILLAR", minX: px + cxP - 0.62, maxX: px + cxP + 0.62, minZ: pz + czP - 0.62, maxZ: pz + czP + 0.62, height: h37 });
       }
+      // Dual warm-vs-dark portal focal accent (PNG 17)
+      props.push({ kind: "L37_CONTRAST_PORTAL", x: px + 6.4, z: pz + 1.0, warm: true, rotY: 0 });
+      props.push({ kind: "L37_CONTRAST_PORTAL", x: px + 17.6, z: pz + 1.0, warm: false, rotY: 0 });
+      lights.push({ x: px + 6.4, y: 2.4, z: pz + 2.6, rotY: 0, flickerPhase: 0, lightTint: 0xffaa70 });
+      lights.push({ x: px + 12.0, y: h37 - 0.04, z: pz + 12.0, rotY: 0, flickerPhase: 0 });
     }
 
     if (cx === 0 && cz === 0) {
@@ -3181,10 +3258,10 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         type: "EXIT_DOOR",
         triggerType: "EXIT_DOOR",
         label: "深淵ピット・水中潜水 [Level 178 η 温泉へ] (Eキー)",
-        x: px + 16.6,
-        z: pz + 14.6,
-        lx: 5,
-        lz: 4,
+        x: px + 8.9,
+        z: pz + 16.4,
+        lx: 3,
+        lz: 5,
         context: { targetLevelId: "level_178_eta", portalStyle: "pool_dive", rotY: 0 },
       });
       interactables.push({

@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.5.5",
+  version: "v0.6.0",
   updatedAt: "2026-12-22",
-  summary: "緊急ホットフィックス: v0.5.4 の initSharedMaterials 内未定義参照 glowWarm (ReferenceError) による起動時即時クラッシュを修正",
+  summary: "Level 37 3D立体空間・曲線壁大型刷新（S字曲面壁＆スリット窓/円形ポートホール・歩ける螺旋階段＆立体交差ブリッジ＆傾斜スロープ・沈み込みプール群＆水深差表現・八角形コファー室・連続逆光アーチ・2層コースティクス）",
 });
 
 export const LEVELS = Object.freeze({
@@ -885,9 +885,9 @@ export const LEVELS = Object.freeze({
     },
     mmoInstanceMode: "solo_isolated",
     environment: {
-      ceilingHeight: 5.2,
+      ceilingHeight: 7.2,
       fogColor: 0x163836,
-      fogDensity: 0.024,
+      fogDensity: 0.021,
       ambientColor: 0xb6e8e0,
       ambientIntensity: 0.28,
       hemiSkyColor: 0xf7fbef,
