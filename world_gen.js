@@ -4714,40 +4714,47 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         props.push({ kind: "L3999_LOBBY_TILE", x: nx + 12.6, z: nz + 5.2, w: 19.6, d: 9.2 });
         props.push({ kind: "L3999_SUNBEAM", x: nx + 12.4, z: nz + 4.4, rotY: 0 });
         props.push({ kind: "L3999_SUNBEAM", x: nx + 16.0, z: nz + 4.8, rotY: -0.14 });
-        props.push({ kind: "L3999_CURVED_NEON", x: nx + 12.8, z: nz + 5.0, y: 5.75 });
+        // Span kept strictly clear of ticket booth (x=16.4..20.0) so curved neon & booth never clip
+        props.push({ kind: "L3999_CURVED_NEON", x: nx + 12.2, z: nz + 4.6, y: 5.75, w: 8.2 });
         props.push({ kind: "L3999_STANCHION_ROW", x: nx + 9.2, z: nz + 3.2, w: 5.2 });
         propColliders.push({ kind: "L3999_STANCHION", minX: nx + 6.6, maxX: nx + 11.8, minZ: nz + 3.05, maxZ: nz + 3.35, height: 1.0 });
         props.push({ kind: "L3999_STANCHION_ROW", x: nx + 11.8, z: nz + 4.6, w: 4.8 });
         propColliders.push({ kind: "L3999_STANCHION", minX: nx + 9.4, maxX: nx + 14.2, minZ: nz + 4.45, maxZ: nz + 4.75, height: 1.0 });
 
         props.push({ kind: "L3999_TICKET_BOOTH", x: nx + 18.2, z: nz + 6.4 });
-        propColliders.push({ kind: "L3999_TICKET_BOOTH", minX: nx + 16.4, maxX: nx + 20.0, minZ: nz + 5.2, maxZ: nz + 7.6, height: 2.8 });
+        propColliders.push({ kind: "L3999_TICKET_BOOTH", minX: nx + 16.4, maxX: nx + 20.0, minZ: nz + 5.2, maxZ: nz + 7.6, height: 3.1 });
+
+        // Ceiling-hung lobby->arcade divider arch (anchored via twin vertical suspension rods)
+        props.push({ kind: "L3999_NEON_ARCH", x: nx + 12.8, z: nz + 10.2, y: h3999 - 0.52 });
 
         // Glitch wall partition in southwest arcade wing
         addWallBox(prebuiltWalls, nx + 5.6, nx + 5.96, nz + 14.6, nz + 17.8, h3999, "solid", cx === 0 && cz === 0 ? CELL_TYPES.GLITCH_WALL : CELL_TYPES.WALL);
         addWallBox(prebuiltWalls, nx + 5.6, nx + 11.4, nz + 20.8, nz + 21.16, h3999);
 
-        // South half (Arcade2_scaled.jpg): blue patchwork carpet, 6 upright cabinets, red 2-seat ride-on arcade, yellow claw machine & KITCHEN counter
-        props.push({ kind: "L3999_ARCADE_CARPET", x: nx + 11.4, z: nz + 15.6, w: 10.6, d: 9.2 });
+        // South half (Arcade2_scaled.jpg): blue patchwork carpet cleanly separated from lobby tile & Rosatin desk
+        props.push({ kind: "L3999_ARCADE_CARPET", x: nx + 11.4, z: nz + 15.1, w: 10.6, d: 8.4 });
         for (let row = 0; row < 2; row += 1) {
-          const acZ = nz + (row === 0 ? 13.0 : 16.6);
+          const acZ = nz + (row === 0 ? 12.9 : 16.5);
           const acRot = row === 0 ? 0 : Math.PI;
           for (let i = 0; i < 3; i += 1) {
             const acX = nx + 7.4 + i * 1.65;
             props.push({ kind: "L3999_ARCADE_CAB", x: acX, z: acZ, rotY: acRot, colorIdx: (row * 3 + i + Math.abs(cx + cz)) % 4, screenIdx: (row * 3 + i) % 3 });
-            propColliders.push({ kind: "L3999_ARCADE_CAB", minX: acX - 0.38, maxX: acX + 0.38, minZ: acZ - 0.38, maxZ: acZ + 0.38, height: 1.9 });
+            propColliders.push({ kind: "L3999_ARCADE_CAB", minX: acX - 0.38, maxX: acX + 0.38, minZ: acZ - 0.42, maxZ: acZ + 0.42, height: 1.9 });
           }
         }
-        props.push({ kind: "L3999_RIDE_ARCADE", x: nx + 14.2, z: nz + 13.2, rotY: -0.35 });
-        propColliders.push({ kind: "L3999_RIDE_ARCADE", minX: nx + 13.1, maxX: nx + 15.3, minZ: nz + 12.1, maxZ: nz + 14.3, height: 1.9 });
-        props.push({ kind: "L3999_CLAW_MACHINE", x: nx + 14.4, z: nz + 17.8, rotY: Math.PI });
-        propColliders.push({ kind: "L3999_CLAW_MACHINE", minX: nx + 13.7, maxX: nx + 15.1, minZ: nz + 17.1, maxZ: nz + 18.5, height: 2.1 });
+        props.push({ kind: "L3999_RIDE_ARCADE", x: nx + 14.2, z: nz + 13.0, rotY: -0.35 });
+        propColliders.push({ kind: "L3999_RIDE_ARCADE", minX: nx + 13.1, maxX: nx + 15.3, minZ: nz + 11.9, maxZ: nz + 14.1, height: 2.0 });
+        props.push({ kind: "L3999_CLAW_MACHINE", x: nx + 14.4, z: nz + 17.6, rotY: Math.PI });
+        propColliders.push({ kind: "L3999_CLAW_MACHINE", minX: nx + 13.8, maxX: nx + 15.0, minZ: nz + 17.0, maxZ: nz + 18.2, height: 2.2 });
         props.push({ kind: "L3999_KITCHEN_COUNTER", x: nx + 19.0, z: nz + 18.4, rotY: Math.PI });
-        propColliders.push({ kind: "L3999_KITCHEN_COUNTER", minX: nx + 17.0, maxX: nx + 21.0, minZ: nz + 17.8, maxZ: nz + 19.0, height: 1.2 });
-        props.push({ kind: "L3999_LOUNGE_SET", x: nx + 18.8, z: nz + 13.6, rotY: 0 });
-        propColliders.push({ kind: "L3999_LOUNGE_SET", minX: nx + 17.6, maxX: nx + 20.0, minZ: nz + 13.1, maxZ: nz + 14.1, height: 0.9 });
-        props.push({ kind: "L3999_ROSATIN_BOARD", x: nx + 8.6, z: nz + 20.4 });
-        propColliders.push({ kind: "L3999_ROSATIN_DESK", minX: nx + 6.7, maxX: nx + 10.5, minZ: nz + 20.0, maxZ: nz + 20.8, height: 1.1 });
+        propColliders.push({ kind: "L3999_KITCHEN_COUNTER", minX: nx + 16.9, maxX: nx + 21.1, minZ: nz + 17.7, maxZ: nz + 19.1, height: 1.2 });
+        props.push({ kind: "L3999_LOUNGE_SET", x: nx + 18.4, z: nz + 13.4, rotY: 0 });
+        // Complete colliders matching sofa, glass coffee table (+1.0z) & indoor mall palm (+1.55x)
+        propColliders.push({ kind: "L3999_LOUNGE_SET", minX: nx + 17.25, maxX: nx + 19.55, minZ: nz + 12.9, maxZ: nz + 13.9, height: 0.95 });
+        propColliders.push({ kind: "L3999_LOUNGE_TABLE", minX: nx + 17.8, maxX: nx + 19.0, minZ: nz + 14.08, maxZ: nz + 14.72, height: 0.42 });
+        propColliders.push({ kind: "L3999_PALM_POT", minX: nx + 19.65, maxX: nx + 20.25, minZ: nz + 13.1, maxZ: nz + 13.7, height: 1.9 });
+        props.push({ kind: "L3999_ROSATIN_BOARD", x: nx + 8.6, z: nz + 20.38, rotY: 0 });
+        propColliders.push({ kind: "L3999_ROSATIN_DESK", minX: nx + 6.7, maxX: nx + 10.5, minZ: nz + 19.98, maxZ: nz + 20.78, height: 1.15 });
 
         for (const [lxPos, lzPos, tintHex] of [
           [3.5, 4.5, 0xb642ff],   // NW soffit purple cove indirect wash
@@ -4770,16 +4777,18 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
           propColliders.push({ kind: "L3999_SUNSET_GLASS_WALL", minX: nx + 6.4, maxX: nx + 19.6, minZ: nz + 4.2, maxZ: nz + 4.6, height: h3999 });
           props.push({ kind: "L3999_SUNSET_WINDOW", x: nx + 13.0, z: nz + 4.4, rotY: 0, w: 13.2 });
         }
-        // Perimeter pool deck tiles framing L3999_NEON_POOL (zero Z-fighting under pool basin)
+        // Perimeter pool deck tiles framing recessed L3999_NEON_POOL (4 non-overlapping strips, zero Z-fighting)
         props.push({ kind: "L3999_LOBBY_TILE", x: nx + 12.6, z: nz + 6.0, w: 20.0, d: 6.8 });
         props.push({ kind: "L3999_LOBBY_TILE", x: nx + 12.6, z: nz + 20.1, w: 20.0, d: 5.0 });
         props.push({ kind: "L3999_LOBBY_TILE", x: nx + 4.95, z: nz + 13.5, w: 4.7, d: 8.2 });
         props.push({ kind: "L3999_LOBBY_TILE", x: nx + 20.45, z: nz + 13.5, w: 4.3, d: 8.2 });
-        props.push({ kind: "L3999_NEON_POOL", x: nx + 12.8, z: nz + 13.5, w: 11.0, d: 8.2 });
+        props.push({ kind: "L3999_NEON_POOL", x: nx + 12.8, z: nz + 13.5, w: 11.0, d: 8.2, depth: 0.65 });
+        subZones.push({ kind: "neon_pool", minX: nx + 7.3, maxX: nx + 18.3, minZ: nz + 9.4, maxZ: nz + 17.6, floorY: -0.65 });
         props.push({ kind: "L3999_MAGENTA_COVE", x: nx + 12.8, z: nz + 13.5, w: 12.0, d: 9.0, y: h3999 - 0.16 });
         for (const dcX of [8.2, 12.8, 17.4]) {
+          // Face south (+Z) straight toward the neon pool
           props.push({ kind: "L3999_DECK_CHAIR", x: nx + dcX, z: nz + 7.2, rotY: 0 });
-          propColliders.push({ kind: "L3999_DECK_CHAIR", minX: nx + dcX - 0.45, maxX: nx + dcX + 0.45, minZ: nz + 6.4, maxZ: nz + 8.0, height: 0.7 });
+          propColliders.push({ kind: "L3999_DECK_CHAIR", minX: nx + dcX - 0.45, maxX: nx + dcX + 0.45, minZ: nz + 6.3, maxZ: nz + 8.1, height: 0.72 });
         }
         for (const [lxPos, lzPos, tintHex] of [
           [3.0, 3.0, 0xffa64d],
@@ -4796,12 +4805,15 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         // Official The_promised_Land.png: bright grid ceiling with alternating pink & cyan glowing panels + open-sky south glass atrium
         subZones.push({ kind: "lightwell", minX: nx + 5.8, maxX: nx + 19.4, minZ: nz + 18.6, maxZ: nz + 23.4 });
         propColliders.push({ kind: "L3999_SUNSET_GLASS_WALL", minX: nx + 5.8, maxX: nx + 19.4, minZ: nz + 18.45, maxZ: nz + 18.85, height: h3999 });
-        props.push({ kind: "L3999_LOBBY_TILE", x: nx + 12.6, z: nz + 12.6, w: 19.6, d: 19.6 });
+        // Terminate lobby tile strictly inside the south glass curtain wall (z=2.8..18.4, never poking into lightwell!)
+        props.push({ kind: "L3999_LOBBY_TILE", x: nx + 12.6, z: nz + 10.6, w: 19.6, d: 15.6 });
         props.push({ kind: "L3999_SUNSET_WINDOW", x: nx + 12.6, z: nz + 18.65, rotY: Math.PI, w: 13.6 });
-        props.push({ kind: "L3999_ROSATIN_BOARD", x: nx + 11.6, z: nz + 16.4 });
-        propColliders.push({ kind: "L3999_ROSATIN_DESK", minX: nx + 9.7, maxX: nx + 13.5, minZ: nz + 16.0, maxZ: nz + 16.8, height: 1.1 });
+        props.push({ kind: "L3999_ROSATIN_BOARD", x: nx + 11.6, z: nz + 16.4, rotY: 0 });
+        propColliders.push({ kind: "L3999_ROSATIN_DESK", minX: nx + 9.7, maxX: nx + 13.5, minZ: nz + 16.0, maxZ: nz + 16.8, height: 1.15 });
         props.push({ kind: "L3999_LOUNGE_SET", x: nx + 11.6, z: nz + 11.2, rotY: 0 });
-        propColliders.push({ kind: "L3999_LOUNGE_SET", minX: nx + 10.4, maxX: nx + 12.8, minZ: nz + 10.7, maxZ: nz + 11.7, height: 0.9 });
+        propColliders.push({ kind: "L3999_LOUNGE_SET", minX: nx + 10.45, maxX: nx + 12.75, minZ: nz + 10.7, maxZ: nz + 11.7, height: 0.95 });
+        propColliders.push({ kind: "L3999_LOUNGE_TABLE", minX: nx + 11.0, maxX: nx + 12.2, minZ: nz + 11.88, maxZ: nz + 12.52, height: 0.42 });
+        propColliders.push({ kind: "L3999_PALM_POT", minX: nx + 12.85, maxX: nx + 13.45, minZ: nz + 10.9, maxZ: nz + 11.5, height: 1.9 });
         props.push({ kind: "L3999_NEON_PILLAR", x: nx + 16.8, z: nz + 12.0 });
         propColliders.push({ kind: "L3999_NEON_PILLAR", minX: nx + 16.4, maxX: nx + 17.2, minZ: nz + 11.6, maxZ: nz + 12.4, height: h3999 });
 
@@ -4852,8 +4864,8 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
           type: "PROP_INTERACT",
           triggerType: "LORE_HINT",
           label: "大型アーケード筐体・クレーンゲーム [遊ぶ] (Eキー)",
-          x: nx + 11.4,
-          z: nz + 14.8,
+          x: nx + 10.2,
+          z: nz + 14.7,
           lx: 3,
           lz: 4,
           context: {
@@ -4886,9 +4898,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         });
       }
 
-      props.push({ kind: "L3999_NEON_ARCH", x: nx + 13.8, z: nz + 9.8, y: h3999 - 0.45 });
-      props.push({ kind: "L3999_NEON_STRIP", x: nx + 13.8, z: nz + 3.0, y: h3999 - 0.14, length: CHUNK_WORLD_SIZE, axis: "x", colorHex: 0x64e8f7 });
-      props.push({ kind: "L3999_NEON_STRIP", x: nx + 13.8, z: nz + 15.0, y: h3999 - 0.14, length: CHUNK_WORLD_SIZE, axis: "x", colorHex: 0xd13bf7 });
+      // Removed unmounted global L3999_NEON_ARCH / L3999_NEON_STRIP bars that sliced through open-sky lightwells, curved neon & magenta cove.
     }
   }
 

@@ -2148,14 +2148,15 @@ class LevelMaterialCache {
           new THREE.MeshBasicMaterial({ map: createDetailTexture("arcade_screen_2", 1, 1) }),
         ],
         paradisPoolMat: new THREE.MeshStandardMaterial({
-          color: 0x7b3fe4,
-          emissive: 0x5b24bd,
-          emissiveIntensity: 0.52,
-          roughness: 0.08,
-          metalness: 0.18,
-          normalScale: new THREE.Vector2(0.35, 0.35),
+          color: 0x3b6ce8,
+          emissive: 0x2a1b9c,
+          emissiveIntensity: 0.34,
+          roughness: 0.04,
+          metalness: 0.22,
+          envMapIntensity: 2.3,
+          normalScale: new THREE.Vector2(0.28, 0.28),
           transparent: true,
-          opacity: 0.68,
+          opacity: 0.58,
           depthWrite: false,
         }),
         neonColors: [
@@ -3056,6 +3057,29 @@ function buildChunkGroup(chunkData) {
         capMesh.receiveShadow = true;
         group.add(capMesh);
       }
+    }
+  } else if (chunkData.levelId === "level_3999" && chunkData.subZones?.some((z) => z.kind === "neon_pool")) {
+    // True 3D floor cutout around recessed Neon Natatorium pool basin (zero Z-fighting!)
+    const poolZone = chunkData.subZones.find((z) => z.kind === "neon_pool");
+    const cMinX = originX;
+    const cMaxX = originX + CHUNK_WORLD_SIZE;
+    const cMinZ = originZ;
+    const cMaxZ = originZ + CHUNK_WORLD_SIZE;
+    for (const [x0, x1, z0, z1] of [
+      [cMinX, cMaxX, cMinZ, poolZone.minZ],
+      [cMinX, cMaxX, poolZone.maxZ, cMaxZ],
+      [cMinX, poolZone.minX, poolZone.minZ, poolZone.maxZ],
+      [poolZone.maxX, cMaxX, poolZone.minZ, poolZone.maxZ],
+    ]) {
+      const sw = x1 - x0;
+      const sd = z1 - z0;
+      if (sw <= 0.04 || sd <= 0.04) continue;
+      batch.add(getSharedBoxGeo(sw, 0.08, sd, 3.0), mats.floor, {
+        x: (x0 + x1) * 0.5,
+        y: -0.04,
+        z: (z0 + z1) * 0.5,
+        receiveShadow: true,
+      });
     }
   } else {
     const floorMesh = new THREE.Mesh(SHARED_GEOS.plane, mats.floor);
@@ -7232,7 +7256,7 @@ function buildChunkGroup(chunkData) {
       const rot = prop.rotY || 0;
       const cosR = Math.cos(rot);
       const sinR = Math.sin(rot);
-      const span = prop.w || 9.0;
+      const span = prop.w || 8.2;
 
       // (a) Deep white-painted drop soffit + diagonal beam (photo top-left) with purple cove indirect wash
       const sofX = prop.x - 7.8;
@@ -7316,24 +7340,24 @@ function buildChunkGroup(chunkData) {
         });
       }
     } else if (prop.kind === "L3999_TICKET_BOOTH") {
-      // Photo-right curved elliptical cinema ticket booth (fits 3.6 x 2.4 collider): counter, curved glass, lit interior & twin curved neon
+      // Photo-right curved elliptical cinema ticket booth strictly inside 3.6 x 2.4 collider (±1.80, ±1.20)
       const rot = prop.rotY || 0;
-      const ex = 1.72;
-      const ez = 1.12;
+      const ex = 1.56;
+      const ez = 0.98;
       batch.add(getSharedPipeGeometry(1.0, 1.05, 32), s.l3999BoothBodyMat, {
         x: prop.x, y: 0.525, z: prop.z, ry: rot, sx: ex, sz: ez, castShadow: true, receiveShadow: true,
       });
       batch.add(getSharedPipeGeometry(1.0, 0.06, 32), s.rimMat, {
-        x: prop.x, y: 1.08, z: prop.z, ry: rot, sx: ex + 0.08, sz: ez + 0.08,
+        x: prop.x, y: 1.08, z: prop.z, ry: rot, sx: ex + 0.06, sz: ez + 0.06,
       });
       batch.add(getSharedPipeGeometry(1.0, 1.36, 32), s.l3999GlassDoorMat, {
         x: prop.x, y: 1.79, z: prop.z, ry: rot, sx: ex - 0.04, sz: ez - 0.04,
       });
       // Lit interior: back panel, register desk & glowing ceiling disc for depth
-      batch.add(getSharedBoxGeo(2.2, 1.3, 0.08, 1.0), s.l4WhitePillarMat, { x: prop.x, y: 1.75, z: prop.z + 0.55, ry: rot });
-      batch.add(getSharedBoxGeo(0.6, 0.28, 0.4, 1.0), s.arcadeCabinetMat, { x: prop.x - 0.5, y: 1.25, z: prop.z - 0.3, ry: rot });
+      batch.add(getSharedBoxGeo(2.0, 1.3, 0.08, 1.0), s.l4WhitePillarMat, { x: prop.x, y: 1.75, z: prop.z + 0.48, ry: rot });
+      batch.add(getSharedBoxGeo(0.56, 0.28, 0.36, 1.0), s.arcadeCabinetMat, { x: prop.x - 0.46, y: 1.25, z: prop.z - 0.28, ry: rot });
       batch.add(getSharedPipeGeometry(1.0, 0.03, 24), s.l3999NeonCoreWarm, {
-        x: prop.x, y: 2.46, z: prop.z, ry: rot, sx: ex - 0.35, sz: ez - 0.35,
+        x: prop.x, y: 2.46, z: prop.z, ry: rot, sx: ex - 0.32, sz: ez - 0.32,
       });
       // Vertical mullions around the curved glass
       for (let mi = 0; mi < 8; mi++) {
@@ -7346,9 +7370,9 @@ function buildChunkGroup(chunkData) {
       }
       // Upper curved fascia
       batch.add(getSharedPipeGeometry(1.0, 0.68, 32), s.l3999BoothBodyMat, {
-        x: prop.x, y: 2.82, z: prop.z, ry: rot, sx: ex + 0.12, sz: ez + 0.12, castShadow: true,
+        x: prop.x, y: 2.82, z: prop.z, ry: rot, sx: ex + 0.10, sz: ez + 0.10, castShadow: true,
       });
-      // Twin curved neon rings (purple low, red-pink high) following the fascia ellipse
+      // Twin curved neon rings (purple low, red-pink high) strictly inside collider footprint
       const ringSegs = 28;
       for (const [ry0, coreMat, glowMat] of [
         [2.62, s.l3999NeonCoreMagenta, s.l3999GlowPurple],
@@ -7357,10 +7381,10 @@ function buildChunkGroup(chunkData) {
         for (let si = 0; si < ringSegs; si++) {
           const a0 = (si / ringSegs) * Math.PI * 2;
           const a1 = ((si + 1) / ringSegs) * Math.PI * 2;
-          const x0 = prop.x + Math.cos(a0) * (ex + 0.17);
-          const z0 = prop.z + Math.sin(a0) * (ez + 0.17);
-          const x1 = prop.x + Math.cos(a1) * (ex + 0.17);
-          const z1 = prop.z + Math.sin(a1) * (ez + 0.17);
+          const x0 = prop.x + Math.cos(a0) * (ex + 0.14);
+          const z0 = prop.z + Math.sin(a0) * (ez + 0.14);
+          const x1 = prop.x + Math.cos(a1) * (ex + 0.14);
+          const z1 = prop.z + Math.sin(a1) * (ez + 0.14);
           const dx = x1 - x0;
           const dz = z1 - z0;
           const segLen = Math.hypot(dx, dz) + 0.015;
@@ -7370,51 +7394,107 @@ function buildChunkGroup(chunkData) {
         }
       }
     } else if (prop.kind === "L3999_NEON_ARCH") {
+      // Ceiling-suspended lobby->arcade divider with twin physical hanger rods anchored into ceiling slab (no floating bar!)
+      const ay = prop.y || h - 0.52;
+      const rodH = Math.max(0.15, h - ay);
+      for (const rxOff of [-4.4, 4.4]) {
+        batch.add(getSharedPipeGeometry(0.032, rodH, 8), s.rimMat, {
+          x: prop.x + rxOff,
+          y: ay + rodH * 0.5,
+          z: prop.z,
+        });
+      }
+      batch.add(SHARED_GEOS.box, s.arcadeCabinetMat, {
+        x: prop.x,
+        y: ay + 0.06,
+        z: prop.z,
+        sx: 10.6,
+        sy: 0.14,
+        sz: 0.24,
+      });
       batch.add(SHARED_GEOS.box, s.neonColors[0], {
         x: prop.x,
-        y: prop.y || 5.55,
+        y: ay - 0.03,
         z: prop.z,
-        sx: 11.0,
-        sy: 0.2,
-        sz: 0.28,
+        sx: 10.4,
+        sy: 0.06,
+        sz: 0.10,
       });
       batch.add(SHARED_GEOS.box, s.neonColors[1], {
         x: prop.x,
-        y: (prop.y || 5.55) - 0.28,
+        y: ay - 0.16,
         z: prop.z,
-        sx: 10.2,
-        sy: 0.14,
-        sz: 0.2,
+        sx: 9.6,
+        sy: 0.05,
+        sz: 0.08,
       });
     } else if (prop.kind === "L3999_ARCADE_CARPET") {
       const cw = prop.w || 7.4;
       const cd = prop.d || 5.0;
-      batch.add(getSharedBoxGeo(cw, 0.03, cd, 2.0), s.l3999CarpetMat, {
+      batch.add(getSharedBoxGeo(cw, 0.024, cd, 2.0), s.l3999CarpetMat, {
         x: prop.x,
-        y: 0.015,
+        y: 0.012,
         z: prop.z,
         receiveShadow: true,
       });
       for (const ez of [-cd * 0.49, cd * 0.49]) {
         batch.add(SHARED_GEOS.box, s.neonColors[1], {
           x: prop.x,
-          y: 0.032,
+          y: 0.028,
           z: prop.z + ez,
           sx: cw,
-          sy: 0.02,
-          sz: 0.08,
+          sy: 0.014,
+          sz: 0.06,
         });
       }
     } else if (prop.kind === "L3999_ROSATIN_BOARD") {
-      // L-shaped Rosatin Hotel reception counter + glowing hotel key rack wall backdrop
+      // Reception counter + grounded twin posts + rear-mounted glowing Rosatin Hotel key board with lit room key fobs
+      const rot = prop.rotY || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
       batch.add(getSharedBoxGeo(3.6, 1.08, 0.72, 1.5), s.l3999MallMarbleMat, {
         x: prop.x,
         y: 0.54,
         z: prop.z,
+        ry: rot,
         castShadow: true,
       });
-      batch.add(SHARED_GEOS.box, s.neonColors[0], { x: prop.x, y: 1.09, z: prop.z + 0.37, sx: 3.62, sy: 0.06, sz: 0.04 });
-      batch.add(SHARED_GEOS.box, s.l3999RosatinMat, { x: prop.x, y: 2.35, z: prop.z - 0.36, sx: 2.2, sy: 0.85, sz: 0.08 });
+      batch.add(SHARED_GEOS.box, s.neonColors[0], {
+        x: prop.x - sinR * 0.37,
+        y: 1.09,
+        z: prop.z - cosR * 0.37,
+        ry: rot,
+        sx: 3.62,
+        sy: 0.05,
+        sz: 0.04,
+      });
+      const backX = prop.x + sinR * 0.32;
+      const backZ = prop.z + cosR * 0.32;
+      for (const pxOff of [-1.05, 1.05]) {
+        batch.add(getSharedPipeGeometry(0.032, 1.72, 8), s.rimMat, {
+          x: backX + cosR * pxOff,
+          y: 1.94,
+          z: backZ - sinR * pxOff,
+        });
+      }
+      batch.add(SHARED_GEOS.box, s.l3999RosatinMat, { x: backX, y: 2.38, z: backZ, ry: rot, sx: 2.3, sy: 0.88, sz: 0.08 });
+      // White hotel key board below header displaying glowing numbered room key fobs
+      batch.add(SHARED_GEOS.box, s.l4WhitePillarMat, { x: backX, y: 1.62, z: backZ, ry: rot, sx: 2.24, sy: 0.56, sz: 0.06 });
+      for (let row = 0; row < 2; row += 1) {
+        for (let col = 0; col < 6; col += 1) {
+          const kx = (col - 2.5) * 0.32;
+          const ky = 1.48 + row * 0.26;
+          batch.add(SHARED_GEOS.box, s.neonColors[(row + col) % 2], {
+            x: backX + cosR * kx - sinR * 0.04,
+            y: ky,
+            z: backZ - sinR * kx - cosR * 0.04,
+            ry: rot,
+            sx: 0.06,
+            sy: 0.11,
+            sz: 0.03,
+          });
+        }
+      }
     } else if (prop.kind === "L3999_NEON_STRIP") {
       const isX = prop.axis === "x";
       const neonMat = prop.colorHex === 0x64e8f7 ? s.neonColors[0] : s.neonColors[1];
@@ -7441,12 +7521,33 @@ function buildChunkGroup(chunkData) {
         ry: rot,
         castShadow: true,
       });
-      // Control deck ledge + illuminated CRT screen + top marquee box
+      // Control deck ledge + coin door + joysticks/buttons + illuminated CRT screen + top marquee box
       batch.add(getSharedBoxGeo(0.72, 0.14, 0.26, 1.0), s.arcadeCabinetMat, {
         x: prop.x + 0.42 * sinR,
         y: 0.96,
         z: prop.z + 0.42 * cosR,
         ry: rot,
+      });
+      for (const jOff of [-0.18, 0.18]) {
+        batch.add(getSharedPipeGeometry(0.012, 0.08, 6), s.rimMat, {
+          x: prop.x + jOff * cosR + 0.44 * sinR,
+          y: 1.07,
+          z: prop.z - jOff * sinR + 0.44 * cosR,
+        });
+        batch.add(getSharedPipeGeometry(0.025, 0.03, 8), cMat, {
+          x: prop.x + jOff * cosR + 0.44 * sinR,
+          y: 1.11,
+          z: prop.z - jOff * sinR + 0.44 * cosR,
+        });
+      }
+      batch.add(SHARED_GEOS.box, s.rimMat, {
+        x: prop.x + 0.36 * sinR,
+        y: 0.48,
+        z: prop.z + 0.36 * cosR,
+        ry: rot,
+        sx: 0.34,
+        sy: 0.44,
+        sz: 0.03,
       });
       batch.add(SHARED_GEOS.box, s.arcadeScreenMats[(prop.screenIdx || 0) % s.arcadeScreenMats.length], {
         x: prop.x + 0.36 * sinR,
@@ -7467,29 +7568,39 @@ function buildChunkGroup(chunkData) {
         sz: 0.06,
       });
     } else if (prop.kind === "L3999_LOUNGE_SET") {
-      // Rounded velvet lounge sofa (metal legs, 3 seat cushions, bolster back, rolled arms) + glass coffee table
+      // Rounded velvet lounge sofa + glass coffee table + indoor mall palm (all rotated cleanly by prop.rotY)
+      const rot = prop.rotY || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      const toW = (lx, lz) => [prop.x + lx * cosR + lz * sinR, prop.z - lx * sinR + lz * cosR];
       for (const [lx, lz] of [[-0.86, -0.28], [0.86, -0.28], [-0.86, 0.38], [0.86, 0.38]]) {
-        batch.add(getSharedPipeGeometry(0.025, 0.1, 8), s.fanBodyMat, { x: prop.x + lx, y: 0.05, z: prop.z + lz });
+        const [wx, wz] = toW(lx, lz);
+        batch.add(getSharedPipeGeometry(0.025, 0.1, 8), s.fanBodyMat, { x: wx, y: 0.05, z: wz });
       }
-      batch.add(getSharedBoxGeo(1.88, 0.24, 0.74, 1.5), s.loungeMat, { x: prop.x, y: 0.22, z: prop.z + 0.05, castShadow: true, receiveShadow: true });
+      const [sx0, sz0] = toW(0, 0.05);
+      batch.add(getSharedBoxGeo(1.88, 0.24, 0.74, 1.5), s.loungeMat, { x: sx0, y: 0.22, z: sz0, ry: rot, castShadow: true, receiveShadow: true });
       for (const cx of [-0.62, 0, 0.62]) {
-        batch.add(getSharedBoxGeo(0.6, 0.12, 0.66, 1.0), s.loungeMat, { x: prop.x + cx, y: 0.4, z: prop.z + 0.08, receiveShadow: true });
+        const [wx, wz] = toW(cx, 0.08);
+        batch.add(getSharedBoxGeo(0.6, 0.12, 0.66, 1.0), s.loungeMat, { x: wx, y: 0.4, z: wz, ry: rot, receiveShadow: true });
       }
-      batch.add(getSharedBoxGeo(1.88, 0.46, 0.2, 1.5), s.loungeMat, { x: prop.x, y: 0.57, z: prop.z - 0.33, castShadow: true });
-      batch.add(getSharedPipeGeometry(0.11, 1.9, 14), s.loungeMat, { x: prop.x, y: 0.82, z: prop.z - 0.33, rz: Math.PI / 2 });
+      const [bx0, bz0] = toW(0, -0.33);
+      batch.add(getSharedBoxGeo(1.88, 0.46, 0.2, 1.5), s.loungeMat, { x: bx0, y: 0.57, z: bz0, ry: rot, castShadow: true });
+      batch.add(getSharedPipeGeometry(0.11, 1.9, 14), s.loungeMat, { x: bx0, y: 0.82, z: bz0, ry: rot, rz: Math.PI / 2 });
       for (const ax of [-1.02, 1.02]) {
-        batch.add(getSharedBoxGeo(0.18, 0.38, 0.8, 1.0), s.loungeMat, { x: prop.x + ax, y: 0.33, z: prop.z + 0.02 });
-        batch.add(getSharedPipeGeometry(0.09, 0.8, 12), s.loungeMat, { x: prop.x + ax, y: 0.53, z: prop.z + 0.02, rx: Math.PI / 2 });
+        const [wx, wz] = toW(ax, 0.02);
+        batch.add(getSharedBoxGeo(0.18, 0.38, 0.8, 1.0), s.loungeMat, { x: wx, y: 0.33, z: wz, ry: rot });
+        batch.add(getSharedPipeGeometry(0.09, 0.8, 12), s.loungeMat, { x: wx, y: 0.53, z: wz, ry: rot, rx: Math.PI / 2 });
       }
       // Glass coffee table with thin metal frame
-      batch.add(getSharedBoxGeo(1.1, 0.025, 0.6, 1.0), s.l3999GlassDoorMat, { x: prop.x, y: 0.36, z: prop.z + 1.0 });
-      for (const [tx, tz] of [[-0.5, -0.26], [0.5, -0.26], [-0.5, 0.26], [0.5, 0.26]]) {
-        batch.add(getSharedPipeGeometry(0.015, 0.35, 6), s.rimMat, { x: prop.x + tx, y: 0.175, z: prop.z + 1.0 + tz });
+      const [tx0, tz0] = toW(0, 1.0);
+      batch.add(getSharedBoxGeo(1.1, 0.025, 0.6, 1.0), s.l3999GlassDoorMat, { x: tx0, y: 0.36, z: tz0, ry: rot });
+      for (const [tlx, tlz] of [[-0.5, 0.74], [0.5, 0.74], [-0.5, 1.26], [0.5, 1.26]]) {
+        const [wx, wz] = toW(tlx, tlz);
+        batch.add(getSharedPipeGeometry(0.015, 0.35, 6), s.rimMat, { x: wx, y: 0.175, z: wz });
       }
 
       // Indoor mall palm: pot, soil, 3 slender trunks and 10 arching two-segment fronds (no blob foliage)
-      const px = prop.x + 1.55;
-      const pz = prop.z;
+      const [px, pz] = toW(1.55, 0);
       batch.add(getSharedPipeGeometry(0.28, 0.45, 16), s.l3999MallMarbleMat, { x: px, y: 0.225, z: pz, castShadow: true });
       batch.add(getSharedPipeGeometry(0.25, 0.03, 16), s.tireMat, { x: px, y: 0.44, z: pz });
       const crowns = [];
@@ -7529,110 +7640,153 @@ function buildChunkGroup(chunkData) {
         });
       }
     } else if (prop.kind === "L3999_NEON_POOL") {
-      const pw = prop.w || 6.4;
-      const pd = prop.d || 5.0;
-      batch.add(getSharedWorldPlaneGeo(pw, pd, 2.0), s.l3999PoolTileMat, {
+      // Official Level_6999.jpeg: true 3D recessed iridescent blue mosaic pool (-0.65m deep) with flush deck rim & waterline neon LEDs
+      const pw = prop.w || 11.0;
+      const pd = prop.d || 8.2;
+      const depth = prop.depth ?? 0.65;
+      // Recessed blue mosaic floor slab
+      batch.add(getSharedBoxGeo(pw, 0.08, pd, 1.6), s.l3999PoolTileMat, {
         x: prop.x,
-        y: 0.018,
+        y: -depth - 0.04,
         z: prop.z,
-        rx: -Math.PI / 2,
         receiveShadow: true,
       });
-      for (const lzOff of [-pd * 0.25, pd * 0.25]) {
-        batch.add(SHARED_GEOS.plane, s.neonColors[0], {
-          x: prop.x,
-          y: 0.032,
-          z: prop.z + lzOff,
-          rx: -Math.PI / 2,
-          sx: pw - 1.0,
-          sy: 0.18,
+      // Four recessed mosaic inner walls
+      for (const [rx, rz, rw, rd] of [
+        [0, -pd * 0.5 - 0.05, pw + 0.2, 0.1],
+        [0, pd * 0.5 + 0.05, pw + 0.2, 0.1],
+        [-pw * 0.5 - 0.05, 0, 0.1, pd],
+        [pw * 0.5 + 0.05, 0, 0.1, pd],
+      ]) {
+        batch.add(getSharedBoxGeo(rw, depth + 0.04, rd, 1.6), s.l3999PoolTileMat, {
+          x: prop.x + rx,
+          y: -depth * 0.5,
+          z: prop.z + rz,
+          receiveShadow: true,
         });
       }
+      // Subtle flush coping trim (zero chunky Level 37 white curb!)
+      for (const [rx, rz, rw, rd] of [
+        [0, -pd * 0.5 - 0.10, pw + 0.40, 0.20],
+        [0, pd * 0.5 + 0.10, pw + 0.40, 0.20],
+        [-pw * 0.5 - 0.10, 0, 0.20, pd],
+        [pw * 0.5 + 0.10, 0, 0.20, pd],
+      ]) {
+        batch.add(getSharedBoxGeo(rw, 0.04, rd, 2.0), s.l3999LobbyTileMat, {
+          x: prop.x + rx,
+          y: 0.02,
+          z: prop.z + rz,
+          receiveShadow: true,
+        });
+      }
+      // Underwater neon LED strips hugging all four interior waterline walls
+      for (const [ox, oz, sxN, szN, matN] of [
+        [0, -pd * 0.5 + 0.02, pw - 0.1, 0.06, s.neonColors[0]],
+        [0, pd * 0.5 - 0.02, pw - 0.1, 0.06, s.neonColors[1]],
+        [-pw * 0.5 + 0.02, 0, 0.06, pd - 0.1, s.neonColors[0]],
+        [pw * 0.5 - 0.02, 0, 0.06, pd - 0.1, s.neonColors[1]],
+      ]) {
+        batch.add(SHARED_GEOS.box, matN, {
+          x: prop.x + ox,
+          y: -0.14,
+          z: prop.z + oz,
+          sx: sxN,
+          sy: 0.05,
+          sz: szN,
+        });
+      }
+      // Translucent iridescent Paradis Water surface shimmering just below deck level
       batch.add(SHARED_GEOS.plane, s.paradisPoolMat, {
         x: prop.x,
-        y: 0.16,
+        y: -0.06,
         z: prop.z,
         rx: -Math.PI / 2,
         sx: pw,
         sy: pd,
       });
-      for (const [rx, rz, rw, rd] of [
-        [0, -pd * 0.5 - 0.14, pw + 0.56, 0.28],
-        [0, pd * 0.5 + 0.14, pw + 0.56, 0.28],
-        [-pw * 0.5 - 0.14, 0, 0.28, pd],
-        [pw * 0.5 + 0.14, 0, 0.28, pd],
-      ]) {
-        batch.add(getSharedBoxGeo(rw, 0.24, rd, 1.5), s.tileL37Mat, {
-          x: prop.x + rx,
-          y: 0.12,
-          z: prop.z + rz,
-        });
-      }
-      batch.add(SHARED_GEOS.box, s.neonColors[0], {
-        x: prop.x,
-        y: 0.25,
-        z: prop.z - pd * 0.5 - 0.14,
-        sx: pw + 0.56,
-        sy: 0.05,
-        sz: 0.08,
-      });
-      batch.add(SHARED_GEOS.box, s.neonColors[1], {
-        x: prop.x,
-        y: 0.25,
-        z: prop.z + pd * 0.5 + 0.14,
-        sx: pw + 0.56,
-        sy: 0.05,
-        sz: 0.08,
-      });
     } else if (prop.kind === "L3999_MAGENTA_COVE") {
+      // Real open-center 4-sided recessed ceiling cove (does NOT block ceiling lights inside!) — Level_6999.jpeg
       const cw = prop.w || 12.0;
       const cd = prop.d || 9.0;
-      batch.add(SHARED_GEOS.box, s.arcadeCabinetMat, {
+      const fasciaW = 0.72;
+      const dropH = 0.34;
+      const coveY = h - dropH * 0.5;
+      for (const [ox, oz, sw, sd] of [
+        [0, -cd * 0.5 - fasciaW * 0.5, cw + fasciaW * 2, fasciaW],
+        [0, cd * 0.5 + fasciaW * 0.5, cw + fasciaW * 2, fasciaW],
+        [-cw * 0.5 - fasciaW * 0.5, 0, fasciaW, cd],
+        [cw * 0.5 + fasciaW * 0.5, 0, fasciaW, cd],
+      ]) {
+        batch.add(getSharedBoxGeo(sw, dropH, sd, 2.0), s.l3999SoffitWallMat, {
+          x: prop.x + ox,
+          y: coveY,
+          z: prop.z + oz,
+          receiveShadow: true,
+        });
+      }
+      // Glowing vivid magenta LED cove strips tucked cleanly along all 4 inner edges
+      for (const [ox, oz, sw, sd] of [
+        [0, -cd * 0.5 + 0.02, cw, 0.08],
+        [0, cd * 0.5 - 0.02, cw, 0.08],
+        [-cw * 0.5 + 0.02, 0, 0.08, cd],
+        [cw * 0.5 - 0.02, 0, 0.08, cd],
+      ]) {
+        batch.add(SHARED_GEOS.box, s.l3999MagentaCoveMat, {
+          x: prop.x + ox,
+          y: h - dropH + 0.06,
+          z: prop.z + oz,
+          sx: sw,
+          sy: 0.08,
+          sz: sd,
+        });
+      }
+      // Soft magenta additive ceiling wash floating inside the open recessed cove
+      batch.add(SHARED_GEOS.plane, s.l3999GlowPurple, {
         x: prop.x,
-        y: h - 0.1,
+        y: h - 0.03,
         z: prop.z,
-        sx: cw + 0.8,
-        sy: 0.22,
-        sz: cd + 0.8,
-      });
-      batch.add(SHARED_GEOS.box, s.l3999MagentaCoveMat, {
-        x: prop.x,
-        y: h - 0.22,
-        z: prop.z,
+        rx: Math.PI / 2,
         sx: cw,
-        sy: 0.08,
-        sz: cd,
+        sy: cd,
       });
     } else if (prop.kind === "L3999_DECK_CHAIR") {
+      // Grounded poolside lounge chair with 4 metal legs & backrest angled facing the pool (+Z)
       const rot = prop.rotY || 0;
       const cosR = Math.cos(rot);
       const sinR = Math.sin(rot);
+      const toW = (lx, lz) => [prop.x + lx * cosR + lz * sinR, prop.z - lx * sinR + lz * cosR];
+      for (const [lx, lz] of [[-0.28, -0.68], [0.28, -0.68], [-0.28, 0.68], [0.28, 0.68]]) {
+        const [wx, wz] = toW(lx, lz);
+        batch.add(getSharedPipeGeometry(0.022, 0.22, 6), s.rimMat, { x: wx, y: 0.11, z: wz });
+      }
       batch.add(SHARED_GEOS.box, s.rimMat, {
         x: prop.x,
-        y: 0.18,
+        y: 0.24,
         z: prop.z,
         ry: rot,
         sx: 0.68,
-        sy: 0.08,
-        sz: 1.7,
+        sy: 0.05,
+        sz: 1.66,
       });
+      const [sx0, sz0] = toW(0, 0.24);
       batch.add(SHARED_GEOS.box, s.l3999RedSeatMat, {
-        x: prop.x,
-        y: 0.24,
-        z: prop.z + 0.2 * cosR,
+        x: sx0,
+        y: 0.29,
+        z: sz0,
         ry: rot,
         sx: 0.62,
-        sy: 0.08,
-        sz: 1.2,
+        sy: 0.07,
+        sz: 1.12,
       });
+      const [bx0, bz0] = toW(0, -0.56);
       batch.add(SHARED_GEOS.box, s.l3999RedSeatMat, {
-        x: prop.x - 0.55 * sinR,
-        y: 0.45,
-        z: prop.z - 0.55 * cosR,
+        x: bx0,
+        y: 0.50,
+        z: bz0,
         rx: 0.55,
         ry: rot,
         sx: 0.62,
-        sy: 0.08,
+        sy: 0.07,
         sz: 0.72,
       });
     } else if (prop.kind === "L3999_RIDE_ARCADE") {
@@ -7662,32 +7816,58 @@ function buildChunkGroup(chunkData) {
           x: prop.x + sxOff * cosR + 0.85 * sinR,
           y: 0.82,
           z: prop.z - sxOff * sinR + 0.85 * cosR,
-          rx: -0.15,
+          rx: 0.15,
           ry: rot,
           sx: 0.56,
           sy: 0.68,
           sz: 0.14,
         });
+        // Steering/blaster turret mount in front of each seat
+        batch.add(getSharedPipeGeometry(0.03, 0.36, 6), s.rimMat, {
+          x: prop.x + sxOff * cosR - 0.12 * sinR,
+          y: 0.68,
+          z: prop.z - sxOff * sinR - 0.12 * cosR,
+        });
+        batch.add(SHARED_GEOS.box, s.neonColors[sxOff < 0 ? 0 : 1], {
+          x: prop.x + sxOff * cosR - 0.12 * sinR,
+          y: 0.88,
+          z: prop.z - sxOff * sinR - 0.12 * cosR,
+          ry: rot,
+          sx: 0.22,
+          sy: 0.12,
+          sz: 0.26,
+        });
       }
       batch.add(SHARED_GEOS.box, s.arcadeCabinetMat, {
-        x: prop.x - 0.65 * sinR,
+        x: prop.x - 0.68 * sinR,
         y: 1.15,
-        z: prop.z - 0.65 * cosR,
+        z: prop.z - 0.68 * cosR,
         ry: rot,
         sx: 1.6,
         sy: 1.9,
-        sz: 0.7,
+        sz: 0.66,
       });
+      // Screen cleanly offset in front of cabinet hood (zero Z-fighting/clip)
       batch.add(SHARED_GEOS.box, s.arcadeScreenMats[1], {
-        x: prop.x - 0.28 * sinR,
+        x: prop.x - 0.32 * sinR,
         y: 1.32,
-        z: prop.z - 0.28 * cosR,
+        z: prop.z - 0.32 * cosR,
         ry: rot,
         sx: 1.32,
         sy: 0.88,
-        sz: 0.06,
+        sz: 0.05,
+      });
+      batch.add(SHARED_GEOS.box, s.neonColors[0], {
+        x: prop.x - 0.34 * sinR,
+        y: 1.98,
+        z: prop.z - 0.34 * cosR,
+        ry: rot,
+        sx: 1.48,
+        sy: 0.14,
+        sz: 0.08,
       });
     } else if (prop.kind === "L3999_CLAW_MACHINE") {
+      // Framed claw machine: base deck, 4 aluminum corner posts, grounded prizes, overhead gantry & claw arm, coin panel
       const rot = prop.rotY || 0;
       const cosR = Math.cos(rot);
       const sinR = Math.sin(rot);
@@ -7697,14 +7877,25 @@ function buildChunkGroup(chunkData) {
         z: prop.z,
         ry: rot,
       });
+      for (const [cx, cz] of [[-0.49, -0.49], [0.49, -0.49], [-0.49, 0.49], [0.49, 0.49]]) {
+        batch.add(SHARED_GEOS.box, s.rimMat, {
+          x: prop.x + cx * cosR + cz * sinR,
+          y: 1.42,
+          z: prop.z - cx * sinR + cz * cosR,
+          ry: rot,
+          sx: 0.06,
+          sy: 1.08,
+          sz: 0.06,
+        });
+      }
       batch.add(SHARED_GEOS.box, s.l3999GlassDoorMat, {
         x: prop.x,
         y: 1.42,
         z: prop.z,
         ry: rot,
-        sx: 0.98,
-        sy: 1.05,
-        sz: 0.98,
+        sx: 0.96,
+        sy: 1.02,
+        sz: 0.96,
       });
       batch.add(SHARED_GEOS.box, s.l3999ClawYellowMat, {
         x: prop.x,
@@ -7715,20 +7906,37 @@ function buildChunkGroup(chunkData) {
         sy: 0.28,
         sz: 1.08,
       });
+      // Control ledge & glowing joystick on front (+Z local)
+      batch.add(SHARED_GEOS.box, s.rimMat, {
+        x: prop.x + 0.56 * sinR,
+        y: 0.86,
+        z: prop.z + 0.56 * cosR,
+        ry: rot,
+        sx: 0.86,
+        sy: 0.10,
+        sz: 0.16,
+      });
+      // Overhead crane gantry rail & dropped cable
+      batch.add(SHARED_GEOS.box, s.rimMat, { x: prop.x, y: 1.88, z: prop.z, ry: rot, sx: 0.88, sy: 0.04, sz: 0.06 });
+      batch.add(getSharedPipeGeometry(0.012, 0.36, 6), s.rimMat, { x: prop.x + 0.12 * cosR, y: 1.70, z: prop.z - 0.12 * sinR });
+      // Prizes resting strictly flush on base top (y=0.90)
       for (let pi = 0; pi < 3; pi++) {
         const pxOff = (pi - 1) * 0.24;
         batch.add(SHARED_GEOS.box, s.neonColors[pi % s.neonColors.length], {
           x: prop.x + pxOff * cosR,
-          y: 1.02 + (pi % 2) * 0.08,
+          y: 1.01,
           z: prop.z - pxOff * sinR,
-          ry: rot + pi * 0.6,
+          ry: rot + pi * 0.5,
           sx: 0.22,
           sy: 0.22,
           sz: 0.22,
         });
       }
     } else if (prop.kind === "L3999_KITCHEN_COUNTER") {
+      // Grounded Arcade2-scaled.jpg KITCHEN counter with twin steel columns connecting counter -> soffit bulkhead (zero floating parts!)
       const rot = prop.rotY || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
       const kw = prop.w || 4.0;
       batch.add(getSharedBoxGeo(kw, 1.02, 1.2, 1.5), s.arcadeCabinetMat, {
         x: prop.x,
@@ -7745,8 +7953,15 @@ function buildChunkGroup(chunkData) {
         sy: 0.08,
         sz: 1.32,
       });
-      // Dark plinth / kick band, ceiling-hung white bulkhead with warm downlight slit
       batch.add(getSharedBoxGeo(kw + 0.02, 0.12, 1.22, 1.0), s.tireMat, { x: prop.x, y: 0.06, z: prop.z, ry: rot });
+      // Structural twin steel columns anchoring the ceiling-hung bulkhead & menu sign cleanly to the counter
+      for (const sxOff of [-kw * 0.44, kw * 0.44]) {
+        batch.add(getSharedPipeGeometry(0.05, 2.38, 8), s.rimMat, {
+          x: prop.x + sxOff * cosR - 0.45 * sinR,
+          y: 2.26,
+          z: prop.z - sxOff * sinR - 0.45 * cosR,
+        });
+      }
       batch.add(getSharedBoxGeo(kw + 0.4, h - 3.45, 1.5, 2.0), s.l3999SoffitWallMat, {
         x: prop.x,
         y: 3.45 + (h - 3.45) * 0.5,
@@ -7763,23 +7978,25 @@ function buildChunkGroup(chunkData) {
         sx: kw,
         sy: 1.1,
       });
+      // Fascia-mounted KITCHEN sign (no floating gap below bulkhead!)
       batch.add(SHARED_GEOS.box, s.l3999KitchenSignMat, {
-        x: prop.x,
-        y: 2.95,
-        z: prop.z,
+        x: prop.x + 0.72 * sinR,
+        y: 3.92,
+        z: prop.z + 0.72 * cosR,
         ry: rot,
         sx: Math.min(3.6, kw * 0.72),
         sy: 0.72,
-        sz: 0.14,
+        sz: 0.08,
       });
-      batch.add(SHARED_GEOS.box, s.neonColors[3], {
-        x: prop.x,
-        y: 2.45,
-        z: prop.z,
+      // Back-wall warm backlit menu board mounted between the structural posts
+      batch.add(SHARED_GEOS.box, s.l3999NeonCoreWarm, {
+        x: prop.x - 0.44 * sinR,
+        y: 2.35,
+        z: prop.z - 0.44 * cosR,
         ry: rot,
-        sx: kw * 0.85,
-        sy: 0.14,
-        sz: 0.12,
+        sx: kw * 0.76,
+        sy: 0.62,
+        sz: 0.06,
       });
     } else if (prop.kind === "L188_COURTYARD_LAYOUT") {
       // Photo-faithful diagonal (~32deg) olive turf quadrants, central circular wood deck medallion, sweeping East patio & glass rail
@@ -8953,6 +9170,17 @@ function getLevelGroundY(levelId, x, z, refFeetY = 0) {
     const reachable = candidates.filter((y) => y <= refFeetY + 0.55);
     if (reachable.length > 0) return Math.max(...reachable);
     return Math.min(...candidates);
+  }
+  if (levelId === "level_3999") {
+    const { cx, cz } = chunkManager.worldToChunk(x, z);
+    const chunk = chunkManager.chunks.get(`level_3999:${cx}:${cz}`);
+    if (!chunk || !Array.isArray(chunk.subZones)) return 0;
+    for (const sz of chunk.subZones) {
+      if (sz.kind === "neon_pool" && x >= sz.minX && x <= sz.maxX && z >= sz.minZ && z <= sz.maxZ) {
+        return sz.floorY ?? -0.65;
+      }
+    }
+    return 0;
   }
   return 0;
 }

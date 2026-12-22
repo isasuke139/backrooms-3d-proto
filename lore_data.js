@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.6.6",
+  version: "v0.7.0",
   updatedAt: "2026-12-22",
-  summary: "Level 37 サイズ感・沈降修正（全サーフェスの白磁タイルを18cm角=1.8m周期へ完全統一＆円柱/深淵縦穴/天井穴の引き伸ばしUV解消、天井高7.2m→5.6mで原典比率化、L37_DEEP_PIT即時沈降-1.35m/s＆潜水-2.8m/s＆浮上+2.9m/s修正）",
+  summary: "Level 3999 (Neon Paradise) 全面修正（浮遊ネオンバー撤去・Rosatin吹き抜け床突出解消・Neon Natatorium実3D凹みプール＆額縁マゼンタコーブ＆デッキチェア向き修正・チケットブース/キッチン/クレーン/筐体/ラウンジ＆ヤシ鉢コライダー網羅・キーボード鍵フック）",
 });
 
 export const LEVELS = Object.freeze({
