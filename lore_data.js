@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.5.3",
+  version: "v0.5.4",
   updatedAt: "2026-12-22",
-  summary: "Level 4 他媒体整合性刷新（クール灰白壁・全壁濃色巾木・天井抜け穴/消灯トラファー・クランク壁＆閉じ扉による視線制御・主廊下への雨＋濃霧窓配置・冷水機/EXIT/配線ポール追加）",
+  summary: "Level 37 Dream Pools刷新（アニメーションコースティクス・斜光DirectionalLight＋影・光沢純白タイル＆ターコイズPMREMカラーブリード・透明エメラルド水・手すり無し螺旋階段・円形螺旋深淵ピット・乾いた外周デッキ撤去）",
 });
 
 export const LEVELS = Object.freeze({
@@ -886,16 +886,16 @@ export const LEVELS = Object.freeze({
     mmoInstanceMode: "solo_isolated",
     environment: {
       ceilingHeight: 5.2,
-      fogColor: 0x3b6e68,
-      fogDensity: 0.022,
-      ambientColor: 0xc2e6df,
-      ambientIntensity: 0.68,
-      hemiSkyColor: 0xf7f9eb,
-      hemiGroundColor: 0x168f7d,
-      hemiIntensity: 0.56,
-      lightColor: 0xfff8dc,
-      lightIntensity: 1.8,
-      exposure: 1.08,
+      fogColor: 0x163836,
+      fogDensity: 0.024,
+      ambientColor: 0xb6e8e0,
+      ambientIntensity: 0.28,
+      hemiSkyColor: 0xf7fbef,
+      hemiGroundColor: 0x0d7c72,
+      hemiIntensity: 0.26,
+      lightColor: 0xfff8e6,
+      lightIntensity: 1.95,
+      exposure: 1.04,
       lightFlicker: false,
       blackoutIntervalSec: 0,
       blackoutDurationSec: 0,

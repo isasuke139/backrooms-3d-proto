@@ -2831,8 +2831,8 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       addWallBox(prebuiltWalls, px + 20.05, px + 20.6, pz + 4.55, pz + 10.4, h37);
       addWallBox(prebuiltWalls, px + 20.05, px + 20.6, pz + 14.2, pz + 20.05, h37);
 
-      props.push({ kind: "L37_POOL_DECK", x: px + 12.0, z: pz + 12.0 });
-      props.push({ kind: "L37_WATER_PLANE", x: px + 12.3, z: pz + 12.3, y: 0.28, w: 16.2, d: 16.2 });
+      // Fully submerged chamber edge-to-edge (no dry pool deck rim — Jared Pike Dream Pools)
+      props.push({ kind: "L37_WATER_PLANE", x: px + 12.0, z: pz + 12.0, y: 0.28, w: 24.0, d: 24.0 });
       props.push({ kind: "L37_SPIRAL_STAIR", x: px + 12.3, z: pz + 12.3 });
       propColliders.push({ kind: "L37_SPIRAL_STAIR", minX: px + 11.4, maxX: px + 13.2, minZ: pz + 11.4, maxZ: pz + 13.2, height: h37 });
       for (const [colX, colZ] of [[7.5, 7.5], [17.1, 7.5], [7.5, 17.1]]) {
@@ -2850,7 +2850,8 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       props.push({ kind: "L37_SUN_PATCH", x: px + 14.8, z: pz + 14.8 });
       props.push({ kind: "L37_SUN_BEAM", x: px + 9.8, z: pz + 9.8, y: h37 * 0.52 });
       props.push({ kind: "L37_SUN_BEAM", x: px + 14.8, z: pz + 14.8, y: h37 * 0.52 });
-      for (const [skX, skZ] of [[9.8, 9.8], [14.8, 9.8], [9.8, 14.8], [14.8, 14.8]]) {
+      // Asymmetric sunlit oasis lights so deep arch corners drop cleanly into shadow
+      for (const [skX, skZ] of [[9.8, 9.8], [14.8, 14.8], [14.8, 9.8]]) {
         lights.push({ x: px + skX, y: h37 - 0.04, z: pz + skZ, rotY: 0, flickerPhase: 0 });
       }
     } else if (archetype === 1) {
@@ -3012,11 +3013,10 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         }
       }
 
-      // Uneven Poolrooms skylights leaving some serpentine bends dimly lit
+      // Selective glowing skylight bends (dark corners pull contrast like Poolrooms-4 / POOLS)
       const sunSpots = [
         [2, 2],
         [chunkHash % 2 === 0 ? 1 : 3, 1],
-        [1, chunkHash % 2 === 0 ? 3 : 2],
       ];
       for (const [sc, sr] of sunSpots) {
         const sx = px + (sc + 0.5) * L37_CELL;

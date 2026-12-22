@@ -596,6 +596,40 @@ function createPoolWaterNormalTexture() {
   return tex;
 }
 
+function createPoolCausticsTexture() {
+  const size = 256;
+  const c = document.createElement("canvas");
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext("2d");
+  const img = ctx.createImageData(size, size);
+  // Seamless multi-wave ridge interference approximating refractive water caustics
+  for (let y = 0; y < size; y += 1) {
+    const v = (y / size) * Math.PI * 2;
+    for (let x = 0; x < size; x += 1) {
+      const u = (x / size) * Math.PI * 2;
+      const w1 = Math.sin(u * 3 + Math.sin(v * 2) * 1.15);
+      const w2 = Math.sin(v * 3 - Math.cos(u * 2) * 1.15);
+      const w3 = Math.sin((u + v) * 2 + Math.sin((u - v) * 3) * 0.8);
+      const w4 = Math.cos((u * 2 - v * 3) + Math.sin(u * 4) * 0.6);
+      const ridgeA = 1 - Math.abs(w1 + w2) * 0.52;
+      const ridgeB = 1 - Math.abs(w3 + w4) * 0.52;
+      const intensity = Math.pow(Math.max(0, Math.min(1, ridgeA * 0.62 + ridgeB * 0.52 - 0.14)), 3.2);
+      const idx = (y * size + x) * 4;
+      img.data[idx] = Math.round(170 + intensity * 85);
+      img.data[idx + 1] = Math.round(238 + intensity * 17);
+      img.data[idx + 2] = Math.round(235 + intensity * 20);
+      img.data[idx + 3] = Math.round(intensity * 210);
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 3);
+  return tex;
+}
+
 const skyDomeTexCache = new Map();
 const skyDomeRequested = new Set();
 const skyDomeLoader = new THREE.TextureLoader();
@@ -933,39 +967,52 @@ class LevelMaterialCache {
 
       const mat = new THREE.MeshStandardMaterial({
         map: procTex,
-        color: levelId === "level_4" && slot === "wall" ? 0xe3edf0 : 0xffffff,
+        color:
+          levelId === "level_4" && slot === "wall"
+            ? 0xe3edf0
+            : levelId === "level_37" && (slot === "wall" || slot === "ceiling")
+              ? 0xfbfdfd
+              : 0xffffff,
         roughness:
           levelId === "level_3999" && slot === "floor"
             ? 0.24
             : levelId === "level_3999" && (slot === "wall" || slot === "ceiling")
               ? 0.72
-              : levelId === "level_4" && slot === "floor"
-                ? 0.72
-                : slot === "floor"
-                  ? 0.88
-                  : slot === "door"
-                    ? 0.45
-                    : 0.85,
+              : levelId === "level_37" && slot === "floor"
+                ? 0.22
+                : levelId === "level_37" && (slot === "wall" || slot === "ceiling")
+                  ? 0.26
+                  : levelId === "level_4" && slot === "floor"
+                    ? 0.72
+                    : slot === "floor"
+                      ? 0.88
+                      : slot === "door"
+                        ? 0.45
+                        : 0.85,
         metalness:
           levelId === "level_3999" && slot === "floor"
             ? 0.10
-            : slot === "door" && levelId !== "level_0"
-              ? 0.62
-              : 0.05,
+            : levelId === "level_37" && (slot === "wall" || slot === "ceiling" || slot === "floor")
+              ? 0.06
+              : slot === "door" && levelId !== "level_0"
+                ? 0.62
+                : 0.05,
         envMapIntensity:
           levelId === "level_3999" && slot === "floor"
             ? 1.45
             : levelId === "level_3999" && (slot === "wall" || slot === "ceiling")
               ? 0.65
-              : levelId === "level_4" && slot === "floor"
-                ? 0.65
-                : slot === "door"
-                  ? 0.9
-                  : levelId === "the_hub" && slot === "floor"
-                    ? 1.15
-                    : levelId === "level_1" && slot === "floor"
-                      ? 1.05
-                      : 0.45,
+              : levelId === "level_37" && (slot === "wall" || slot === "ceiling" || slot === "floor")
+                ? 1.12
+                : levelId === "level_4" && slot === "floor"
+                  ? 0.65
+                  : slot === "door"
+                    ? 0.9
+                    : levelId === "the_hub" && slot === "floor"
+                      ? 1.15
+                      : levelId === "level_1" && slot === "floor"
+                        ? 1.05
+                        : 0.45,
       });
       if (spec?.normalScale) {
         mat.normalScale = new THREE.Vector2(spec.normalScale, spec.normalScale);
@@ -1586,34 +1633,38 @@ class LevelMaterialCache {
         l11JpPlasterMat: new THREE.MeshStandardMaterial({ color: 0xe3dccb, roughness: 0.88 }),
         l11JpRoofMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("kawara_tile", 1, 1), color: 0xf0f2f5, roughness: 0.72, normalScale: new THREE.Vector2(1.1, 1.1) }),
         poolWaterNormalTex: createPoolWaterNormalTexture(),
+        l37CausticsTex: createPoolCausticsTexture(),
         l37WaterMat: new THREE.MeshStandardMaterial({
-          color: 0x4fd5e0,
-          emissive: 0x0b3a42,
-          emissiveIntensity: 0.28,
-          roughness: 0.05,
-          metalness: 0.2,
-          envMapIntensity: 2.3,
-          normalScale: new THREE.Vector2(0.42, 0.42),
+          color: 0x16bba8,
+          emissive: 0x063833,
+          emissiveIntensity: 0.09,
+          roughness: 0.03,
+          metalness: 0.26,
+          envMapIntensity: 2.6,
+          normalScale: new THREE.Vector2(0.32, 0.32),
           transparent: true,
-          opacity: 0.72,
+          opacity: 0.50,
           depthWrite: false,
         }),
-        l37PitVoidMat: new THREE.MeshStandardMaterial({ color: 0x051821, roughness: 0.9 }),
-        l37SkylightMat: new THREE.MeshBasicMaterial({ color: 0xf5fffd }),
+        l37CausticsMat: null,
+        l37PitVoidMat: new THREE.MeshStandardMaterial({ color: 0x021211, roughness: 0.96 }),
+        l37PitWallMat: new THREE.MeshStandardMaterial({ color: 0x0d5c55, roughness: 0.42, metalness: 0.06 }),
+        l37SkylightMat: new THREE.MeshBasicMaterial({ color: 0xfffef8 }),
         l37SunBeamMat: new THREE.MeshBasicMaterial({
-          color: 0xf5fffa,
+          map: createDetailTexture("sunbeam_grad", 1, 1),
+          color: 0xf7fffc,
           transparent: true,
-          opacity: 0.11,
+          opacity: 0.085,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
           side: THREE.DoubleSide,
         }),
         l37MagentaArchMat: new THREE.MeshStandardMaterial({ color: 0xd938b8, emissive: 0xb01e94, emissiveIntensity: 0.65, roughness: 0.25 }),
         l37SunPatchMat: new THREE.MeshBasicMaterial({
-          map: glowCool,
-          color: 0xffffff,
+          map: glowWarm,
+          color: 0xfffaf0,
           transparent: true,
-          opacity: 0.26,
+          opacity: 0.22,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
         }),
@@ -1849,6 +1900,14 @@ class LevelMaterialCache {
         haloMatCache: new Map(),
       };
       this.shared.l37WaterMat.normalMap = this.shared.poolWaterNormalTex;
+      this.shared.l37CausticsMat = new THREE.MeshBasicMaterial({
+        map: this.shared.l37CausticsTex,
+        color: 0xd9fffb,
+        transparent: true,
+        opacity: 0.42,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
       this.shared.l178eOnsenWaterMat.normalMap = this.shared.poolWaterNormalTex;
       this.shared.paradisPoolMat.normalMap = this.shared.poolWaterNormalTex;
 
@@ -2107,6 +2166,24 @@ function getLevelEnvironmentTexture(levelId) {
       disposables.push(stripMat);
     }
     disposables.push(stripGeo);
+  } else if (levelId === "level_37") {
+    // Dream Pools physical color bleed: deep dark teal walls, bright turquoise floor bounce, crisp warm-white overhead sky slits
+    envScene.background = new THREE.Color(0x0c2424);
+    const floorGeo = new THREE.PlaneGeometry(24, 24);
+    const floorMat = new THREE.MeshBasicMaterial({ color: 0x11a396, side: THREE.DoubleSide });
+    const floorBounce = new THREE.Mesh(floorGeo, floorMat);
+    floorBounce.position.set(0, -6.0, 0);
+    floorBounce.rotation.x = -Math.PI / 2;
+    envScene.add(floorBounce);
+    const slitGeo = new THREE.PlaneGeometry(14, 2.2);
+    const slitMat = new THREE.MeshBasicMaterial({ color: 0xfffdf2, side: THREE.DoubleSide });
+    for (const sz of [-3.4, 3.4]) {
+      const slit = new THREE.Mesh(slitGeo, slitMat);
+      slit.position.set(0, 6.0, sz);
+      slit.rotation.x = Math.PI / 2;
+      envScene.add(slit);
+    }
+    disposables.push(floorGeo, floorMat, slitGeo, slitMat);
   } else {
     const topGeo = new THREE.PlaneGeometry(18, 18);
     const topMat = new THREE.MeshBasicMaterial({ color: pal.top, side: THREE.DoubleSide });
@@ -5285,15 +5362,27 @@ function buildChunkGroup(chunkData) {
         });
       }
     } else if (prop.kind === "L37_WATER_PLANE") {
+      // Animated caustics web projected onto submerged floor tiles beneath crystal emerald water
+      if (s.l37CausticsMat) {
+        batch.add(SHARED_GEOS.plane, s.l37CausticsMat, {
+          x: prop.x,
+          y: 0.035,
+          z: prop.z,
+          rx: -Math.PI / 2,
+          sx: prop.w || 24.0,
+          sy: prop.d || 24.0,
+        });
+      }
       batch.add(SHARED_GEOS.plane, s.l37WaterMat, {
         x: prop.x,
         y: prop.y || 0.28,
         z: prop.z,
         rx: -Math.PI / 2,
-        sx: prop.w || 16.2,
-        sy: prop.d || 16.2,
+        sx: prop.w || 24.0,
+        sy: prop.d || 24.0,
       });
     } else if (prop.kind === "L37_ROUND_PILLAR") {
+      // Seamless glazed white tiled cylinder plunging directly into water (no stepped collar — PoolroomsThemeBg)
       batch.add(getSharedPipeGeometry(0.60, h, 24), s.tileL37Mat, {
         x: prop.x,
         y: h * 0.5,
@@ -5301,54 +5390,54 @@ function buildChunkGroup(chunkData) {
         castShadow: true,
         receiveShadow: true,
       });
-      batch.add(getSharedPipeGeometry(0.74, 0.24, 24), s.tileL37Mat, {
-        x: prop.x,
-        y: 0.12,
-        z: prop.z,
-      });
     } else if (prop.kind === "L37_SPIRAL_STAIR") {
-      batch.add(getSharedPipeGeometry(0.44, h, 18), s.tileL37Mat, {
+      // Pure white-tiled floating spiral treads rising into circular ceiling opening, zero handrails (Level_37_1.gif)
+      batch.add(getSharedPipeGeometry(0.46, h, 22), s.tileL37Mat, {
         x: prop.x,
         y: h * 0.5,
         z: prop.z,
         castShadow: true,
+        receiveShadow: true,
       });
-      for (let stepIdx = 0; stepIdx < 20; stepIdx += 1) {
+      for (let stepIdx = 0; stepIdx < 22; stepIdx += 1) {
         const ang = stepIdx * 0.34;
-        const rMid = 0.92;
-        batch.add(getSharedBoxGeo(1.02, 0.14, 0.44, 1.2), s.tileL37Mat, {
+        const rMid = 0.94;
+        batch.add(getSharedBoxGeo(1.06, 0.14, 0.46, 1.2), s.tileL37Mat, {
           x: prop.x + Math.cos(ang) * rMid,
-          y: 0.20 + stepIdx * 0.24,
+          y: 0.14 + stepIdx * 0.23,
           z: prop.z + Math.sin(ang) * rMid,
           ry: -ang,
           castShadow: true,
           receiveShadow: true,
         });
-        batch.add(getSharedPipeGeometry(0.025, 0.72, 6), s.rimMat, {
-          x: prop.x + Math.cos(ang) * 1.38,
-          y: 0.56 + stepIdx * 0.24,
-          z: prop.z + Math.sin(ang) * 1.38,
-        });
       }
-    } else if (prop.kind === "L37_DEEP_PIT") {
-      batch.add(SHARED_GEOS.plane, s.l37PitVoidMat, {
+      // Subtle circular shadow recess ring framing the ceiling stair opening
+      batch.add(getSharedPipeGeometry(1.56, 0.05, 28), s.l37PitVoidMat, {
         x: prop.x,
-        y: 0.015,
+        y: h - 0.02,
         z: prop.z,
-        rx: -Math.PI / 2,
-        sx: 3.4,
-        sy: 3.4,
       });
-      for (const [rx, rz, rw, rd] of [
-        [0, -1.8, 3.9, 0.28],
-        [0, 1.8, 3.9, 0.28],
-        [-1.8, 0, 0.28, 3.4],
-        [1.8, 0, 0.28, 3.4],
-      ]) {
-        batch.add(getSharedBoxGeo(rw, 0.42, rd, 1.5), s.tileL37Mat, {
-          x: prop.x + rx,
-          y: 0.21,
-          z: prop.z + rz,
+    } else if (prop.kind === "L37_DEEP_PIT") {
+      // Circular abyss shaft with descending submerged spiral steps (Level_37_6.gif "Descent")
+      // Layering: caustics(0.035) < outer teal rim(top 0.060) < pitch-black void disc(top 0.068) < steps(0.08..0.24) < water(0.28)
+      batch.add(getSharedPipeGeometry(1.96, 0.04, 28), s.l37PitWallMat, {
+        x: prop.x,
+        y: 0.04,
+        z: prop.z,
+      });
+      batch.add(getSharedPipeGeometry(1.80, 0.04, 28), s.l37PitVoidMat, {
+        x: prop.x,
+        y: 0.048,
+        z: prop.z,
+      });
+      for (let si = 0; si < 14; si += 1) {
+        const ang = si * 0.42;
+        const rad = 1.56 - si * 0.04;
+        batch.add(getSharedBoxGeo(0.62, 0.10, 0.36, 1.0), s.l37PitWallMat, {
+          x: prop.x + Math.cos(ang) * rad,
+          y: 0.24 - si * 0.012,
+          z: prop.z + Math.sin(ang) * rad,
+          ry: -ang,
         });
       }
     } else if (prop.kind === "L37_ARCH_TUNNEL") {
@@ -5361,17 +5450,11 @@ function buildChunkGroup(chunkData) {
         castShadow: true,
       });
     } else if (prop.kind === "L37_SQUARE_PILLAR") {
+      // Seamless white-tiled monolith plunging directly underwater (no collar)
       const pw = prop.w || 1.10;
-      const shaftH = Math.max(0.5, h - 0.22);
-      batch.add(getSharedBoxGeo(pw + 0.18, 0.22, pw + 0.18, 1.5), s.tileL37Mat, {
+      batch.add(getSharedBoxGeo(pw, h, pw, 2.0), s.tileL37Mat, {
         x: prop.x,
-        y: 0.11,
-        z: prop.z,
-        receiveShadow: true,
-      });
-      batch.add(getSharedBoxGeo(pw, shaftH, pw, 2.0), s.tileL37Mat, {
-        x: prop.x,
-        y: 0.22 + shaftH * 0.5,
+        y: h * 0.5,
         z: prop.z,
         castShadow: true,
         receiveShadow: true,
@@ -5428,16 +5511,18 @@ function buildChunkGroup(chunkData) {
         sy: 4.8,
       });
     } else if (prop.kind === "L37_SUN_BEAM") {
-      batch.add(SHARED_GEOS.box, s.l37SunBeamMat, {
-        x: prop.x,
-        y: 2.9,
-        z: prop.z,
-        rx: 0.25,
-        rz: -0.35,
-        sx: 1.9,
-        sy: 5.4,
-        sz: 1.9,
-      });
+      // Soft crossed gradient sunbeam planes instead of hard translucent cube
+      for (const ryBeam of [0, Math.PI / 2]) {
+        batch.add(SHARED_GEOS.plane, s.l37SunBeamMat, {
+          x: prop.x,
+          y: 2.85,
+          z: prop.z,
+          ry: ryBeam,
+          rz: -0.26,
+          sx: 2.6,
+          sy: 5.5,
+        });
+      }
     } else if (prop.kind === "L178E_COURTYARD_GROUND") {
       // Wikidot Photo 2 lush morning courtyard (-0.46m): deep emerald moss garden carpet + Shirakawa gravel path & granite stepping stones
       const by = prop.baseY || 0;
@@ -7660,7 +7745,7 @@ function buildChunkGroup(chunkData) {
   batch.flushTo(group);
   scene.add(group);
   chunkMeshes.set(chunkData.key, group);
-  if (chunkData.levelId === "level_3999") {
+  if (chunkData.levelId === "level_3999" || chunkData.levelId === "level_37") {
     renderer.shadowMap.needsUpdate = true;
   }
 }
@@ -7764,6 +7849,14 @@ function applyLevelEnvironment(levelId) {
     sunsetDirLight.target.position.set(12, 0, 8);
     sunsetDirLight.intensity = 0.72;
     sunsetDirLight.castShadow = false;
+  } else if (levelId === "level_37") {
+    // Crisp slanted sunlight casting stark oasis-vs-abyss shadows across white ceramic columns & spiral stairs
+    sunsetDirLight.color.setHex(0xfff6e0);
+    sunsetDirLight.position.set(18, 13.5, -14);
+    sunsetDirLight.target.position.set(10, 0, 12);
+    sunsetDirLight.intensity = 2.45;
+    sunsetDirLight.castShadow = true;
+    renderer.shadowMap.needsUpdate = true;
   } else {
     sunsetDirLight.intensity = 0;
     sunsetDirLight.castShadow = false;
@@ -8570,6 +8663,10 @@ function updateAtmosphere(dt, elapsedSec) {
   if (s?.poolWaterNormalTex && (state.currentLevelId === "level_37" || state.currentLevelId === "level_178_eta" || state.currentLevelId === "level_3999")) {
     s.poolWaterNormalTex.offset.x = (elapsedSec * 0.045) % 1;
     s.poolWaterNormalTex.offset.y = (elapsedSec * 0.032) % 1;
+  }
+  if (s?.l37CausticsTex && state.currentLevelId === "level_37") {
+    s.l37CausticsTex.offset.x = (elapsedSec * 0.028) % 1;
+    s.l37CausticsTex.offset.y = (-elapsedSec * 0.021) % 1;
   }
   const { cx: areaCx, cz: areaCz } = chunkManager.worldToChunk(state.player.x, state.player.z);
   const curAreaChunk = chunkManager.chunks.get(`${state.currentLevelId}:${areaCx}:${areaCz}`);
