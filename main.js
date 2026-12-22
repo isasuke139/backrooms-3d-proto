@@ -1040,16 +1040,18 @@ class LevelMaterialCache {
             : levelId === "level_3999" && (slot === "wall" || slot === "ceiling")
               ? 0.72
               : levelId === "level_37" && slot === "floor"
-                ? 0.22
-                : levelId === "level_37" && (slot === "wall" || slot === "ceiling")
-                  ? 0.26
-                  : levelId === "level_4" && slot === "floor"
-                    ? 0.72
-                    : slot === "floor"
-                      ? 0.88
-                      : slot === "door"
-                        ? 0.45
-                        : 0.85,
+                ? 0.24
+                : levelId === "level_37" && slot === "ceiling"
+                  ? 0.54
+                  : levelId === "level_37" && slot === "wall"
+                    ? 0.34
+                    : levelId === "level_4" && slot === "floor"
+                      ? 0.72
+                      : slot === "floor"
+                        ? 0.88
+                        : slot === "door"
+                          ? 0.45
+                          : 0.85,
         metalness:
           levelId === "level_3999" && slot === "floor"
             ? 0.10
@@ -1063,17 +1065,19 @@ class LevelMaterialCache {
             ? 1.45
             : levelId === "level_3999" && (slot === "wall" || slot === "ceiling")
               ? 0.65
-              : levelId === "level_37" && (slot === "wall" || slot === "ceiling" || slot === "floor")
-                ? 1.12
-                : levelId === "level_4" && slot === "floor"
-                  ? 0.65
-                  : slot === "door"
-                    ? 0.9
-                    : levelId === "the_hub" && slot === "floor"
-                      ? 1.15
-                      : levelId === "level_1" && slot === "floor"
-                        ? 1.05
-                        : 0.45,
+              : levelId === "level_37" && slot === "ceiling"
+                ? 0.42
+                : levelId === "level_37" && (slot === "wall" || slot === "floor")
+                  ? 0.68
+                  : levelId === "level_4" && slot === "floor"
+                    ? 0.65
+                    : slot === "door"
+                      ? 0.9
+                      : levelId === "the_hub" && slot === "floor"
+                        ? 1.15
+                        : levelId === "level_1" && slot === "floor"
+                          ? 1.05
+                          : 0.45,
       });
       if (spec?.normalScale) {
         mat.normalScale = new THREE.Vector2(spec.normalScale, spec.normalScale);
@@ -1977,12 +1981,13 @@ class LevelMaterialCache {
         haloMatCache: new Map(),
       };
       this.shared.l37WaterMat.normalMap = this.shared.poolWaterNormalTex;
-      this.shared.l37CausticsTexB.repeat.set(4.5, 4.5);
+      this.shared.l37CausticsTex.repeat.set(4.5, 4.5);
+      this.shared.l37CausticsTexB.repeat.set(6.2, 6.2);
       this.shared.l37CausticsMat = new THREE.MeshBasicMaterial({
         map: this.shared.l37CausticsTex,
         color: 0xd9fffb,
         transparent: true,
-        opacity: 0.34,
+        opacity: 0.24,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       });
@@ -1990,7 +1995,7 @@ class LevelMaterialCache {
         map: this.shared.l37CausticsTexB,
         color: 0x9ef5ea,
         transparent: true,
-        opacity: 0.24,
+        opacity: 0.16,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       });
@@ -2253,16 +2258,16 @@ function getLevelEnvironmentTexture(levelId) {
     }
     disposables.push(stripGeo);
   } else if (levelId === "level_37") {
-    // Dream Pools physical color bleed: deep dark teal walls, bright turquoise floor bounce, crisp warm-white overhead sky slits
-    envScene.background = new THREE.Color(0x0c2424);
+    // Subtle Dream Pools bounce: neutral-cool perimeter walls + gentle sea-glass floor bounce (keeps white ceiling tiles crisp!)
+    envScene.background = new THREE.Color(0x5b7776);
     const floorGeo = new THREE.PlaneGeometry(24, 24);
-    const floorMat = new THREE.MeshBasicMaterial({ color: 0x11a396, side: THREE.DoubleSide });
+    const floorMat = new THREE.MeshBasicMaterial({ color: 0x7abdb5, side: THREE.DoubleSide });
     const floorBounce = new THREE.Mesh(floorGeo, floorMat);
     floorBounce.position.set(0, -6.0, 0);
     floorBounce.rotation.x = -Math.PI / 2;
     envScene.add(floorBounce);
-    const slitGeo = new THREE.PlaneGeometry(14, 2.2);
-    const slitMat = new THREE.MeshBasicMaterial({ color: 0xfffdf2, side: THREE.DoubleSide });
+    const slitGeo = new THREE.PlaneGeometry(14, 2.8);
+    const slitMat = new THREE.MeshBasicMaterial({ color: 0xfffdf4, side: THREE.DoubleSide });
     for (const sz of [-3.4, 3.4]) {
       const slit = new THREE.Mesh(slitGeo, slitMat);
       slit.position.set(0, 6.0, sz);
@@ -5570,9 +5575,11 @@ function buildChunkGroup(chunkData) {
         receiveShadow: true,
       });
       if (prop.hasRail) {
+        const steps = 4;
         for (const sgn of [-1, 1]) {
+          const rxRail = prop.x + sgn * (rw * 0.5 - 0.06);
           batch.add(SHARED_GEOS.box, s.l37SteelMat, {
-            x: prop.x + sgn * (rw * 0.5 - 0.06),
+            x: rxRail,
             y: (y0 + y1) * 0.5 + 0.86,
             z: prop.z,
             rx: tilt,
@@ -5580,12 +5587,24 @@ function buildChunkGroup(chunkData) {
             sy: 0.04,
             sz: slopeLen,
           });
+          // Grounded vertical stanchion posts anchored cleanly down to the sloped ramp surface
+          for (let pi = 0; pi <= steps; pi += 1) {
+            const t = pi / steps;
+            const zOff = (t - 0.5) * rd;
+            const localY = prop.dir === -1 ? y1 + (y0 - y1) * t : y0 + (y1 - y0) * t;
+            batch.add(getSharedPipeGeometry(0.022, 0.90, 6), s.l37SteelMat, {
+              x: rxRail,
+              y: localY + 0.42,
+              z: prop.z + zOff,
+            });
+          }
         }
       }
     } else if (prop.kind === "L37_DIAGONAL_BEAM") {
-      batch.add(getSharedBoxGeo(prop.len || 18.0, 0.62, 0.72, 2.0), s.tileL37Mat, {
+      // Flush ceiling beam anchored cleanly into walls (top touches ceiling underside)
+      batch.add(getSharedBoxGeo(prop.len || 18.0, 0.56, 0.68, 2.0), s.tileL37Mat, {
         x: prop.x,
-        y: prop.y ?? h - 0.6,
+        y: prop.y ?? h - 0.28,
         z: prop.z,
         ry: prop.rotY || 0,
         castShadow: true,
@@ -5660,13 +5679,13 @@ function buildChunkGroup(chunkData) {
         });
       }
     } else if (prop.kind === "L37_OCTAGONAL_COFFER") {
-      // Concentric stepped octagonal ceiling dome (PNG 17)
+      // Stepped octagonal dome tightly seated flush against the white-tiled ceiling slab
       const baseR = prop.radius || 5.8;
       const cy = prop.y ?? h;
       for (let tier = 0; tier < 4; tier += 1) {
-        batch.add(getSharedPipeGeometry(baseR - tier * 1.15, 0.24, 8), s.tileL37Mat, {
+        batch.add(getSharedPipeGeometry(baseR - tier * 1.12, 0.16, 8), s.tileL37Mat, {
           x: prop.x,
-          y: cy - 0.12 - tier * 0.24,
+          y: cy - 0.08 - tier * 0.15,
           z: prop.z,
           ry: Math.PI / 8,
         });
@@ -5701,16 +5720,35 @@ function buildChunkGroup(chunkData) {
         });
       }
     } else if (prop.kind === "L37_CONTRAST_PORTAL") {
-      // Dual contrast focal doorway pair: warm peach-gold vs pitch-black abyss (PNG 17)
+      // Recessed tiled doorway alcove anchored flush to perimeter wall (fixes floating glowing plate in IMG_2179)
       const rot = prop.rotY || 0;
-      batch.add(SHARED_GEOS.box, prop.warm ? s.l37WarmGlowMat : s.l37PitVoidMat, {
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      // Side jambs + header lintel framing the recessed doorway
+      for (const sgn of [-1.18, 1.18]) {
+        batch.add(getSharedBoxGeo(0.42, 2.9, 0.56, 2.0), s.tileL37Mat, {
+          x: prop.x + cosR * sgn,
+          y: 1.45,
+          z: prop.z - sinR * sgn,
+          ry: rot,
+          receiveShadow: true,
+        });
+      }
+      batch.add(getSharedBoxGeo(2.78, 0.36, 0.56, 2.0), s.tileL37Mat, {
         x: prop.x,
-        y: 1.35,
+        y: 2.72,
         z: prop.z,
         ry: rot,
-        sx: 1.95,
-        sy: 2.7,
-        sz: 0.14,
+        receiveShadow: true,
+      });
+      batch.add(SHARED_GEOS.box, prop.warm ? s.l37WarmGlowMat : s.l37PitVoidMat, {
+        x: prop.x - sinR * 0.14,
+        y: 1.27,
+        z: prop.z - cosR * 0.14,
+        ry: rot,
+        sx: 1.94,
+        sy: 2.54,
+        sz: 0.10,
       });
     } else if (prop.kind === "L37_ROUND_PILLAR") {
       // Seamless glazed white tiled cylinder plunging directly into water (no stepped collar — PoolroomsThemeBg)
@@ -5742,10 +5780,15 @@ function buildChunkGroup(chunkData) {
           receiveShadow: true,
         });
       }
-      // Circular shadow recess ring framing the upper ceiling stair opening
-      batch.add(getSharedPipeGeometry(1.60, 0.05, 28), s.l37PitVoidMat, {
+      // Recessed white-tiled collar ring framing upper spiral stair ceiling opening (no floating black disc)
+      batch.add(getSharedPipeGeometry(1.78, 0.24, 28), s.tileL37Mat, {
         x: prop.x,
-        y: h - 0.02,
+        y: h - 0.12,
+        z: prop.z,
+      });
+      batch.add(getSharedPipeGeometry(1.48, 0.08, 28), s.l37PitWallMat, {
+        x: prop.x,
+        y: h - 0.20,
         z: prop.z,
       });
     } else if (prop.kind === "L37_DEEP_PIT") {
@@ -8014,20 +8057,20 @@ function buildChunkGroup(chunkData) {
       batch.add(SHARED_GEOS.box, s.l4WhitePillarMat, { x: lt.x, y: lt.y + 0.012, z: lt.z, ry, sx: 1.19, sy: 0.025, sz: 0.59 });
       batch.add(SHARED_GEOS.box, s.maintLightMat, { x: lt.x, y: lt.y + 0.004, z: lt.z, ry, sx: 1.14, sy: 0.022, sz: 0.52 });
     } else if (chunkData.levelId === "level_37") {
-      // Recessed 0.46m-deep Poolrooms skylight coffer shaft + luminous diffuser panel
+      // Flush recessed skylight coffer anchored cleanly into the white-tiled ceiling slab
       for (const [fx, fz, fw, fd] of [
         [0, -1.14, 2.48, 0.2],
         [0, 1.14, 2.48, 0.2],
         [-1.14, 0, 0.2, 2.08],
         [1.14, 0, 0.2, 2.08],
       ]) {
-        batch.add(getSharedBoxGeo(fw, 0.46, fd, 1.5), s.tileL37Mat, {
+        batch.add(getSharedBoxGeo(fw, 0.24, fd, 1.5), s.tileL37Mat, {
           x: lt.x + fx,
-          y: lt.y + 0.2,
+          y: lt.y - 0.04,
           z: lt.z + fz,
         });
       }
-      batch.add(SHARED_GEOS.box, s.l37SkylightMat, { x: lt.x, y: lt.y + 0.18, z: lt.z, ry, sx: 2.1, sy: 0.08, sz: 2.1 });
+      batch.add(SHARED_GEOS.box, s.l37SkylightMat, { x: lt.x, y: lt.y + 0.02, z: lt.z, ry, sx: 2.1, sy: 0.06, sz: 2.1 });
     } else if (chunkData.levelId === "level_178_eta") {
       // Wikidot Photos 1 & 2 hanging paper lanterns suspended on cords from cedar ceiling
       batch.add(getSharedPipeGeometry(0.015, 0.46, 6), s.gantryMat, { x: lt.x, y: lt.y - 0.23, z: lt.z });

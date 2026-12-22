@@ -2828,17 +2828,19 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       }
     };
 
-    // 5 true-3D Dream Pools archetypes across chunk seeds (all preserve N/S/E/W 9.6..14.4 border ports)
+    // Non-repeating Level 37 distribution: unique spawn atrium (0,0), rare non-adjacent octagonal & sunken halls,
+    // varied curved galleries, and dominant seeded DFS serpentine mazes so no two neighboring spots look identical.
+    const orthoParity = (Math.abs(cx) + Math.abs(cz)) % 2;
     const archetype =
-      (cx === 0 && cz === 0) || roll100 < 12
+      cx === 0 && cz === 0
         ? 0
-        : roll100 < 36
-          ? 1
-          : roll100 < 56
+        : orthoParity === 1 && roll100 >= 78
+          ? 4
+          : orthoParity === 0 && roll100 >= 62 && roll100 < 88
             ? 2
-            : roll100 < 78
-              ? 3
-              : 4;
+            : roll100 < 36
+              ? 1
+              : 3;
 
     if (archetype === 0) {
       // Multi-story sunlit atrium with walkable spiral stair, 2F upper gallery, overpass bridge, sunken basin, curved corners & diagonal beams
@@ -2917,9 +2919,11 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       props.push({ kind: "L37_ARCH_TUNNEL", x: px + 20.32, z: pz + 12.3, rotY: Math.PI / 2 });
       props.push({ kind: "L37_DEEP_PIT", x: px + 8.9, z: pz + 18.2 });
 
-      // Diagonal crisscrossing skylight ceiling beams (PNG 13 / 16)
-      props.push({ kind: "L37_DIAGONAL_BEAM", x: px + 12.3, z: pz + 12.3, len: 18.5, rotY: Math.PI * 0.25, y: h37 - 0.55 });
-      props.push({ kind: "L37_DIAGONAL_BEAM", x: px + 12.3, z: pz + 12.3, len: 18.5, rotY: -Math.PI * 0.25, y: h37 - 0.55 });
+      // Structural ceiling beams flush to ceiling underside (h37=7.2) anchored into East/West walls, avoiding spiral opening
+      props.push({ kind: "L37_DIAGONAL_BEAM", x: px + 12.3, z: pz + 7.55, len: 16.0, rotY: 0, y: h37 - 0.28 });
+      props.push({ kind: "L37_DIAGONAL_BEAM", x: px + 12.3, z: pz + 17.05, len: 16.0, rotY: 0, y: h37 - 0.28 });
+      props.push({ kind: "L37_DIAGONAL_BEAM", x: px + 7.1, z: pz + 12.3, len: 16.0, rotY: Math.PI / 2, y: h37 - 0.28 });
+      props.push({ kind: "L37_DIAGONAL_BEAM", x: px + 17.05, z: pz + 12.3, len: 16.0, rotY: Math.PI / 2, y: h37 - 0.28 });
 
       props.push({ kind: "L37_SUN_PATCH", x: px + 10.2, z: pz + 9.8 });
       props.push({ kind: "L37_SUN_PATCH", x: px + 14.8, z: pz + 13.8 });
@@ -2946,32 +2950,35 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         addWallBox(prebuiltWalls, px + 23.50, px + 24.0, pz + z0, pz + z1, h37);
       }
 
-      // Sweeping curved S-channel walls with slit window bays & circular portholes
+      // Sweeping curved S-channel walls rotated & varied per chunk hash so no two galleries repeat
+      const rotOff = ((chunkHash >>> 2) % 4) * (Math.PI * 0.5);
+      const slitCnt = 3 + (chunkHash % 4);
+      const outerR = 8.3 + ((chunkHash >>> 4) % 3) * 0.25;
       props.push({
         kind: "L37_CURVED_SLIT_WALL",
         x: px + 12.0,
         z: pz + 12.0,
-        radius: 8.6,
+        radius: outerR,
         thickness: 0.58,
-        startAng: 0.22,
-        endAng: Math.PI * 0.48,
-        slitCount: 5,
+        startAng: rotOff + 0.22,
+        endAng: rotOff + Math.PI * 0.48,
+        slitCount: slitCnt,
         twilight: isTwilight,
       });
-      addArcColliders(px + 12.0, pz + 12.0, 8.89, 0.58, 0.22, Math.PI * 0.48, 7);
+      addArcColliders(px + 12.0, pz + 12.0, outerR + 0.29, 0.58, rotOff + 0.22, rotOff + Math.PI * 0.48, 7);
 
       props.push({
         kind: "L37_CURVED_SLIT_WALL",
         x: px + 12.0,
         z: pz + 12.0,
-        radius: 8.6,
+        radius: outerR,
         thickness: 0.58,
-        startAng: Math.PI + 0.22,
-        endAng: Math.PI * 1.48,
-        slitCount: 5,
+        startAng: rotOff + Math.PI + 0.22,
+        endAng: rotOff + Math.PI * 1.48,
+        slitCount: slitCnt,
         twilight: isTwilight,
       });
-      addArcColliders(px + 12.0, pz + 12.0, 8.89, 0.58, Math.PI + 0.22, Math.PI * 1.48, 7);
+      addArcColliders(px + 12.0, pz + 12.0, outerR + 0.29, 0.58, rotOff + Math.PI + 0.22, rotOff + Math.PI * 1.48, 7);
 
       // Opposite sweeping curved solid walls shaping the organic S-curve bend
       props.push({
@@ -2980,10 +2987,10 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         z: pz + 12.0,
         radius: 4.9,
         thickness: 0.52,
-        startAng: Math.PI * 0.58,
-        endAng: Math.PI * 0.94,
+        startAng: rotOff + Math.PI * 0.58,
+        endAng: rotOff + Math.PI * 0.94,
       });
-      addArcColliders(px + 12.0, pz + 12.0, 5.16, 0.52, Math.PI * 0.58, Math.PI * 0.94, 5);
+      addArcColliders(px + 12.0, pz + 12.0, 5.16, 0.52, rotOff + Math.PI * 0.58, rotOff + Math.PI * 0.94, 5);
 
       props.push({
         kind: "L37_CURVED_WALL",
@@ -2991,10 +2998,10 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         z: pz + 12.0,
         radius: 4.9,
         thickness: 0.52,
-        startAng: -Math.PI * 0.42,
-        endAng: -Math.PI * 0.06,
+        startAng: rotOff - Math.PI * 0.42,
+        endAng: rotOff - Math.PI * 0.06,
       });
-      addArcColliders(px + 12.0, pz + 12.0, 5.16, 0.52, -Math.PI * 0.42, -Math.PI * 0.06, 5);
+      addArcColliders(px + 12.0, pz + 12.0, 5.16, 0.52, rotOff - Math.PI * 0.42, rotOff - Math.PI * 0.06, 5);
 
       // Inner circular porthole gallery wall (PNG 14)
       props.push({ kind: "L37_PORTHOLE_WALL", x: px + 7.2, z: pz + 7.2, w: 4.2, rotY: Math.PI * 0.25 });
@@ -3048,9 +3055,9 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       props.push({ kind: "L37_SLOPE_RAMP", x: px + 12.0, z: pz + 19.1, w: 2.2, d: 5.0, startY: 0.0, endY: brY, axis: "z", dir: -1, hasRail: true });
       subZones.push({ kind: "stair_ramp", axis: "z", minX: px + 10.9, maxX: px + 13.1, minZ: pz + 16.6, maxZ: pz + 21.6, startZ: pz + 21.6, endZ: pz + 16.6, startY: 0.0, endY: brY });
 
-      // Signature diagonal skylight beams + columns
-      props.push({ kind: "L37_DIAGONAL_BEAM", x: px + 12.0, z: pz + 12.0, len: 21.0, rotY: Math.PI * 0.25, y: h37 - 0.65 });
-      props.push({ kind: "L37_DIAGONAL_BEAM", x: px + 12.0, z: pz + 12.0, len: 21.0, rotY: -Math.PI * 0.25, y: h37 - 0.65 });
+      // Structural ceiling beams flush to ceiling underside anchored cleanly into perimeter walls (no floating ends)
+      props.push({ kind: "L37_DIAGONAL_BEAM", x: px + 12.0, z: pz + 12.0, len: 23.4, rotY: 0, y: h37 - 0.28 });
+      props.push({ kind: "L37_DIAGONAL_BEAM", x: px + 12.0, z: pz + 12.0, len: 23.4, rotY: Math.PI / 2, y: h37 - 0.28 });
       for (const [cxP, czP] of [[9.1, 9.1], [14.9, 14.9]]) {
         props.push({ kind: "L37_ROUND_PILLAR", x: px + cxP, z: pz + czP });
         propColliders.push({ kind: "L37_ROUND_PILLAR", minX: px + cxP - 0.62, maxX: px + cxP + 0.62, minZ: pz + czP - 0.62, maxZ: pz + czP + 0.62, height: h37 });
@@ -3234,9 +3241,9 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         props.push({ kind: "L37_ROUND_PILLAR", x: px + cxP, z: pz + czP });
         propColliders.push({ kind: "L37_ROUND_PILLAR", minX: px + cxP - 0.62, maxX: px + cxP + 0.62, minZ: pz + czP - 0.62, maxZ: pz + czP + 0.62, height: h37 });
       }
-      // Dual warm-vs-dark portal focal accent (PNG 17)
-      props.push({ kind: "L37_CONTRAST_PORTAL", x: px + 6.4, z: pz + 1.0, warm: true, rotY: 0 });
-      props.push({ kind: "L37_CONTRAST_PORTAL", x: px + 17.6, z: pz + 1.0, warm: false, rotY: 0 });
+      // Dual warm-vs-dark portal focal alcoves anchored flush on solid North outer wall (zero floating plates!)
+      props.push({ kind: "L37_CONTRAST_PORTAL", x: px + 6.4, z: pz + 0.60, warm: true, rotY: 0 });
+      props.push({ kind: "L37_CONTRAST_PORTAL", x: px + 17.6, z: pz + 0.60, warm: false, rotY: 0 });
       lights.push({ x: px + 6.4, y: 2.4, z: pz + 2.6, rotY: 0, flickerPhase: 0, lightTint: 0xffaa70 });
       lights.push({ x: px + 12.0, y: h37 - 0.04, z: pz + 12.0, rotY: 0, flickerPhase: 0 });
     }

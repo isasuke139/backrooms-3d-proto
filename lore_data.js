@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.6.0",
+  version: "v0.6.1",
   updatedAt: "2026-12-22",
-  summary: "Level 37 3D立体空間・曲線壁大型刷新（S字曲面壁＆スリット窓/円形ポートホール・歩ける螺旋階段＆立体交差ブリッジ＆傾斜スロープ・沈み込みプール群＆水深差表現・八角形コファー室・連続逆光アーチ・2層コースティクス）",
+  summary: "Level 37 スクショ(IMG_2176-2180)修正（無地ティール化していた天井を純白タイル化＆PMREM緩和・非反復化＆90°回転/固有バリエーション・浮いた暖光扉/梁/黒円盤/手すり端を建築定着・コースティクス微細化）",
 });
 
 export const LEVELS = Object.freeze({
@@ -886,16 +886,16 @@ export const LEVELS = Object.freeze({
     mmoInstanceMode: "solo_isolated",
     environment: {
       ceilingHeight: 7.2,
-      fogColor: 0x163836,
-      fogDensity: 0.021,
-      ambientColor: 0xb6e8e0,
-      ambientIntensity: 0.28,
-      hemiSkyColor: 0xf7fbef,
-      hemiGroundColor: 0x0d7c72,
-      hemiIntensity: 0.26,
-      lightColor: 0xfff8e6,
-      lightIntensity: 1.95,
-      exposure: 1.04,
+      fogColor: 0x1e4441,
+      fogDensity: 0.019,
+      ambientColor: 0xd0e8e4,
+      ambientIntensity: 0.34,
+      hemiSkyColor: 0xf8fbf6,
+      hemiGroundColor: 0x4b9990,
+      hemiIntensity: 0.28,
+      lightColor: 0xfff8e8,
+      lightIntensity: 1.9,
+      exposure: 1.03,
       lightFlicker: false,
       blackoutIntervalSec: 0,
       blackoutDurationSec: 0,
@@ -929,10 +929,10 @@ export const LEVELS = Object.freeze({
       ceiling: {
         wikiFile: "File:Poolrooms-4.gif",
         datasetPath: "dataset/images/Poolrooms_4__77a8d5d52e.gif",
-        bundledPath: "./assets/textures/tex_l37_ceiling.jpg",
-        normalPath: "./assets/textures/tex_l37_ceiling_nrm.jpg",
-        roughnessPath: "./assets/textures/tex_l37_ceiling_rgh.jpg",
-        normalScale: 0.7,
+        bundledPath: "./assets/textures/tex_l37_white_tile.jpg",
+        normalPath: "./assets/textures/tex_l37_white_tile_nrm.jpg",
+        roughnessPath: "./assets/textures/tex_l37_white_tile_rgh.jpg",
+        normalScale: 0.85,
         aiRegenerated: true,
         proceduralStyle: "level37_tile",
       },
