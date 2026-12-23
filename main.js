@@ -1363,10 +1363,10 @@ function createSignTexture(kind, text = "", bg = "#16181c", fg = "#ffffff") {
     ctx.lineWidth = 5;
     ctx.strokeRect(6, 6, 244, 116);
     ctx.fillStyle = fg;
-    ctx.font = "bold 46px monospace";
+    ctx.font = "bold 40px monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(text, 128, 66);
+    ctx.fillText(text, 128, 66, 224);
   }
 
   const tex = new THREE.CanvasTexture(c);
@@ -3367,13 +3367,25 @@ function buildChunkGroup(chunkData) {
         });
       }
     }
-    // Street lamps glowing warmly against the sunset sky
+    // Street lamps glowing warmly against the sunset sky + soft warm halo sprites
     for (const [lx, lz] of [[3.2, 11.2], [20.8, 11.2]]) {
       const wx = ox + lx;
       const wz = oz + lz;
       pBatch.add(getSharedPipeGeometry(0.08, 6.2, 8), s.fanBodyMat, { x: wx, y: 3.0, z: wz });
       pBatch.add(SHARED_GEOS.box, s.fanBodyMat, { x: wx, y: 6.1, z: wz + 0.55, sx: 0.12, sy: 0.12, sz: 1.2 });
       pBatch.add(SHARED_GEOS.box, s.l3999NeonCoreWarm, { x: wx, y: 5.98, z: wz + 1.0, sx: 0.42, sy: 0.1, sz: 0.28 });
+      const lampHalo = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: createGlowSpriteTexture("#ffbe70"),
+          transparent: true,
+          opacity: 0.65,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        })
+      );
+      lampHalo.position.set(wx, 5.92, wz + 1.0);
+      lampHalo.scale.set(5.2, 5.2, 1);
+      group.add(lampHalo);
     }
     // Roadside trees seated cleanly on sidewalk curb (z=22.6 for cz=-1) using realistic matte dark green foliage
     const treeCoords = chunkData.cz === -1 ? [[2.0, 22.6], [22.0, 22.6], [12.0, 1.4]] : [[12.0, 11.2]];
@@ -7660,11 +7672,11 @@ function buildChunkGroup(chunkData) {
           castShadow: true,
         });
       }
-      if (ww >= 20) {
-        // Entrance door bays: chrome horizontal push bars + dark commercial entrance mat inside
+      if (prop.hasEntranceDoors) {
+        // Entrance door bays (Grand Lobby only): chrome horizontal push bars + dark commercial entrance mat inside
         const inX = sinR;
         const inZ = cosR;
-        for (const along of [1.9, 3.5, 5.1]) {
+        for (const along of [-3.5, -1.9, -0.3]) {
           batch.add(getSharedPipeGeometry(0.022, 1.2, 8), s.rimMat, {
             x: prop.x + along * cosR + inX * 0.13,
             y: 1.02,
@@ -7674,9 +7686,9 @@ function buildChunkGroup(chunkData) {
           });
         }
         batch.add(getSharedBoxGeo(4.4, 0.02, 1.5, 1.0), s.tireMat, {
-          x: prop.x + 3.5 * cosR + inX * 1.0,
+          x: prop.x - 1.9 * cosR + inX * 1.0,
           y: 0.018,
-          z: prop.z - 3.5 * sinR + inZ * 1.0,
+          z: prop.z + 1.9 * sinR + inZ * 1.0,
           ry: rot,
           receiveShadow: true,
         });
@@ -7801,49 +7813,49 @@ function buildChunkGroup(chunkData) {
       const sinR = Math.sin(rot);
       const span = prop.w || 8.2;
 
-      // (a) Deep white-painted drop soffit + diagonal beam kept strictly clear of chunk edge (x=0) & pillar (5.6,5.6)
-      const sofX = prop.x - 6.8;
+      // (a) Deep white-painted drop soffit + subtle diagonal beam kept strictly clear of curved neon tubes (x=8.1..16.3)
+      const sofX = prop.x - 7.0;
       const sofZ = prop.z - 2.0;
-      batch.add(getSharedBoxGeo(7.6, 1.35, 2.2, 2.0), s.l3999SoffitWallMat, {
+      batch.add(getSharedBoxGeo(5.6, 1.35, 2.0, 2.0), s.l3999SoffitWallMat, {
         x: sofX,
         y: h - 0.675,
         z: sofZ,
         receiveShadow: true,
       });
-      batch.add(getSharedBoxGeo(5.8, 0.85, 1.15, 2.0), s.l3999SoffitWallMat, {
-        x: prop.x - 2.8,
-        y: h - 0.425,
-        z: prop.z - 0.8,
-        ry: -0.64,
+      batch.add(getSharedBoxGeo(3.6, 0.82, 1.05, 2.0), s.l3999SoffitWallMat, {
+        x: prop.x - 5.9,
+        y: h - 0.41,
+        z: prop.z - 0.1,
+        ry: -0.45,
         receiveShadow: true,
       });
       // Hidden purple neon tube along soffit bottom edge + additive wash on beam face & ceiling plane
-      batch.add(getSharedPipeGeometry(0.03, 7.4, 8), s.l3999NeonCoreMagenta, {
+      batch.add(getSharedPipeGeometry(0.03, 5.4, 8), s.l3999NeonCoreMagenta, {
         x: sofX,
         y: h - 1.37,
-        z: sofZ + 1.07,
+        z: sofZ + 0.98,
         rz: Math.PI / 2,
       });
-      batch.add(getSharedPipeGeometry(0.08, 7.4, 10), s.l3999GlowPurple, {
+      batch.add(getSharedPipeGeometry(0.08, 5.4, 10), s.l3999GlowPurple, {
         x: sofX,
         y: h - 1.37,
-        z: sofZ + 1.07,
+        z: sofZ + 0.98,
         rz: Math.PI / 2,
       });
       batch.add(SHARED_GEOS.plane, s.l3999GlowPurple, {
         x: sofX,
         y: h - 0.69,
-        z: sofZ + 1.12,
-        sx: 7.5,
+        z: sofZ + 1.03,
+        sx: 5.5,
         sy: 1.3,
       });
       batch.add(SHARED_GEOS.plane, s.l3999GlowPurple, {
-        x: sofX + 0.3,
+        x: sofX + 0.2,
         y: h - 0.03,
-        z: sofZ + 2.3,
+        z: sofZ + 2.1,
         rx: Math.PI / 2,
-        sx: 7.2,
-        sy: 2.4,
+        sx: 5.2,
+        sy: 2.2,
       });
 
       // (b) Two smooth parallel curved neon tubes (warm yellow + cyan) across the grid skylight, with additive halos
@@ -8001,6 +8013,17 @@ function buildChunkGroup(chunkData) {
         z: prop.z,
         ry: rot,
         castShadow: true,
+      });
+      // Canonical brass service bell resting on the Rosatin reception counter
+      batch.add(getSharedPipeGeometry(0.085, 0.05, 14), s.brassMat, {
+        x: prop.x + cosR * 1.15 - sinR * 0.14,
+        y: 1.105,
+        z: prop.z - sinR * 1.15 - cosR * 0.14,
+      });
+      batch.add(getSharedPipeGeometry(0.018, 0.04, 8), s.brassMat, {
+        x: prop.x + cosR * 1.15 - sinR * 0.14,
+        y: 1.14,
+        z: prop.z - sinR * 1.15 - cosR * 0.14,
       });
       batch.add(SHARED_GEOS.box, s.neonColors[0], {
         x: prop.x - sinR * 0.37,
@@ -8540,15 +8563,15 @@ function buildChunkGroup(chunkData) {
         sx: kw,
         sy: 1.1,
       });
-      // Fascia-mounted KITCHEN sign (no floating gap below bulkhead!)
+      // Fascia-mounted KITCHEN sign offset cleanly proud of bulkhead face (zero near-coplanar Z-fighting)
       batch.add(SHARED_GEOS.box, s.l3999KitchenSignMat, {
-        x: prop.x + 0.72 * sinR,
+        x: prop.x + 0.8 * sinR,
         y: 3.92,
-        z: prop.z + 0.72 * cosR,
+        z: prop.z + 0.8 * cosR,
         ry: rot,
         sx: Math.min(3.6, kw * 0.72),
         sy: 0.72,
-        sz: 0.08,
+        sz: 0.1,
       });
       // Back-wall warm backlit menu board mounted between the structural posts
       batch.add(SHARED_GEOS.box, s.l3999NeonCoreWarm, {
@@ -8560,6 +8583,57 @@ function buildChunkGroup(chunkData) {
         sy: 0.62,
         sz: 0.06,
       });
+    } else if (prop.kind === "L3999_PINK_PAPER") {
+      // Iconic crumpled pink paper quest sheet resting flush on the glass lounge table
+      batch.add(SHARED_GEOS.box, s.l3999PinkLightMat, { x: prop.x, y: prop.y || 0.39, z: prop.z, ry: 0.32, sx: 0.26, sy: 0.016, sz: 0.34 });
+      batch.add(SHARED_GEOS.box, s.l3999NeonCoreMagenta, { x: prop.x + 0.05, y: (prop.y || 0.39) + 0.014, z: prop.z - 0.03, ry: -0.45, rz: 0.12, sx: 0.12, sy: 0.012, sz: 0.16 });
+    } else if (prop.kind === "L3999_FOOD_TABLE") {
+      // Wooden food court cafe table with 2 opposite chairs (Fandom lore + File:Level 3999.png)
+      const rot = prop.rotY || 0;
+      batch.add(getSharedPipeGeometry(0.28, 0.04, 14), s.fanBodyMat, { x: prop.x, y: 0.02, z: prop.z });
+      batch.add(getSharedPipeGeometry(0.05, 0.7, 10), s.fanBodyMat, { x: prop.x, y: 0.37, z: prop.z });
+      batch.add(getSharedBoxGeo(1.06, 0.06, 0.96, 1.2), s.l3999BenchWoodMat, { x: prop.x, y: 0.74, z: prop.z, ry: rot, castShadow: true });
+      for (const czOff of [-0.62, 0.62]) {
+        const sgn = czOff < 0 ? -1 : 1;
+        batch.add(getSharedPipeGeometry(0.03, 0.42, 8), s.fanBodyMat, { x: prop.x, y: 0.21, z: prop.z + czOff });
+        batch.add(SHARED_GEOS.box, s.l3999BenchWoodMat, { x: prop.x, y: 0.44, z: prop.z + czOff, sx: 0.44, sy: 0.04, sz: 0.42 });
+        batch.add(SHARED_GEOS.box, s.l3999BenchWoodMat, { x: prop.x, y: 0.68, z: prop.z + czOff + sgn * 0.19, sx: 0.44, sy: 0.44, sz: 0.04 });
+      }
+    } else if (prop.kind === "L3999_RECYCLE_BIN") {
+      // Unbranded blue cinema recycling bin matching File:Level 3999.png foreground silhouette
+      const rot = prop.rotY || 0;
+      batch.add(getSharedBoxGeo(0.62, 0.96, 0.56, 1.0), s.l3999AttendantUniformMat, { x: prop.x, y: 0.48, z: prop.z, ry: rot, castShadow: true });
+      batch.add(SHARED_GEOS.box, s.neonColors[0], { x: prop.x, y: 0.98, z: prop.z, ry: rot, sx: 0.64, sy: 0.06, sz: 0.58 });
+    } else if (prop.kind === "L3999_RUSTED_CAB") {
+      // Lone un-regenerating rusted arcade cabinet hinting at Level 399.1 exit rumor
+      const rot = prop.rotY || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      batch.add(getSharedBoxGeo(0.76, 1.88, 0.72, 1.5), s.rustMat, { x: prop.x, y: 0.94, z: prop.z, ry: rot, castShadow: true });
+      batch.add(SHARED_GEOS.box, s.tireMat, {
+        x: prop.x + 0.37 * sinR,
+        y: 1.32,
+        z: prop.z + 0.37 * cosR,
+        ry: rot,
+        sx: 0.56,
+        sy: 0.48,
+        sz: 0.05,
+      });
+      batch.add(getSharedBoxGeo(0.74, 0.14, 0.28, 1.0), s.rustMat, {
+        x: prop.x + 0.42 * sinR,
+        y: 0.94,
+        z: prop.z + 0.42 * cosR,
+        ry: rot,
+      });
+    } else if (prop.kind === "L3999_ROOM_MINIMAL") {
+      // Canonical minimalist Rosatin guest room accents (white stand, blank dark TV, subtle geometric wall frame)
+      const rot = prop.rotY || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      batch.add(getSharedBoxGeo(1.0, 0.48, 0.42, 1.0), s.l4WhitePillarMat, { x: prop.x, y: 0.24, z: prop.z, ry: rot });
+      batch.add(SHARED_GEOS.box, s.tireMat, { x: prop.x, y: 0.78, z: prop.z, ry: rot, sx: 0.78, sy: 0.48, sz: 0.06 });
+      batch.add(SHARED_GEOS.box, s.l3999MagentaCoveMat, { x: prop.x - 0.18 * sinR, y: 1.65, z: prop.z - 0.18 * cosR, ry: rot, sx: 0.68, sy: 0.52, sz: 0.04 });
+      batch.add(SHARED_GEOS.box, s.l3999RosatinWallMat, { x: prop.x - 0.15 * sinR, y: 1.65, z: prop.z - 0.15 * cosR, ry: rot, sx: 0.58, sy: 0.42, sz: 0.04 });
     } else if (prop.kind === "L3999_FLOOR_TRIM") {
       // Brushed stainless steel expansion/transition strip separating adjacent floor materials cleanly
       batch.add(SHARED_GEOS.box, s.rimMat, {
@@ -8694,20 +8768,22 @@ function buildChunkGroup(chunkData) {
       const ww = prop.w || 2.2;
       const wd = prop.d || 10.0;
       const isAlongX = Math.abs(prop.dirX || 0) > Math.abs(prop.dirZ || 0);
+      const length = isAlongX ? ww : wd;
+      const width = isAlongX ? wd : ww;
       batch.add(SHARED_GEOS.box, s.l3999WalkwayBeltMat, {
         x: prop.x,
         y: 0.032,
         z: prop.z,
         ry: isAlongX ? (prop.dirX > 0 ? -Math.PI / 2 : Math.PI / 2) : prop.dirZ > 0 ? Math.PI : 0,
-        sx: isAlongX ? wd : ww - 0.16,
+        sx: width - 0.22,
         sy: 0.04,
-        sz: isAlongX ? ww - 0.16 : wd,
+        sz: length,
       });
       for (const side of [-1, 1]) {
-        const rx = isAlongX ? 0 : side * (ww * 0.5);
-        const rz = isAlongX ? side * (wd * 0.5) : 0;
-        const railSx = isAlongX ? ww : 0.08;
-        const railSz = isAlongX ? 0.08 : wd;
+        const rx = isAlongX ? 0 : side * (width * 0.5);
+        const rz = isAlongX ? side * (width * 0.5) : 0;
+        const railSx = isAlongX ? length : 0.08;
+        const railSz = isAlongX ? 0.08 : length;
         batch.add(SHARED_GEOS.box, s.l3999GlassDoorMat, { x: prop.x + rx, y: 0.52, z: prop.z + rz, sx: railSx, sy: 0.92, sz: railSz });
         batch.add(SHARED_GEOS.box, s.rimMat, { x: prop.x + rx, y: 1.0, z: prop.z + rz, sx: railSx + 0.04, sy: 0.07, sz: railSz + 0.04 });
         batch.add(SHARED_GEOS.box, side < 0 ? s.neonColors[0] : s.neonColors[1], {
@@ -8719,17 +8795,17 @@ function buildChunkGroup(chunkData) {
           sz: railSz + 0.02,
         });
       }
-      // End brushed-metal comb plates / entry threshold ramps
+      // End brushed-metal comb plates correctly placed at both ends of the walkway travel axis!
       for (const end of [-1, 1]) {
-        const cxEnd = isAlongX ? prop.x + end * (wd * 0.5 + 0.18) : prop.x;
-        const czEnd = isAlongX ? prop.z : prop.z + end * (wd * 0.5 + 0.18);
+        const cxEnd = isAlongX ? prop.x + end * (length * 0.5 + 0.18) : prop.x;
+        const czEnd = isAlongX ? prop.z : prop.z + end * (length * 0.5 + 0.18);
         batch.add(SHARED_GEOS.box, s.rimMat, {
           x: cxEnd,
           y: 0.024,
           z: czEnd,
-          sx: isAlongX ? 0.36 : ww + 0.1,
+          sx: isAlongX ? 0.36 : width + 0.1,
           sy: 0.028,
-          sz: isAlongX ? ww + 0.1 : 0.36,
+          sz: isAlongX ? width + 0.1 : 0.36,
         });
       }
     } else if (prop.kind === "L3999_ARCADE_ATTENDANT") {
@@ -8799,9 +8875,9 @@ function buildChunkGroup(chunkData) {
         rx: -Math.PI / 2,
         receiveShadow: true,
       });
-      // Exterior pillar corner glowing vertical neon pilasters rising floor-to-ceiling
+      // Exterior pillar corner glowing vertical neon pilasters proud of 0.36m thick wall
       for (const [cxOff, czOff] of [[-tw * 0.5, -td * 0.5], [tw * 0.5, -td * 0.5], [-tw * 0.5, td * 0.5], [tw * 0.5, td * 0.5]]) {
-        batch.add(getSharedBoxGeo(0.28, h, 0.28, 1.0), s.l3999MagentaCoveMat, {
+        batch.add(getSharedBoxGeo(0.46, h, 0.46, 1.0), s.l3999MagentaCoveMat, {
           x: prop.x + cxOff,
           y: h * 0.5,
           z: prop.z + czOff,
@@ -8826,29 +8902,34 @@ function buildChunkGroup(chunkData) {
         sy: td - 0.4,
       });
     } else if (prop.kind === "L3999_ROSATIN_NORTH_PORTAL") {
-      // At 1F this portal stays open straight into The Final Arcade; at 2F+ it seals with glass & Cloud Sea panorama!
+      // At 1F this portal stays open straight into The Final Arcade; at 2F+ it seals with semi-translucent cloud barrier!
       const pMesh = new THREE.Mesh(
         new THREE.BoxGeometry(prop.w || 4.4, 3.2, 0.12),
-        s.l3999PinkCloudMat
+        s.l3999RosatinClearGlassMat
       );
       pMesh.position.set(prop.x, 1.6, prop.z);
       pMesh.visible = state.l3999HotelFloor >= 2;
       group.add(pMesh);
       l3999RosatinNorthPortalMesh = pMesh;
-      // 3D outer Cloud Sea diorama + Cloud Trees revealed around Rosatin Hotel when ascending to 2F+
+      // 3D outer Cloud Sea diorama + enclosing pink sky cylinder revealed outside Rosatin Hotel when ascending to 2F+
       if (l3999CloudDioramaGroup) {
         group.remove(l3999CloudDioramaGroup);
       }
       const cGrp = new THREE.Group();
-      const cloudFloor = new THREE.Mesh(new THREE.CylinderGeometry(28, 28, 0.4, 32), s.l3999CloudGroundMat);
-      cloudFloor.position.set(prop.x, -0.35, prop.z + 7.0);
-      cGrp.add(cloudFloor);
-      for (const [cxOff, czOff, ts] of [[-12, 16, 1.1], [12, 15, 0.95], [0, 22, 1.3], [-18, 6, 1.0], [18, 8, 1.15]]) {
-        const trunk = new THREE.Mesh(getSharedPipeGeometry(0.28 * ts, 3.8 * ts, 8), s.l3999SoffitWallMat);
-        trunk.position.set(prop.x + cxOff, 1.6 * ts, prop.z + czOff);
+      const cloudSkyWall = new THREE.Mesh(
+        new THREE.CylinderGeometry(11.6, 11.6, 14.0, 32, 1, true),
+        s.l3999PinkCloudMat
+      );
+      cloudSkyWall.position.set(prop.x, 4.0, prop.z + 7.0);
+      const cloudFloor = new THREE.Mesh(new THREE.CylinderGeometry(11.5, 11.5, 0.2, 32), s.l3999CloudGroundMat);
+      cloudFloor.position.set(prop.x, 0.65, prop.z + 7.0);
+      cGrp.add(cloudSkyWall, cloudFloor);
+      for (const [cxOff, czOff, ts] of [[-8.8, 7.0, 0.75], [8.8, 7.0, 0.75], [0, -1.5, 0.85], [0, 15.6, 0.85], [-6.8, 13.6, 0.7], [6.8, 13.6, 0.7]]) {
+        const trunk = new THREE.Mesh(getSharedPipeGeometry(0.18 * ts, 2.8 * ts, 8), s.l3999SoffitWallMat);
+        trunk.position.set(prop.x + cxOff, 1.8 * ts, prop.z + czOff);
         const crown = new THREE.Mesh(SHARED_GEOS.foliage, s.l3999CloudGroundMat);
-        crown.scale.set(2.4 * ts, 1.6 * ts, 2.4 * ts);
-        crown.position.set(prop.x + cxOff, 4.0 * ts, prop.z + czOff);
+        crown.scale.set(1.6 * ts, 1.15 * ts, 1.6 * ts);
+        crown.position.set(prop.x + cxOff, 3.3 * ts, prop.z + czOff);
         cGrp.add(trunk, crown);
       }
       cGrp.visible = state.l3999HotelFloor >= 2;
@@ -8907,7 +8988,18 @@ function buildChunkGroup(chunkData) {
       batch.add(SHARED_GEOS.box, s.fanBodyMat, { x: cx0 + 0.18 * sinR, y: 0.72, z: cz0 + 0.18 * cosR, ry: rot, sx: 0.42, sy: 0.46, sz: 0.06 });
     } else if (prop.kind === "L3999_HOTEL_ROOM_DOOR") {
       const rot = prop.rotY || 0;
-      batch.add(getSharedBoxGeo(1.38, 2.42, 0.2, 1.0), s.l4GlassFrameMat, { x: prop.x, y: 1.21, z: prop.z, ry: rot });
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      // Hollow 3-piece doorway frame (left jamb, right jamb, top header — NEVER an opaque center slab blocking entry!)
+      for (const jx of [-0.64, 0.64]) {
+        batch.add(getSharedBoxGeo(0.1, 2.42, 0.24, 1.0), s.l4GlassFrameMat, {
+          x: prop.x + jx * cosR,
+          y: 1.21,
+          z: prop.z - jx * sinR,
+          ry: rot,
+        });
+      }
+      batch.add(getSharedBoxGeo(1.38, 0.12, 0.24, 1.0), s.l4GlassFrameMat, { x: prop.x, y: 2.36, z: prop.z, ry: rot });
       const doorLeaf = new THREE.Mesh(
         new THREE.BoxGeometry(1.18, 2.28, 0.12),
         s.l3999RosatinWallMat
@@ -9988,6 +10080,7 @@ function switchLevel(targetLevelId, spawnPos = { x: 1.5, z: 1.5 }, reason = "", 
   audio.setLevelAmbience(targetLevelId);
 
   if (state.currentLevelId === "level_3999") {
+    state.player.yaw = 0; // face north directly across empty sunset lobby, curved neon & parking lot
     refreshL3999KeyBoard();
     refreshL3999RosatinWindows();
     refreshL3999RoomDoors();
@@ -10235,13 +10328,20 @@ function refreshL3999RosatinWindows() {
   const s = mats.shared;
   const isCloud = state.l3999HotelFloor >= 2;
   for (const wm of l3999RosatinWindowMeshes) {
-    wm.material = isCloud ? s.l3999PinkCloudMat : s.l3999RosatinClearGlassMat;
+    wm.material = s.l3999RosatinClearGlassMat;
   }
   if (l3999RosatinNorthPortalMesh) {
     l3999RosatinNorthPortalMesh.visible = isCloud;
   }
   if (l3999CloudDioramaGroup) {
     l3999CloudDioramaGroup.visible = isCloud;
+  }
+  const hotelChunk = chunkManager.chunks.get("level_3999:0:1");
+  if (hotelChunk?.propColliders) {
+    const northCol = hotelChunk.propColliders.find((c) => c.kind === "L3999_ROSATIN_NORTH_BLOCK");
+    if (northCol) {
+      northCol.minY = isCloud ? 0 : 100;
+    }
   }
 }
 
@@ -10499,8 +10599,8 @@ function buildL3999NatatoriumSpace() {
   batch.add(getSharedBoxGeo(0.4, h, 30.0, 2.0), s.l3999SoffitWallMat, { x: 9.8, y: h * 0.5, z: -11.0 });
   batch.add(getSharedBoxGeo(20.0, h, 0.4, 2.0), s.l3999SoffitWallMat, { x: 0, y: h * 0.5, z: 3.8 });
   batch.add(SHARED_GEOS.box, s.l3999MagentaCoveMat, { x: 0, y: h - 0.16, z: 3.55, sx: 19.2, sy: 0.12, sz: 0.14 });
-  // Void starfield panorama + 3 parallax depth layers of 3D twinkling stars beyond dark lattice mullions
-  batch.add(SHARED_GEOS.plane, s.l3999VoidStarMat, { x: 0, y: h * 0.5, z: -36.5, sx: 34.0, sy: 12.0 });
+  // Void starfield panorama + 3 parallax depth layers of 3D twinkling stars spanning below horizon & wide angles
+  batch.add(SHARED_GEOS.plane, s.l3999VoidStarMat, { x: 0, y: h * 0.48, z: -36.5, sx: 48.0, sy: 18.0 });
   for (let i = -9; i <= 9; i += 2.25) {
     batch.add(SHARED_GEOS.box, s.l3999MullionMat, { x: i, y: h * 0.5, z: -25.4, sx: 0.12, sy: h, sz: 0.2 });
   }
@@ -10510,8 +10610,8 @@ function buildL3999NatatoriumSpace() {
   for (const [layerZ, count, sz, col] of [[-26.5, 90, 0.08, 0xffffff], [-30.0, 120, 0.13, 0xf2c6ff], [-34.0, 150, 0.18, 0x9ef0ff]]) {
     const starPos = new Float32Array(count * 3);
     for (let si = 0; si < count; si += 1) {
-      starPos[si * 3] = (((si * 83 + Math.abs(layerZ) * 7) % 300) / 10) - 15;
-      starPos[si * 3 + 1] = 0.2 + (((si * 47) % 80) / 10);
+      starPos[si * 3] = (((si * 83 + Math.abs(layerZ) * 7) % 420) / 10) - 21;
+      starPos[si * 3 + 1] = -1.5 + (((si * 47) % 110) / 10);
       starPos[si * 3 + 2] = layerZ - (((si * 17) % 20) / 10);
     }
     const starGeo = new THREE.BufferGeometry();
@@ -10545,14 +10645,17 @@ function buildL3999NatatoriumSpace() {
   tubWater.rotation.x = -Math.PI / 2;
   tubWater.position.set(-7.2, 0.52, -5.5);
   grp.add(tubWater);
-  batch.add(getSharedPipeGeometry(1.74, 0.04, 24), s.l3999MagentaCoveMat, { x: -7.2, y: 0.42, z: -5.5 });
+  const tubLed = new THREE.Mesh(new THREE.TorusGeometry(1.7, 0.035, 8, 28), s.l3999MagentaCoveMat);
+  tubLed.rotation.x = Math.PI / 2;
+  tubLed.position.set(-7.2, 0.44, -5.5);
+  grp.add(tubLed);
 
-  // Auto-tracking 3-walled sterile tiled shower booth with corner drain & reactive falling water stream
+  // Auto-tracking 3-walled sterile tiled shower booth with ceiling-anchored shower pipe, drain & reactive stream
   batch.add(getSharedBoxGeo(0.14, 2.55, 2.2, 1.0), s.l3999PoolTileMat, { x: 6.4, y: 1.275, z: -5.5 });
   batch.add(getSharedBoxGeo(0.14, 2.55, 2.2, 1.0), s.l3999PoolTileMat, { x: 9.4, y: 1.275, z: -5.5 });
   batch.add(getSharedBoxGeo(3.0, 2.55, 0.14, 1.0), s.l3999PoolTileMat, { x: 7.9, y: 1.275, z: -6.55 });
   batch.add(getSharedPipeGeometry(0.28, 0.08, 12), s.rimMat, { x: 7.9, y: 2.65, z: -5.5 });
-  batch.add(getSharedPipeGeometry(0.03, 1.15, 8), s.rimMat, { x: 7.9, y: 3.25, z: -5.5 });
+  batch.add(getSharedPipeGeometry(0.03, h - 2.65, 8), s.rimMat, { x: 7.9, y: 2.65 + (h - 2.65) * 0.5, z: -5.5 });
   batch.add(SHARED_GEOS.box, s.fanBodyMat, { x: 7.2, y: 0.015, z: -6.15, sx: 0.28, sy: 0.02, sz: 0.28 }); // drain grate
   batch.add(SHARED_GEOS.box, s.neonColors[0], { x: 6.52, y: 1.4, z: -5.5, sx: 0.05, sy: 0.36, sz: 0.24 });
   const showerStream = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 2.6, 12, 1, true), s.l3999ShowerWaterMat);
@@ -10561,8 +10664,43 @@ function buildL3999NatatoriumSpace() {
   grp.add(showerStream);
   l3999NatatoriumShowerStream = showerStream;
 
-  // Poolside deck chairs facing pool
+  // Chrome pool ladder along east pool edge descending cleanly into Paradis Water
+  for (const lzOff of [-0.26, 0.26]) {
+    batch.add(getSharedPipeGeometry(0.025, 1.35, 8), s.rimMat, { x: poolMaxX - 0.12, y: -0.05, z: -14.5 + lzOff });
+  }
+  for (const ryR of [-0.45, -0.2, 0.05]) {
+    batch.add(getSharedPipeGeometry(0.018, 0.52, 8), s.rimMat, { x: poolMaxX - 0.12, y: ryR, z: -14.5, rx: Math.PI / 2 });
+  }
+  // Neon-trimmed Pool Slide tower & exact vector-aligned chute descending cleanly from tower deck into pool!
+  batch.add(getSharedBoxGeo(2.0, 2.8, 2.0, 1.4), s.l3999PoolTileMat, { x: -7.2, y: 1.4, z: -19.2 });
+  batch.add(SHARED_GEOS.box, s.l3999MagentaCoveMat, { x: -7.2, y: 2.86, z: -19.2, sx: 2.1, sy: 0.1, sz: 2.1 });
+  // Access ladder hugging south face of tower
+  for (const lxOff of [-0.28, 0.28]) {
+    batch.add(getSharedPipeGeometry(0.025, 2.8, 8), s.rimMat, { x: -7.2 + lxOff, y: 1.4, z: -18.12 });
+  }
+  for (let ry = 0.4; ry <= 2.4; ry += 0.45) {
+    batch.add(getSharedPipeGeometry(0.018, 0.56, 8), s.rimMat, { x: -7.2, y: ry, z: -18.12, rz: Math.PI / 2 });
+  }
+  const slideStart = new THREE.Vector3(-6.2, 2.65, -18.6);
+  const slideEnd = new THREE.Vector3(-2.6, 0.05, -16.4);
+  const slideVec = slideEnd.clone().sub(slideStart);
+  const slideLen = slideVec.length();
+  const slideGroup = new THREE.Group();
+  slideGroup.position.copy(slideStart).addScaledVector(slideVec, 0.5);
+  slideGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), slideVec.clone().normalize());
+  const chuteDeck = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.14, slideLen), s.l3999SoffitWallMat);
+  const chuteRailL = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.34, slideLen), s.neonColors[0]);
+  chuteRailL.position.set(-0.56, 0.18, 0);
+  const chuteRailR = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.34, slideLen), s.l3999MagentaCoveMat);
+  chuteRailR.position.set(0.56, 0.18, 0);
+  slideGroup.add(chuteDeck, chuteRailL, chuteRailR);
+  grp.add(slideGroup);
+
+  // Poolside deck chairs with 4 grounded metal legs facing pool
   for (const dcX of [-3.4, 0, 3.4]) {
+    for (const [lx, lz] of [[-0.28, -0.68], [0.28, -0.68], [-0.28, 0.68], [0.28, 0.68]]) {
+      batch.add(getSharedPipeGeometry(0.022, 0.22, 6), s.rimMat, { x: dcX + lx, y: 0.11, z: -7.2 + lz });
+    }
     batch.add(SHARED_GEOS.box, s.rimMat, { x: dcX, y: 0.22, z: -7.2, sx: 0.7, sy: 0.06, sz: 1.65 });
     batch.add(SHARED_GEOS.box, s.l3999RedSeatMat, { x: dcX, y: 0.29, z: -7.0, sx: 0.62, sy: 0.08, sz: 1.1 });
     batch.add(SHARED_GEOS.box, s.l3999RedSeatMat, { x: dcX, y: 0.52, z: -7.7, rx: 0.55, sx: 0.62, sy: 0.08, sz: 0.7 });
@@ -10599,8 +10737,9 @@ function buildL3999NatatoriumSpace() {
     pool: { minX: poolMinX, maxX: poolMaxX, minZ: poolMinZ, maxZ: poolMaxZ, floorY: -0.65 },
     showerPos: { x: 7.9, z: -5.5 },
     colliders: [
-      // Hot tub cylinder
+      // Hot tub cylinder + slide tower base
       { shape: "cyl", cx: -7.2, cz: -5.5, r: 2.15 },
+      { minX: -8.2, maxX: -6.2, minZ: -20.2, maxZ: -18.2 },
       // Shower walls
       { minX: 6.33, maxX: 6.47, minZ: -6.6, maxZ: -4.4 },
       { minX: 9.33, maxX: 9.47, minZ: -6.6, maxZ: -4.4 },
@@ -10657,6 +10796,7 @@ function toggleL3999NatatoriumTransition() {
     state.player.feetY = 0;
     addLog("[THE FINAL ARCADE] 視界外の空間が再び49階建ての清潔なモール（室温24℃）へ戻りました。");
   }
+  state.player.crouching = false;
   state.l3999NatatoriumArmed = false;
   state.l3999CrouchCharge = 0;
   if (ui.natatoriumCharge) ui.natatoriumCharge.classList.add("hidden");
@@ -10963,7 +11103,7 @@ const shiftProbeVec = new THREE.Vector3();
 
 function updatePointLightPool(elapsedSec, currentLightHex, levelData) {
   const env = levelData.environment;
-  const isolatedOnly = state.blackoutActive;
+  const isolatedOnly = state.blackoutActive || (state.currentLevelId === "level_3999" && state.l3999NatatoriumActive);
   if (isolatedOnly && state.currentLevelId !== "level_1") {
     for (const pt of pointLightPool) pt.intensity = 0;
     return;
@@ -11424,6 +11564,13 @@ function updateAtmosphere(dt, elapsedSec) {
       if (ui.underwaterVignette) ui.underwaterVignette.style.opacity = "0";
       if (audio.underwaterActive) audio.setUnderwater(false, 0);
     }
+  }
+  if (state.currentLevelId === "level_3999" && state.l3999NatatoriumActive) {
+    if (state.currentAreaId !== "neon_natatorium_active") {
+      state.currentAreaId = "neon_natatorium_active";
+      ui.hudLevelSub.textContent = "Neon Natatorium（約34.0℃ / 紫の虚空）";
+    }
+    return;
   }
   const { cx: areaCx, cz: areaCz } = chunkManager.worldToChunk(state.player.x, state.player.z);
   const curAreaChunk = chunkManager.chunks.get(`${state.currentLevelId}:${areaCx}:${areaCz}`);

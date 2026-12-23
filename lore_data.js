@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.8.2",
+  version: "v0.8.4",
   updatedAt: "2026-12-23",
-  summary: "Level 399 監査全修正＆フォトリアル強化（Neon Natatorium: プール階段の見た目×判定完全一致・GLSL Schlick Fresnel 鏡面暗水シェーダー・凹みホットタブ・3方壁シャワー＆水流・全プロップ衝突・3層星屑Void / Rosatin Hotel: 実3D空室2室・2F+立体雲海＆雲の樹＆北口雲海切替・淡色ホテル床・動的ELV扉 / Final Arcade: clearcoatワックス床・西日方向整合・全北窓ビーム・ジグザグ連結スタンション・映画ポスター・PCデスクトップ画面・駐車場タイヤ修正＆cz=-2拡充・見切り材）",
+  summary: "Level 399 プレイテスト全指摘修正（Rosatin: ELV前後反転修正・2F+北口コライダー＆立体雲海スカイシェル・客室ドア3辺枠化＆絵画壁密着・四隅ネオン露出 / Final Arcade: 回転扉のガラス貫通解消＆コライダー・曲線ネオン干渉解消・動く歩道コームプレート座標修正＆テーブル/柱離隔・フードコート実壁＆KITCHEN看板浮かし・全ラウンジテーブル/鉢コライダー・文字切れ解消 / Natatorium: スライダー正確接続・シャワー配管天井定着・チェア脚追加・ホットタブ中空LEDリング・モール光/HUD漏れ遮断）",
 });
 
 export const LEVELS = Object.freeze({
