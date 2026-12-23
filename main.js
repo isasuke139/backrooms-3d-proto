@@ -688,6 +688,24 @@ function createDetailTexture(kind, repeatX = 1, repeatY = 1) {
     ctx.fillRect(0, 226, 256, 30);
     ctx.fillStyle = "#3ba137";
     ctx.fillRect(0, 226, 54, 30);
+  } else if (kind === "megacolony_flag") {
+    // Official File:399megacolonyflag.webp — crisp neon magenta cross on matte black banner
+    ctx.fillStyle = "#08060b";
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.fillStyle = "#ff0098";
+    ctx.fillRect(102, 46, 52, 164);
+    ctx.fillRect(46, 102, 164, 52);
+    ctx.strokeStyle = "rgba(255, 0, 152, 0.35)";
+    ctx.lineWidth = 6;
+    ctx.strokeRect(10, 10, 236, 236);
+  } else if (kind === "chess_board") {
+    const step = 32;
+    for (let gy = 0; gy < 256; gy += step) {
+      for (let gx = 0; gx < 256; gx += step) {
+        ctx.fillStyle = ((gx + gy) / step) % 2 === 0 ? "#f0ece6" : "#221e28";
+        ctx.fillRect(gx, gy, step, step);
+      }
+    }
   } else if (kind === "rosatin_carpet") {
     // Official File:The_promised_Land.png clean pale rose-grey hotel carpet
     ctx.fillStyle = "#ddd6e0";
@@ -2369,6 +2387,10 @@ class LevelMaterialCache {
           polygonOffsetUnits: -1,
         }),
         l3999TreeLeafMat: new THREE.MeshStandardMaterial({ color: 0x2d4a31, roughness: 0.84, metalness: 0.02 }),
+        l3999MegacolonyMat: new THREE.MeshBasicMaterial({ map: createDetailTexture("megacolony_flag", 1, 1) }),
+        l3999ChessBoardMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("chess_board", 1, 1), roughness: 0.38, metalness: 0.04 }),
+        l3999SandMat: new THREE.MeshStandardMaterial({ color: 0xdcc79c, roughness: 0.96, metalness: 0.0 }),
+        l3999RosatinRoomLightMat: new THREE.MeshBasicMaterial({ color: 0xff70d9 }),
         l3999RosatinCarpetMat: new THREE.MeshStandardMaterial({
           map: createDetailTexture("rosatin_carpet", 1, 1),
           color: 0xffffff,
@@ -2474,6 +2496,7 @@ class LevelMaterialCache {
         l3999TheatreSignMat: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "THEATRE ENTRANCE", "#200c2c", "#ff5f7e") }),
         l3999VendingMat: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "ALMOND WATER", "#0e2236", "#78f4ff") }),
         l3999BenchWoodMat: new THREE.MeshStandardMaterial({ color: 0x8b623d, roughness: 0.65, metalness: 0.04 }),
+        rustMat: new THREE.MeshStandardMaterial({ color: 0x6b3e2a, roughness: 0.9, metalness: 0.28 }),
         l3999AttendantBodyMat: new THREE.MeshStandardMaterial({ color: 0xf4f2f7, roughness: 0.22, metalness: 0.08 }),
         l3999AttendantUniformMat: new THREE.MeshStandardMaterial({ color: 0x24345c, roughness: 0.55, metalness: 0.12 }),
         l3999RosatinClearGlassMat: new THREE.MeshStandardMaterial({
@@ -3089,6 +3112,13 @@ const state = {
   l3999FogBlend: 0,
   l3999HotelBlend: 0,
   l3999OtherKeyTimer: 0,
+  l3999Tasks: { arcade: false, food: false, key: false, natatorium: false },
+  l3999Snacks: 0,
+  l3999Prizes: 0,
+  l3999RoomThemeIdx: 0,
+  l3999SlideAnim: null,
+  l3999NatatoriumRoomZ: 0,
+  l3999NatatoriumRooms: new Map(),
   hudVisible: true,
   camcorderVisible: true,
   logs: [],
@@ -3191,6 +3221,16 @@ function updateChunkVisibility() {
       ? 1
       : 2;
   for (const group of chunkMeshes.values()) {
+    if (state.currentLevelId === "level_3999") {
+      if (state.l3999NatatoriumActive) {
+        group.visible = false;
+        continue;
+      }
+      if (state.l3999HotelFloor >= 2) {
+        group.visible = group.userData.cx === 0 && group.userData.cz === 1;
+        continue;
+      }
+    }
     const dx = Math.abs(group.userData.cx - pcx);
     const dz = Math.abs(group.userData.cz - pcz);
     group.visible = Math.max(dx, dz) <= maxVisRadius;
@@ -7914,13 +7954,18 @@ function buildChunkGroup(chunkData) {
       batch.add(getSharedPipeGeometry(1.0, 0.03, 24), s.l3999NeonCoreWarm, {
         x: prop.x, y: 2.46, z: prop.z, ry: rot, sx: ex - 0.32, sz: ez - 0.32,
       });
-      // Vertical mullions around the curved glass
+      // Vertical mullions & twin curved neon rings strictly rotated by prop.rotY
+      const cosTB = Math.cos(rot);
+      const sinTB = Math.sin(rot);
       for (let mi = 0; mi < 8; mi++) {
         const a = (mi / 8) * Math.PI * 2;
+        const lx = Math.cos(a) * (ex - 0.03);
+        const lz = Math.sin(a) * (ez - 0.03);
         batch.add(getSharedBoxGeo(0.05, 1.36, 0.05, 1.0), s.l4GlassFrameMat, {
-          x: prop.x + Math.cos(a) * (ex - 0.03),
+          x: prop.x + lx * cosTB + lz * sinTB,
           y: 1.79,
-          z: prop.z + Math.sin(a) * (ez - 0.03),
+          z: prop.z - lx * sinTB + lz * cosTB,
+          ry: rot,
         });
       }
       // Upper curved fascia
@@ -7936,10 +7981,14 @@ function buildChunkGroup(chunkData) {
         for (let si = 0; si < ringSegs; si++) {
           const a0 = (si / ringSegs) * Math.PI * 2;
           const a1 = ((si + 1) / ringSegs) * Math.PI * 2;
-          const x0 = prop.x + Math.cos(a0) * (ex + 0.14);
-          const z0 = prop.z + Math.sin(a0) * (ez + 0.14);
-          const x1 = prop.x + Math.cos(a1) * (ex + 0.14);
-          const z1 = prop.z + Math.sin(a1) * (ez + 0.14);
+          const lx0 = Math.cos(a0) * (ex + 0.14);
+          const lz0 = Math.sin(a0) * (ez + 0.14);
+          const lx1 = Math.cos(a1) * (ex + 0.14);
+          const lz1 = Math.sin(a1) * (ez + 0.14);
+          const x0 = prop.x + lx0 * cosTB + lz0 * sinTB;
+          const z0 = prop.z - lx0 * sinTB + lz0 * cosTB;
+          const x1 = prop.x + lx1 * cosTB + lz1 * sinTB;
+          const z1 = prop.z - lx1 * sinTB + lz1 * cosTB;
           const dx = x1 - x0;
           const dz = z1 - z0;
           const segLen = Math.hypot(dx, dz) + 0.015;
@@ -8651,16 +8700,80 @@ function buildChunkGroup(chunkData) {
         z: prop.z + 0.42 * cosR,
         ry: rot,
       });
+    } else if (prop.kind === "L3999_MALL_SKIRT") {
+      // Deep architectural curtain skirt below 1F floor so 10F..49F parking drop stays structurally grounded
+      batch.add(getSharedBoxGeo(prop.w || 24.0, 62.0, 0.4, 4.0), s.l3999BoothBodyMat, {
+        x: prop.x,
+        y: -31.1,
+        z: prop.z,
+      });
+    } else if (prop.kind === "L3999_JUMBO_CAB") {
+      // Tall centerpiece cabinet matching File:Arcade2-scaled.jpg Space Invaders jumbo unit
+      const rot = prop.rotY || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      batch.add(getSharedBoxGeo(1.75, 3.05, 0.72, 1.5), s.arcadeCabinetMat, { x: prop.x, y: 1.525, z: prop.z, ry: rot, castShadow: true });
+      batch.add(SHARED_GEOS.box, s.arcadeScreenMats[0], {
+        x: prop.x + 0.37 * sinR,
+        y: 1.85,
+        z: prop.z + 0.37 * cosR,
+        ry: rot,
+        sx: 1.5,
+        sy: 2.05,
+        sz: 0.05,
+      });
+      batch.add(SHARED_GEOS.box, s.neonColors[0], {
+        x: prop.x + 0.38 * sinR,
+        y: 2.98,
+        z: prop.z + 0.38 * cosR,
+        ry: rot,
+        sx: 1.62,
+        sy: 0.16,
+        sz: 0.07,
+      });
+    } else if (prop.kind === "L3999_RED_EXIT_SIGN") {
+      const rot = prop.rotY || 0;
+      batch.add(SHARED_GEOS.box, s.l3999NeonCoreRed, { x: prop.x, y: 3.45, z: prop.z, ry: rot, sx: 0.72, sy: 0.28, sz: 0.08 });
+      batch.add(SHARED_GEOS.box, s.l3999GlowRed, { x: prop.x, y: 3.45, z: prop.z + 0.06, ry: rot, sx: 1.15, sy: 0.56, sz: 0.04 });
+    } else if (prop.kind === "L3999_MEZZANINE") {
+      // Upper-floor mezzanine balcony slab + glass balustrade + neon edge strip giving real 49F atrium scale
+      const mw = prop.w || 22.0;
+      const md = prop.d || 2.2;
+      const my = prop.y || 4.4;
+      batch.add(getSharedBoxGeo(mw, 0.24, md, 2.0), s.l3999SoffitWallMat, { x: prop.x, y: my, z: prop.z });
+      batch.add(SHARED_GEOS.box, s.l3999MagentaCoveMat, { x: prop.x, y: my - 0.13, z: prop.z - md * 0.5 + 0.04, sx: mw, sy: 0.06, sz: 0.08 });
+      batch.add(SHARED_GEOS.box, s.l3999GlassDoorMat, { x: prop.x, y: my + 0.62, z: prop.z - md * 0.5 + 0.06, sx: mw, sy: 1.0, sz: 0.05 });
+      batch.add(SHARED_GEOS.box, s.rimMat, { x: prop.x, y: my + 1.14, z: prop.z - md * 0.5 + 0.06, sx: mw, sy: 0.06, sz: 0.08 });
+    } else if (prop.kind === "L3999_MEGACOLONY_BANNER") {
+      const rot = prop.rotY || 0;
+      batch.add(SHARED_GEOS.box, s.l3999MegacolonyMat, { x: prop.x, y: 3.8, z: prop.z, ry: rot, sx: 1.5, sy: 1.5, sz: 0.08 });
+    } else if (prop.kind === "L3999_HOTEL_KIOSK") {
+      // Grab-and-go self-kiosk café (touchscreen panel + recessed drop-down counter chute)
+      const rot = prop.rotY || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      batch.add(getSharedBoxGeo(1.8, 2.25, 1.1, 1.2), s.l4WhitePillarMat, { x: prop.x, y: 1.125, z: prop.z, ry: rot });
+      batch.add(SHARED_GEOS.box, s.l3999MagentaCoveMat, { x: prop.x + 0.56 * sinR, y: 2.02, z: prop.z + 0.56 * cosR, ry: rot, sx: 1.5, sy: 0.14, sz: 0.06 });
+      batch.add(SHARED_GEOS.box, s.arcadeScreenMats[2], { x: prop.x - 0.35 * cosR + 0.57 * sinR, y: 1.38, z: prop.z + 0.35 * sinR + 0.57 * cosR, ry: rot, sx: 0.42, sy: 0.56, sz: 0.04 });
+      batch.add(SHARED_GEOS.box, s.tireMat, { x: prop.x + 0.32 * cosR + 0.56 * sinR, y: 1.1, z: prop.z - 0.32 * sinR + 0.56 * cosR, ry: rot, sx: 0.6, sy: 0.52, sz: 0.1 });
+    } else if (prop.kind === "L3999_CHESS_TABLE") {
+      batch.add(getSharedPipeGeometry(0.24, 0.04, 14), s.fanBodyMat, { x: prop.x, y: 0.02, z: prop.z });
+      batch.add(getSharedPipeGeometry(0.045, 0.7, 10), s.fanBodyMat, { x: prop.x, y: 0.37, z: prop.z });
+      batch.add(getSharedBoxGeo(0.76, 0.05, 0.76, 1.0), s.l3999BenchWoodMat, { x: prop.x, y: 0.73, z: prop.z });
+      batch.add(SHARED_GEOS.box, s.l3999ChessBoardMat, { x: prop.x, y: 0.762, z: prop.z, sx: 0.56, sy: 0.015, sz: 0.56 });
+      // White King piece (Level 397 rumor!)
+      batch.add(getSharedPipeGeometry(0.022, 0.11, 8), s.l4WhitePillarMat, { x: prop.x - 0.08, y: 0.825, z: prop.z + 0.06 });
+      batch.add(getSharedPipeGeometry(0.028, 0.03, 8), s.tireMat, { x: prop.x + 0.1, y: 0.79, z: prop.z - 0.08 });
     } else if (prop.kind === "L3999_ROOM_MINIMAL") {
       // Canonical minimalist Rosatin guest room accents (white stand, blank dark TV, subtle geometric wall frame)
       const rot = prop.rotY || 0;
       const cosR = Math.cos(rot);
       const sinR = Math.sin(rot);
       batch.add(getSharedBoxGeo(1.0, 0.48, 0.42, 1.0), s.l4WhitePillarMat, { x: prop.x, y: 0.24, z: prop.z, ry: rot });
-      // Pedestal neck grounding TV cleanly on stand top (y=0.48)
+      // Pedestal neck grounding TV cleanly on stand top (y=0.48) + customizable accent frame
       batch.add(getSharedBoxGeo(0.24, 0.08, 0.16, 1.0), s.tireMat, { x: prop.x, y: 0.52, z: prop.z, ry: rot });
       batch.add(SHARED_GEOS.box, s.tireMat, { x: prop.x, y: 0.80, z: prop.z, ry: rot, sx: 0.78, sy: 0.48, sz: 0.06 });
-      batch.add(SHARED_GEOS.box, s.l3999MagentaCoveMat, { x: prop.x - 0.18 * sinR, y: 1.65, z: prop.z - 0.18 * cosR, ry: rot, sx: 0.68, sy: 0.52, sz: 0.04 });
+      batch.add(SHARED_GEOS.box, s.l3999RosatinRoomLightMat, { x: prop.x - 0.18 * sinR, y: 1.65, z: prop.z - 0.18 * cosR, ry: rot, sx: 0.68, sy: 0.52, sz: 0.04 });
       batch.add(SHARED_GEOS.box, s.l3999RosatinWallMat, { x: prop.x - 0.15 * sinR, y: 1.65, z: prop.z - 0.15 * cosR, ry: rot, sx: 0.58, sy: 0.42, sz: 0.04 });
     } else if (prop.kind === "L3999_FLOOR_TRIM") {
       // Brushed stainless steel expansion/transition strip separating adjacent floor materials cleanly
@@ -8983,7 +9096,7 @@ function buildChunkGroup(chunkData) {
       const ww = prop.w || 6.0;
       const winMesh = new THREE.Mesh(
         new THREE.BoxGeometry(ww, 3.22, 0.08),
-        state.l3999HotelFloor >= 2 ? s.l3999PinkCloudMat : s.l3999RosatinClearGlassMat
+        s.l3999RosatinClearGlassMat
       );
       winMesh.position.set(prop.x, 2.58, prop.z);
       winMesh.rotation.y = rot;
@@ -10265,15 +10378,24 @@ function getLevelGroundY(levelId, x, z, refFeetY = 0) {
   }
   if (levelId === "level_3999") {
     if (state.l3999NatatoriumActive && l3999NatatoriumData) {
-      const p = l3999NatatoriumData.pool;
-      if (p && x >= p.minX && x <= p.maxX && z >= p.minZ && z <= p.maxZ) {
-        // Walkable steps on the near (+Z) edge matching 3D step geometry EXACTLY!
+      // Check hollowed Hot Tub interior in room 0 (flush on basin top y=0.10!) + step-over eastern entry pad
+      const tubD = Math.hypot(x - (-7.2), z - (-5.5));
+      if (tubD < 1.72) {
+        return 0.1;
+      }
+      if (tubD >= 1.72 && tubD <= 2.25 && x > -5.6 && Math.abs(z - (-5.5)) < 0.75) {
+        return 0.36;
+      }
+      // Match pool basin across SEAMLESS INFINITE repeating Natatorium rooms (Room 0 north edge at z=-26.0, then 28.0m exact pitch!)
+      const rIdx = z >= -26.0 ? 0 : Math.floor((-26.0 - z) / 28) + 1;
+      const pCenterZ = rIdx === 0 ? -14.5 : -40.0 - (rIdx - 1) * 28.0;
+      if (x >= -5.5 && x <= 5.5 && z >= pCenterZ - 5.0 && z <= pCenterZ + 5.0) {
         if (Math.abs(x) <= 2.1) {
-          const rel = p.maxZ - z;
+          const rel = (pCenterZ + 5.0) - z;
           if (rel >= 0 && rel < 0.7) return -0.22;
           if (rel >= 0.7 && rel < 1.4) return -0.44;
         }
-        return p.floorY ?? -0.65;
+        return -0.65;
       }
       return 0;
     }
@@ -10366,6 +10488,18 @@ function updateHudTelemetry() {
 // ---------------------------------------------------------------------------
 // Level 3999 Unified Mall Helpers (Rosatin Sync Keys, Floors, Cloud Sea, Neon Natatorium)
 // ---------------------------------------------------------------------------
+function refreshL3999MallElevation() {
+  const dropY = -(Math.max(1, state.l3999MallFloor) - 1) * 1.1;
+  for (const [k, grp] of chunkMeshes.entries()) {
+    if (k.startsWith("level_3999:")) {
+      const czStr = k.split(":")[2];
+      if (Number(czStr) < 0) {
+        grp.position.y = dropY;
+      }
+    }
+  }
+}
+
 function refreshL3999RosatinWindows() {
   const mats = materialCache.getMaterials("level_3999");
   const s = mats.shared;
@@ -10457,6 +10591,7 @@ function openL3999Modal(mode, titleText) {
       btn.addEventListener("click", () => {
         state.l3999MallFloor = fl;
         l3999ElevatorDoorAnim = 2.6;
+        refreshL3999MallElevation();
         audio.playElevatorChime();
         addLog(`[THE FINAL ARCADE] エレベーターで ${fl}F / 49F へ到着しました（室温24.0℃ / 清潔状態）。`);
         updateHudTelemetry();
@@ -10518,6 +10653,7 @@ function openL3999Modal(mode, titleText) {
           addLog(`[ROSATIN KEY] 鍵 ${roomNum} を白いボードへ返却しました。再び他の放浪者も利用可能です。`);
         } else {
           state.l3999HeldKey = slot;
+          state.l3999Tasks.key = true;
           if (prev) {
             state.l3999UnlockedRooms.delete(prev);
             addLog(`[ROSATIN KEY] 新しい鍵 ${roomNum} を取得したため、直前に持っていた鍵 ${state.l3999HotelFloor}${prev} は消滅しました。`);
@@ -10551,7 +10687,7 @@ function buildL3999NatatoriumSpace() {
   const batch = new ChunkInstanceBatcher();
   const ox = 0;
   const oz = 0;
-  const h = 5.8;
+  const h = getLevelData("level_3999").environment.ceilingHeight;
 
   // Seamless wet blue-mosaic deck (y=0 continuous with player's feet!) around recessed pool (-0.65m)
   const poolMinX = -5.5;
@@ -10623,15 +10759,23 @@ function buildL3999NatatoriumSpace() {
         // Schlick Fresnel: transparent looking straight down, mirror-like at grazing angles
         float fresnel = 0.08 + 0.92 * pow(1.0 - ndv, 4.0);
         vec3 R = reflect(-V, N);
-        // Project reflected ray onto ceiling cove height (y=5.8) to reflect real moving magenta/cyan neon bands!
-        float tHit = max(0.0, (5.8 - vWorldPos.y) / max(0.08, R.y));
+        // Project reflected ray onto ceiling cove height (y=7.6) across Room 0 AND infinite 28m repeating halls!
+        float tHit = max(0.0, (7.6 - vWorldPos.y) / max(0.08, R.y));
         vec2 hit = vWorldPos.xz + R.xz * tHit;
-        float bandMag = smoothstep(0.55, 0.08, abs(abs(hit.x) - 6.2)) * step(-21.0, hit.y) * step(hit.y, -8.0);
-        float bandMag2 = smoothstep(0.55, 0.08, abs(abs(hit.y + 14.5) - 5.5)) * step(abs(hit.x), 7.2);
-        float bandCyan = smoothstep(0.42, 0.06, abs(hit.x)) * step(-20.0, hit.y) * step(hit.y, -9.0);
+        float inRoom0 = step(-26.0, hit.y) * step(hit.y, -3.0);
+        float bandMag0 = smoothstep(0.55, 0.08, abs(abs(hit.x) - 6.5)) * step(-20.2, hit.y) * step(hit.y, -8.8);
+        float bandMag0B = smoothstep(0.55, 0.08, abs(abs(hit.y + 14.5) - 5.5)) * step(abs(hit.x), 7.2);
+        float bandCyan0 = smoothstep(0.42, 0.06, abs(hit.x)) * step(-20.0, hit.y) * step(hit.y, -9.0);
+        // Extra rooms: idx >= 1 centered at pzC = -40.0 - (idx-1)*28.0 with alternating magenta/cyan bands
+        float inExtra = step(hit.y, -26.0);
+        float rIdx = floor((-26.0 - hit.y) / 28.0) + 1.0;
+        float rCenter = -40.0 - (rIdx - 1.0) * 28.0;
+        float isEven = 1.0 - mod(rIdx, 2.0);
+        float extraBand = smoothstep(0.6, 0.08, abs(hit.y - rCenter)) * step(abs(hit.x), 7.2) * inExtra;
+        float extraSide = smoothstep(0.55, 0.08, abs(abs(hit.x) - 5.6)) * step(abs(hit.y - rCenter), 5.2) * inExtra;
         vec3 reflCol = vec3(0.09, 0.03, 0.16);
-        reflCol += vec3(0.95, 0.18, 1.0) * max(bandMag, bandMag2) * 1.4;
-        reflCol += vec3(0.28, 0.92, 1.0) * bandCyan * 0.72;
+        reflCol += vec3(0.95, 0.18, 1.0) * (max(bandMag0, bandMag0B) * inRoom0 * 1.4 + extraBand * isEven * 1.45 + extraSide * 0.45);
+        reflCol += vec3(0.28, 0.92, 1.0) * (bandCyan0 * inRoom0 * 0.72 + extraBand * (1.0 - isEven) * 1.25);
         vec3 deepCol = vec3(0.06, 0.04, 0.18);
         vec3 col = mix(deepCol, reflCol, fresnel);
         float alpha = clamp(0.68 + fresnel * 0.28, 0.68, 0.96);
@@ -10647,24 +10791,30 @@ function buildL3999NatatoriumSpace() {
 
   // Enclosing white-tiled walls + north lattice windows opening onto 3-layer star-dotted purple Void
   batch.add(getSharedBoxGeo(20.0, 0.36, 30.0, 3.0), s.l3999SoffitWallMat, { x: 0, y: h + 0.18, z: -11.0 });
-  batch.add(getSharedBoxGeo(0.4, h, 30.0, 2.0), s.l3999SoffitWallMat, { x: -9.8, y: h * 0.5, z: -11.0 });
-  batch.add(getSharedBoxGeo(0.4, h, 30.0, 2.0), s.l3999SoffitWallMat, { x: 9.8, y: h * 0.5, z: -11.0 });
+  // Side walls with large Void lattice windows (left & right!) opening onto endless star-dotted purple Void
+  for (const sxW of [-9.8, 9.8]) {
+    batch.add(getSharedBoxGeo(0.4, 0.95, 30.0, 2.0), s.l3999SoffitWallMat, { x: sxW, y: 0.475, z: -11.0 });
+    batch.add(getSharedBoxGeo(0.4, Math.max(0.4, h - 4.8), 30.0, 2.0), s.l3999SoffitWallMat, { x: sxW, y: 4.8 + Math.max(0.4, h - 4.8) * 0.5, z: -11.0 });
+    for (let mz = -25.0; mz <= 3.0; mz += 2.8) {
+      batch.add(SHARED_GEOS.box, s.l3999MullionMat, { x: sxW, y: 2.88, z: mz, sx: 0.16, sy: 3.9, sz: 0.12 });
+    }
+    batch.add(SHARED_GEOS.box, s.l3999MullionMat, { x: sxW, y: 2.88, z: -11.0, sx: 0.16, sy: 0.1, sz: 30.0 });
+  }
   batch.add(getSharedBoxGeo(20.0, h, 0.4, 2.0), s.l3999SoffitWallMat, { x: 0, y: h * 0.5, z: 3.8 });
   batch.add(SHARED_GEOS.box, s.l3999MagentaCoveMat, { x: 0, y: h - 0.16, z: 3.55, sx: 19.2, sy: 0.12, sz: 0.14 });
-  // Void starfield panorama + 3 parallax depth layers of 3D twinkling stars spanning below horizon & wide angles
-  batch.add(SHARED_GEOS.plane, s.l3999VoidStarMat, { x: 0, y: h * 0.48, z: -36.5, sx: 48.0, sy: 18.0 });
-  for (let i = -9; i <= 9; i += 2.25) {
-    batch.add(SHARED_GEOS.box, s.l3999MullionMat, { x: i, y: h * 0.5, z: -25.4, sx: 0.12, sy: h, sz: 0.2 });
+  // Open north portal straight into INFINITE repeating purple pool halls along -Z!
+  // Frame the portal cleanly at z=-25.8 with glowing magenta arch piers (zero wall blocking movement!)
+  for (const pxArch of [-9.4, 9.4]) {
+    batch.add(getSharedBoxGeo(0.6, h, 0.8, 1.4), s.l3999SoffitWallMat, { x: pxArch, y: h * 0.5, z: -25.6 });
   }
-  for (const ry0 of [0.15, 2.4, 4.6, h - 0.15]) {
-    batch.add(SHARED_GEOS.box, s.l3999MullionMat, { x: 0, y: ry0, z: -25.4, sx: 20.0, sy: 0.12, sz: 0.2 });
-  }
-  for (const [layerZ, count, sz, col] of [[-26.5, 90, 0.08, 0xffffff], [-30.0, 120, 0.13, 0xf2c6ff], [-34.0, 150, 0.18, 0x9ef0ff]]) {
+  batch.add(SHARED_GEOS.box, s.l3999MagentaCoveMat, { x: 0, y: h - 0.14, z: -25.6, sx: 18.8, sy: 0.18, sz: 0.24 });
+  // Deep twinkling Void stars visible through open side galleries and endless corridor ahead
+  for (const [layerX, count, sz, col] of [[-12.2, 110, 0.12, 0xf2c6ff], [12.2, 110, 0.12, 0x9ef0ff]]) {
     const starPos = new Float32Array(count * 3);
     for (let si = 0; si < count; si += 1) {
-      starPos[si * 3] = (((si * 83 + Math.abs(layerZ) * 7) % 420) / 10) - 21;
-      starPos[si * 3 + 1] = -1.5 + (((si * 47) % 110) / 10);
-      starPos[si * 3 + 2] = layerZ - (((si * 17) % 20) / 10);
+      starPos[si * 3] = layerX + (layerX < 0 ? -((si * 13) % 20) / 10 : ((si * 13) % 20) / 10);
+      starPos[si * 3 + 1] = -0.5 + (((si * 47) % 85) / 10);
+      starPos[si * 3 + 2] = 2.0 - (((si * 89) % 280) / 10);
     }
     const starGeo = new THREE.BufferGeometry();
     starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
@@ -10762,6 +10912,23 @@ function buildL3999NatatoriumSpace() {
     batch.add(SHARED_GEOS.box, s.l3999RedSeatMat, { x: dcX, y: 0.52, z: -6.7, rx: -0.55, sx: 0.62, sy: 0.08, sz: 0.7 });
   }
 
+  // Poolside vending machine (Mixologist's Delight / Moth Jelly per Wiki!) & rare sand patch rumor (Level 290)
+  batch.add(getSharedBoxGeo(1.06, 2.04, 0.84, 1.5), s.l4GlassFrameMat, { x: 8.6, y: 1.02, z: -13.5, ry: -Math.PI / 2 });
+  batch.add(SHARED_GEOS.box, s.l3999VendingMat, { x: 8.17, y: 1.24, z: -13.5, ry: -Math.PI / 2, sx: 0.9, sy: 1.18, sz: 0.05 });
+  batch.add(getSharedPipeGeometry(0.95, 0.03, 18), s.l3999SandMat, { x: -7.8, y: 0.015, z: -12.6 });
+
+  // Open side lattice windows looking out to endless Void starfields + seamless repeating -Z corridor portal!
+  for (const [rxSide, zSpan] of [[-9.8, -11.0], [9.8, -11.0]]) {
+    batch.add(SHARED_GEOS.plane, s.l3999VoidStarMat, {
+      x: rxSide + (rxSide < 0 ? -4.5 : 4.5),
+      y: h * 0.48,
+      z: zSpan,
+      ry: rxSide < 0 ? Math.PI / 2 : -Math.PI / 2,
+      sx: 30.0,
+      sy: 10.0,
+    });
+  }
+
   // Rising warm vapor steam sprites (34°C humid atmosphere)
   const steamMat = new THREE.SpriteMaterial({
     map: createGlowSpriteTexture("#f2a6ff"),
@@ -10779,22 +10946,110 @@ function buildL3999NatatoriumSpace() {
     l3999NatatoriumSteamSprites.push(sp);
   }
 
+  // Step pad on east side of hot tub rim for natural walk-in immersion
+  batch.add(getSharedBoxGeo(0.55, 0.36, 1.1, 1.2), s.l3999PoolTileMat, { x: -5.2, y: 0.18, z: -5.5 });
+
   batch.flushTo(grp);
-  // Subtle magenta point lights inside Neon Natatorium
-  const pl1 = new THREE.PointLight(0xe842ff, 4.2, 22, 1.4);
-  pl1.position.set(0, 4.8, -14.5);
-  const pl2 = new THREE.PointLight(0x4ee8ff, 3.0, 18, 1.5);
-  pl2.position.set(0, 3.8, -4.5);
+  // Infinite corridor: pool hallway lights scale smoothly with room index!
+  const pl1 = new THREE.PointLight(0xe842ff, 4.2, 24, 1.3);
+  pl1.position.set(0, 5.2, -14.5);
+  const pl2 = new THREE.PointLight(0x4ee8ff, 3.2, 20, 1.4);
+  pl2.position.set(0, 4.2, -4.5);
   grp.add(pl1, pl2);
 
   scene.add(grp);
   l3999NatatoriumGroup = grp;
+
+  // Seamless ZERO-GAP repeating north pool halls appended dynamically as player explores deeper along -Z!
+  // Room 0 ends cleanly at z = -26.0; Hall idx (1,2,3...) spans [pzC - 14.0 .. pzC + 14.0] with pzC = -40.0 - (idx-1)*28.0!
+  const makeExtraPoolHall = (idx) => {
+    const pzC = -40.0 - (idx - 1) * 28.0;
+    const hGrp = new THREE.Group();
+    const hb = new ChunkInstanceBatcher();
+    // Floor slabs exactly 28.0m deep (pzC-14.0 .. pzC+14.0) — 0.00m seam gap!
+    for (const [x0, x1, z0, z1] of [
+      [-10, 10, pzC - 14.0, pzC - 5.0],
+      [-10, 10, pzC + 5.0, pzC + 14.0],
+      [-10, -5.5, pzC - 5.0, pzC + 5.0],
+      [5.5, 10, pzC - 5.0, pzC + 5.0],
+    ]) {
+      hb.add(getSharedBoxGeo(x1 - x0, 0.1, z1 - z0, 2.0), s.l3999PoolTileMat, {
+        x: (x0 + x1) * 0.5,
+        y: -0.05,
+        z: (z0 + z1) * 0.5,
+      });
+    }
+    hb.add(getSharedBoxGeo(11.0, 0.1, 10.0, 1.6), s.l3999PoolTileMat, { x: 0, y: -0.7, z: pzC });
+    for (const [rx, rz, rw, rd] of [
+      [0, pzC - 5.05, 11.2, 0.1],
+      [0, pzC + 5.05, 11.2, 0.1],
+      [-5.55, pzC, 0.1, 10.0],
+      [5.55, pzC, 0.1, 10.0],
+    ]) {
+      hb.add(getSharedBoxGeo(rw, 0.72, rd, 1.6), s.l3999PoolTileMat, { x: rx, y: -0.34, z: rz });
+    }
+    hb.add(getSharedBoxGeo(4.0, 0.22, 0.7, 1.4), s.l3999PoolTileMat, { x: 0, y: -0.33, z: pzC + 4.65 });
+    hb.add(getSharedBoxGeo(4.0, 0.22, 0.7, 1.4), s.l3999PoolTileMat, { x: 0, y: -0.54, z: pzC + 3.95 });
+    // Waterline neon LED strips matching Room 0
+    for (const [wxL, matL] of [[-5.46, idx % 2 === 0 ? s.neonColors[0] : s.l3999MagentaCoveMat], [5.46, idx % 2 === 0 ? s.l3999MagentaCoveMat : s.neonColors[0]]]) {
+      hb.add(SHARED_GEOS.box, matL, { x: wxL, y: -0.14, z: pzC, sx: 0.06, sy: 0.06, sz: 9.8 });
+    }
+    // Pool chrome ladder (with 3 horizontal rungs matching Room 0) + 2 deck chairs + neon ceiling cove band per hall
+    for (const lzOff of [-0.26, 0.26]) {
+      hb.add(getSharedPipeGeometry(0.025, 1.45, 8), s.rimMat, { x: 5.38, y: 0.05, z: pzC + lzOff });
+      hb.add(getSharedPipeGeometry(0.025, 0.55, 8), s.rimMat, { x: 5.64, y: 0.77, z: pzC + lzOff, rz: Math.PI / 2 });
+      hb.add(getSharedPipeGeometry(0.025, 0.77, 8), s.rimMat, { x: 5.9, y: 0.385, z: pzC + lzOff });
+    }
+    for (const ryR of [-0.45, -0.2, 0.05]) {
+      hb.add(getSharedPipeGeometry(0.018, 0.52, 8), s.rimMat, { x: 5.38, y: ryR, z: pzC, rx: Math.PI / 2 });
+    }
+    const extraColliders = [];
+    for (const dcX of [-3.4, 3.4]) {
+      for (const [lx, lz] of [[-0.28, -0.68], [0.28, -0.68], [-0.28, 0.68], [0.28, 0.68]]) {
+        hb.add(getSharedPipeGeometry(0.022, 0.22, 6), s.rimMat, { x: dcX + lx, y: 0.11, z: pzC + 7.2 + lz });
+      }
+      hb.add(SHARED_GEOS.box, s.rimMat, { x: dcX, y: 0.22, z: pzC + 7.2, sx: 0.7, sy: 0.06, sz: 1.65 });
+      hb.add(SHARED_GEOS.box, s.l3999RedSeatMat, { x: dcX, y: 0.29, z: pzC + 7.0, sx: 0.62, sy: 0.08, sz: 1.1 });
+      hb.add(SHARED_GEOS.box, s.l3999RedSeatMat, { x: dcX, y: 0.52, z: pzC + 7.7, rx: -0.55, sx: 0.62, sy: 0.08, sz: 0.7 });
+      extraColliders.push({ minX: dcX - 0.35, maxX: dcX + 0.35, minZ: pzC + 6.38, maxZ: pzC + 8.02 });
+    }
+    hGrp.userData.colliders = extraColliders;
+    const wm = new THREE.Mesh(new THREE.PlaneGeometry(11.0, 10.0), natWaterMat);
+    wm.rotation.x = -Math.PI / 2;
+    wm.position.set(0, -0.06, pzC);
+    hGrp.add(wm);
+    hb.add(getSharedBoxGeo(20.0, 0.36, 28.0, 3.0), s.l3999SoffitWallMat, { x: 0, y: h + 0.18, z: pzC });
+    for (const sxW of [-9.8, 9.8]) {
+      hb.add(getSharedBoxGeo(0.4, 0.95, 28.0, 2.0), s.l3999SoffitWallMat, { x: sxW, y: 0.475, z: pzC });
+      hb.add(getSharedBoxGeo(0.4, Math.max(0.4, h - 4.8), 28.0, 2.0), s.l3999SoffitWallMat, { x: sxW, y: 4.8 + Math.max(0.4, h - 4.8) * 0.5, z: pzC });
+      for (let mz = pzC - 13.0; mz <= pzC + 13.0; mz += 3.25) {
+        hb.add(SHARED_GEOS.box, s.l3999MullionMat, { x: sxW, y: 2.88, z: mz, sx: 0.16, sy: 3.9, sz: 0.12 });
+      }
+      hb.add(SHARED_GEOS.plane, s.l3999VoidStarMat, {
+        x: sxW + (sxW < 0 ? -4.5 : 4.5),
+        y: h * 0.48,
+        z: pzC,
+        ry: sxW < 0 ? Math.PI / 2 : -Math.PI / 2,
+        sx: 28.0,
+        sy: 10.0,
+      });
+    }
+    hb.add(SHARED_GEOS.box, idx % 2 === 0 ? s.l3999MagentaCoveMat : s.neonColors[0], { x: 0, y: h - 0.12, z: pzC, sx: 13.0, sy: 0.14, sz: 0.18 });
+    const hLight = new THREE.PointLight(idx % 2 === 0 ? 0xe842ff : 0x4ee8ff, 4.0, 28, 1.3);
+    hLight.position.set(0, h - 1.2, pzC);
+    hGrp.add(hLight);
+    hb.flushTo(hGrp);
+    return hGrp;
+  };
   l3999NatatoriumData = {
     pool: { minX: poolMinX, maxX: poolMaxX, minZ: poolMinZ, maxZ: poolMaxZ, floorY: -0.65 },
     showerPos: { x: 7.9, z: -5.5 },
+    slidePos: { x: -7.2, z: -18.0 },
+    vendingPos: { x: 8.1, z: -13.5 },
+    sandPos: { x: -7.8, z: -12.6 },
+    makeExtraPoolHall,
     colliders: [
-      // Hot tub cylinder + slide tower base
-      { shape: "cyl", cx: -7.2, cz: -5.5, r: 2.15 },
+      // Slide tower base only (hot tub is now hollowed & enterable!)
       { minX: -8.2, maxX: -6.2, minZ: -20.2, maxZ: -18.2 },
       // Shower walls
       { minX: 6.33, maxX: 6.47, minZ: -6.6, maxZ: -4.4 },
@@ -10804,8 +11059,17 @@ function buildL3999NatatoriumSpace() {
       { minX: -3.75, maxX: -3.05, minZ: -8.02, maxZ: -6.38 },
       { minX: -0.35, maxX: 0.35, minZ: -8.02, maxZ: -6.38 },
       { minX: 3.05, maxX: 3.75, minZ: -8.02, maxZ: -6.38 },
+      // Poolside vending machine (rotated -PI/2 at x=8.6, z=-13.5)
+      { minX: 8.15, maxX: 9.05, minZ: -14.05, maxZ: -12.95 },
     ],
   };
+  state.l3999NatatoriumRooms = new Map();
+  // Pre-seed rooms 1 & 2 seamlessly ahead along -Z
+  for (const rIdx of [1, 2]) {
+    const rm = makeExtraPoolHall(rIdx);
+    grp.add(rm);
+    state.l3999NatatoriumRooms.set(rIdx, rm);
+  }
   void ox;
   void oz;
 }
@@ -10821,6 +11085,7 @@ function toggleL3999NatatoriumTransition() {
       pitch: state.player.pitch,
     };
     state.l3999NatatoriumActive = true;
+    state.l3999Tasks.natatorium = true;
     for (const grp of chunkMeshes.values()) grp.visible = false;
     skyDomeMesh.visible = false;
     sunsetDirLight.intensity = 0;
@@ -10841,7 +11106,7 @@ function toggleL3999NatatoriumTransition() {
     l3999NatatoriumSteamSprites = [];
     for (const grp of chunkMeshes.values()) grp.visible = true;
     skyDomeMesh.visible = true;
-    sunsetDirLight.intensity = 2.6;
+    sunsetDirLight.intensity = 3.1;
     if (state.l3999SavedMallState) {
       state.player.x = state.l3999SavedMallState.x;
       state.player.z = state.l3999SavedMallState.z;
@@ -10850,6 +11115,8 @@ function toggleL3999NatatoriumTransition() {
       state.l3999SavedMallState = null;
     }
     state.player.feetY = 0;
+    refreshL3999RosatinWindows();
+    refreshL3999MallElevation();
     addLog("[THE FINAL ARCADE] 視界外の空間が再び49階建ての清潔なモール（室温24℃）へ戻りました。");
   }
   state.player.crouching = false;
@@ -10862,11 +11129,28 @@ function toggleL3999NatatoriumTransition() {
 
 function executeInteraction() {
   if (state.currentLevelId === "level_3999" && state.l3999NatatoriumActive) {
+    if (l3999NatatoriumData?.slidePos && Math.hypot(state.player.x - l3999NatatoriumData.slidePos.x, state.player.z - l3999NatatoriumData.slidePos.z) < 2.6) {
+      state.l3999SlideAnim = { t: 0, dur: 1.35 };
+      audio.playPuddleSplash();
+      addLog("[SLIDE] ネオンスライダーを一気に滑り降り、温かい Paradis Water へ飛び込みました！");
+      return;
+    }
+    if (l3999NatatoriumData?.vendingPos && Math.hypot(state.player.x - l3999NatatoriumData.vendingPos.x, state.player.z - l3999NatatoriumData.vendingPos.z) < 2.6) {
+      state.l3999Snacks += 1;
+      audio.playKeyPickup();
+      addLog(`[POOL VENDING] Mixologist's Delight / Moth Jelly を入手（累計 ${state.l3999Snacks} 個）。期限切れになることはありません。`);
+      return;
+    }
+    if (l3999NatatoriumData?.sandPos && Math.hypot(state.player.x - l3999NatatoriumData.sandPos.x, state.player.z - l3999NatatoriumData.sandPos.z) < 2.2) {
+      audio.playSpatialShiftHum();
+      addLog("[SAND PATCH] 稀な砂だまりに触れました。さらに深く潜り込めば Level 290 へ至るという噂があります…");
+      return;
+    }
     if (l3999NatatoriumData && Math.hypot(state.player.x - l3999NatatoriumData.showerPos.x, state.player.z - l3999NatatoriumData.showerPos.z) < 2.8) {
       audio.playSteamBurst();
       addLog("[SHOWER] 自動追従シャワーが温水を調整しました。自己洗浄タイルが瞬時に清潔さを保ちます。");
     } else {
-      addLog("[NEON NATATORIUM] 温水 Paradis Water（約34℃）。元のモールへ戻るには、一定時間しゃがみ続けてから後ろを振り返ってください。");
+      addLog("[NEON NATATORIUM] 無限に続く温水 Paradis Water プール群（約34℃）。奥(-Z)へ進み続けるか、しゃがみ待機→振り返りでモールへ戻れます。");
     }
     return;
   }
@@ -10878,6 +11162,46 @@ function executeInteraction() {
 
   if (item.triggerType === "LORE_HINT") {
     const kind = item.context?.kind;
+    if (kind === "PINK_PAPER") {
+      const t = state.l3999Tasks;
+      const mark = (v) => (v ? "✓" : " ");
+      const doneAll = t.arcade && t.food && t.key && t.natatorium;
+      audio.playDoorTransition();
+      addLog(
+        `[ピンクのくしゃくしゃな紙] [${mark(t.arcade)}]アーケードで遊ぶ [${mark(t.food)}]フードコート自販機 [${mark(t.key)}]Rosatinの鍵 [${mark(t.natatorium)}]Neon Natatorium到達${doneAll ? " → すべて達成！回転扉から現実へ帰還できます！" : ""}`
+      );
+      return;
+    }
+    if (kind === "VENDING_SNACK") {
+      state.l3999Snacks += 1;
+      state.l3999Tasks.food = true;
+      audio.playKeyPickup();
+      addLog(`[VENDING] Almond Water を投入しスナックを入手しました（累計 ${state.l3999Snacks} 個 / 棚は自動補充済み）。`);
+      return;
+    }
+    if (kind === "ARCADE_PLAY") {
+      state.l3999Prizes += 1;
+      state.l3999Tasks.arcade = true;
+      const score = 12000 + Math.floor(Math.random() * 88000);
+      audio.playElevatorChime();
+      addLog(`[ARCADE] ハイスコア ${score} 達成！ 景品（Object 13 相当・累計 ${state.l3999Prizes} 個）を獲得しました。`);
+      return;
+    }
+    if (kind === "ROSATIN_CUSTOMIZE") {
+      const themes = [
+        ["ネオンピンク", 0xff70d9],
+        ["クールシアン", 0x62eeff],
+        ["夕暮れアンバー", 0xffa852],
+        ["静寂ホワイト", 0xf4f0ff],
+      ];
+      state.l3999RoomThemeIdx = (state.l3999RoomThemeIdx + 1) % themes.length;
+      const [label, colHex] = themes[state.l3999RoomThemeIdx];
+      const m3999 = materialCache.getMaterials("level_3999")?.shared;
+      if (m3999?.l3999RosatinRoomLightMat) m3999.l3999RosatinRoomLightMat.color.setHex(colHex);
+      audio.playFlashlightClick(true);
+      addLog(`[ROSATIN ROOM] Phenomenon 9×14：客室 ${item.context.roomSlot} の照明テーマを「${label}」にカスタマイズしました。`);
+      return;
+    }
     if (kind === "UNBREAKABLE_GLASS") {
       audio.playGlassKnock();
       addLog(item.context.msg);
@@ -11765,7 +12089,23 @@ function animate(now) {
       const prevActivePit = state.currentLevelId === "level_37" ? getL37DeepPitAt(prevPlayerX, prevPlayerZ) : null;
       const swimDrag = state.player.swimming ? 0.62 : 1.0;
 
-      if (moving || vx !== 0 || vz !== 0 || (state.currentLevelId === "level_3999" && !state.l3999NatatoriumActive)) {
+      // Drive water slide animation cleanly without WASD/collision/gravity interference
+      const slideActive = Boolean(state.currentLevelId === "level_3999" && state.l3999NatatoriumActive && state.l3999SlideAnim);
+      if (slideActive) {
+        state.l3999SlideAnim.t += dt;
+        const u = Math.min(1, state.l3999SlideAnim.t / state.l3999SlideAnim.dur);
+        state.player.x = -6.2 + u * 3.6;
+        state.player.z = -18.6 + u * 2.2;
+        state.player.feetY = 2.65 * (1 - u) - 0.65 * u;
+        state.player.vy = 0;
+        state.player.grounded = false;
+        if (u >= 1) {
+          state.l3999SlideAnim = null;
+          state.player.feetY = -0.65;
+          state.player.grounded = true;
+        }
+      }
+      if (!slideActive && (moving || vx !== 0 || vz !== 0 || (state.currentLevelId === "level_3999" && !state.l3999NatatoriumActive))) {
         // High-speed moving walkway assist in Level 3999 ("The Final Arcade")
         if (state.currentLevelId === "level_3999" && !state.l3999NatatoriumActive) {
           const { cx: wcx, cz: wcz } = chunkManager.worldToChunk(state.player.x, state.player.z);
@@ -11789,11 +12129,49 @@ function animate(now) {
         let nextX = state.player.x + vx * swimDrag;
         let nextZ = state.player.z + vz * swimDrag;
         if (state.currentLevelId === "level_3999" && state.l3999NatatoriumActive) {
-          // Dedicated collision bounds + hot tub/shower/chair colliders inside dynamic Neon Natatorium
-          nextX = Math.max(-9.1, Math.min(9.1, nextX));
-          nextZ = Math.max(-24.9, Math.min(3.0, nextZ));
-          if (l3999NatatoriumData?.colliders) {
-            for (const c of l3999NatatoriumData.colliders) {
+          // Infinite corridor along -Z: dynamically spawn upcoming pool halls & evict distant ones!
+          if (!state.l3999SlideAnim) {
+            nextX = Math.max(-9.1, Math.min(9.1, nextX));
+            nextZ = Math.min(3.0, nextZ); // NO north wall limit — INFINITE along -Z!
+          }
+          const curIdx = nextZ >= -26.0 ? 0 : Math.floor((-26.0 - nextZ) / 28) + 1;
+          if (l3999NatatoriumGroup && l3999NatatoriumData?.makeExtraPoolHall) {
+            for (const want of [curIdx, curIdx + 1, curIdx + 2]) {
+              if (want >= 1 && !state.l3999NatatoriumRooms.has(want)) {
+                const rm = l3999NatatoriumData.makeExtraPoolHall(want);
+                l3999NatatoriumGroup.add(rm);
+                state.l3999NatatoriumRooms.set(want, rm);
+              }
+            }
+            for (const [kIdx, rm] of state.l3999NatatoriumRooms.entries()) {
+              if (Math.abs(kIdx - curIdx) > 3) {
+                l3999NatatoriumGroup.remove(rm);
+                disposeChunkGroup(rm);
+                state.l3999NatatoriumRooms.delete(kIdx);
+              }
+            }
+          }
+          if (l3999NatatoriumData?.colliders && !state.l3999SlideAnim) {
+            // Hollow hot tub rim ring collision (blocks clipping through 0.68m wall except at eastern walk-in step!)
+            const hdx = nextX - (-7.2);
+            const hdz = nextZ - (-5.5);
+            const hd = Math.hypot(hdx, hdz);
+            const inTubStep = nextX > -5.7 && Math.abs(hdz) < 0.72;
+            if (!inTubStep && hd > 1.72 - PLAYER_RADIUS && hd < 2.15 + PLAYER_RADIUS) {
+              const targetR = hd < 1.93 ? Math.max(0.2, 1.72 - PLAYER_RADIUS) : 2.15 + PLAYER_RADIUS;
+              const inv = hd > 1e-5 ? 1 / hd : 1;
+              nextX = -7.2 + hdx * inv * targetR;
+              nextZ = -5.5 + hdz * inv * targetR;
+            }
+            const allNatColliders = [...l3999NatatoriumData.colliders];
+            if (state.l3999NatatoriumRooms) {
+              for (const rm of state.l3999NatatoriumRooms.values()) {
+                if (Array.isArray(rm.userData?.colliders)) {
+                  allNatColliders.push(...rm.userData.colliders);
+                }
+              }
+            }
+            for (const c of allNatColliders) {
               if (c.shape === "cyl") {
                 const dx = nextX - c.cx;
                 const dz = nextZ - c.cz;
@@ -11981,7 +12359,9 @@ function animate(now) {
         state.player.swimming = false;
       }
 
-      if (state.player.swimming && activePit) {
+      if (slideActive) {
+        // Keep slide trajectory locked above gravity/ground-snap until splashdown
+      } else if (state.player.swimming && activePit) {
         const swimUp = state.keysPressed.has("Space");
         const swimDown =
           state.keysPressed.has("KeyC") ||

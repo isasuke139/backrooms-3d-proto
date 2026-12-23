@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.8.5",
+  version: "v0.9.2",
   updatedAt: "2026-12-23",
-  summary: "Level 399 完全ブラインド監査（Helium Medium）全修正（Rosatin 2F+ cloudFloorを中空ドーナツ化して室内埋没解消＆他チャンク非表示で1F混入ゼロ・客室番号ネオン露出・ドア蝶番修正 / フードコート映画ポスター袖壁配置・ストール天井接続 / Natatorium デッキチェアをプール＆Void窓向きに反転・ラダー上部手すり・スライダー支柱 / スタンション縦連結コライダー・斜めソフィット離隔・TV/CRT接地・PC個室高統一・クレーン爪追加）",
+  summary: "Level 399 監査修正（L3999_RUSTED_CABのs.rustMat未定義クラッシュ修正 / ホットタブ入口ステップ可視化 / Neon Natatorium帰還時＆チャンク更新時のRosatin 2F+雲海・49F標高維持 / 無限プール天井ネオン反射シェーダーの28m周期タイル対応 / ウォータースライダー滑走中のWASD・重力干渉遮断 / プールサイド自販機・無限部屋デッキチェア衝突・ラダー横桟・Void背景星面の南端隙間補修）",
 });
 
 export const LEVELS = Object.freeze({
@@ -1198,7 +1198,7 @@ export const LEVELS = Object.freeze({
     },
     mmoInstanceMode: "shared_shard",
     environment: {
-      ceilingHeight: 6.2,
+      ceilingHeight: 7.6,
       fogColor: 0x1e1432,
       fogDensity: 0.011,
       ambientColor: 0x3b2a58,

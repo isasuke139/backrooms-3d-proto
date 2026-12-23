@@ -4762,6 +4762,8 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       if (cz === 0) {
         propColliders.push({ kind: "L3999_SUNSET_GLASS_WALL", minX: nx + 0.0, maxX: nx + CHUNK_WORLD_SIZE, minZ: nz + 0.15, maxZ: nz + 0.55, height: h3999 });
         props.push({ kind: "L3999_SUNSET_WINDOW", x: nx + CHUNK_WORLD_SIZE * 0.5, z: nz + 0.35, rotY: 0, w: CHUNK_WORLD_SIZE, hasExteriorTerrace: false, hasEntranceDoors: cx === 0 });
+        // Deep exterior mall tower skirt so ascending to 10F..49F keeps the mall anchored instead of floating
+        props.push({ kind: "L3999_MALL_SKIRT", x: nx + CHUNK_WORLD_SIZE * 0.5, z: nz + 0.1, w: CHUNK_WORLD_SIZE });
         interactables.push({
           id: `l3999_glass_${cx}`,
           type: "PROP_INTERACT",
@@ -4814,7 +4816,11 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         props.push({ kind: "L3999_FLOOR_TRIM", x: nx + 24.0, z: nz + 12.0, d: 24.0 });
         props.push({ kind: "L3999_SUNBEAM", x: nx + 10.6, z: nz + 4.4, rotY: 0.14 });
         props.push({ kind: "L3999_SUNBEAM", x: nx + 15.2, z: nz + 4.8, rotY: 0.08 });
-        props.push({ kind: "L3999_CURVED_NEON", x: nx + 12.2, z: nz + 4.6, y: 5.75, w: 8.2 });
+        // Grand upper-floor mezzanine balcony framing the 49F atrium (y=4.4m)
+        props.push({ kind: "L3999_MEZZANINE", x: nx + 12.0, z: nz + 22.8, w: 23.2, d: 2.2, y: 4.4 });
+        // Megacolony™ banner mounted high on the west lobby pier
+        props.push({ kind: "L3999_MEGACOLONY_BANNER", x: nx + 5.6, z: nz + 5.98, rotY: 0 });
+        props.push({ kind: "L3999_CURVED_NEON", x: nx + 12.2, z: nz + 4.6, y: h3999 - 0.45, w: 8.2 });
 
         // Zigzag multi-lane queue stanchions with side return belts matching File:Level 3999.jpg
         props.push({ kind: "L3999_STANCHION_ROW", x: nx + 9.2, z: nz + 3.0, w: 5.0 });
@@ -4869,7 +4875,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
           lx: 1,
           lz: 4,
           context: {
-            msg: "「しわくちゃのピンクの紙」：① アーケードで遊ぶ ② フードコートで休憩する ③ Rosatin Hotel の白い鍵ボードを確認する ④ Neon Natatorium を見つける ── すべて終えて回転扉を出れば、現実へ帰れるという。",
+            kind: "PINK_PAPER",
           },
         });
 
@@ -4963,19 +4969,19 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         props.push({ kind: "L3999_MOVING_WALKWAY", x: nx + 18.6, z: nz + 12.0, w: 9.2, d: 2.2, dirX: 1, dirZ: 0 });
         subZones.push({ kind: "walkway", minX: nx + 14.0, maxX: nx + 23.2, minZ: nz + 10.9, maxZ: nz + 13.1, dirX: 1, dirZ: 0, speed: 3.2 });
 
-        // Almond Water vending machine + food-serving Arcade Attendant
-        props.push({ kind: "L3999_VENDING_AW", x: nx + 7.4, z: nz + 22.6, rotY: Math.PI });
-        propColliders.push({ kind: "L3999_VENDING_AW", minX: nx + 6.8, maxX: nx + 8.0, minZ: nz + 22.1, maxZ: nz + 23.1, height: 2.1 });
+        // Almond Water vending machine shifted west to clear movie poster (x=7.0) + food-serving Arcade Attendant
+        props.push({ kind: "L3999_VENDING_AW", x: nx + 2.6, z: nz + 22.8, rotY: Math.PI });
+        propColliders.push({ kind: "L3999_VENDING_AW", minX: nx + 2.0, maxX: nx + 3.2, minZ: nz + 22.3, maxZ: nz + 23.3, height: 2.1 });
         interactables.push({
           id: "l3999_vending_fc",
           type: "PROP_INTERACT",
           triggerType: "LORE_HINT",
           label: "自販機 [Almond Water 投入口] (Eキー)",
-          x: nx + 7.4,
+          x: nx + 2.6,
           z: nz + 21.8,
-          lx: 2,
+          lx: 0,
           lz: 7,
-          context: { msg: "Almond Water を1本投入すると Frontrooms の懐かしいスナックが出てきた。棚はなぜか瞬時に補充されている。" },
+          context: { kind: "VENDING_SNACK" },
         });
 
         props.push({ kind: "L3999_ARCADE_ATTENDANT", x: nx + 4.3, z: nz + 12.2, rotY: Math.PI / 2, role: "food" });
@@ -4995,15 +5001,15 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
           },
         });
 
-        for (const [lxPos, lzPos, tintHex] of [
-          [5.0, 7.0, 0xd13bf7],
-          [12.0, 6.0, 0x5ceeff],
-          [18.0, 7.0, 0xffd166],
-          [5.0, 17.0, 0xff55b8],
-          [12.0, 18.0, 0xd13bf7],
-          [18.0, 17.0, 0x5ceeff],
+        for (const [lxPos, lzPos, tintHex, pCol] of [
+          [5.0, 7.0, 0xff6bd6, "pink"],
+          [12.0, 6.0, 0x62eeff, "cyan"],
+          [18.0, 7.0, 0xff6bd6, "pink"],
+          [5.0, 17.0, 0x62eeff, "cyan"],
+          [12.0, 18.0, 0xff6bd6, "pink"],
+          [18.0, 17.0, 0x62eeff, "cyan"],
         ]) {
-          lights.push({ x: nx + lxPos, y: h3999 - 0.05, z: nz + lzPos, rotY: 0, flickerPhase: 0, lightTint: tintHex });
+          lights.push({ x: nx + lxPos, y: h3999 - 0.05, z: nz + lzPos, rotY: 0, flickerPhase: 0, panelColor: pCol, lightTint: tintHex });
         }
       } else if (cx === 1 && cz === 0) {
         // ===== (1,0) Game Area — Official File:Arcade2-scaled.jpg (navy patchwork carpet, aligned arcade cabinets, ride cabs, claw machines, KITCHEN) =====
@@ -5028,6 +5034,10 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
             propColliders.push({ kind: "L3999_ARCADE_CAB", minX: acX - 0.38, maxX: acX + 0.38, minZ: acZ - 0.42, maxZ: acZ + 0.42, height: 1.9 });
           }
         }
+        // Towering centerpiece arcade cabinet matching File:Arcade2-scaled.jpg tall Space Invaders unit
+        props.push({ kind: "L3999_JUMBO_CAB", x: nx + 17.6, z: nz + 10.2, rotY: -Math.PI / 2 });
+        propColliders.push({ kind: "L3999_JUMBO_CAB", minX: nx + 17.15, maxX: nx + 18.05, minZ: nz + 9.2, maxZ: nz + 11.2, height: 3.1 });
+
         props.push({ kind: "L3999_RIDE_ARCADE", x: nx + 19.2, z: nz + 11.2, rotY: -0.25 });
         propColliders.push({ kind: "L3999_RIDE_ARCADE", minX: nx + 18.1, maxX: nx + 20.3, minZ: nz + 10.1, maxZ: nz + 12.3, height: 2.0 });
         props.push({ kind: "L3999_CLAW_MACHINE", x: nx + 19.2, z: nz + 16.0, rotY: Math.PI });
@@ -5073,9 +5083,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
           z: nz + 12.1,
           lx: 3,
           lz: 4,
-          context: {
-            msg: "ハイスコア達成！ Arcade Attendant が静かに頭を下げ、景品を手渡してくれました。",
-          },
+          context: { kind: "ARCADE_PLAY" },
         });
         interactables.push({
           id: "l3999_attendant_prize",
@@ -5139,6 +5147,8 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
 
         // Dynamic Rosatin North Portal blocker (open at 1F into mall; sealed with Cloud Sea glass + collider on 2F+!)
         props.push({ kind: "L3999_ROSATIN_NORTH_PORTAL", x: nx + 12.0, z: nz + 5.0, w: 4.4 });
+        // Iconic glowing red EXIT sign inside north doorway (File:The_promised_Land.png)
+        props.push({ kind: "L3999_RED_EXIT_SIGN", x: nx + 12.0, z: nz + 5.26, rotY: 0 });
         propColliders.push({ kind: "L3999_ROSATIN_NORTH_BLOCK", minX: nx + 9.8, maxX: nx + 14.2, minZ: nz + 4.84, maxZ: nz + 5.16, height: 3.2, minY: 100 });
         // Dynamic Rosatin Window planes (1F: clear glass showing The Final Arcade / 2F+: 3D Pink Plane of Clouds + Cloud Trees!)
         props.push({ kind: "L3999_ROSATIN_WINDOW", x: nx + 12.0, z: nz + 19.0, rotY: 0, w: 8.0 });
@@ -5206,6 +5216,48 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
             lx: roomSlot === "01" ? 2 : 5,
             lz: 5,
             context: { kind: "ROSATIN_ROOM_DOOR", roomSlot },
+          });
+        }
+
+        // Tiny grab-and-go self-kiosk café (NW corner) + chess table with White King rumor (Level 397)
+        props.push({ kind: "L3999_HOTEL_KIOSK", x: nx + 6.9, z: nz + 7.2, rotY: Math.PI / 2 });
+        propColliders.push({ kind: "L3999_HOTEL_KIOSK", minX: nx + 6.2, maxX: nx + 7.6, minZ: nz + 6.2, maxZ: nz + 8.2, height: 2.3 });
+        interactables.push({
+          id: "l3999_hotel_kiosk",
+          type: "PROP_INTERACT",
+          triggerType: "LORE_HINT",
+          label: "セルフキオスク・カフェ [注文] (Eキー)",
+          x: nx + 8.1,
+          z: nz + 7.2,
+          lx: 2,
+          lz: 2,
+          context: { msg: "無人のタッチパネルで注文すると、カウンター天井から温かいカフェオレが静かに降りてきた。" },
+        });
+        props.push({ kind: "L3999_CHESS_TABLE", x: nx + 7.8, z: nz + 12.6 });
+        propColliders.push({ kind: "L3999_CHESS_TABLE", minX: nx + 7.35, maxX: nx + 8.25, minZ: nz + 12.15, maxZ: nz + 13.05, height: 0.78 });
+        interactables.push({
+          id: "l3999_chess_table",
+          type: "PROP_INTERACT",
+          triggerType: "LORE_HINT",
+          label: "カフェのチェス盤 [白いキング] (Eキー)",
+          x: nx + 8.4,
+          z: nz + 12.6,
+          lx: 2,
+          lz: 4,
+          context: { msg: "白いキングの駒に触れると冷たく微かに震えた。これを手に取ると Level 397 へ飛ばされるという噂がある…" },
+        });
+        // Room customization control switches inside Rooms 01 & 02 (Phenomenon 9 x 14)
+        for (const [roomSlot, sx, sz] of [["01", nx + 7.2, nz + 18.2], ["02", nx + 16.8, nz + 18.2]]) {
+          interactables.push({
+            id: `l3999_room_custom_${roomSlot}`,
+            type: "PROP_INTERACT",
+            triggerType: "LORE_HINT",
+            label: `客室 ${roomSlot} 内装照明カスタマイズ (Eキー)`,
+            x: sx,
+            z: sz,
+            lx: roomSlot === "01" ? 2 : 5,
+            lz: 6,
+            context: { kind: "ROSATIN_CUSTOMIZE", roomSlot },
           });
         }
 
@@ -5289,6 +5341,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
               : "The Final Arcade — サブロビー東 (到着地点 C)";
         props.push({ kind: "L3999_LOBBY_TILE", x: nx + 12.0, z: nz + 12.0, w: 24.0, d: 24.0 });
         addLoungeWithColliders(12.0, 10.6, Math.PI);
+        props.push({ kind: "L3999_MEGACOLONY_BANNER", x: nx + 12.0, z: nz + 23.56, rotY: Math.PI });
         if (cx === 0) {
           props.push({ kind: "L3999_MALL_MAP_SIGN", x: nx + 12.0, z: nz + 16.6, rotY: Math.PI });
           propColliders.push({ kind: "L3999_MAP_SIGN", minX: nx + 11.3, maxX: nx + 12.7, minZ: nz + 16.4, maxZ: nz + 16.8, height: 2.2 });
