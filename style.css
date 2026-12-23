@@ -119,18 +119,19 @@ body {
 
 #spectator-banner {
   position: fixed;
-  top: 52px;
+  bottom: 74px;
+  top: auto;
   left: 50%;
   transform: translateX(-50%);
   z-index: 46;
-  padding: 6px 16px;
+  padding: 5px 14px;
   border-radius: 999px;
   border: 1px solid rgba(100, 232, 247, 0.72);
-  background: rgba(8, 24, 34, 0.82);
+  background: rgba(8, 24, 34, 0.86);
   color: #b8f5ff;
   font-weight: 600;
-  font-size: 12px;
-  letter-spacing: 0.05em;
+  font-size: 11px;
+  letter-spacing: 0.04em;
   white-space: nowrap;
   pointer-events: none;
 }

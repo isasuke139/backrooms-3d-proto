@@ -4748,14 +4748,17 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       // Single unified mall perimeter walls (strictly non-overlapping, keeping north curtain wall open!)
       if (cx === -1) {
         addWallBox(prebuiltWalls, nx + 0.0, nx + 0.36, nz + 0.0, nz + CHUNK_WORLD_SIZE, h3999, "solid");
+        props.push({ kind: "L3999_MALL_SKIRT", x: nx + 0.12, z: nz + CHUNK_WORLD_SIZE * 0.5, w: CHUNK_WORLD_SIZE, rotY: Math.PI / 2 });
       }
       if (cx === 1) {
         addWallBox(prebuiltWalls, nx + CHUNK_WORLD_SIZE - 0.36, nx + CHUNK_WORLD_SIZE, nz + 0.0, nz + CHUNK_WORLD_SIZE, h3999, "solid");
+        props.push({ kind: "L3999_MALL_SKIRT", x: nx + CHUNK_WORLD_SIZE - 0.12, z: nz + CHUNK_WORLD_SIZE * 0.5, w: CHUNK_WORLD_SIZE, rotY: -Math.PI / 2 });
       }
       if (cz === 2) {
         const sMinX = cx === -1 ? nx + 0.36 : nx + 0.0;
         const sMaxX = cx === 1 ? nx + CHUNK_WORLD_SIZE - 0.36 : nx + CHUNK_WORLD_SIZE;
         addWallBox(prebuiltWalls, sMinX, sMaxX, nz + CHUNK_WORLD_SIZE - 0.36, nz + CHUNK_WORLD_SIZE, h3999, "solid");
+        props.push({ kind: "L3999_MALL_SKIRT", x: nx + CHUNK_WORLD_SIZE * 0.5, z: nz + CHUNK_WORLD_SIZE - 0.12, w: CHUNK_WORLD_SIZE, rotY: Math.PI });
       }
 
       // North exterior unbreakable curtain wall overlooking Sunset Parking Lot (cx = -1, 0, 1)
@@ -4940,8 +4943,8 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         props.push({ kind: "L3999_FOODCOURT_TILE", x: nx + 12.0, z: nz + 12.0, w: 24.0, d: 24.0 });
         props.push({ kind: "L3999_SUNBEAM", x: nx + 12.0, z: nz + 4.4, rotY: 0.14 });
         props.push({ kind: "L3999_FOODCOURT_CEILING", x: nx + 12.0, z: nz + 12.0, w: 18.0, d: 14.0 });
-        props.push({ kind: "L3999_FOOD_STALLS", x: nx + 2.4, z: nz + 12.2, rotY: Math.PI / 2, w: 13.0 });
-        propColliders.push({ kind: "L3999_FOOD_STALLS", minX: nx + 0.6, maxX: nx + 3.6, minZ: nz + 5.7, maxZ: nz + 18.7, height: 3.2 });
+        props.push({ kind: "L3999_FOOD_STALLS", x: nx + 1.4, z: nz + 12.2, rotY: Math.PI / 2, w: 13.0 });
+        propColliders.push({ kind: "L3999_FOOD_STALLS", minX: nx + 0.36, maxX: nx + 2.45, minZ: nz + 5.7, maxZ: nz + 18.7, height: 3.2 });
         // Grounded south theatre wall supporting THEATRE ENTRANCE sign, posters & vending machine (wide open doorway x=8.8..15.2)
         const fWallMinX = nx + 0.36;
         addWallBox(prebuiltWalls, fWallMinX, nx + 8.8, nz + 23.64, nz + 24.0, h3999, "solid");
@@ -4959,7 +4962,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         // Wooden tables & chairs lined up clear of the moving walkway (z=10.9..13.1!)
         for (const [tx, tz] of [[7.8, 12.2], [11.4, 9.4], [11.4, 15.2], [15.4, 15.2]]) {
           props.push({ kind: "L3999_FOOD_TABLE", x: nx + tx, z: nz + tz, rotY: 0 });
-          propColliders.push({ kind: "L3999_FOOD_TABLE", minX: nx + tx - 0.65, maxX: nx + tx + 0.65, minZ: nz + tz - 0.65, maxZ: nz + tz + 0.65, height: 0.8 });
+          propColliders.push({ kind: "L3999_FOOD_TABLE", minX: nx + tx - 0.65, maxX: nx + tx + 0.65, minZ: nz + tz - 0.85, maxZ: nz + tz + 0.85, height: 0.8 });
         }
         // Subtle unbranded blue cinema recycling bin matching File:Level 3999.png foreground silhouette
         props.push({ kind: "L3999_RECYCLE_BIN", x: nx + 18.8, z: nz + 18.2, rotY: -0.35 });
@@ -5039,7 +5042,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         propColliders.push({ kind: "L3999_JUMBO_CAB", minX: nx + 17.15, maxX: nx + 18.05, minZ: nz + 9.2, maxZ: nz + 11.2, height: 3.1 });
 
         props.push({ kind: "L3999_RIDE_ARCADE", x: nx + 19.2, z: nz + 11.2, rotY: -0.25 });
-        propColliders.push({ kind: "L3999_RIDE_ARCADE", minX: nx + 18.1, maxX: nx + 20.3, minZ: nz + 10.1, maxZ: nz + 12.3, height: 2.0 });
+        propColliders.push({ kind: "L3999_RIDE_ARCADE", minX: nx + 18.1, maxX: nx + 20.3, minZ: nz + 10.0, maxZ: nz + 12.4, height: 2.0 });
         props.push({ kind: "L3999_CLAW_MACHINE", x: nx + 19.2, z: nz + 16.0, rotY: Math.PI });
         propColliders.push({ kind: "L3999_CLAW_MACHINE", minX: nx + 18.6, maxX: nx + 19.8, minZ: nz + 15.4, maxZ: nz + 16.6, height: 2.2 });
         props.push({ kind: "L3999_CLAW_MACHINE", x: nx + 20.7, z: nz + 16.0, rotY: Math.PI });
@@ -5233,17 +5236,17 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
           lz: 2,
           context: { msg: "無人のタッチパネルで注文すると、カウンター天井から温かいカフェオレが静かに降りてきた。" },
         });
-        props.push({ kind: "L3999_CHESS_TABLE", x: nx + 7.8, z: nz + 12.6 });
-        propColliders.push({ kind: "L3999_CHESS_TABLE", minX: nx + 7.35, maxX: nx + 8.25, minZ: nz + 12.15, maxZ: nz + 13.05, height: 0.78 });
+        props.push({ kind: "L3999_CHESS_TABLE", x: nx + 6.5, z: nz + 11.0 });
+        propColliders.push({ kind: "L3999_CHESS_TABLE", minX: nx + 6.08, maxX: nx + 6.92, minZ: nz + 10.58, maxZ: nz + 11.42, height: 0.78 });
         interactables.push({
           id: "l3999_chess_table",
           type: "PROP_INTERACT",
           triggerType: "LORE_HINT",
           label: "カフェのチェス盤 [白いキング] (Eキー)",
-          x: nx + 8.4,
-          z: nz + 12.6,
+          x: nx + 7.1,
+          z: nz + 11.0,
           lx: 2,
-          lz: 4,
+          lz: 3,
           context: { msg: "白いキングの駒に触れると冷たく微かに震えた。これを手に取ると Level 397 へ飛ばされるという噂がある…" },
         });
         // Room customization control switches inside Rooms 01 & 02 (Phenomenon 9 x 14)
@@ -5263,7 +5266,9 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
 
         // Minimalist canonical furnishings flush against real outer room walls (x=5.18 / x=18.82)
         props.push({ kind: "L3999_ROOM_MINIMAL", x: nx + 5.4, z: nz + 17.6, rotY: Math.PI / 2 });
+        propColliders.push({ kind: "L3999_ROOM_MINIMAL", minX: nx + 5.16, maxX: nx + 5.64, minZ: nz + 17.08, maxZ: nz + 18.12, height: 1.15 });
         props.push({ kind: "L3999_ROOM_MINIMAL", x: nx + 18.6, z: nz + 17.6, rotY: -Math.PI / 2 });
+        propColliders.push({ kind: "L3999_ROOM_MINIMAL", minX: nx + 18.36, maxX: nx + 18.84, minZ: nz + 17.08, maxZ: nz + 18.12, height: 1.15 });
 
         // File:The_promised_Land.png alternating glowing pink & cyan ceiling panels snapped cleanly to 1.2m ceiling grid
         const panelCoords = [
@@ -5303,6 +5308,17 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         addLoungeWithColliders(11.4, 12.0, 0);
         props.push({ kind: "L3999_VENDING_AW", x: nx + 2.0, z: nz + 7.2, rotY: Math.PI / 2 });
         propColliders.push({ kind: "L3999_VENDING_AW", minX: nx + 1.4, maxX: nx + 2.6, minZ: nz + 6.6, maxZ: nz + 7.8, height: 2.1 });
+        interactables.push({
+          id: "l3999_vending_west",
+          type: "PROP_INTERACT",
+          triggerType: "LORE_HINT",
+          label: "自販機 [Almond Water 投入口] (Eキー)",
+          x: nx + 3.0,
+          z: nz + 7.2,
+          lx: 1,
+          lz: 2,
+          context: { kind: "VENDING_SNACK" },
+        });
         for (const [lxPos, lzPos, tintHex] of [[8.0, 8.0, 0xb642ff], [16.0, 12.0, 0x5ceeff], [8.0, 16.0, 0xff6bd6]]) {
           lights.push({ x: nx + lxPos, y: h3999 - 0.05, z: nz + lzPos, rotY: 0, flickerPhase: 0, lightTint: tintHex });
         }
@@ -5347,6 +5363,17 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
           propColliders.push({ kind: "L3999_MAP_SIGN", minX: nx + 11.3, maxX: nx + 12.7, minZ: nz + 16.4, maxZ: nz + 16.8, height: 2.2 });
           props.push({ kind: "L3999_VENDING_AW", x: nx + 7.2, z: nz + 22.0, rotY: Math.PI });
           propColliders.push({ kind: "L3999_VENDING_AW", minX: nx + 6.6, maxX: nx + 7.8, minZ: nz + 21.5, maxZ: nz + 22.5, height: 2.1 });
+          interactables.push({
+            id: "l3999_vending_south",
+            type: "PROP_INTERACT",
+            triggerType: "LORE_HINT",
+            label: "自販機 [Almond Water 投入口] (Eキー)",
+            x: nx + 7.2,
+            z: nz + 21.0,
+            lx: 2,
+            lz: 7,
+            context: { kind: "VENDING_SNACK" },
+          });
         } else {
           interactables.push({
             id: `l3999_sub_lobby_door_${cx}`,

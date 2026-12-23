@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.9.2",
+  version: "v0.9.3",
   updatedAt: "2026-12-23",
-  summary: "Level 399 監査修正（L3999_RUSTED_CABのs.rustMat未定義クラッシュ修正 / ホットタブ入口ステップ可視化 / Neon Natatorium帰還時＆チャンク更新時のRosatin 2F+雲海・49F標高維持 / 無限プール天井ネオン反射シェーダーの28m周期タイル対応 / ウォータースライダー滑走中のWASD・重力干渉遮断 / プールサイド自販機・無限部屋デッキチェア衝突・ラダー横桟・Void背景星面の南端隙間補修）",
+  summary: "Level 399 実機スクショ24枚(IMG_2191〜2214)全面修正（THEATRE ENTRANCE上下逆転壁minY修正 / 49F駐車場のストリーミング標高同期＆厚板アスファルト化＆遠景地面エプロン / 49Fビル外装カーテンウォール全4面＆屋上防水コンクリート・パラペット / Rosatin 2F+雲海地平線＆立体雲の樹 / 客室ドアZファイティング解消・対比色・取っ手・文字看板・チェス移動・鍵フック・額縁＆TV造形 / 暗潰れ材質＆ヤシ葉角度改善 / リアルEXIT看板 / フードコート・スナックバー・錆び筐体・自販機改善 / Neon Natatorium丸い微細星屑＆立体スライダー＆2本脚＆天井ネオンハウジング＆自販機クールダウン / スペクテイターHUD位置修正）",
 });
 
 export const LEVELS = Object.freeze({
