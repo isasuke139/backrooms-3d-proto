@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.8.4",
+  version: "v0.8.5",
   updatedAt: "2026-12-23",
-  summary: "Level 399 プレイテスト全指摘修正（Rosatin: ELV前後反転修正・2F+北口コライダー＆立体雲海スカイシェル・客室ドア3辺枠化＆絵画壁密着・四隅ネオン露出 / Final Arcade: 回転扉のガラス貫通解消＆コライダー・曲線ネオン干渉解消・動く歩道コームプレート座標修正＆テーブル/柱離隔・フードコート実壁＆KITCHEN看板浮かし・全ラウンジテーブル/鉢コライダー・文字切れ解消 / Natatorium: スライダー正確接続・シャワー配管天井定着・チェア脚追加・ホットタブ中空LEDリング・モール光/HUD漏れ遮断）",
+  summary: "Level 399 完全ブラインド監査（Helium Medium）全修正（Rosatin 2F+ cloudFloorを中空ドーナツ化して室内埋没解消＆他チャンク非表示で1F混入ゼロ・客室番号ネオン露出・ドア蝶番修正 / フードコート映画ポスター袖壁配置・ストール天井接続 / Natatorium デッキチェアをプール＆Void窓向きに反転・ラダー上部手すり・スライダー支柱 / スタンション縦連結コライダー・斜めソフィット離隔・TV/CRT接地・PC個室高統一・クレーン爪追加）",
 });
 
 export const LEVELS = Object.freeze({

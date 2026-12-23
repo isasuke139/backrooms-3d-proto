@@ -7822,11 +7822,11 @@ function buildChunkGroup(chunkData) {
         z: sofZ,
         receiveShadow: true,
       });
-      batch.add(getSharedBoxGeo(3.6, 0.82, 1.05, 2.0), s.l3999SoffitWallMat, {
-        x: prop.x - 5.9,
+      batch.add(getSharedBoxGeo(3.0, 0.82, 1.05, 2.0), s.l3999SoffitWallMat, {
+        x: prop.x - 6.6,
         y: h - 0.41,
         z: prop.z - 0.1,
-        ry: -0.45,
+        ry: -0.42,
         receiveShadow: true,
       });
       // Hidden purple neon tube along soffit bottom edge + additive wash on beam face & ceiling plane
@@ -8501,9 +8501,23 @@ function buildChunkGroup(chunkData) {
         sy: 0.10,
         sz: 0.16,
       });
-      // Overhead crane gantry rail & dropped cable
+      // Overhead crane gantry rail, dropped cable & 3-prong claw gripper
       batch.add(SHARED_GEOS.box, s.rimMat, { x: prop.x, y: 1.88, z: prop.z, ry: rot, sx: 0.88, sy: 0.04, sz: 0.06 });
       batch.add(getSharedPipeGeometry(0.012, 0.36, 6), s.rimMat, { x: prop.x + 0.12 * cosR, y: 1.70, z: prop.z - 0.12 * sinR });
+      batch.add(getSharedPipeGeometry(0.045, 0.05, 8), s.rimMat, { x: prop.x + 0.12 * cosR, y: 1.52, z: prop.z - 0.12 * sinR });
+      for (let gi = 0; gi < 3; gi++) {
+        const ga = (gi / 3) * Math.PI * 2;
+        batch.add(SHARED_GEOS.box, s.rimMat, {
+          x: prop.x + 0.12 * cosR + Math.cos(ga) * 0.065,
+          y: 1.44,
+          z: prop.z - 0.12 * sinR + Math.sin(ga) * 0.065,
+          ry: -ga,
+          rz: 0.42,
+          sx: 0.018,
+          sy: 0.16,
+          sz: 0.018,
+        });
+      }
       // Prizes resting strictly flush on base top (y=0.90)
       for (let pi = 0; pi < 3; pi++) {
         const pxOff = (pi - 1) * 0.24;
@@ -8595,9 +8609,21 @@ function buildChunkGroup(chunkData) {
       batch.add(getSharedBoxGeo(1.06, 0.06, 0.96, 1.2), s.l3999BenchWoodMat, { x: prop.x, y: 0.74, z: prop.z, ry: rot, castShadow: true });
       for (const czOff of [-0.62, 0.62]) {
         const sgn = czOff < 0 ? -1 : 1;
-        batch.add(getSharedPipeGeometry(0.03, 0.42, 8), s.fanBodyMat, { x: prop.x, y: 0.21, z: prop.z + czOff });
-        batch.add(SHARED_GEOS.box, s.l3999BenchWoodMat, { x: prop.x, y: 0.44, z: prop.z + czOff, sx: 0.44, sy: 0.04, sz: 0.42 });
-        batch.add(SHARED_GEOS.box, s.l3999BenchWoodMat, { x: prop.x, y: 0.68, z: prop.z + czOff + sgn * 0.19, sx: 0.44, sy: 0.44, sz: 0.04 });
+        const cosR = Math.cos(rot);
+        const sinR = Math.sin(rot);
+        const chx = prop.x + czOff * sinR;
+        const chz = prop.z + czOff * cosR;
+        batch.add(getSharedPipeGeometry(0.03, 0.42, 8), s.fanBodyMat, { x: chx, y: 0.21, z: chz });
+        batch.add(SHARED_GEOS.box, s.l3999BenchWoodMat, { x: chx, y: 0.44, z: chz, ry: rot, sx: 0.44, sy: 0.04, sz: 0.42 });
+        batch.add(SHARED_GEOS.box, s.l3999BenchWoodMat, {
+          x: chx + sgn * 0.19 * sinR,
+          y: 0.68,
+          z: chz + sgn * 0.19 * cosR,
+          ry: rot,
+          sx: 0.44,
+          sy: 0.44,
+          sz: 0.04,
+        });
       }
     } else if (prop.kind === "L3999_RECYCLE_BIN") {
       // Unbranded blue cinema recycling bin matching File:Level 3999.png foreground silhouette
@@ -8631,7 +8657,9 @@ function buildChunkGroup(chunkData) {
       const cosR = Math.cos(rot);
       const sinR = Math.sin(rot);
       batch.add(getSharedBoxGeo(1.0, 0.48, 0.42, 1.0), s.l4WhitePillarMat, { x: prop.x, y: 0.24, z: prop.z, ry: rot });
-      batch.add(SHARED_GEOS.box, s.tireMat, { x: prop.x, y: 0.78, z: prop.z, ry: rot, sx: 0.78, sy: 0.48, sz: 0.06 });
+      // Pedestal neck grounding TV cleanly on stand top (y=0.48)
+      batch.add(getSharedBoxGeo(0.24, 0.08, 0.16, 1.0), s.tireMat, { x: prop.x, y: 0.52, z: prop.z, ry: rot });
+      batch.add(SHARED_GEOS.box, s.tireMat, { x: prop.x, y: 0.80, z: prop.z, ry: rot, sx: 0.78, sy: 0.48, sz: 0.06 });
       batch.add(SHARED_GEOS.box, s.l3999MagentaCoveMat, { x: prop.x - 0.18 * sinR, y: 1.65, z: prop.z - 0.18 * cosR, ry: rot, sx: 0.68, sy: 0.52, sz: 0.04 });
       batch.add(SHARED_GEOS.box, s.l3999RosatinWallMat, { x: prop.x - 0.15 * sinR, y: 1.65, z: prop.z - 0.15 * cosR, ry: rot, sx: 0.58, sy: 0.42, sz: 0.04 });
     } else if (prop.kind === "L3999_FLOOR_TRIM") {
@@ -8673,11 +8701,13 @@ function buildChunkGroup(chunkData) {
       const sw = prop.w || 13.0;
       batch.add(getSharedBoxGeo(sw, 1.05, 1.8, 1.8), s.l3999BoothBodyMat, { x: prop.x, y: 0.525, z: prop.z, ry: rot, castShadow: true });
       batch.add(SHARED_GEOS.box, s.l4WhitePillarMat, { x: prop.x, y: 1.09, z: prop.z, ry: rot, sx: sw + 0.1, sy: 0.08, sz: 1.92 });
-      batch.add(getSharedBoxGeo(sw + 0.2, 1.4, 2.0, 2.0), s.l3999SoffitWallMat, { x: prop.x, y: 3.55, z: prop.z, ry: rot });
+      // Ceiling-anchored soffit bulkhead (zero floating gap below 6.2m ceiling!)
+      const soffitH = Math.max(1.4, h - 2.85);
+      batch.add(getSharedBoxGeo(sw + 0.2, soffitH, 2.0, 2.0), s.l3999SoffitWallMat, { x: prop.x, y: 2.85 + soffitH * 0.5, z: prop.z, ry: rot });
       for (const sxOff of [-sw * 0.44, 0, sw * 0.44]) {
-        batch.add(getSharedPipeGeometry(0.06, 2.4, 8), s.rimMat, {
+        batch.add(getSharedPipeGeometry(0.06, 1.8, 8), s.rimMat, {
           x: prop.x + sxOff * cosR - 0.6 * sinR,
-          y: 2.3,
+          y: 1.98,
           z: prop.z - sxOff * sinR - 0.6 * cosR,
         });
       }
@@ -8700,9 +8730,9 @@ function buildChunkGroup(chunkData) {
         sz: 0.14,
       });
       batch.add(SHARED_GEOS.box, s.l3999NeonCoreWarm, {
-        x: prop.x - 0.55 * sinR,
-        y: 2.3,
-        z: prop.z - 0.55 * cosR,
+        x: prop.x - 0.42 * sinR,
+        y: 2.25,
+        z: prop.z - 0.42 * cosR,
         ry: rot,
         sx: sw * 0.78,
         sy: 0.65,
@@ -8715,16 +8745,16 @@ function buildChunkGroup(chunkData) {
       batch.add(SHARED_GEOS.box, s.neonColors[0], { x: prop.x, y: 4.24, z: prop.z, ry: rot, sx: 6.5, sy: 0.06, sz: 0.28 });
       batch.add(SHARED_GEOS.box, s.l3999NeonCoreRed, { x: prop.x, y: 3.16, z: prop.z, ry: rot, sx: 6.5, sy: 0.06, sz: 0.28 });
     } else if (prop.kind === "L3999_POSTER_WALL") {
+      // Mount 2 movie posters on west pier (x<8.8) & 2 on east pier (x>15.2) — ZERO floating inside open doorway!
       const rot = prop.rotY || 0;
       const cosR = Math.cos(rot);
       const sinR = Math.sin(rot);
-      for (let i = 0; i < 4; i += 1) {
-        const off = (i - 1.5) * 2.4;
+      [-7.2, -5.0, 5.0, 7.2].forEach((off, i) => {
         const px = prop.x + off * cosR;
         const pz = prop.z - off * sinR;
         batch.add(SHARED_GEOS.box, s.fanBodyMat, { x: px, y: 1.85, z: pz, ry: rot, sx: 1.32, sy: 1.86, sz: 0.14 });
         batch.add(SHARED_GEOS.box, s.l3999MoviePosterMats[i % s.l3999MoviePosterMats.length], { x: px, y: 1.85, z: pz, ry: rot, sx: 1.12, sy: 1.62, sz: 0.17 });
-      }
+      });
     } else if (prop.kind === "L3999_WOOD_BENCH") {
       const rot = prop.rotY || 0;
       const cosR = Math.cos(rot);
@@ -8921,15 +8951,27 @@ function buildChunkGroup(chunkData) {
         s.l3999PinkCloudMat
       );
       cloudSkyWall.position.set(prop.x, 4.0, prop.z + 7.0);
-      const cloudFloor = new THREE.Mesh(new THREE.CylinderGeometry(11.5, 11.5, 0.2, 32), s.l3999CloudGroundMat);
-      cloudFloor.position.set(prop.x, 0.65, prop.z + 7.0);
+      // Hollow donut cloud floor strictly OUTSIDE Rosatin Hotel walls (x=5..19, z=29..43) so interior is NEVER buried!
+      const cfShape = new THREE.Shape();
+      cfShape.absarc(0, 0, 12.2, 0, Math.PI * 2, false);
+      const cfHole = new THREE.Path();
+      cfHole.moveTo(-7.1, -7.1);
+      cfHole.lineTo(7.1, -7.1);
+      cfHole.lineTo(7.1, 7.1);
+      cfHole.lineTo(-7.1, 7.1);
+      cfHole.closePath();
+      cfShape.holes.push(cfHole);
+      const cloudFloorGeo = new THREE.ShapeGeometry(cfShape, 32);
+      cloudFloorGeo.rotateX(-Math.PI / 2);
+      const cloudFloor = new THREE.Mesh(cloudFloorGeo, s.l3999CloudGroundMat);
+      cloudFloor.position.set(prop.x, 0.08, prop.z + 7.0);
       cGrp.add(cloudSkyWall, cloudFloor);
-      for (const [cxOff, czOff, ts] of [[-8.8, 7.0, 0.75], [8.8, 7.0, 0.75], [0, -1.5, 0.85], [0, 15.6, 0.85], [-6.8, 13.6, 0.7], [6.8, 13.6, 0.7]]) {
-        const trunk = new THREE.Mesh(getSharedPipeGeometry(0.18 * ts, 2.8 * ts, 8), s.l3999SoffitWallMat);
-        trunk.position.set(prop.x + cxOff, 1.8 * ts, prop.z + czOff);
+      for (const [cxOff, czOff, ts] of [[-9.2, 7.0, 0.78], [9.2, 7.0, 0.78], [0, -2.0, 0.85], [0, 16.0, 0.85], [-7.6, 14.8, 0.72], [7.6, 14.8, 0.72]]) {
+        const trunk = new THREE.Mesh(getSharedPipeGeometry(0.18 * ts, 3.4 * ts, 8), s.l3999SoffitWallMat);
+        trunk.position.set(prop.x + cxOff, 1.7 * ts, prop.z + czOff);
         const crown = new THREE.Mesh(SHARED_GEOS.foliage, s.l3999CloudGroundMat);
-        crown.scale.set(1.6 * ts, 1.15 * ts, 1.6 * ts);
-        crown.position.set(prop.x + cxOff, 3.3 * ts, prop.z + czOff);
+        crown.scale.set(1.65 * ts, 1.2 * ts, 1.65 * ts);
+        crown.position.set(prop.x + cxOff, 3.4 * ts, prop.z + czOff);
         cGrp.add(trunk, crown);
       }
       cGrp.visible = state.l3999HotelFloor >= 2;
@@ -8975,10 +9017,10 @@ function buildChunkGroup(chunkData) {
       batch.add(getSharedBoxGeo(1.52, 1.88, 0.08, 1.0), s.l3999AttendantUniformMat, { x: bx, y: 0.94, z: bz, ry: rot });
       const [dx, dz] = toW(0, -0.2);
       batch.add(getSharedBoxGeo(1.38, 0.05, 0.68, 1.0), s.l4WhitePillarMat, { x: dx, y: 0.74, z: dz, ry: rot });
-      // CRT monitor + glowing 2000s retro desktop screen + keyboard
+      // CRT monitor resting strictly flush on desk top (y=0.765) + glowing 2000s retro desktop screen + keyboard
       const [mx, mz] = toW(0, -0.3);
-      batch.add(SHARED_GEOS.box, s.l4WhitePillarMat, { x: mx, y: 0.98, z: mz, ry: rot, sx: 0.44, sy: 0.4, sz: 0.42 });
-      batch.add(SHARED_GEOS.box, s.l3999PcScreenMat, { x: prop.x - 0.08 * sinR, y: 1.0, z: prop.z - 0.08 * cosR, ry: rot, sx: 0.36, sy: 0.3, sz: 0.04 });
+      batch.add(SHARED_GEOS.box, s.l4WhitePillarMat, { x: mx, y: 0.965, z: mz, ry: rot, sx: 0.44, sy: 0.4, sz: 0.42 });
+      batch.add(SHARED_GEOS.box, s.l3999PcScreenMat, { x: prop.x - 0.08 * sinR, y: 0.985, z: prop.z - 0.08 * cosR, ry: rot, sx: 0.36, sy: 0.3, sz: 0.04 });
       const [kx, kz] = toW(0, 0.02);
       batch.add(SHARED_GEOS.box, s.l4WhitePillarMat, { x: kx, y: 0.775, z: kz, ry: rot, sx: 0.46, sy: 0.025, sz: 0.16 });
       // Swivel chair
@@ -9009,6 +9051,7 @@ function buildChunkGroup(chunkData) {
       doorLeaf.userData = { roomSlot: prop.roomSlot, baseX: prop.x, baseZ: prop.z, baseRot: rot };
       group.add(doorLeaf);
       l3999RoomDoorMeshes.push(doorLeaf);
+      // Glowing room sign proudly offset outside the 0.24m lintel wall (zero burial!)
       batch.add(SHARED_GEOS.box, s.neonColors[prop.roomSlot === "01" ? 0 : 1], {
         x: prop.x,
         y: 2.58,
@@ -9016,7 +9059,7 @@ function buildChunkGroup(chunkData) {
         ry: rot,
         sx: 0.72,
         sy: 0.22,
-        sz: 0.22,
+        sz: 0.32,
       });
     } else if (prop.kind === "L188_COURTYARD_LAYOUT") {
       // Photo-faithful diagonal (~32deg) olive turf quadrants, central circular wood deck medallion, sweeping East patio & glass rail
@@ -10336,6 +10379,14 @@ function refreshL3999RosatinWindows() {
   if (l3999CloudDioramaGroup) {
     l3999CloudDioramaGroup.visible = isCloud;
   }
+  // Hide surrounding 1F mall chunks while on 2F+ so only the Rosatin tower & Plane of Clouds appear through windows
+  if (!state.l3999NatatoriumActive) {
+    for (const [k, grp] of chunkMeshes.entries()) {
+      if (k.startsWith("level_3999:")) {
+        grp.visible = isCloud ? k === "level_3999:0:1" : true;
+      }
+    }
+  }
   const hotelChunk = chunkManager.chunks.get("level_3999:0:1");
   if (hotelChunk?.propColliders) {
     const northCol = hotelChunk.propColliders.find((c) => c.kind === "L3999_ROSATIN_NORTH_BLOCK");
@@ -10358,11 +10409,12 @@ function refreshL3999RoomDoors() {
   for (const dm of l3999RoomDoorMeshes) {
     const slot = dm.userData?.roomSlot;
     const isOpen = state.l3999UnlockedRooms.has(slot);
-    dm.rotation.y = (dm.userData.baseRot || 0) + (isOpen ? Math.PI * 0.48 : 0);
-    const ox = isOpen ? 0.56 : 0;
-    const oz = isOpen ? 0.42 : 0;
-    dm.position.x = dm.userData.baseX + ox * Math.cos(dm.userData.baseRot || 0);
-    dm.position.z = dm.userData.baseZ - ox * Math.sin(dm.userData.baseRot || 0) + oz * Math.cos(dm.userData.baseRot || 0);
+    // Pivot cleanly inward into the room from the west hinge jamb (z=baseZ+0.12)
+    const ang = isOpen ? Math.PI * 0.48 : 0;
+    const br = dm.userData.baseRot || 0;
+    dm.rotation.y = br + ang;
+    dm.position.x = dm.userData.baseX - (isOpen ? 0.54 : 0);
+    dm.position.z = dm.userData.baseZ + (isOpen ? 0.68 : 0);
     // Sync actual doorway collider so unlocked empty rooms are truly walkable!
     if (hotelChunk?.propColliders) {
       const col = hotelChunk.propColliders.find((c) => c.kind === `L3999_ROOM_BLOCK_${slot}`);
@@ -10664,9 +10716,11 @@ function buildL3999NatatoriumSpace() {
   grp.add(showerStream);
   l3999NatatoriumShowerStream = showerStream;
 
-  // Chrome pool ladder along east pool edge descending cleanly into Paradis Water
+  // Chrome pool ladder along east pool edge with curved top handrails onto deck
   for (const lzOff of [-0.26, 0.26]) {
-    batch.add(getSharedPipeGeometry(0.025, 1.35, 8), s.rimMat, { x: poolMaxX - 0.12, y: -0.05, z: -14.5 + lzOff });
+    batch.add(getSharedPipeGeometry(0.025, 1.45, 8), s.rimMat, { x: poolMaxX - 0.12, y: 0.05, z: -14.5 + lzOff });
+    batch.add(getSharedPipeGeometry(0.025, 0.55, 8), s.rimMat, { x: poolMaxX + 0.14, y: 0.77, z: -14.5 + lzOff, rz: Math.PI / 2 });
+    batch.add(getSharedPipeGeometry(0.025, 0.77, 8), s.rimMat, { x: poolMaxX + 0.4, y: 0.385, z: -14.5 + lzOff });
   }
   for (const ryR of [-0.45, -0.2, 0.05]) {
     batch.add(getSharedPipeGeometry(0.018, 0.52, 8), s.rimMat, { x: poolMaxX - 0.12, y: ryR, z: -14.5, rx: Math.PI / 2 });
@@ -10695,15 +10749,17 @@ function buildL3999NatatoriumSpace() {
   chuteRailR.position.set(0.56, 0.18, 0);
   slideGroup.add(chuteDeck, chuteRailL, chuteRailR);
   grp.add(slideGroup);
+  // Structural mid-span steel support pier anchoring the chute onto the pool deck/basin
+  batch.add(getSharedPipeGeometry(0.09, 1.38, 10), s.rimMat, { x: -4.4, y: 0.65, z: -17.5 });
 
-  // Poolside deck chairs with 4 grounded metal legs facing pool
+  // Poolside deck chairs with 4 grounded metal legs facing NORTH toward pool & Void window (-Z!)
   for (const dcX of [-3.4, 0, 3.4]) {
     for (const [lx, lz] of [[-0.28, -0.68], [0.28, -0.68], [-0.28, 0.68], [0.28, 0.68]]) {
       batch.add(getSharedPipeGeometry(0.022, 0.22, 6), s.rimMat, { x: dcX + lx, y: 0.11, z: -7.2 + lz });
     }
     batch.add(SHARED_GEOS.box, s.rimMat, { x: dcX, y: 0.22, z: -7.2, sx: 0.7, sy: 0.06, sz: 1.65 });
-    batch.add(SHARED_GEOS.box, s.l3999RedSeatMat, { x: dcX, y: 0.29, z: -7.0, sx: 0.62, sy: 0.08, sz: 1.1 });
-    batch.add(SHARED_GEOS.box, s.l3999RedSeatMat, { x: dcX, y: 0.52, z: -7.7, rx: 0.55, sx: 0.62, sy: 0.08, sz: 0.7 });
+    batch.add(SHARED_GEOS.box, s.l3999RedSeatMat, { x: dcX, y: 0.29, z: -7.4, sx: 0.62, sy: 0.08, sz: 1.1 });
+    batch.add(SHARED_GEOS.box, s.l3999RedSeatMat, { x: dcX, y: 0.52, z: -6.7, rx: -0.55, sx: 0.62, sy: 0.08, sz: 0.7 });
   }
 
   // Rising warm vapor steam sprites (34°C humid atmosphere)

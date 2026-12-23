@@ -4823,9 +4823,11 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         propColliders.push({ kind: "L3999_STANCHION", minX: nx + 6.7, maxX: nx + 11.7, minZ: nz + 4.35, maxZ: nz + 4.65, height: 1.0 });
         props.push({ kind: "L3999_STANCHION_ROW", x: nx + 9.2, z: nz + 6.0, w: 5.0 });
         propColliders.push({ kind: "L3999_STANCHION", minX: nx + 6.7, maxX: nx + 11.7, minZ: nz + 5.85, maxZ: nz + 6.15, height: 1.0 });
-        // Connecting turn belts closing zigzag ends on alternating sides
+        // Connecting turn belts closing zigzag ends on alternating sides (with matching colliders!)
         props.push({ kind: "L3999_STANCHION_ROW", x: nx + 11.7, z: nz + 3.75, w: 1.5, rotY: Math.PI / 2 });
+        propColliders.push({ kind: "L3999_STANCHION", minX: nx + 11.55, maxX: nx + 11.85, minZ: nz + 3.0, maxZ: nz + 4.5, height: 1.0 });
         props.push({ kind: "L3999_STANCHION_ROW", x: nx + 6.7, z: nz + 5.25, w: 1.5, rotY: Math.PI / 2 });
+        propColliders.push({ kind: "L3999_STANCHION", minX: nx + 6.55, maxX: nx + 6.85, minZ: nz + 4.5, maxZ: nz + 6.0, height: 1.0 });
 
         props.push({ kind: "L3999_TICKET_BOOTH", x: nx + 18.2, z: nz + 6.4 });
         propColliders.push({ kind: "L3999_TICKET_BOOTH", minX: nx + 16.4, maxX: nx + 20.0, minZ: nz + 5.2, maxZ: nz + 7.6, height: 3.1 });
@@ -5037,7 +5039,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         for (let pi = 0; pi < 3; pi += 1) {
           const pcZ = nz + 9.6 + pi * 2.1;
           props.push({ kind: "L3999_PC_BOOTH", x: nx + 22.0, z: pcZ, rotY: -Math.PI / 2 });
-          propColliders.push({ kind: "L3999_PC_BOOTH", minX: nx + 21.3, maxX: nx + 22.8, minZ: pcZ - 0.85, maxZ: pcZ + 0.85, height: 1.55 });
+          propColliders.push({ kind: "L3999_PC_BOOTH", minX: nx + 21.3, maxX: nx + 22.8, minZ: pcZ - 0.85, maxZ: pcZ + 0.85, height: 1.88 });
         }
 
         // One lone rusted arcade cabinet in the quiet SW corner (canonical Level 399.1 exit rumor!)
@@ -5067,8 +5069,8 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
           type: "PROP_INTERACT",
           triggerType: "LORE_HINT",
           label: "大型アーケード筐体・クレーンゲーム [遊ぶ] (Eキー)",
-          x: nx + 11.6,
-          z: nz + 13.4,
+          x: nx + 10.7,
+          z: nz + 12.1,
           lx: 3,
           lz: 4,
           context: {
