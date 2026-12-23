@@ -2429,9 +2429,9 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       areaName = "商業オフィス・連続執務室＆会議室 (Workrooms)";
       props.push({ kind: "L4_RAIN_WINDOW", x: l4Ox + 7.8, z: l4Oz + 23.69, rotY: Math.PI });
       props.push({ kind: "L4_RAIN_WINDOW", x: l4Ox + 18.6, z: l4Oz + 23.69, rotY: Math.PI });
-      // Utility power poles (Level4altbg.png)
-      props.push({ kind: "L4_POWER_POLE", x: l4Ox + 6.4, z: l4Oz + 11.4 });
-      props.push({ kind: "L4_POWER_POLE", x: l4Ox + 16.4, z: l4Oz + 11.4 });
+      // Utility power poles tucked beside cubicle wings (Level4altbg.png — avoids lone pole stranded in empty room)
+      props.push({ kind: "L4_POWER_POLE", x: l4Ox + 8.6, z: l4Oz + 12.6 });
+      props.push({ kind: "L4_POWER_POLE", x: l4Ox + 15.2, z: l4Oz + 12.6 });
       addWallBox(prebuiltWalls, l4Ox + 18.0, l4Ox + 23.0, l4Oz + 12.0, l4Oz + 12.22, h4);
       addWallBox(prebuiltWalls, l4Ox + 18.0, l4Ox + 18.22, l4Oz + 12.22, l4Oz + 14.8, h4);
       addWallBox(
@@ -3266,17 +3266,19 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         }
       }
       archCandidates.sort((a, b) => a.score - b.score);
+      let heroArchPos = null;
       if (archCandidates.length > 0) {
         const hero = archCandidates[0];
-        props.push({ kind: "L37_ARCH_SERIES", x: hero.x, z: hero.z, w: 4.30, rotY: hero.rotY, count: 3, warmBacklight: true });
+        heroArchPos = { x: hero.x, z: hero.z };
+        props.push({ kind: "L37_ARCH_SERIES", x: hero.x, z: hero.z, w: 4.30, rotY: hero.rotY, count: 3, warmBacklight: false });
         const cosH = Math.cos(hero.rotY);
         const sinH = Math.sin(hero.rotY);
         for (let ai = 0; ai < 3; ai += 1) {
           const off = (ai - 1) * 1.2;
           addArchTunnelColliders(hero.x + sinH * off, hero.z + cosH * off, 4.30, 0.42, hero.rotY, h37, "L37_ARCH_SERIES");
         }
-        addOBBCollider(hero.x + sinH * 1.95, hero.z + cosH * 1.95, 1.1, 0.06, hero.rotY, 3.6, "L37_ARCH_SERIES");
-        lights.push({ x: hero.x, y: 2.6, z: hero.z, rotY: 0, flickerPhase: 0, lightTint: 0xffb35c });
+        // Flush overhead ceiling light (never floating mid-air at y=2.6m!)
+        lights.push({ x: hero.x, y: h37 - 0.04, z: hero.z, rotY: 0, flickerPhase: 0, lightTint: 0xffe4b8 });
       }
       const maxArches = Math.min(4, archCandidates.length);
       for (let ai = 1; ai < maxArches; ai += 1) {
@@ -3291,10 +3293,16 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       props.push({ kind: "L37_CURVED_CORNER", x: px + 21.6, z: pz + 21.6, radius: 1.9, startAng: 0, endAng: Math.PI * 0.5 });
       addArcCollider(px + 21.6, pz + 21.6, 1.9, 0.42, 0, Math.PI * 0.5);
 
+      // Keep alcoves clearly spaced from center ramp/ledge and hero arch series (prevents IMG_2188-2190 clutter)
       const alcoveCells = [];
       for (let r = 0; r < 5; r += 1) {
         for (let c = 0; c < 5; c += 1) {
-          if (!isBorderPortCell(c, r) && !(c === 2 && r === 2)) alcoveCells.push({ c, r, deg: cellOpenCount[r][c], score: rng() });
+          if (isBorderPortCell(c, r) || (c === 2 && r === 2)) continue;
+          const cellX = px + (c + 0.5) * L37_CELL;
+          const cellZ = pz + (r + 0.5) * L37_CELL;
+          if (Math.hypot(cellX - (px + 12.0), cellZ - (pz + 12.0)) < 5.0) continue;
+          if (heroArchPos && Math.hypot(cellX - heroArchPos.x, cellZ - heroArchPos.z) < 4.4) continue;
+          alcoveCells.push({ c, r, deg: cellOpenCount[r][c], score: rng() });
         }
       }
       alcoveCells.sort((a, b) => a.deg - b.deg || a.score - b.score);
@@ -3473,7 +3481,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         }
         addOBBCollider(ptx, pz + 0.46, 0.97, 0.05, 0, 2.54, "L37_CONTRAST_PORTAL");
       }
-      lights.push({ x: px + 6.4, y: 2.4, z: pz + 2.6, rotY: 0, flickerPhase: 0, lightTint: 0xffaa70 });
+      lights.push({ x: px + 6.4, y: h37 - 0.04, z: pz + 2.6, rotY: 0, flickerPhase: 0, lightTint: 0xffd2a0 });
       lights.push({ x: px + 12.0, y: h37 - 0.04, z: pz + 12.0, rotY: 0, flickerPhase: 0 });
     }
 

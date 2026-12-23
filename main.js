@@ -1888,7 +1888,7 @@ class LevelMaterialCache {
         }),
         l4CurtainMat: new THREE.MeshStandardMaterial({ color: 0xcfc9be, roughness: 0.92, side: THREE.DoubleSide }),
         l4BlindsMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("office_blinds", 3, 1), color: 0xffffff, roughness: 0.78, normalScale: new THREE.Vector2(0.8, 0.8) }),
-        l4WhitePillarMat: new THREE.MeshStandardMaterial({ color: 0xe2e7e8, roughness: 0.84 }),
+        l4WhitePillarMat: new THREE.MeshStandardMaterial({ color: 0xc5cdcc, roughness: 0.86 }),
         l4BaseboardMat: new THREE.MeshStandardMaterial({ color: 0x262a2f, roughness: 0.78, metalness: 0.08 }),
         l4DoorFrameMat: new THREE.MeshStandardMaterial({ color: 0x879194, roughness: 0.44, metalness: 0.46 }),
         l4KickplateMat: new THREE.MeshStandardMaterial({ color: 0x9fa7a9, roughness: 0.34, metalness: 0.72 }),
@@ -1898,7 +1898,7 @@ class LevelMaterialCache {
         l4ExitSignMat: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "EXIT", "#4d1212", "#ff7066") }),
         l4CoolerBodyMat: new THREE.MeshStandardMaterial({ color: 0xe6ebec, roughness: 0.46, metalness: 0.14 }),
         l4CoolerBottleMat: new THREE.MeshStandardMaterial({ color: 0x5ca4d6, roughness: 0.14, metalness: 0.08, transparent: true, opacity: 0.72 }),
-        vendingChassisMat: new THREE.MeshStandardMaterial({ color: 0x283645, roughness: 0.38, metalness: 0.6 }),
+        vendingChassisMat: new THREE.MeshStandardMaterial({ color: 0x566573, roughness: 0.46, metalness: 0.34 }),
         vendingFrontMat: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "ALMOND H2O", "#132c3d", "#9be2ff") }),
         trafficRedMat: new THREE.MeshBasicMaterial({ color: 0xff2b2b }),
         trafficYellowMat: new THREE.MeshBasicMaterial({ color: 0xffcc22 }),
@@ -5245,20 +5245,20 @@ function buildChunkGroup(chunkData) {
       const sinR = Math.sin(rot);
       const inX = sinR;
       const inZ = cosR;
-      // Full 4-sided aluminum sash frame (sill, header, outer jambs & center mullions)
-      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: prop.x, y: 0.72, z: prop.z, ry: rot, sx: 3.48, sy: 0.1, sz: 0.18 });
-      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: prop.x, y: 2.72, z: prop.z, ry: rot, sx: 3.48, sy: 0.12, sz: 0.18 });
+      // Full 4-sided aluminum sash frame (compact 3.04m width avoids corner clipping — IMG_2182/2183)
+      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: prop.x, y: 0.72, z: prop.z, ry: rot, sx: 3.08, sy: 0.1, sz: 0.15 });
+      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: prop.x, y: 2.72, z: prop.z, ry: rot, sx: 3.08, sy: 0.11, sz: 0.15 });
       // Rain glass plane slightly recessed behind blind valance (zero Z-fighting)
       batch.add(SHARED_GEOS.box, s.rainWindowMat, {
         x: prop.x - inX * 0.025,
         y: 1.72,
         z: prop.z - inZ * 0.025,
         ry: rot,
-        sx: 3.32,
+        sx: 2.94,
         sy: 1.9,
         sz: 0.04,
       });
-      for (const mx of [-1.66, -0.55, 0.55, 1.66]) {
+      for (const mx of [-1.47, -0.49, 0.49, 1.47]) {
         batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, {
           x: prop.x + mx * cosR,
           y: 1.72,
@@ -5266,29 +5266,29 @@ function buildChunkGroup(chunkData) {
           ry: rot,
           sx: 0.08,
           sy: 2.04,
-          sz: 0.14,
+          sz: 0.12,
         });
       }
       // Horizontal venetian blind valance offset cleanly inside room face
       batch.add(SHARED_GEOS.box, s.l4BlindsMat, {
-        x: prop.x + inX * 0.06,
+        x: prop.x + inX * 0.05,
         y: 2.48,
-        z: prop.z + inZ * 0.06,
+        z: prop.z + inZ * 0.05,
         ry: rot,
-        sx: 3.26,
+        sx: 2.86,
         sy: 0.36,
-        sz: 0.06,
+        sz: 0.05,
       });
-      // Subtle pleated office drapery panels framing left & right edges (uses l4CurtainMat)
-      for (const sx of [-1.52, 1.52]) {
+      // Subtle pleated office drapery panels tucked strictly inside outer sash jambs
+      for (const sx of [-1.30, 1.30]) {
         batch.add(SHARED_GEOS.box, s.l4CurtainMat, {
-          x: prop.x + sx * cosR + inX * 0.11,
+          x: prop.x + sx * cosR + inX * 0.08,
           y: 1.72,
-          z: prop.z - sx * sinR + inZ * 0.11,
+          z: prop.z - sx * sinR + inZ * 0.08,
           ry: rot,
-          sx: 0.28,
-          sy: 1.96,
-          sz: 0.06,
+          sx: 0.24,
+          sy: 1.94,
+          sz: 0.04,
         });
       }
     } else if (prop.kind === "L4_OFFICE_DOOR") {
@@ -5473,9 +5473,11 @@ function buildChunkGroup(chunkData) {
         sz: 0.015,
       });
     } else if (prop.kind === "L4_POWER_POLE") {
-      // Thin vertical steel electrical utility pole (Level4altbg.png)
+      // Thin vertical steel electrical utility pole with grounded floor boot + ceiling mounting flange (fixes floating top tip in IMG_2186)
       batch.add(getSharedPipeGeometry(0.032, h, 8), s.l4DoorFrameMat, { x: prop.x, y: h * 0.5, z: prop.z });
-      batch.add(SHARED_GEOS.box, s.l4BaseboardMat, { x: prop.x, y: 0.04, z: prop.z, sx: 0.12, sy: 0.08, sz: 0.12 });
+      batch.add(SHARED_GEOS.box, s.l4BaseboardMat, { x: prop.x, y: 0.05, z: prop.z, sx: 0.14, sy: 0.10, sz: 0.14 });
+      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: prop.x, y: h - 0.03, z: prop.z, sx: 0.18, sy: 0.06, sz: 0.18 });
+      batch.add(SHARED_GEOS.box, s.l4DoorFrameMat, { x: prop.x, y: 0.42, z: prop.z, sx: 0.09, sy: 0.18, sz: 0.09 });
     } else if (prop.kind === "L4_CUBICLE") {
       batch.add(getSharedBoxGeo(1.65, 1.32, 0.1, 1.5), s.cubicleMat, { x: prop.x, y: 0.66, z: prop.z - 0.78, receiveShadow: true });
       batch.add(getSharedBoxGeo(0.1, 1.32, 1.55, 1.5), s.cubicleMat, { x: prop.x - 0.78, y: 0.66, z: prop.z + 0.05, receiveShadow: true });
@@ -10286,6 +10288,8 @@ function animate(now) {
       } else if (state.pointerLocked) {
         ui.hudPrompt.textContent =
           "WASD移動 | Shiftダッシュ | Spaceジャンプ | C(Ctrl)しゃがみ | F懐中電灯 | E調べる | Nノークリップ | Tスペクテイター";
+      } else {
+        ui.hudPrompt.textContent = "クリックでマウス視点復帰 / WASD移動 / E調べる / Nノークリップ";
       }
 
       driftCheckAccum += dt;

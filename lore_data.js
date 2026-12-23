@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.7.0",
+  version: "v0.7.1",
   updatedAt: "2026-12-22",
-  summary: "Level 3999 (Neon Paradise) 全面修正（浮遊ネオンバー撤去・Rosatin吹き抜け床突出解消・Neon Natatorium実3D凹みプール＆額縁マゼンタコーブ＆デッキチェア向き修正・チケットブース/キッチン/クレーン/筐体/ラウンジ＆ヤシ鉢コライダー網羅・キーボード鍵フック）",
+  summary: "IMG_2181〜2190 実機スクショ修正（Level 37: 連続アーチ浮遊肌色板＆y=2.6空中ライト撤去・水中HUD残留修正・過密配置離隔化 / Level 4: 配線ポール天井フランジ＆デスク脇移動・柱トーン馴染み・自販機明度改善・雨窓枠整合）",
 });
 
 export const LEVELS = Object.freeze({
