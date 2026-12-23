@@ -4699,7 +4699,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       isSkyVoid = true;
       areaId = "sunset_parking_lot";
       areaName = "夕暮れの駐車場 (Sunset Parking Lot)";
-      if (cz === -1 && cx >= -1 && cx <= 1) {
+      if ((cz === -1 || cz === -2) && cx >= -1 && cx <= 1) {
         props.push({ kind: "L3999_PARKING_LOT", x: nx + 12.0, z: nz + 12.0, cx, cz });
       }
     } else if (cx < -1 || cx > 1 || cz > 2) {
@@ -4753,22 +4753,25 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         areaName = "The Final Arcade — グランドロビー (1F / 24℃)";
 
         props.push({ kind: "L3999_LOBBY_TILE", x: nx + 12.0, z: nz + 12.0, w: 24.0, d: 24.0 });
-        props.push({ kind: "L3999_SUNBEAM", x: nx + 10.6, z: nz + 4.4, rotY: 0 });
-        props.push({ kind: "L3999_SUNBEAM", x: nx + 15.2, z: nz + 4.8, rotY: -0.14 });
+        props.push({ kind: "L3999_FLOOR_TRIM", x: nx + 0.0, z: nz + 12.0, d: 24.0 });
+        props.push({ kind: "L3999_FLOOR_TRIM", x: nx + 24.0, z: nz + 12.0, d: 24.0 });
+        props.push({ kind: "L3999_SUNBEAM", x: nx + 10.6, z: nz + 4.4, rotY: 0.14 });
+        props.push({ kind: "L3999_SUNBEAM", x: nx + 15.2, z: nz + 4.8, rotY: 0.08 });
         props.push({ kind: "L3999_CURVED_NEON", x: nx + 12.2, z: nz + 4.6, y: 5.75, w: 8.2 });
 
-        // Zigzag multi-lane queue stanchions matching File:Level 3999.jpg
+        // Zigzag multi-lane queue stanchions with side return belts matching File:Level 3999.jpg
         props.push({ kind: "L3999_STANCHION_ROW", x: nx + 9.2, z: nz + 3.0, w: 5.0 });
         propColliders.push({ kind: "L3999_STANCHION", minX: nx + 6.7, maxX: nx + 11.7, minZ: nz + 2.85, maxZ: nz + 3.15, height: 1.0 });
-        props.push({ kind: "L3999_STANCHION_ROW", x: nx + 11.4, z: nz + 4.5, w: 4.8 });
-        propColliders.push({ kind: "L3999_STANCHION", minX: nx + 9.0, maxX: nx + 13.8, minZ: nz + 4.35, maxZ: nz + 4.65, height: 1.0 });
-        props.push({ kind: "L3999_STANCHION_ROW", x: nx + 9.6, z: nz + 6.0, w: 4.2 });
-        propColliders.push({ kind: "L3999_STANCHION", minX: nx + 7.5, maxX: nx + 11.7, minZ: nz + 5.85, maxZ: nz + 6.15, height: 1.0 });
+        props.push({ kind: "L3999_STANCHION_ROW", x: nx + 9.2, z: nz + 4.5, w: 5.0 });
+        propColliders.push({ kind: "L3999_STANCHION", minX: nx + 6.7, maxX: nx + 11.7, minZ: nz + 4.35, maxZ: nz + 4.65, height: 1.0 });
+        props.push({ kind: "L3999_STANCHION_ROW", x: nx + 9.2, z: nz + 6.0, w: 5.0 });
+        propColliders.push({ kind: "L3999_STANCHION", minX: nx + 6.7, maxX: nx + 11.7, minZ: nz + 5.85, maxZ: nz + 6.15, height: 1.0 });
+        // Connecting turn belts closing zigzag ends on alternating sides
+        props.push({ kind: "L3999_STANCHION_ROW", x: nx + 11.7, z: nz + 3.75, w: 1.5, rotY: Math.PI / 2 });
+        props.push({ kind: "L3999_STANCHION_ROW", x: nx + 6.7, z: nz + 5.25, w: 1.5, rotY: Math.PI / 2 });
 
         props.push({ kind: "L3999_TICKET_BOOTH", x: nx + 18.2, z: nz + 6.4 });
         propColliders.push({ kind: "L3999_TICKET_BOOTH", minX: nx + 16.4, maxX: nx + 20.0, minZ: nz + 5.2, maxZ: nz + 7.6, height: 3.1 });
-
-        props.push({ kind: "L3999_NEON_ARCH", x: nx + 12.0, z: nz + 10.6, y: h3999 - 0.52 });
 
         // High-speed moving walkway heading south straight toward central Rosatin Hotel pillar
         props.push({ kind: "L3999_MOVING_WALKWAY", x: nx + 12.0, z: nz + 17.6, w: 2.2, d: 10.2, dirX: 0, dirZ: 1 });
@@ -4808,7 +4811,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
           triggerType: "EXIT_DOOR",
           label: "ガラス回転扉 [The Hub へ帰還] (Eキー)",
           x: nx + 15.2,
-          z: nz + 2.0,
+          z: nz + 0.72,
           lx: 5,
           lz: 0,
           context: { targetLevelId: "the_hub", portalStyle: "revolving_door", rotY: 0 },
@@ -4854,6 +4857,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         areaName = "The Final Arcade — フードコート (Level 3999.png)";
 
         props.push({ kind: "L3999_FOODCOURT_TILE", x: nx + 12.0, z: nz + 12.0, w: 24.0, d: 24.0 });
+        props.push({ kind: "L3999_SUNBEAM", x: nx + 12.0, z: nz + 4.4, rotY: 0.14 });
         props.push({ kind: "L3999_FOODCOURT_CEILING", x: nx + 12.0, z: nz + 12.0, w: 18.0, d: 14.0 });
         props.push({ kind: "L3999_FOOD_STALLS", x: nx + 2.4, z: nz + 12.2, rotY: Math.PI / 2, w: 13.0 });
         propColliders.push({ kind: "L3999_FOOD_STALLS", minX: nx + 0.6, maxX: nx + 3.6, minZ: nz + 5.7, maxZ: nz + 18.7, height: 3.2 });
@@ -4918,6 +4922,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         areaName = "The Final Arcade — ゲームエリア (Arcade2)";
 
         props.push({ kind: "L3999_LOBBY_TILE", x: nx + 12.0, z: nz + 12.0, w: 24.0, d: 24.0 });
+        props.push({ kind: "L3999_SUNBEAM", x: nx + 12.0, z: nz + 4.6, rotY: 0.14 });
         props.push({ kind: "L3999_ARCADE_CARPET", x: nx + 13.0, z: nz + 13.4, w: 18.4, d: 14.8 });
 
         // Moving walkway heading west into Grand Lobby
@@ -5026,7 +5031,9 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         addWallBox(prebuiltWalls, nx + 18.82, nx + 19.18, nz + 9.0, nz + 15.0, h3999 - 4.2, "rosatin_wall", CELL_TYPES.WALL, 4.2);
         propColliders.push({ kind: "L3999_ROSATIN_GLASS", minX: nx + 18.85, maxX: nx + 19.15, minZ: nz + 9.0, maxZ: nz + 15.0, height: 4.2 });
 
-        // Dynamic Rosatin Window planes (1F: clear glass showing The Final Arcade / 2F+: solid Pink Plane of Clouds!)
+        // Dynamic Rosatin North Portal blocker (open at 1F into mall; sealed with Cloud Sea glass on 2F+ so no ground shows!)
+        props.push({ kind: "L3999_ROSATIN_NORTH_PORTAL", x: nx + 12.0, z: nz + 5.0, w: 4.4 });
+        // Dynamic Rosatin Window planes (1F: clear glass showing The Final Arcade / 2F+: 3D Pink Plane of Clouds + Cloud Trees!)
         props.push({ kind: "L3999_ROSATIN_WINDOW", x: nx + 12.0, z: nz + 19.0, rotY: 0, w: 8.0 });
         props.push({ kind: "L3999_ROSATIN_WINDOW", x: nx + 5.0, z: nz + 12.0, rotY: Math.PI / 2, w: 6.0 });
         props.push({ kind: "L3999_ROSATIN_WINDOW", x: nx + 19.0, z: nz + 12.0, rotY: -Math.PI / 2, w: 6.0 });
@@ -5066,12 +5073,24 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
           context: { kind: "HOTEL_ELEVATOR" },
         });
 
-        // 2 Accessible Guest Rooms (west/east inside back corners with lockable doors linked to key board!)
+        // 2 Real Walled Empty Guest Rooms (01 SW, 02 SE) — zero wall overlap, real doorway opening + lintel!
+        // Room 01 (SW corner: x=5.18..9.20, z=15.60..18.82, doorway x=6.60..7.80)
+        addWallBox(prebuiltWalls, nx + 5.18, nx + 6.60, nz + 15.60, nz + 15.84, h3999, "rosatin_wall");
+        addWallBox(prebuiltWalls, nx + 7.80, nx + 9.20, nz + 15.60, nz + 15.84, h3999, "rosatin_wall");
+        addWallBox(prebuiltWalls, nx + 6.60, nx + 7.80, nz + 15.60, nz + 15.84, h3999 - 2.34, "rosatin_wall", CELL_TYPES.WALL, 2.34);
+        addWallBox(prebuiltWalls, nx + 9.00, nx + 9.20, nz + 15.84, nz + 18.82, h3999, "rosatin_wall");
+        // Room 02 (SE corner: x=14.80..18.82, z=15.60..18.82, doorway x=16.20..17.40)
+        addWallBox(prebuiltWalls, nx + 14.80, nx + 16.20, nz + 15.60, nz + 15.84, h3999, "rosatin_wall");
+        addWallBox(prebuiltWalls, nx + 17.40, nx + 18.82, nz + 15.60, nz + 15.84, h3999, "rosatin_wall");
+        addWallBox(prebuiltWalls, nx + 16.20, nx + 17.40, nz + 15.60, nz + 15.84, h3999 - 2.34, "rosatin_wall", CELL_TYPES.WALL, 2.34);
+        addWallBox(prebuiltWalls, nx + 14.80, nx + 15.00, nz + 15.84, nz + 18.82, h3999, "rosatin_wall");
+
         for (const [roomSlot, rx, rz, rRot, doorX, doorZ] of [
-          ["01", nx + 7.2, nz + 16.8, Math.PI, nx + 7.2, nz + 16.1],
-          ["02", nx + 16.8, nz + 16.8, Math.PI, nx + 16.8, nz + 16.1],
+          ["01", nx + 7.2, nz + 15.72, 0, nx + 7.2, nz + 15.0],
+          ["02", nx + 16.8, nz + 15.72, 0, nx + 16.8, nz + 15.0],
         ]) {
           props.push({ kind: "L3999_HOTEL_ROOM_DOOR", x: rx, z: rz, rotY: rRot, roomSlot });
+          propColliders.push({ kind: `L3999_ROOM_BLOCK_${roomSlot}`, minX: rx - 0.6, maxX: rx + 0.6, minZ: rz - 0.14, maxZ: rz + 0.14, height: 2.34 });
           interactables.push({
             id: `l3999_room_door_${roomSlot}`,
             type: "PROP_INTERACT",
@@ -5085,11 +5104,11 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
           });
         }
 
-        // File:The_promised_Land.png alternating glowing pink & cyan ceiling panels
+        // File:The_promised_Land.png alternating glowing pink & cyan ceiling panels snapped cleanly to 1.2m ceiling grid
         const panelCoords = [
-          [7.4, 7.6], [12.0, 7.6], [16.6, 7.6],
-          [7.4, 12.2], [12.0, 12.2], [16.6, 12.2],
-          [8.6, 16.8], [15.4, 16.8],
+          [7.2, 7.2], [12.0, 7.2], [16.8, 7.2],
+          [7.2, 12.0], [12.0, 12.0], [16.8, 12.0],
+          [7.2, 16.8], [16.8, 16.8],
         ];
         panelCoords.forEach(([lxPos, lzPos], pIdx) => {
           lights.push({

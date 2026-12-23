@@ -631,6 +631,77 @@ function createDetailTexture(kind, repeatX = 1, repeatY = 1) {
       ctx.arc(sx, sy, r, 0, Math.PI * 2);
       ctx.fill();
     }
+  } else if (kind.startsWith("movie_poster_")) {
+    const pi = Number(kind.slice(-1)) || 0;
+    const schemes = [
+      ["#120b2e", "#ff4da6", "#ffd66b", "SUNSET DRIFT", "COMING SOON"],
+      ["#071b24", "#4cf0ff", "#ff8d5c", "NEON HORIZON", "NOW SHOWING"],
+      ["#1c0d18", "#c85cff", "#ffe8a6", "LAST ARCADE", "MIDNIGHT"],
+    ];
+    const [bg, ac1, ac2, title, sub] = schemes[pi % schemes.length];
+    const pg = ctx.createLinearGradient(0, 0, 0, 256);
+    pg.addColorStop(0, bg);
+    pg.addColorStop(0.55, ac1);
+    pg.addColorStop(1, "#0b0812");
+    ctx.fillStyle = pg;
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.fillStyle = ac2;
+    ctx.beginPath();
+    ctx.arc(128, 118, 48, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(8, 6, 16, 0.78)";
+    ctx.fillRect(0, 128, 256, 20);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 20px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(title, 128, 212);
+    ctx.fillStyle = ac2;
+    ctx.font = "bold 11px sans-serif";
+    ctx.fillText(sub, 128, 232);
+    ctx.strokeStyle = "rgba(255,255,255,0.28)";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(8, 8, 240, 240);
+  } else if (kind === "pc_desktop_2000s") {
+    // Classic early-2000s teal-blue desktop wallpaper + icons + taskbar
+    const dg = ctx.createLinearGradient(0, 0, 0, 226);
+    dg.addColorStop(0, "#245edc");
+    dg.addColorStop(0.6, "#4d8ff7");
+    dg.addColorStop(0.62, "#4a9e3d");
+    dg.addColorStop(1, "#2f7426");
+    ctx.fillStyle = dg;
+    ctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 4; i += 1) {
+      ctx.fillStyle = "#f2f6ff";
+      ctx.fillRect(16, 18 + i * 34, 22, 18);
+      ctx.fillStyle = "rgba(255,255,255,0.72)";
+      ctx.fillRect(14, 39 + i * 34, 28, 4);
+    }
+    // Floating chat/browser window
+    ctx.fillStyle = "#ece9d8";
+    ctx.fillRect(72, 46, 152, 118);
+    ctx.fillStyle = "#0b54d8";
+    ctx.fillRect(72, 46, 152, 18);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(80, 72, 136, 82);
+    // Taskbar
+    ctx.fillStyle = "#1f59c9";
+    ctx.fillRect(0, 226, 256, 30);
+    ctx.fillStyle = "#3ba137";
+    ctx.fillRect(0, 226, 54, 30);
+  } else if (kind === "rosatin_carpet") {
+    // Official File:The_promised_Land.png clean pale rose-grey hotel carpet
+    ctx.fillStyle = "#ddd6e0";
+    ctx.fillRect(0, 0, 256, 256);
+    for (let y = 0; y < 256; y += 64) {
+      for (let x = 0; x < 256; x += 64) {
+        ctx.fillStyle = (x + y) % 128 === 0 ? "rgba(255,255,255,0.08)" : "rgba(180,150,190,0.08)";
+        ctx.fillRect(x, y, 64, 64);
+      }
+    }
+    for (let i = 0; i < 600; i += 1) {
+      ctx.fillStyle = i % 2 === 0 ? "rgba(255,245,255,0.12)" : "rgba(95,78,108,0.08)";
+      ctx.fillRect((i * 47) % 256, (i * 83) % 256, 2, 2);
+    }
   } else if (kind === "mall_map_sign") {
     ctx.fillStyle = "#17112b";
     ctx.fillRect(0, 0, 256, 256);
@@ -2285,34 +2356,43 @@ class LevelMaterialCache {
           opacity: 0.16,
           depthWrite: false,
         }),
-        l3999LobbyTileMat: new THREE.MeshStandardMaterial({
+        l3999LobbyTileMat: new THREE.MeshPhysicalMaterial({
           map: createDetailTexture("lobby_grid_tile", 1, 1),
           color: 0xffffff,
-          roughness: 0.14,
-          metalness: 0.16,
-          envMapIntensity: 1.95,
-          normalScale: new THREE.Vector2(0.45, 0.45),
+          roughness: 0.2,
+          metalness: 0.02,
+          clearcoat: 0.72,
+          clearcoatRoughness: 0.14,
+          envMapIntensity: 1.9,
           polygonOffset: true,
           polygonOffsetFactor: -1,
           polygonOffsetUnits: -1,
         }),
-        l3999MullionMat: new THREE.MeshStandardMaterial({ color: 0x16141e, roughness: 0.38, metalness: 0.65 }),
+        l3999TreeLeafMat: new THREE.MeshStandardMaterial({ color: 0x2d4a31, roughness: 0.84, metalness: 0.02 }),
+        l3999RosatinCarpetMat: new THREE.MeshStandardMaterial({
+          map: createDetailTexture("rosatin_carpet", 1, 1),
+          color: 0xffffff,
+          roughness: 0.88,
+          metalness: 0.02,
+          polygonOffset: true,
+          polygonOffsetFactor: -1,
+          polygonOffsetUnits: -1,
+        }),
+        l3999MoviePosterMats: [
+          new THREE.MeshBasicMaterial({ map: createDetailTexture("movie_poster_0", 1, 1) }),
+          new THREE.MeshBasicMaterial({ map: createDetailTexture("movie_poster_1", 1, 1) }),
+          new THREE.MeshBasicMaterial({ map: createDetailTexture("movie_poster_2", 1, 1) }),
+        ],
+        l3999PcScreenMat: new THREE.MeshBasicMaterial({ map: createDetailTexture("pc_desktop_2000s", 1, 1) }),
+        l3999MullionMat: new THREE.MeshStandardMaterial({ color: 0x16141e, roughness: 0.36, metalness: 0.88 }),
         l3999VoidStarMat: new THREE.MeshBasicMaterial({
           map: createDetailTexture("void_starfield", 1, 1),
           side: THREE.DoubleSide,
         }),
-        l3999PoolMirrorBandMat: new THREE.MeshBasicMaterial({
-          color: 0xe64cff,
+        l3999ShowerWaterMat: new THREE.MeshBasicMaterial({
+          color: 0xb8f0ff,
           transparent: true,
-          opacity: 0.36,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false,
-        }),
-        l3999PoolMirrorCyanMat: new THREE.MeshBasicMaterial({
-          color: 0x56ecff,
-          transparent: true,
-          opacity: 0.24,
-          blending: THREE.AdditiveBlending,
+          opacity: 0.34,
           depthWrite: false,
         }),
         l3999CarpetMat: new THREE.MeshStandardMaterial({
@@ -2925,11 +3005,25 @@ let steamPlumes = [];
 let sparkMeshes = [];
 let l11TrafficLights = [];
 let l3999RosatinWindowMeshes = [];
+let l3999RosatinNorthPortalMesh = null;
+let l3999CloudDioramaGroup = null;
 let l3999KeyFobMeshes = [];
 let l3999RoomDoorMeshes = [];
+let l3999ElevatorDoorMeshes = [];
+let l3999ElevatorDoorAnim = 0;
 let l3999NatatoriumGroup = null;
 let l3999NatatoriumData = null;
 let l3999NatatoriumSteamSprites = [];
+let l3999NatatoriumShowerStream = null;
+let l3999NatatoriumWaterMat = null;
+let l3999WheelGeo = null;
+function getL3999WheelGeo() {
+  if (!l3999WheelGeo) {
+    l3999WheelGeo = new THREE.CylinderGeometry(0.3, 0.3, 0.22, 14);
+    l3999WheelGeo.rotateZ(Math.PI / 2);
+  }
+  return l3999WheelGeo;
+}
 
 const state = {
   started: false,
@@ -3216,7 +3310,7 @@ function buildChunkGroup(chunkData) {
         sz: 5.2,
       });
     }
-    // Parked sedans/SUVs (multi-part unbranded cars visible clearly through the unbreakable window)
+    // Parked sedans/SUVs (cz=-1 and cz=-2) with pre-rotated wheel geometry flush on asphalt (y=-0.08 + r=0.30 = 0.22)
     const carSlots =
       chunkData.cz === -1
         ? [
@@ -3226,33 +3320,52 @@ function buildChunkGroup(chunkData) {
             [7.3, 6.5, 0, 3],
             [13.7, 6.4, Math.PI, 0],
           ]
-        : [];
+        : chunkData.cz === -2
+          ? [
+              [4.1, 15.8, Math.PI, 2],
+              [13.7, 15.8, 0, 1],
+              [20.1, 6.4, 0, 3],
+            ]
+          : [];
+    const wheelGeo = getL3999WheelGeo();
     for (const [lx, lz, cry, ci] of carSlots) {
-      const carMat = s.l3999CarMats[(ci + Math.abs(chunkData.cx)) % s.l3999CarMats.length];
+      const carMat = s.l3999CarMats[(ci + Math.abs(chunkData.cx + chunkData.cz)) % s.l3999CarMats.length];
       const wx = ox + lx;
       const wz = oz + lz;
-      pBatch.add(getSharedBoxGeo(1.78, 0.62, 4.1, 1.5), carMat, { x: wx, y: 0.42, z: wz, ry: cry });
-      pBatch.add(getSharedBoxGeo(1.56, 0.52, 2.15, 1.5), carMat, { x: wx, y: 0.96, z: wz - 0.15 * Math.cos(cry), ry: cry });
-      pBatch.add(SHARED_GEOS.box, s.l3999GlassDoorMat, { x: wx, y: 0.97, z: wz - 0.15 * Math.cos(cry), ry: cry, sx: 1.59, sy: 0.38, sz: 1.92 });
+      const cosC = Math.cos(cry);
+      const sinC = Math.sin(cry);
+      pBatch.add(getSharedBoxGeo(1.78, 0.62, 4.1, 1.5), carMat, { x: wx, y: 0.44, z: wz, ry: cry });
+      pBatch.add(getSharedBoxGeo(1.56, 0.52, 2.15, 1.5), carMat, { x: wx, y: 0.98, z: wz - 0.15 * cosC, ry: cry });
+      pBatch.add(SHARED_GEOS.box, s.l3999GlassDoorMat, { x: wx, y: 0.99, z: wz - 0.15 * cosC, ry: cry, sx: 1.59, sy: 0.38, sz: 1.92 });
       for (const [tx, tz] of [[-0.86, -1.25], [0.86, -1.25], [-0.86, 1.25], [0.86, 1.25]]) {
-        pBatch.add(getSharedPipeGeometry(0.32, 0.22, 10), s.tireMat, {
-          x: wx + tx * Math.cos(cry) + tz * Math.sin(cry),
-          y: 0.26,
-          z: wz - tx * Math.sin(cry) + tz * Math.cos(cry),
-          rz: Math.PI / 2,
+        pBatch.add(wheelGeo, s.tireMat, {
+          x: wx + tx * cosC + tz * sinC,
+          y: 0.22,
+          z: wz - tx * sinC + tz * cosC,
           ry: cry,
         });
       }
-      // Subtle sunset tail/headlight accents
-      pBatch.add(SHARED_GEOS.box, s.l3999NeonCoreWarm, {
-        x: wx + 1.98 * Math.sin(cry),
-        y: 0.48,
-        z: wz + 1.98 * Math.cos(cry),
-        ry: cry,
-        sx: 1.2,
-        sy: 0.1,
-        sz: 0.1,
-      });
+      // Front warm headlights & rear red taillights
+      for (const lxOff of [-0.56, 0.56]) {
+        pBatch.add(SHARED_GEOS.box, s.l3999NeonCoreWarm, {
+          x: wx + lxOff * cosC + 2.06 * sinC,
+          y: 0.48,
+          z: wz - lxOff * sinC + 2.06 * cosC,
+          ry: cry,
+          sx: 0.36,
+          sy: 0.12,
+          sz: 0.08,
+        });
+        pBatch.add(SHARED_GEOS.box, s.l3999NeonCoreRed, {
+          x: wx + lxOff * cosC - 2.06 * sinC,
+          y: 0.5,
+          z: wz - lxOff * sinC - 2.06 * cosC,
+          ry: cry,
+          sx: 0.38,
+          sy: 0.12,
+          sz: 0.08,
+        });
+      }
     }
     // Street lamps glowing warmly against the sunset sky
     for (const [lx, lz] of [[3.2, 11.2], [20.8, 11.2]]) {
@@ -3262,15 +3375,17 @@ function buildChunkGroup(chunkData) {
       pBatch.add(SHARED_GEOS.box, s.fanBodyMat, { x: wx, y: 6.1, z: wz + 0.55, sx: 0.12, sy: 0.12, sz: 1.2 });
       pBatch.add(SHARED_GEOS.box, s.l3999NeonCoreWarm, { x: wx, y: 5.98, z: wz + 1.0, sx: 0.42, sy: 0.1, sz: 0.28 });
     }
-    // Roadside trees (multi-part trunk + angled foliage clusters, never a single sphere)
-    for (const [tx, tz] of [[1.6, 20.6], [22.2, 20.2], [12.0, 1.4]]) {
+    // Roadside trees seated cleanly on sidewalk curb (z=22.6 for cz=-1) using realistic matte dark green foliage
+    const treeCoords = chunkData.cz === -1 ? [[2.0, 22.6], [22.0, 22.6], [12.0, 1.4]] : [[12.0, 11.2]];
+    for (const [tx, tz] of treeCoords) {
       const wx = ox + tx;
       const wz = oz + tz;
-      pBatch.add(getSharedPipeGeometry(0.16, 2.8, 8), s.woodMat, { x: wx, y: 1.32, z: wz });
+      const baseY = chunkData.cz === -1 && tz > 21.5 ? 0.08 : -0.08;
+      pBatch.add(getSharedPipeGeometry(0.16, 2.8, 8), s.woodMat, { x: wx, y: baseY + 1.4, z: wz });
       for (const [fx, fy, fz, fs] of [[0, 3.0, 0, 1.65], [0.65, 2.7, 0.35, 1.25], [-0.58, 2.75, -0.35, 1.2], [0.1, 3.65, -0.2, 1.15]]) {
-        pBatch.add(SHARED_GEOS.foliage, s.l3999PalmLeafMat, {
+        pBatch.add(SHARED_GEOS.foliage, s.l3999TreeLeafMat, {
           x: wx + fx,
-          y: fy,
+          y: baseY + fy,
           z: wz + fz,
           sx: fs,
           sy: fs * 0.72,
@@ -3279,9 +3394,9 @@ function buildChunkGroup(chunkData) {
       }
     }
     // Distant low commercial horizon silhouette along north edge
-    if (chunkData.cz === -1) {
-      pBatch.add(getSharedBoxGeo(16.0, 6.2, 4.0, 4.0), s.l3999MallMarbleMat, { x: ox + 8.0, y: 3.0, z: oz - 16.0 });
-      pBatch.add(getSharedBoxGeo(11.0, 9.4, 4.0, 4.0), s.l3999BoothBodyMat, { x: ox + 20.0, y: 4.6, z: oz - 20.0 });
+    if (chunkData.cz === -2) {
+      pBatch.add(getSharedBoxGeo(16.0, 6.2, 4.0, 4.0), s.l3999MallMarbleMat, { x: ox + 8.0, y: 3.0, z: oz - 12.0 });
+      pBatch.add(getSharedBoxGeo(11.0, 9.4, 4.0, 4.0), s.l3999BoothBodyMat, { x: ox + 20.0, y: 4.6, z: oz - 16.0 });
     }
     pBatch.flushTo(group);
     scene.add(group);
@@ -8445,6 +8560,16 @@ function buildChunkGroup(chunkData) {
         sy: 0.62,
         sz: 0.06,
       });
+    } else if (prop.kind === "L3999_FLOOR_TRIM") {
+      // Brushed stainless steel expansion/transition strip separating adjacent floor materials cleanly
+      batch.add(SHARED_GEOS.box, s.rimMat, {
+        x: prop.x,
+        y: 0.017,
+        z: prop.z,
+        sx: 0.14,
+        sy: 0.012,
+        sz: prop.d || 24.0,
+      });
     } else if (prop.kind === "L3999_FOODCOURT_TILE") {
       batch.add(getSharedWorldPlaneGeo(prop.w || 24.0, prop.d || 24.0, 2.8), s.l3999FoodcourtTileMat, {
         x: prop.x,
@@ -8483,22 +8608,22 @@ function buildChunkGroup(chunkData) {
         });
       }
       batch.add(SHARED_GEOS.box, s.l3999CandySignMat, {
-        x: prop.x - 3.2 * cosR + 1.04 * sinR,
+        x: prop.x - 3.2 * cosR + 1.12 * sinR,
         y: 3.65,
-        z: prop.z + 3.2 * sinR + 1.04 * cosR,
+        z: prop.z + 3.2 * sinR + 1.12 * cosR,
         ry: rot,
         sx: 3.0,
         sy: 0.85,
-        sz: 0.12,
+        sz: 0.14,
       });
       batch.add(SHARED_GEOS.box, s.l3999NachosSignMat, {
-        x: prop.x + 3.2 * cosR + 1.04 * sinR,
+        x: prop.x + 3.2 * cosR + 1.12 * sinR,
         y: 3.65,
-        z: prop.z - 3.2 * sinR + 1.04 * cosR,
+        z: prop.z - 3.2 * sinR + 1.12 * cosR,
         ry: rot,
         sx: 3.0,
         sy: 0.85,
-        sz: 0.12,
+        sz: 0.14,
       });
       batch.add(SHARED_GEOS.box, s.l3999NeonCoreWarm, {
         x: prop.x - 0.55 * sinR,
@@ -8524,7 +8649,7 @@ function buildChunkGroup(chunkData) {
         const px = prop.x + off * cosR;
         const pz = prop.z - off * sinR;
         batch.add(SHARED_GEOS.box, s.fanBodyMat, { x: px, y: 1.85, z: pz, ry: rot, sx: 1.32, sy: 1.86, sz: 0.14 });
-        batch.add(SHARED_GEOS.box, s.arcadeScreenMats[i % s.arcadeScreenMats.length], { x: px, y: 1.85, z: pz, ry: rot, sx: 1.12, sy: 1.62, sz: 0.17 });
+        batch.add(SHARED_GEOS.box, s.l3999MoviePosterMats[i % s.l3999MoviePosterMats.length], { x: px, y: 1.85, z: pz, ry: rot, sx: 1.12, sy: 1.62, sz: 0.17 });
       }
     } else if (prop.kind === "L3999_WOOD_BENCH") {
       const rot = prop.rotY || 0;
@@ -8594,6 +8719,19 @@ function buildChunkGroup(chunkData) {
           sz: railSz + 0.02,
         });
       }
+      // End brushed-metal comb plates / entry threshold ramps
+      for (const end of [-1, 1]) {
+        const cxEnd = isAlongX ? prop.x + end * (wd * 0.5 + 0.18) : prop.x;
+        const czEnd = isAlongX ? prop.z : prop.z + end * (wd * 0.5 + 0.18);
+        batch.add(SHARED_GEOS.box, s.rimMat, {
+          x: cxEnd,
+          y: 0.024,
+          z: czEnd,
+          sx: isAlongX ? 0.36 : ww + 0.1,
+          sy: 0.028,
+          sz: isAlongX ? ww + 0.1 : 0.36,
+        });
+      }
     } else if (prop.kind === "L3999_ARCADE_ATTENDANT") {
       // Faceless polite humanoid robot (~1.52m / 5ft per Wiki) in navy/white flight-attendant style uniform
       const rot = prop.rotY || 0;
@@ -8628,17 +8766,17 @@ function buildChunkGroup(chunkData) {
       const sinR = Math.sin(rot);
       const accent = prop.scope === "hotel" ? s.l3999MagentaCoveMat : s.neonColors[0];
       batch.add(getSharedBoxGeo(2.3, 3.1, 1.2, 1.5), s.l4GlassFrameMat, { x: prop.x, y: 1.55, z: prop.z, ry: rot, castShadow: true });
-      // Twin metallic doors
-      for (const ox of [-0.46, 0.46]) {
-        batch.add(SHARED_GEOS.box, s.rimMat, {
-          x: prop.x + ox * cosR + 0.61 * sinR,
-          y: 1.2,
-          z: prop.z - ox * sinR + 0.61 * cosR,
-          ry: rot,
-          sx: 0.88,
-          sy: 2.34,
-          sz: 0.05,
-        });
+      // Twin metallic doors (animated open/close on floor change!)
+      for (const [idxD, ox] of [[-0.46], [0.46]].map((v, i) => [i, v[0]])) {
+        const eDoor = new THREE.Mesh(SHARED_GEOS.box, s.rimMat);
+        eDoor.scale.set(0.88, 2.34, 0.05);
+        const bx = prop.x + ox * cosR + 0.61 * sinR;
+        const bz = prop.z - ox * sinR + 0.61 * cosR;
+        eDoor.position.set(bx, 1.2, bz);
+        eDoor.rotation.y = rot;
+        eDoor.userData = { baseX: bx, baseZ: bz, cosR, sinR, sign: idxD === 0 ? -1 : 1 };
+        group.add(eDoor);
+        l3999ElevatorDoorMeshes.push(eDoor);
       }
       // Illuminated floor indicator header
       batch.add(SHARED_GEOS.box, accent, {
@@ -8653,8 +8791,8 @@ function buildChunkGroup(chunkData) {
     } else if (prop.kind === "L3999_ROSATIN_TOWER_SHELL") {
       const tw = prop.w || 14.0;
       const td = prop.d || 14.0;
-      // Bright interior carpet/tile pad distinguishing the central Rosatin pillar lobby
-      batch.add(getSharedWorldPlaneGeo(tw - 0.1, td - 0.1, 2.2), s.l3999FoodcourtTileMat, {
+      // Bright pale rose-grey hotel carpet distinguishing central Rosatin pillar lobby (File:The_promised_Land.png)
+      batch.add(getSharedWorldPlaneGeo(tw - 0.1, td - 0.1, 2.4), s.l3999RosatinCarpetMat, {
         x: prop.x,
         y: 0.02,
         z: prop.z,
@@ -8687,6 +8825,35 @@ function buildChunkGroup(chunkData) {
         sx: tw - 0.4,
         sy: td - 0.4,
       });
+    } else if (prop.kind === "L3999_ROSATIN_NORTH_PORTAL") {
+      // At 1F this portal stays open straight into The Final Arcade; at 2F+ it seals with glass & Cloud Sea panorama!
+      const pMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(prop.w || 4.4, 3.2, 0.12),
+        s.l3999PinkCloudMat
+      );
+      pMesh.position.set(prop.x, 1.6, prop.z);
+      pMesh.visible = state.l3999HotelFloor >= 2;
+      group.add(pMesh);
+      l3999RosatinNorthPortalMesh = pMesh;
+      // 3D outer Cloud Sea diorama + Cloud Trees revealed around Rosatin Hotel when ascending to 2F+
+      if (l3999CloudDioramaGroup) {
+        group.remove(l3999CloudDioramaGroup);
+      }
+      const cGrp = new THREE.Group();
+      const cloudFloor = new THREE.Mesh(new THREE.CylinderGeometry(28, 28, 0.4, 32), s.l3999CloudGroundMat);
+      cloudFloor.position.set(prop.x, -0.35, prop.z + 7.0);
+      cGrp.add(cloudFloor);
+      for (const [cxOff, czOff, ts] of [[-12, 16, 1.1], [12, 15, 0.95], [0, 22, 1.3], [-18, 6, 1.0], [18, 8, 1.15]]) {
+        const trunk = new THREE.Mesh(getSharedPipeGeometry(0.28 * ts, 3.8 * ts, 8), s.l3999SoffitWallMat);
+        trunk.position.set(prop.x + cxOff, 1.6 * ts, prop.z + czOff);
+        const crown = new THREE.Mesh(SHARED_GEOS.foliage, s.l3999CloudGroundMat);
+        crown.scale.set(2.4 * ts, 1.6 * ts, 2.4 * ts);
+        crown.position.set(prop.x + cxOff, 4.0 * ts, prop.z + czOff);
+        cGrp.add(trunk, crown);
+      }
+      cGrp.visible = state.l3999HotelFloor >= 2;
+      group.add(cGrp);
+      l3999CloudDioramaGroup = cGrp;
     } else if (prop.kind === "L3999_ROSATIN_WINDOW") {
       // Dynamic window: 1F shows transparent glass into The Final Arcade; 2F+ swaps to solid Pink Plane of Clouds!
       const rot = prop.rotY || 0;
@@ -8721,16 +8888,16 @@ function buildChunkGroup(chunkData) {
       const toW = (lx, lz) => [prop.x + lx * cosR + lz * sinR, prop.z - lx * sinR + lz * cosR];
       for (const lx of [-0.72, 0.72]) {
         const [wx, wz] = toW(lx, 0);
-        batch.add(getSharedBoxGeo(0.06, 1.48, 1.24, 1.0), s.l3999AttendantUniformMat, { x: wx, y: 0.74, z: wz, ry: rot });
+        batch.add(getSharedBoxGeo(0.08, 1.88, 1.32, 1.0), s.l3999AttendantUniformMat, { x: wx, y: 0.94, z: wz, ry: rot });
       }
-      const [bx, bz] = toW(0, -0.58);
-      batch.add(getSharedBoxGeo(1.48, 1.48, 0.06, 1.0), s.l3999AttendantUniformMat, { x: bx, y: 0.74, z: bz, ry: rot });
+      const [bx, bz] = toW(0, -0.62);
+      batch.add(getSharedBoxGeo(1.52, 1.88, 0.08, 1.0), s.l3999AttendantUniformMat, { x: bx, y: 0.94, z: bz, ry: rot });
       const [dx, dz] = toW(0, -0.2);
       batch.add(getSharedBoxGeo(1.38, 0.05, 0.68, 1.0), s.l4WhitePillarMat, { x: dx, y: 0.74, z: dz, ry: rot });
-      // CRT monitor + glowing retro blue screen + keyboard
+      // CRT monitor + glowing 2000s retro desktop screen + keyboard
       const [mx, mz] = toW(0, -0.3);
       batch.add(SHARED_GEOS.box, s.l4WhitePillarMat, { x: mx, y: 0.98, z: mz, ry: rot, sx: 0.44, sy: 0.4, sz: 0.42 });
-      batch.add(SHARED_GEOS.box, s.arcadeScreenMats[0], { x: prop.x - 0.08 * sinR, y: 1.0, z: prop.z - 0.08 * cosR, ry: rot, sx: 0.36, sy: 0.3, sz: 0.04 });
+      batch.add(SHARED_GEOS.box, s.l3999PcScreenMat, { x: prop.x - 0.08 * sinR, y: 1.0, z: prop.z - 0.08 * cosR, ry: rot, sx: 0.36, sy: 0.3, sz: 0.04 });
       const [kx, kz] = toW(0, 0.02);
       batch.add(SHARED_GEOS.box, s.l4WhitePillarMat, { x: kx, y: 0.775, z: kz, ry: rot, sx: 0.46, sy: 0.025, sz: 0.16 });
       // Swivel chair
@@ -9685,7 +9852,7 @@ function applyLevelEnvironment(levelId) {
   hemiLight.intensity = env.hemiIntensity ?? 0.28;
   if (levelId === "level_3999") {
     sunsetDirLight.color.setHex(0xff8e36);
-    sunsetDirLight.position.set(12, 4.8, -26);
+    sunsetDirLight.position.set(-14, 4.6, -26);
     sunsetDirLight.target.position.set(12, 0, 12);
     sunsetDirLight.intensity = 3.1;
     sunsetDirLight.castShadow = true;
@@ -9773,8 +9940,14 @@ function switchLevel(targetLevelId, spawnPos = { x: 1.5, z: 1.5 }, reason = "", 
   sparkMeshes = [];
   l11TrafficLights = [];
   l3999RosatinWindowMeshes = [];
+  l3999RosatinNorthPortalMesh = null;
+  l3999CloudDioramaGroup = null;
   l3999KeyFobMeshes = [];
   l3999RoomDoorMeshes = [];
+  l3999ElevatorDoorMeshes = [];
+  l3999ElevatorDoorAnim = 0;
+  l3999NatatoriumShowerStream = null;
+  l3999NatatoriumWaterMat = null;
   if (l3999NatatoriumGroup) {
     scene.remove(l3999NatatoriumGroup);
     disposeChunkGroup(l3999NatatoriumGroup);
@@ -9958,10 +10131,12 @@ function getLevelGroundY(levelId, x, z, refFeetY = 0) {
     if (state.l3999NatatoriumActive && l3999NatatoriumData) {
       const p = l3999NatatoriumData.pool;
       if (p && x >= p.minX && x <= p.maxX && z >= p.minZ && z <= p.maxZ) {
-        // 3 walkable entry steps along the near edge (-Z local of pool) so players walk in & out without jumping!
-        const rel = z - p.minZ;
-        if (rel < 0.7) return -0.22;
-        if (rel < 1.4) return -0.44;
+        // Walkable steps on the near (+Z) edge matching 3D step geometry EXACTLY!
+        if (Math.abs(x) <= 2.1) {
+          const rel = p.maxZ - z;
+          if (rel >= 0 && rel < 0.7) return -0.22;
+          if (rel >= 0.7 && rel < 1.4) return -0.44;
+        }
         return p.floorY ?? -0.65;
       }
       return 0;
@@ -10062,6 +10237,12 @@ function refreshL3999RosatinWindows() {
   for (const wm of l3999RosatinWindowMeshes) {
     wm.material = isCloud ? s.l3999PinkCloudMat : s.l3999RosatinClearGlassMat;
   }
+  if (l3999RosatinNorthPortalMesh) {
+    l3999RosatinNorthPortalMesh.visible = isCloud;
+  }
+  if (l3999CloudDioramaGroup) {
+    l3999CloudDioramaGroup.visible = isCloud;
+  }
 }
 
 function refreshL3999KeyBoard() {
@@ -10073,6 +10254,7 @@ function refreshL3999KeyBoard() {
 }
 
 function refreshL3999RoomDoors() {
+  const hotelChunk = chunkManager.chunks.get("level_3999:0:1");
   for (const dm of l3999RoomDoorMeshes) {
     const slot = dm.userData?.roomSlot;
     const isOpen = state.l3999UnlockedRooms.has(slot);
@@ -10081,6 +10263,13 @@ function refreshL3999RoomDoors() {
     const oz = isOpen ? 0.42 : 0;
     dm.position.x = dm.userData.baseX + ox * Math.cos(dm.userData.baseRot || 0);
     dm.position.z = dm.userData.baseZ - ox * Math.sin(dm.userData.baseRot || 0) + oz * Math.cos(dm.userData.baseRot || 0);
+    // Sync actual doorway collider so unlocked empty rooms are truly walkable!
+    if (hotelChunk?.propColliders) {
+      const col = hotelChunk.propColliders.find((c) => c.kind === `L3999_ROOM_BLOCK_${slot}`);
+      if (col) {
+        col.minY = isOpen ? 100 : 0;
+      }
+    }
   }
 }
 
@@ -10115,6 +10304,7 @@ function openL3999Modal(mode, titleText) {
       btn.textContent = `${fl}F`;
       btn.addEventListener("click", () => {
         state.l3999MallFloor = fl;
+        l3999ElevatorDoorAnim = 2.6;
         audio.playElevatorChime();
         addLog(`[THE FINAL ARCADE] エレベーターで ${fl}F / 49F へ到着しました（室温24.0℃ / 清潔状態）。`);
         updateHudTelemetry();
@@ -10136,6 +10326,7 @@ function openL3999Modal(mode, titleText) {
       btn.addEventListener("click", () => {
         const prev = state.l3999HotelFloor;
         state.l3999HotelFloor = fl;
+        l3999ElevatorDoorAnim = 2.6;
         refreshL3999RosatinWindows();
         audio.playElevatorChime();
         addLog(
@@ -10244,7 +10435,7 @@ function buildL3999NatatoriumSpace() {
   batch.add(getSharedBoxGeo(4.0, 0.22, 0.7, 1.4), s.l3999PoolTileMat, { x: 0, y: -0.33, z: poolMaxZ - 0.35 });
   batch.add(getSharedBoxGeo(4.0, 0.22, 0.7, 1.4), s.l3999PoolTileMat, { x: 0, y: -0.54, z: poolMaxZ - 1.05 });
 
-  // Waterline neon LEDs + Paradis Water iridescent shimmering surface
+  // Waterline neon LEDs + Custom GLSL Schlick Fresnel Dark Mirror Water Shader (zero static tape bands!)
   for (const [px, pz, sxN, szN, matN] of [
     [0, poolMinZ + 0.04, 10.8, 0.06, s.neonColors[0]],
     [0, poolMaxZ - 0.04, 10.8, 0.06, s.l3999MagentaCoveMat],
@@ -10253,42 +10444,79 @@ function buildL3999NatatoriumSpace() {
   ]) {
     batch.add(SHARED_GEOS.box, matN, { x: px, y: -0.14, z: pz, sx: sxN, sy: 0.06, sz: szN });
   }
-  batch.add(SHARED_GEOS.plane, s.paradisPoolMat, { x: 0, y: -0.06, z: -14.5, rx: -Math.PI / 2, sx: 11.0, sy: 10.0 });
+  const natWaterMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: {
+      uTime: { value: 0 },
+    },
+    vertexShader: `
+      varying vec3 vWorldPos;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      varying vec3 vWorldPos;
+      void main() {
+        vec2 p = vWorldPos.xz;
+        float w1 = sin(p.x * 2.1 + uTime * 0.9) * cos(p.y * 1.7 - uTime * 0.7);
+        float w2 = sin(p.x * 3.4 - uTime * 1.1 + p.y * 2.6);
+        vec3 N = normalize(vec3((w1 * 0.045 + w2 * 0.03), 1.0, (w1 * 0.04 - w2 * 0.035)));
+        vec3 V = normalize(cameraPosition - vWorldPos);
+        float ndv = max(dot(N, V), 0.0);
+        // Schlick Fresnel: transparent looking straight down, mirror-like at grazing angles
+        float fresnel = 0.08 + 0.92 * pow(1.0 - ndv, 4.0);
+        vec3 R = reflect(-V, N);
+        // Project reflected ray onto ceiling cove height (y=5.8) to reflect real moving magenta/cyan neon bands!
+        float tHit = max(0.0, (5.8 - vWorldPos.y) / max(0.08, R.y));
+        vec2 hit = vWorldPos.xz + R.xz * tHit;
+        float bandMag = smoothstep(0.55, 0.08, abs(abs(hit.x) - 6.2)) * step(-21.0, hit.y) * step(hit.y, -8.0);
+        float bandMag2 = smoothstep(0.55, 0.08, abs(abs(hit.y + 14.5) - 5.5)) * step(abs(hit.x), 7.2);
+        float bandCyan = smoothstep(0.42, 0.06, abs(hit.x)) * step(-20.0, hit.y) * step(hit.y, -9.0);
+        vec3 reflCol = vec3(0.09, 0.03, 0.16);
+        reflCol += vec3(0.95, 0.18, 1.0) * max(bandMag, bandMag2) * 1.4;
+        reflCol += vec3(0.28, 0.92, 1.0) * bandCyan * 0.72;
+        vec3 deepCol = vec3(0.06, 0.04, 0.18);
+        vec3 col = mix(deepCol, reflCol, fresnel);
+        float alpha = clamp(0.68 + fresnel * 0.28, 0.68, 0.96);
+        gl_FragColor = vec4(col, alpha);
+      }
+    `,
+  });
+  l3999NatatoriumWaterMat = natWaterMat;
+  const waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(11.0, 10.0), natWaterMat);
+  waterMesh.rotation.x = -Math.PI / 2;
+  waterMesh.position.set(0, -0.06, -14.5);
+  grp.add(waterMesh);
 
-  // Enclosing walls + north lattice windows opening onto the star-dotted purple Void (File:Level 6999.jpeg)
+  // Enclosing white-tiled walls + north lattice windows opening onto 3-layer star-dotted purple Void
   batch.add(getSharedBoxGeo(20.0, 0.36, 30.0, 3.0), s.l3999SoffitWallMat, { x: 0, y: h + 0.18, z: -11.0 });
   batch.add(getSharedBoxGeo(0.4, h, 30.0, 2.0), s.l3999SoffitWallMat, { x: -9.8, y: h * 0.5, z: -11.0 });
   batch.add(getSharedBoxGeo(0.4, h, 30.0, 2.0), s.l3999SoffitWallMat, { x: 9.8, y: h * 0.5, z: -11.0 });
-  batch.add(getSharedBoxGeo(20.0, h, 0.4, 2.0), s.l3999BoothBodyMat, { x: 0, y: h * 0.5, z: 3.8 });
-  // Void starfield panorama behind crisp dark lattice mullions (NO opaque brown wall blocking the Void!)
-  batch.add(SHARED_GEOS.plane, s.l3999VoidStarMat, { x: 0, y: h * 0.5, z: -27.2, sx: 24.0, sy: 8.6 });
+  batch.add(getSharedBoxGeo(20.0, h, 0.4, 2.0), s.l3999SoffitWallMat, { x: 0, y: h * 0.5, z: 3.8 });
+  batch.add(SHARED_GEOS.box, s.l3999MagentaCoveMat, { x: 0, y: h - 0.16, z: 3.55, sx: 19.2, sy: 0.12, sz: 0.14 });
+  // Void starfield panorama + 3 parallax depth layers of 3D twinkling stars beyond dark lattice mullions
+  batch.add(SHARED_GEOS.plane, s.l3999VoidStarMat, { x: 0, y: h * 0.5, z: -36.5, sx: 34.0, sy: 12.0 });
   for (let i = -9; i <= 9; i += 2.25) {
     batch.add(SHARED_GEOS.box, s.l3999MullionMat, { x: i, y: h * 0.5, z: -25.4, sx: 0.12, sy: h, sz: 0.2 });
   }
   for (const ry0 of [0.15, 2.4, 4.6, h - 0.15]) {
     batch.add(SHARED_GEOS.box, s.l3999MullionMat, { x: 0, y: ry0, z: -25.4, sx: 20.0, sy: 0.12, sz: 0.2 });
   }
-  // 3D twinkling star particles drifting inside the Void beyond the window
-  const starCount = 180;
-  const starPos = new Float32Array(starCount * 3);
-  for (let si = 0; si < starCount; si += 1) {
-    starPos[si * 3] = (((si * 73) % 240) / 10) - 12;
-    starPos[si * 3 + 1] = 0.2 + (((si * 41) % 68) / 10);
-    starPos[si * 3 + 2] = -25.8 - (((si * 29) % 13) / 10);
-  }
-  const starGeo = new THREE.BufferGeometry();
-  starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
-  const starMat = new THREE.PointsMaterial({ color: 0xf4dcff, size: 0.12, transparent: true, opacity: 0.9 });
-  grp.add(new THREE.Points(starGeo, starMat));
-  // Mirror-like neon reflection bands stretching straight across the dark Paradis Water surface
-  for (const [rx0, rz0, sw, sd, rMat] of [
-    [-3.2, -14.5, 0.38, 9.6, s.l3999PoolMirrorBandMat],
-    [3.2, -14.5, 0.38, 9.6, s.l3999PoolMirrorBandMat],
-    [0, -14.5, 0.28, 9.6, s.l3999PoolMirrorCyanMat],
-    [0, -11.2, 10.6, 0.32, s.l3999PoolMirrorBandMat],
-    [0, -17.8, 10.6, 0.32, s.l3999PoolMirrorBandMat],
-  ]) {
-    batch.add(SHARED_GEOS.plane, rMat, { x: rx0, y: -0.052, z: rz0, rx: -Math.PI / 2, sx: sw, sy: sd });
+  for (const [layerZ, count, sz, col] of [[-26.5, 90, 0.08, 0xffffff], [-30.0, 120, 0.13, 0xf2c6ff], [-34.0, 150, 0.18, 0x9ef0ff]]) {
+    const starPos = new Float32Array(count * 3);
+    for (let si = 0; si < count; si += 1) {
+      starPos[si * 3] = (((si * 83 + Math.abs(layerZ) * 7) % 300) / 10) - 15;
+      starPos[si * 3 + 1] = 0.2 + (((si * 47) % 80) / 10);
+      starPos[si * 3 + 2] = layerZ - (((si * 17) % 20) / 10);
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+    grp.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: col, size: sz, transparent: true, opacity: 0.92 })));
   }
   // Vivid magenta neon cove bands flooding ceiling & pool reflections
   for (const [cx0, cz0, sw, sd] of [
@@ -10301,16 +10529,37 @@ function buildL3999NatatoriumSpace() {
   }
   batch.add(SHARED_GEOS.plane, s.l3999GlowPurple, { x: 0, y: h - 0.05, z: -14.5, rx: Math.PI / 2, sx: 16.0, sy: 18.0 });
 
-  // Warm-water Circular Hot Tub (Jacuzzi) on west deck + steam sprites
-  batch.add(getSharedPipeGeometry(2.1, 0.65, 24), s.l3999PoolTileMat, { x: -7.5, y: 0.32, z: -5.5 });
-  batch.add(getSharedPipeGeometry(1.75, 0.58, 24), s.paradisPoolMat, { x: -7.5, y: 0.36, z: -5.5 });
-  batch.add(getSharedPipeGeometry(1.88, 0.05, 24), s.l3999MagentaCoveMat, { x: -7.5, y: 0.66, z: -5.5 });
+  // Real 3D hollowed circular Hot Tub (Jacuzzi): donut rim (y=0..0.68) + basin floor (y=0.06) + lower water (y=0.52) = ZERO Z-fighting!
+  const tubShape = new THREE.Shape();
+  tubShape.absarc(0, 0, 2.15, 0, Math.PI * 2, false);
+  const tubHole = new THREE.Path();
+  tubHole.absarc(0, 0, 1.72, 0, Math.PI * 2, true);
+  tubShape.holes.push(tubHole);
+  const tubGeo = new THREE.ExtrudeGeometry(tubShape, { depth: 0.68, bevelEnabled: false, curveSegments: 28 });
+  tubGeo.rotateX(-Math.PI / 2);
+  const tubMesh = new THREE.Mesh(tubGeo, s.l3999PoolTileMat);
+  tubMesh.position.set(-7.2, 0.0, -5.5);
+  grp.add(tubMesh);
+  batch.add(getSharedPipeGeometry(1.72, 0.08, 24), s.l3999PoolTileMat, { x: -7.2, y: 0.06, z: -5.5 });
+  const tubWater = new THREE.Mesh(new THREE.CircleGeometry(1.7, 28), natWaterMat);
+  tubWater.rotation.x = -Math.PI / 2;
+  tubWater.position.set(-7.2, 0.52, -5.5);
+  grp.add(tubWater);
+  batch.add(getSharedPipeGeometry(1.74, 0.04, 24), s.l3999MagentaCoveMat, { x: -7.2, y: 0.42, z: -5.5 });
 
-  // Auto-tracking shower booth on east deck (overhead showerhead + drain + control panel)
-  batch.add(getSharedBoxGeo(0.14, 2.5, 2.4, 1.0), s.l3999PoolTileMat, { x: 6.4, y: 1.25, z: -5.5 });
+  // Auto-tracking 3-walled sterile tiled shower booth with corner drain & reactive falling water stream
+  batch.add(getSharedBoxGeo(0.14, 2.55, 2.2, 1.0), s.l3999PoolTileMat, { x: 6.4, y: 1.275, z: -5.5 });
+  batch.add(getSharedBoxGeo(0.14, 2.55, 2.2, 1.0), s.l3999PoolTileMat, { x: 9.4, y: 1.275, z: -5.5 });
+  batch.add(getSharedBoxGeo(3.0, 2.55, 0.14, 1.0), s.l3999PoolTileMat, { x: 7.9, y: 1.275, z: -6.55 });
   batch.add(getSharedPipeGeometry(0.28, 0.08, 12), s.rimMat, { x: 7.9, y: 2.65, z: -5.5 });
   batch.add(getSharedPipeGeometry(0.03, 1.15, 8), s.rimMat, { x: 7.9, y: 3.25, z: -5.5 });
+  batch.add(SHARED_GEOS.box, s.fanBodyMat, { x: 7.2, y: 0.015, z: -6.15, sx: 0.28, sy: 0.02, sz: 0.28 }); // drain grate
   batch.add(SHARED_GEOS.box, s.neonColors[0], { x: 6.52, y: 1.4, z: -5.5, sx: 0.05, sy: 0.36, sz: 0.24 });
+  const showerStream = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 2.6, 12, 1, true), s.l3999ShowerWaterMat);
+  showerStream.position.set(7.9, 1.32, -5.5);
+  showerStream.visible = false;
+  grp.add(showerStream);
+  l3999NatatoriumShowerStream = showerStream;
 
   // Poolside deck chairs facing pool
   for (const dcX of [-3.4, 0, 3.4]) {
@@ -10349,6 +10598,18 @@ function buildL3999NatatoriumSpace() {
   l3999NatatoriumData = {
     pool: { minX: poolMinX, maxX: poolMaxX, minZ: poolMinZ, maxZ: poolMaxZ, floorY: -0.65 },
     showerPos: { x: 7.9, z: -5.5 },
+    colliders: [
+      // Hot tub cylinder
+      { shape: "cyl", cx: -7.2, cz: -5.5, r: 2.15 },
+      // Shower walls
+      { minX: 6.33, maxX: 6.47, minZ: -6.6, maxZ: -4.4 },
+      { minX: 9.33, maxX: 9.47, minZ: -6.6, maxZ: -4.4 },
+      { minX: 6.4, maxX: 9.4, minZ: -6.62, maxZ: -6.48 },
+      // Deck chairs
+      { minX: -3.75, maxX: -3.05, minZ: -8.02, maxZ: -6.38 },
+      { minX: -0.35, maxX: 0.35, minZ: -8.02, maxZ: -6.38 },
+      { minX: 3.05, maxX: 3.75, minZ: -8.02, maxZ: -6.38 },
+    ],
   };
   void ox;
   void oz;
@@ -11081,6 +11342,36 @@ function updateAtmosphere(dt, elapsedSec) {
         sunsetDirLight.intensity = 3.1 * (1 - hb * 0.85);
       }
     }
+    if (state.l3999NatatoriumActive && l3999NatatoriumWaterMat?.uniforms?.uTime) {
+      l3999NatatoriumWaterMat.uniforms.uTime.value = elapsedSec;
+    }
+    if (l3999ElevatorDoorAnim > 0) {
+      l3999ElevatorDoorAnim = Math.max(0, l3999ElevatorDoorAnim - dt);
+      const slide = Math.sin(Math.min(1, l3999ElevatorDoorAnim / 1.3) * Math.PI) * 0.58;
+      for (const ed of l3999ElevatorDoorMeshes) {
+        const { baseX, baseZ, cosR, sinR, sign } = ed.userData;
+        ed.position.x = baseX + sign * slide * cosR;
+        ed.position.z = baseZ - sign * slide * sinR;
+      }
+    }
+    if (state.l3999NatatoriumActive && l3999NatatoriumShowerStream && l3999NatatoriumData) {
+      const nearShower =
+        Math.hypot(state.player.x - l3999NatatoriumData.showerPos.x, state.player.z - l3999NatatoriumData.showerPos.z) < 2.2;
+      l3999NatatoriumShowerStream.visible = nearShower;
+    }
+    if (state.currentLevelId === "level_3999") {
+      // Live subtle rotation of another wanderer occupying a Rosatin Hotel key slot
+      state.l3999OtherKeyTimer += dt;
+      if (state.l3999OtherKeyTimer > 45) {
+        state.l3999OtherKeyTimer = 0;
+        const poolSlots = ["03", "04", "05", "06"].filter((k) => k !== state.l3999HeldKey);
+        if (poolSlots.length > 0) {
+          const picked = poolSlots[Math.floor(elapsedSec) % poolSlots.length];
+          state.l3999OtherKeys = new Set([picked]);
+          refreshL3999KeyBoard();
+        }
+      }
+    }
     if (state.l3999NatatoriumActive && l3999NatatoriumSteamSprites.length > 0) {
       for (const sp of l3999NatatoriumSteamSprites) {
         const { baseY, phase, isShower } = sp.userData;
@@ -11295,9 +11586,35 @@ function animate(now) {
         let nextX = state.player.x + vx * swimDrag;
         let nextZ = state.player.z + vz * swimDrag;
         if (state.currentLevelId === "level_3999" && state.l3999NatatoriumActive) {
-          // Dedicated collision bounds inside dynamic Neon Natatorium (zero ghost mall walls!)
+          // Dedicated collision bounds + hot tub/shower/chair colliders inside dynamic Neon Natatorium
           nextX = Math.max(-9.1, Math.min(9.1, nextX));
           nextZ = Math.max(-24.9, Math.min(3.0, nextZ));
+          if (l3999NatatoriumData?.colliders) {
+            for (const c of l3999NatatoriumData.colliders) {
+              if (c.shape === "cyl") {
+                const dx = nextX - c.cx;
+                const dz = nextZ - c.cz;
+                const d = Math.hypot(dx, dz);
+                const minD = c.r + PLAYER_RADIUS;
+                if (d < minD) {
+                  const inv = d > 1e-5 ? 1 / d : 1;
+                  nextX = c.cx + dx * inv * minD;
+                  nextZ = c.cz + dz * inv * minD;
+                }
+              } else {
+                const cxC = Math.max(c.minX, Math.min(nextX, c.maxX));
+                const czC = Math.max(c.minZ, Math.min(nextZ, c.maxZ));
+                const dx = nextX - cxC;
+                const dz = nextZ - czC;
+                const dSq = dx * dx + dz * dz;
+                if (dSq < PLAYER_RADIUS * PLAYER_RADIUS) {
+                  const d = Math.sqrt(dSq) || 1e-5;
+                  nextX = cxC + (dx / d) * PLAYER_RADIUS;
+                  nextZ = czC + (dz / d) * PLAYER_RADIUS;
+                }
+              }
+            }
+          }
         } else {
           const resolved = chunkManager.resolveCollision(
             nextX,

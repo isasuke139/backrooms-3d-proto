@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.8.1",
+  version: "v0.8.2",
   updatedAt: "2026-12-23",
-  summary: "Level 399『3つの窓と段階的離脱』アートディレクション強化（The Final Arcade: 格子マリオン強調・低い西日＆ネオン二重反射・2000年代PC個室・主役の不在レイアウト / Rosatin Hotel: 桃色間接光の浸食ブレンド・2F+ 雲の樹付き立体雲海・装飾を削いだ空室 / Neon Natatorium: 星が瞬く紫の虚空Void窓・鏡面のように暗いParadis Water水面）",
+  summary: "Level 399 監査全修正＆フォトリアル強化（Neon Natatorium: プール階段の見た目×判定完全一致・GLSL Schlick Fresnel 鏡面暗水シェーダー・凹みホットタブ・3方壁シャワー＆水流・全プロップ衝突・3層星屑Void / Rosatin Hotel: 実3D空室2室・2F+立体雲海＆雲の樹＆北口雲海切替・淡色ホテル床・動的ELV扉 / Final Arcade: clearcoatワックス床・西日方向整合・全北窓ビーム・ジグザグ連結スタンション・映画ポスター・PCデスクトップ画面・駐車場タイヤ修正＆cz=-2拡充・見切り材）",
 });
 
 export const LEVELS = Object.freeze({
