@@ -4685,7 +4685,10 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       }
     }
   } else if (levelId === "level_3999") {
-    // Level 3999 / 399: Official 4-photo architecture — Sunset Cinema Lobby & Arcade (0,0), Neon Natatorium (1,0), Rosatin Hotel (0,1)
+    // Level 3999 / 399: Unified 49F Single Mall "The Final Arcade" (cx=-1..1, cz=0..2),
+    // Central Giant Pillar "Rosatin Hotel" (399F / 3,999 rooms) at (0,1),
+    // North Exterior "Sunset Parking Lot" (cz < 0) beyond unbreakable curtain glass.
+    // Neon Natatorium is deliberately NOT placed on the static map; it emerges via crouch-hold + turn-around!
     applyCrossChunkSeams(grid, seedNum, levelId, cx, cz);
     const nx = cx * CHUNK_WORLD_SIZE;
     const nz = cz * CHUNK_WORLD_SIZE;
@@ -4694,138 +4697,400 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
 
     if (cz < 0) {
       isSkyVoid = true;
+      areaId = "sunset_parking_lot";
+      areaName = "夕暮れの駐車場 (Sunset Parking Lot)";
+      if (cz === -1 && cx >= -1 && cx <= 1) {
+        props.push({ kind: "L3999_PARKING_LOT", x: nx + 12.0, z: nz + 12.0, cx, cz });
+      }
+    } else if (cx < -1 || cx > 1 || cz > 2) {
+      isSkyVoid = true;
       areaId = "plane_of_clouds";
-      areaName = "雲海・夕陽の彼方 (The Plane of Clouds)";
+      areaName = "モール外周・夕暮れの空 (Outer Skyline)";
     } else {
-      const zoneRoll =
-        cx === 0 && cz === 0 ? 0 : cx === 1 && cz === 0 ? 1 : cx === 0 && cz === 1 ? 2 : chunkHash % 3;
-
-      for (const [px, pz] of [[5.6, 5.6], [21.6, 5.6], [5.6, 21.6], [21.6, 21.6]]) {
-        addWallBox(prebuiltWalls, nx + px - 0.36, nx + px + 0.36, nz + pz - 0.36, nz + pz + 0.36, h3999, "mall_pillar", CELL_TYPES.PILLAR);
+      // Single unified mall perimeter walls (strictly non-overlapping, keeping north curtain wall open!)
+      if (cx === -1) {
+        addWallBox(prebuiltWalls, nx + 0.0, nx + 0.36, nz + 0.0, nz + CHUNK_WORLD_SIZE, h3999, "solid");
+      }
+      if (cx === 1) {
+        addWallBox(prebuiltWalls, nx + CHUNK_WORLD_SIZE - 0.36, nx + CHUNK_WORLD_SIZE, nz + 0.0, nz + CHUNK_WORLD_SIZE, h3999, "solid");
+      }
+      if (cz === 2) {
+        const sMinX = cx === -1 ? nx + 0.36 : nx + 0.0;
+        const sMaxX = cx === 1 ? nx + CHUNK_WORLD_SIZE - 0.36 : nx + CHUNK_WORLD_SIZE;
+        addWallBox(prebuiltWalls, sMinX, sMaxX, nz + CHUNK_WORLD_SIZE - 0.36, nz + CHUNK_WORLD_SIZE, h3999, "solid");
       }
 
+      // North exterior unbreakable curtain wall overlooking Sunset Parking Lot (cx = -1, 0, 1)
       if (cz === 0) {
-        // Full 24m north perimeter curtain wall overlooking the open-sky sunset terrace ("The Plane of Clouds")
         propColliders.push({ kind: "L3999_SUNSET_GLASS_WALL", minX: nx + 0.0, maxX: nx + CHUNK_WORLD_SIZE, minZ: nz + 0.15, maxZ: nz + 0.55, height: h3999 });
-        props.push({ kind: "L3999_SUNSET_WINDOW", x: nx + CHUNK_WORLD_SIZE * 0.5, z: nz + 0.35, rotY: 0, w: CHUNK_WORLD_SIZE, hasExteriorTerrace: true });
+        props.push({ kind: "L3999_SUNSET_WINDOW", x: nx + CHUNK_WORLD_SIZE * 0.5, z: nz + 0.35, rotY: 0, w: CHUNK_WORLD_SIZE, hasExteriorTerrace: false });
+        interactables.push({
+          id: `l3999_glass_${cx}`,
+          type: "PROP_INTERACT",
+          triggerType: "LORE_HINT",
+          label: "全面ガラス窓 [夕暮れの駐車場] (Eキーで叩く)",
+          x: nx + 12.0,
+          z: nz + 1.45,
+          lx: 3,
+          lz: 0,
+          context: {
+            kind: "UNBREAKABLE_GLASS",
+            msg: "ガラスに衝撃を加えても傷一つつかず、即座に清潔な状態へ戻る。すぐ外に車や街灯の並ぶ夕暮れの駐車場が見えるのに、ここからは出られない。",
+          },
+        });
       }
 
-      if (zoneRoll === 0) {
-        areaId = "sunset_lobby_arcade";
-        areaName = "夕陽ロビー＆大型アーケード (Sunset Lobby & Arcade)";
-
-        if (cz > 0) {
-          subZones.push({ kind: "lightwell", minX: nx + 6.4, maxX: nx + 19.6, minZ: nz + 0.4, maxZ: nz + 4.4 });
-          propColliders.push({ kind: "L3999_SUNSET_GLASS_WALL", minX: nx + 6.4, maxX: nx + 19.6, minZ: nz + 4.2, maxZ: nz + 4.6, height: h3999 });
-          props.push({ kind: "L3999_SUNSET_WINDOW", x: nx + 13.0, z: nz + 4.4, rotY: 0, w: 13.2 });
+      // Structural mall pillars (skip inside central Rosatin tower core at (0,1))
+      if (!(cx === 0 && cz === 1)) {
+        for (const [px, pz] of [[5.6, 5.6], [21.6, 5.6], [5.6, 21.6], [21.6, 21.6]]) {
+          addWallBox(prebuiltWalls, nx + px - 0.36, nx + px + 0.36, nz + pz - 0.36, nz + pz + 0.36, h3999, "mall_pillar", CELL_TYPES.PILLAR);
         }
-        props.push({ kind: "L3999_LOBBY_TILE", x: nx + 12.6, z: nz + 5.2, w: 19.6, d: 9.2 });
-        props.push({ kind: "L3999_SUNBEAM", x: nx + 12.4, z: nz + 4.4, rotY: 0 });
-        props.push({ kind: "L3999_SUNBEAM", x: nx + 16.0, z: nz + 4.8, rotY: -0.14 });
-        // Span kept strictly clear of ticket booth (x=16.4..20.0) so curved neon & booth never clip
+      }
+
+      if (cx === 0 && cz === 0) {
+        // ===== (0,0) Grand Lobby — Arrival point A, Sunset Window, Curved Neon, Ticket Booth, Hub/L0 Doors =====
+        areaId = "sunset_lobby_arcade";
+        areaName = "The Final Arcade — グランドロビー (1F / 24℃)";
+
+        props.push({ kind: "L3999_LOBBY_TILE", x: nx + 12.0, z: nz + 12.0, w: 24.0, d: 24.0 });
+        props.push({ kind: "L3999_SUNBEAM", x: nx + 10.6, z: nz + 4.4, rotY: 0 });
+        props.push({ kind: "L3999_SUNBEAM", x: nx + 15.2, z: nz + 4.8, rotY: -0.14 });
         props.push({ kind: "L3999_CURVED_NEON", x: nx + 12.2, z: nz + 4.6, y: 5.75, w: 8.2 });
-        props.push({ kind: "L3999_STANCHION_ROW", x: nx + 9.2, z: nz + 3.2, w: 5.2 });
-        propColliders.push({ kind: "L3999_STANCHION", minX: nx + 6.6, maxX: nx + 11.8, minZ: nz + 3.05, maxZ: nz + 3.35, height: 1.0 });
-        props.push({ kind: "L3999_STANCHION_ROW", x: nx + 11.8, z: nz + 4.6, w: 4.8 });
-        propColliders.push({ kind: "L3999_STANCHION", minX: nx + 9.4, maxX: nx + 14.2, minZ: nz + 4.45, maxZ: nz + 4.75, height: 1.0 });
+
+        // Zigzag multi-lane queue stanchions matching File:Level 3999.jpg
+        props.push({ kind: "L3999_STANCHION_ROW", x: nx + 9.2, z: nz + 3.0, w: 5.0 });
+        propColliders.push({ kind: "L3999_STANCHION", minX: nx + 6.7, maxX: nx + 11.7, minZ: nz + 2.85, maxZ: nz + 3.15, height: 1.0 });
+        props.push({ kind: "L3999_STANCHION_ROW", x: nx + 11.4, z: nz + 4.5, w: 4.8 });
+        propColliders.push({ kind: "L3999_STANCHION", minX: nx + 9.0, maxX: nx + 13.8, minZ: nz + 4.35, maxZ: nz + 4.65, height: 1.0 });
+        props.push({ kind: "L3999_STANCHION_ROW", x: nx + 9.6, z: nz + 6.0, w: 4.2 });
+        propColliders.push({ kind: "L3999_STANCHION", minX: nx + 7.5, maxX: nx + 11.7, minZ: nz + 5.85, maxZ: nz + 6.15, height: 1.0 });
 
         props.push({ kind: "L3999_TICKET_BOOTH", x: nx + 18.2, z: nz + 6.4 });
         propColliders.push({ kind: "L3999_TICKET_BOOTH", minX: nx + 16.4, maxX: nx + 20.0, minZ: nz + 5.2, maxZ: nz + 7.6, height: 3.1 });
 
-        // Ceiling-hung lobby->arcade divider arch (anchored via twin vertical suspension rods)
-        props.push({ kind: "L3999_NEON_ARCH", x: nx + 12.8, z: nz + 10.2, y: h3999 - 0.52 });
+        props.push({ kind: "L3999_NEON_ARCH", x: nx + 12.0, z: nz + 10.6, y: h3999 - 0.52 });
 
-        // Glitch wall partition in southwest arcade wing
-        addWallBox(prebuiltWalls, nx + 5.6, nx + 5.96, nz + 14.6, nz + 17.8, h3999, "solid", cx === 0 && cz === 0 ? CELL_TYPES.GLITCH_WALL : CELL_TYPES.WALL);
-        addWallBox(prebuiltWalls, nx + 5.6, nx + 11.4, nz + 20.8, nz + 21.16, h3999);
+        // High-speed moving walkway heading south straight toward central Rosatin Hotel pillar
+        props.push({ kind: "L3999_MOVING_WALKWAY", x: nx + 12.0, z: nz + 17.6, w: 2.2, d: 10.2, dirX: 0, dirZ: 1 });
+        subZones.push({ kind: "walkway", minX: nx + 10.9, maxX: nx + 13.1, minZ: nz + 12.5, maxZ: nz + 22.7, dirX: 0, dirZ: 1, speed: 3.2 });
 
-        // South half (Arcade2_scaled.jpg): blue patchwork carpet cleanly separated from lobby tile & Rosatin desk
-        props.push({ kind: "L3999_ARCADE_CARPET", x: nx + 11.4, z: nz + 15.1, w: 10.6, d: 8.4 });
+        // Lounge seating & indoor mall palm on west/east lobby flanks
+        props.push({ kind: "L3999_LOUNGE_SET", x: nx + 4.2, z: nz + 13.8, rotY: Math.PI / 2 });
+        propColliders.push({ kind: "L3999_LOUNGE_SET", minX: nx + 3.7, maxX: nx + 4.7, minZ: nz + 12.65, maxZ: nz + 14.95, height: 0.95 });
+        propColliders.push({ kind: "L3999_PALM_POT", minX: nx + 3.9, maxX: nx + 4.5, minZ: nz + 11.95, maxZ: nz + 12.55, height: 1.9 });
+
+        // Lobby Arcade Attendant positioned subtly beside ticket booth so arrival sightline preserves "empty prepared lobby"
+        props.push({ kind: "L3999_ARCADE_ATTENDANT", x: nx + 19.6, z: nz + 8.6, rotY: -0.95, role: "lobby" });
+        propColliders.push({ kind: "L3999_ATTENDANT", minX: nx + 19.25, maxX: nx + 19.95, minZ: nz + 8.25, maxZ: nz + 8.95, height: 1.55 });
+        interactables.push({
+          id: "l3999_attendant_lobby",
+          type: "PROP_INTERACT",
+          triggerType: "LORE_HINT",
+          label: "Arcade Attendant [案内ロボット] (Eキー)",
+          x: nx + 19.6,
+          z: nz + 8.6,
+          lx: 6,
+          lz: 2,
+          context: {
+            kind: "ATTENDANT",
+            msg: "「ようこそ The Final Arcade へ。ここは49階建て・室温24℃の安全圏です。西(-X)にフードコート、東(+X)にゲームエリアとPC個室、南(+Z)の中央巨柱が Rosatin Hotel（399階）でございます。」",
+          },
+        });
+
+        // Directional mall signage + glitch boundary
+        addWallBox(prebuiltWalls, nx + 2.2, nx + 2.56, nz + 16.6, nz + 19.6, h3999, "solid", CELL_TYPES.GLITCH_WALL);
+        props.push({ kind: "L3999_MALL_MAP_SIGN", x: nx + 7.6, z: nz + 12.4, rotY: 0 });
+        propColliders.push({ kind: "L3999_MAP_SIGN", minX: nx + 6.9, maxX: nx + 8.3, minZ: nz + 12.2, maxZ: nz + 12.6, height: 2.2 });
+
+        interactables.push({
+          id: "l3999_revolving_hub",
+          type: "EXIT_DOOR",
+          triggerType: "EXIT_DOOR",
+          label: "ガラス回転扉 [The Hub へ帰還] (Eキー)",
+          x: nx + 15.2,
+          z: nz + 2.0,
+          lx: 5,
+          lz: 0,
+          context: { targetLevelId: "the_hub", portalStyle: "revolving_door", rotY: 0 },
+        });
+        interactables.push({
+          id: "l3999_revolving_l0",
+          type: "EXIT_DOOR",
+          triggerType: "EXIT_DOOR",
+          label: "グランドロビー回転扉 [Level 0 / 原点へ] (Eキー)",
+          x: nx + 20.6,
+          z: nz + 14.0,
+          lx: 6,
+          lz: 4,
+          context: { targetLevelId: "level_0", portalStyle: "revolving_door", rotY: Math.PI / 2 },
+        });
+        interactables.push({
+          id: "l3999_glitch_wall",
+          type: "GLITCH_WALL",
+          triggerType: "NOCLIP_WALL",
+          label: "ネオン壁面境界 (Nキーでノークリップ)",
+          x: nx + 2.38,
+          z: nz + 18.1,
+          lx: 0,
+          lz: 6,
+          context: {},
+        });
+
+        for (const [lxPos, lzPos, tintHex] of [
+          [3.5, 4.5, 0xb642ff],
+          [11.0, 2.8, 0xffa64d],
+          [15.8, 2.4, 0xff9a3d],
+          [12.2, 5.2, 0x5ceeff],
+          [18.2, 6.4, 0xff4fa8],
+          [4.0, 14.5, 0x9b59ff],
+          [12.0, 17.6, 0x5be8ff],
+          [19.2, 16.0, 0xff6bd6],
+        ]) {
+          lights.push({ x: nx + lxPos, y: h3999 - 0.05, z: nz + lzPos, rotY: 0, flickerPhase: 0, lightTint: tintHex });
+        }
+      } else if (cx === -1 && cz === 0) {
+        // ===== (-1,0) Food Court — Official File:Level 3999.png (random purple/mint/white tiles, neon soffit, benches, Candy/Nachos/Theatre Entrance) =====
+        areaId = "food_court";
+        areaName = "The Final Arcade — フードコート (Level 3999.png)";
+
+        props.push({ kind: "L3999_FOODCOURT_TILE", x: nx + 12.0, z: nz + 12.0, w: 24.0, d: 24.0 });
+        props.push({ kind: "L3999_FOODCOURT_CEILING", x: nx + 12.0, z: nz + 12.0, w: 18.0, d: 14.0 });
+        props.push({ kind: "L3999_FOOD_STALLS", x: nx + 2.4, z: nz + 12.2, rotY: Math.PI / 2, w: 13.0 });
+        propColliders.push({ kind: "L3999_FOOD_STALLS", minX: nx + 0.6, maxX: nx + 3.6, minZ: nz + 5.7, maxZ: nz + 18.7, height: 3.2 });
+        props.push({ kind: "L3999_THEATRE_SIGN", x: nx + 12.0, z: nz + 22.8, rotY: Math.PI });
+        props.push({ kind: "L3999_POSTER_WALL", x: nx + 12.0, z: nz + 23.45, rotY: Math.PI, w: 12.0 });
+
+        // Wooden benches matching File:Level 3999.png
+        for (const [bx, bz] of [[8.6, 8.8], [8.6, 15.2], [14.6, 8.8], [14.6, 15.2]]) {
+          props.push({ kind: "L3999_WOOD_BENCH", x: nx + bx, z: nz + bz, rotY: 0 });
+          propColliders.push({ kind: "L3999_WOOD_BENCH", minX: nx + bx - 1.15, maxX: nx + bx + 1.15, minZ: nz + bz - 0.34, maxZ: nz + bz + 0.34, height: 0.55 });
+        }
+
+        // Moving walkway heading east into Grand Lobby
+        props.push({ kind: "L3999_MOVING_WALKWAY", x: nx + 18.6, z: nz + 12.0, w: 9.2, d: 2.2, dirX: 1, dirZ: 0 });
+        subZones.push({ kind: "walkway", minX: nx + 14.0, maxX: nx + 23.2, minZ: nz + 10.9, maxZ: nz + 13.1, dirX: 1, dirZ: 0, speed: 3.2 });
+
+        // Almond Water vending machine + food-serving Arcade Attendant
+        props.push({ kind: "L3999_VENDING_AW", x: nx + 7.4, z: nz + 22.6, rotY: Math.PI });
+        propColliders.push({ kind: "L3999_VENDING_AW", minX: nx + 6.8, maxX: nx + 8.0, minZ: nz + 22.1, maxZ: nz + 23.1, height: 2.1 });
+        interactables.push({
+          id: "l3999_vending_fc",
+          type: "PROP_INTERACT",
+          triggerType: "LORE_HINT",
+          label: "自販機 [Almond Water 投入口] (Eキー)",
+          x: nx + 7.4,
+          z: nz + 21.8,
+          lx: 2,
+          lz: 7,
+          context: { msg: "Almond Water を1本投入すると Frontrooms の懐かしいスナックが出てきた。棚はなぜか瞬時に補充されている。" },
+        });
+
+        props.push({ kind: "L3999_ARCADE_ATTENDANT", x: nx + 4.3, z: nz + 12.2, rotY: Math.PI / 2, role: "food" });
+        propColliders.push({ kind: "L3999_ATTENDANT", minX: nx + 3.95, maxX: nx + 4.65, minZ: nz + 11.85, maxZ: nz + 12.55, height: 1.55 });
+        interactables.push({
+          id: "l3999_attendant_food",
+          type: "PROP_INTERACT",
+          triggerType: "LORE_HINT",
+          label: "Arcade Attendant [フードコート担当] (Eキー)",
+          x: nx + 4.3,
+          z: nz + 12.2,
+          lx: 1,
+          lz: 4,
+          context: {
+            kind: "ATTENDANT",
+            msg: "「キャンディとナチョスをご用意しております。少し不思議な人工の風味ですが、疲労回復にお役立てください。」",
+          },
+        });
+
+        for (const [lxPos, lzPos, tintHex] of [
+          [5.0, 7.0, 0xd13bf7],
+          [12.0, 6.0, 0x5ceeff],
+          [18.0, 7.0, 0xffd166],
+          [5.0, 17.0, 0xff55b8],
+          [12.0, 18.0, 0xd13bf7],
+          [18.0, 17.0, 0x5ceeff],
+        ]) {
+          lights.push({ x: nx + lxPos, y: h3999 - 0.05, z: nz + lzPos, rotY: 0, flickerPhase: 0, lightTint: tintHex });
+        }
+      } else if (cx === 1 && cz === 0) {
+        // ===== (1,0) Game Area — Official File:Arcade2-scaled.jpg (navy patchwork carpet, aligned arcade cabinets, ride cabs, claw machines, KITCHEN) =====
+        areaId = "arcade_zone";
+        areaName = "The Final Arcade — ゲームエリア (Arcade2)";
+
+        props.push({ kind: "L3999_LOBBY_TILE", x: nx + 12.0, z: nz + 12.0, w: 24.0, d: 24.0 });
+        props.push({ kind: "L3999_ARCADE_CARPET", x: nx + 13.0, z: nz + 13.4, w: 18.4, d: 14.8 });
+
+        // Moving walkway heading west into Grand Lobby
+        props.push({ kind: "L3999_MOVING_WALKWAY", x: nx + 5.4, z: nz + 6.4, w: 9.0, d: 2.2, dirX: -1, dirZ: 0 });
+        subZones.push({ kind: "walkway", minX: nx + 0.9, maxX: nx + 9.9, minZ: nz + 5.3, maxZ: nz + 7.5, dirX: -1, dirZ: 0, speed: 3.2 });
+
+        // Neatly ordered arcade rows (Feng Shui intuitive layout per Wiki)
         for (let row = 0; row < 2; row += 1) {
-          const acZ = nz + (row === 0 ? 12.9 : 16.5);
+          const acZ = nz + (row === 0 ? 11.2 : 15.6);
           const acRot = row === 0 ? 0 : Math.PI;
-          for (let i = 0; i < 3; i += 1) {
+          for (let i = 0; i < 6; i += 1) {
             const acX = nx + 7.4 + i * 1.65;
-            props.push({ kind: "L3999_ARCADE_CAB", x: acX, z: acZ, rotY: acRot, colorIdx: (row * 3 + i + Math.abs(cx + cz)) % 4, screenIdx: (row * 3 + i) % 3 });
+            props.push({ kind: "L3999_ARCADE_CAB", x: acX, z: acZ, rotY: acRot, colorIdx: (row * 6 + i) % 4, screenIdx: (row * 6 + i) % 3 });
             propColliders.push({ kind: "L3999_ARCADE_CAB", minX: acX - 0.38, maxX: acX + 0.38, minZ: acZ - 0.42, maxZ: acZ + 0.42, height: 1.9 });
           }
         }
-        props.push({ kind: "L3999_RIDE_ARCADE", x: nx + 14.2, z: nz + 13.0, rotY: -0.35 });
-        propColliders.push({ kind: "L3999_RIDE_ARCADE", minX: nx + 13.1, maxX: nx + 15.3, minZ: nz + 11.9, maxZ: nz + 14.1, height: 2.0 });
-        props.push({ kind: "L3999_CLAW_MACHINE", x: nx + 14.4, z: nz + 17.6, rotY: Math.PI });
-        propColliders.push({ kind: "L3999_CLAW_MACHINE", minX: nx + 13.8, maxX: nx + 15.0, minZ: nz + 17.0, maxZ: nz + 18.2, height: 2.2 });
-        props.push({ kind: "L3999_KITCHEN_COUNTER", x: nx + 19.0, z: nz + 18.4, rotY: Math.PI });
-        propColliders.push({ kind: "L3999_KITCHEN_COUNTER", minX: nx + 16.9, maxX: nx + 21.1, minZ: nz + 17.7, maxZ: nz + 19.1, height: 1.2 });
-        props.push({ kind: "L3999_LOUNGE_SET", x: nx + 18.4, z: nz + 13.4, rotY: 0 });
-        // Complete colliders matching sofa, glass coffee table (+1.0z) & indoor mall palm (+1.55x)
-        propColliders.push({ kind: "L3999_LOUNGE_SET", minX: nx + 17.25, maxX: nx + 19.55, minZ: nz + 12.9, maxZ: nz + 13.9, height: 0.95 });
-        propColliders.push({ kind: "L3999_LOUNGE_TABLE", minX: nx + 17.8, maxX: nx + 19.0, minZ: nz + 14.08, maxZ: nz + 14.72, height: 0.42 });
-        propColliders.push({ kind: "L3999_PALM_POT", minX: nx + 19.65, maxX: nx + 20.25, minZ: nz + 13.1, maxZ: nz + 13.7, height: 1.9 });
-        props.push({ kind: "L3999_ROSATIN_BOARD", x: nx + 8.6, z: nz + 20.38, rotY: 0 });
-        propColliders.push({ kind: "L3999_ROSATIN_DESK", minX: nx + 6.7, maxX: nx + 10.5, minZ: nz + 19.98, maxZ: nz + 20.78, height: 1.15 });
+        props.push({ kind: "L3999_RIDE_ARCADE", x: nx + 19.2, z: nz + 11.2, rotY: -0.25 });
+        propColliders.push({ kind: "L3999_RIDE_ARCADE", minX: nx + 18.1, maxX: nx + 20.3, minZ: nz + 10.1, maxZ: nz + 12.3, height: 2.0 });
+        props.push({ kind: "L3999_CLAW_MACHINE", x: nx + 19.2, z: nz + 16.0, rotY: Math.PI });
+        propColliders.push({ kind: "L3999_CLAW_MACHINE", minX: nx + 18.6, maxX: nx + 19.8, minZ: nz + 15.4, maxZ: nz + 16.6, height: 2.2 });
+        props.push({ kind: "L3999_CLAW_MACHINE", x: nx + 20.7, z: nz + 16.0, rotY: Math.PI });
+        propColliders.push({ kind: "L3999_CLAW_MACHINE", minX: nx + 20.1, maxX: nx + 21.3, minZ: nz + 15.4, maxZ: nz + 16.6, height: 2.2 });
+
+        // 2000s retro PC booth cubicles (CRT monitors, dividers, cool cyan glow) along east wall
+        for (let pi = 0; pi < 3; pi += 1) {
+          const pcZ = nz + 9.6 + pi * 2.1;
+          props.push({ kind: "L3999_PC_BOOTH", x: nx + 22.0, z: pcZ, rotY: -Math.PI / 2 });
+          propColliders.push({ kind: "L3999_PC_BOOTH", minX: nx + 21.3, maxX: nx + 22.8, minZ: pcZ - 0.85, maxZ: pcZ + 0.85, height: 1.55 });
+        }
+
+        props.push({ kind: "L3999_KITCHEN_COUNTER", x: nx + 14.0, z: nz + 20.6, rotY: Math.PI });
+        propColliders.push({ kind: "L3999_KITCHEN_COUNTER", minX: nx + 11.9, maxX: nx + 16.1, minZ: nz + 19.9, maxZ: nz + 21.3, height: 1.2 });
+
+        props.push({ kind: "L3999_ARCADE_ATTENDANT", x: nx + 17.6, z: nz + 13.4, rotY: -Math.PI / 2, role: "prize" });
+        propColliders.push({ kind: "L3999_ATTENDANT", minX: nx + 17.25, maxX: nx + 17.95, minZ: nz + 13.05, maxZ: nz + 13.75, height: 1.55 });
+        interactables.push({
+          id: "l3999_arcade_play",
+          type: "PROP_INTERACT",
+          triggerType: "LORE_HINT",
+          label: "大型アーケード筐体・クレーンゲーム [遊ぶ] (Eキー)",
+          x: nx + 11.6,
+          z: nz + 13.4,
+          lx: 3,
+          lz: 4,
+          context: {
+            msg: "ハイスコア達成！ Arcade Attendant が静かに頭を下げ、景品を手渡してくれました。",
+          },
+        });
+        interactables.push({
+          id: "l3999_attendant_prize",
+          type: "PROP_INTERACT",
+          triggerType: "LORE_HINT",
+          label: "Arcade Attendant [景品係] (Eキー)",
+          x: nx + 17.6,
+          z: nz + 13.4,
+          lx: 5,
+          lz: 4,
+          context: {
+            kind: "ATTENDANT",
+            msg: "「お楽しみいただけておりますでしょうか。お好きな筐体を自由にお遊びください。破損しても自然と元に戻ります。」",
+          },
+        });
 
         for (const [lxPos, lzPos, tintHex] of [
-          [3.5, 4.5, 0xb642ff],   // NW soffit purple cove indirect wash
-          [11.0, 2.8, 0xffa64d],  // North curtain wall warm sunset spill
-          [15.8, 2.4, 0xff9a3d],  // North curtain wall sunset rim
-          [12.8, 5.2, 0x5ceeff],  // Center atrium cyan curved neon
-          [18.2, 6.4, 0xff4fa8],  // Curved ticket booth magenta/red neon
-          [3.0, 15.0, 0x9b59ff],  // SW arcade purple wash
-          [11.0, 15.0, 0x5be8ff], // Center arcade cyan glow
-          [19.0, 18.8, 0xffd27a], // SE kitchen warm counter light
+          [8.0, 12.0, 0x5be8ff],
+          [14.0, 13.4, 0x9b59ff],
+          [19.5, 13.0, 0xff4fa8],
+          [14.0, 20.4, 0xffd27a],
+          [6.0, 4.0, 0xffa64d],
         ]) {
           lights.push({ x: nx + lxPos, y: h3999 - 0.05, z: nz + lzPos, rotY: 0, flickerPhase: 0, lightTint: tintHex });
         }
-      } else if (zoneRoll === 1) {
-        areaId = "neon_natatorium";
-        areaName = "ネオン・ナタトリウム (Neon Natatorium)";
-        // Official Level_6999.jpeg: expansive blue mosaic indoor pool under intense magenta ceiling cove light + deck chairs
-        if (cz > 0) {
-          subZones.push({ kind: "lightwell", minX: nx + 6.4, maxX: nx + 19.6, minZ: nz + 0.4, maxZ: nz + 4.4 });
-          propColliders.push({ kind: "L3999_SUNSET_GLASS_WALL", minX: nx + 6.4, maxX: nx + 19.6, minZ: nz + 4.2, maxZ: nz + 4.6, height: h3999 });
-          props.push({ kind: "L3999_SUNSET_WINDOW", x: nx + 13.0, z: nz + 4.4, rotY: 0, w: 13.2 });
-        }
-        // Perimeter pool deck tiles framing recessed L3999_NEON_POOL (4 non-overlapping strips, zero Z-fighting)
-        props.push({ kind: "L3999_LOBBY_TILE", x: nx + 12.6, z: nz + 6.0, w: 20.0, d: 6.8 });
-        props.push({ kind: "L3999_LOBBY_TILE", x: nx + 12.6, z: nz + 20.1, w: 20.0, d: 5.0 });
-        props.push({ kind: "L3999_LOBBY_TILE", x: nx + 4.95, z: nz + 13.5, w: 4.7, d: 8.2 });
-        props.push({ kind: "L3999_LOBBY_TILE", x: nx + 20.45, z: nz + 13.5, w: 4.3, d: 8.2 });
-        props.push({ kind: "L3999_NEON_POOL", x: nx + 12.8, z: nz + 13.5, w: 11.0, d: 8.2, depth: 0.65 });
-        subZones.push({ kind: "neon_pool", minX: nx + 7.3, maxX: nx + 18.3, minZ: nz + 9.4, maxZ: nz + 17.6, floorY: -0.65 });
-        props.push({ kind: "L3999_MAGENTA_COVE", x: nx + 12.8, z: nz + 13.5, w: 12.0, d: 9.0, y: h3999 - 0.16 });
-        for (const dcX of [8.2, 12.8, 17.4]) {
-          // Face south (+Z) straight toward the neon pool
-          props.push({ kind: "L3999_DECK_CHAIR", x: nx + dcX, z: nz + 7.2, rotY: 0 });
-          propColliders.push({ kind: "L3999_DECK_CHAIR", minX: nx + dcX - 0.45, maxX: nx + dcX + 0.45, minZ: nz + 6.3, maxZ: nz + 8.1, height: 0.72 });
-        }
-        for (const [lxPos, lzPos, tintHex] of [
-          [3.0, 3.0, 0xffa64d],
-          [12.8, 4.5, 0x5ceeff],
-          [12.8, 13.5, 0xe63bff],
-          [20.5, 13.5, 0xd13bf7],
-          [3.0, 20.5, 0x5be8ff],
-        ]) {
-          lights.push({ x: nx + lxPos, y: h3999 - 0.05, z: nz + lzPos, rotY: 0, flickerPhase: 0, lightTint: tintHex });
-        }
-      } else {
+      } else if (cx === 0 && cz === 1) {
+        // ===== (0,1) Central Giant Pillar: Rosatin Hotel (399F / 3,999 rooms) =====
+        // Walks directly inside the massive central pillar from the surrounding mall ring!
         areaId = "rosatin_hotel";
-        areaName = "ロサティン・ホテル ロビー (Rosatin Hotel 399F)";
-        // Official The_promised_Land.png: bright grid ceiling with alternating pink & cyan glowing panels + open-sky south glass atrium
-        subZones.push({ kind: "lightwell", minX: nx + 5.8, maxX: nx + 19.4, minZ: nz + 18.6, maxZ: nz + 23.4 });
-        propColliders.push({ kind: "L3999_SUNSET_GLASS_WALL", minX: nx + 5.8, maxX: nx + 19.4, minZ: nz + 18.45, maxZ: nz + 18.85, height: h3999 });
-        // Terminate lobby tile strictly inside the south glass curtain wall (z=2.8..18.4, never poking into lightwell!)
-        props.push({ kind: "L3999_LOBBY_TILE", x: nx + 12.6, z: nz + 10.6, w: 19.6, d: 15.6 });
-        props.push({ kind: "L3999_SUNSET_WINDOW", x: nx + 12.6, z: nz + 18.65, rotY: Math.PI, w: 13.6 });
-        props.push({ kind: "L3999_ROSATIN_BOARD", x: nx + 11.6, z: nz + 16.4, rotY: 0 });
-        propColliders.push({ kind: "L3999_ROSATIN_DESK", minX: nx + 9.7, maxX: nx + 13.5, minZ: nz + 16.0, maxZ: nz + 16.8, height: 1.15 });
-        props.push({ kind: "L3999_LOUNGE_SET", x: nx + 11.6, z: nz + 11.2, rotY: 0 });
-        propColliders.push({ kind: "L3999_LOUNGE_SET", minX: nx + 10.45, maxX: nx + 12.75, minZ: nz + 10.7, maxZ: nz + 11.7, height: 0.95 });
-        propColliders.push({ kind: "L3999_LOUNGE_TABLE", minX: nx + 11.0, maxX: nx + 12.2, minZ: nz + 11.88, maxZ: nz + 12.52, height: 0.42 });
-        propColliders.push({ kind: "L3999_PALM_POT", minX: nx + 12.85, maxX: nx + 13.45, minZ: nz + 10.9, maxZ: nz + 11.5, height: 1.9 });
-        props.push({ kind: "L3999_NEON_PILLAR", x: nx + 16.8, z: nz + 12.0 });
-        propColliders.push({ kind: "L3999_NEON_PILLAR", minX: nx + 16.4, maxX: nx + 17.2, minZ: nz + 11.6, maxZ: nz + 12.4, height: h3999 });
+        areaName = "Rosatin Hotel（中央の巨大柱 / 399階・3,999室）";
 
-        const panelCoords = [[4.0, 5.0], [11.5, 5.0], [18.5, 5.0], [4.0, 12.5], [11.5, 12.5], [18.5, 12.5], [7.5, 17.2], [16.0, 17.2]];
+        // Outer mall ring floor
+        props.push({ kind: "L3999_LOBBY_TILE", x: nx + 12.0, z: nz + 12.0, w: 24.0, d: 24.0 });
+        // Tower interior floor slightly brighter grid carpet/tile + pink cove ceiling (File:The_promised_Land.png)
+        props.push({ kind: "L3999_ROSATIN_TOWER_SHELL", x: nx + 12.0, z: nz + 12.0, w: 14.0, d: 14.0, h: h3999 });
+        subZones.push({ kind: "rosatin_interior", minX: nx + 5.0, maxX: nx + 19.0, minZ: nz + 5.0, maxZ: nz + 19.0 });
+
+        // Tower perimeter walls with wide North open lobby portal + real interior guest rooms + transparent/Cloud windows
+        // North wall (z = 5.0) — open portal x = 9.8..14.2
+        addWallBox(prebuiltWalls, nx + 5.0, nx + 9.8, nz + 4.82, nz + 5.18, h3999, "rosatin_wall");
+        addWallBox(prebuiltWalls, nx + 14.2, nx + 19.0, nz + 4.82, nz + 5.18, h3999, "rosatin_wall");
+        addWallBox(prebuiltWalls, nx + 9.8, nx + 14.2, nz + 4.82, nz + 5.18, h3999 - 3.2, "rosatin_wall", CELL_TYPES.WALL, 3.2);
+        // South wall (z = 19.0) — glazed window bay x = 8.0..16.0
+        addWallBox(prebuiltWalls, nx + 5.0, nx + 8.0, nz + 18.82, nz + 19.18, h3999, "rosatin_wall");
+        addWallBox(prebuiltWalls, nx + 16.0, nx + 19.0, nz + 18.82, nz + 19.18, h3999, "rosatin_wall");
+        addWallBox(prebuiltWalls, nx + 8.0, nx + 16.0, nz + 18.82, nz + 19.18, 0.95, "rosatin_wall");
+        addWallBox(prebuiltWalls, nx + 8.0, nx + 16.0, nz + 18.82, nz + 19.18, h3999 - 4.2, "rosatin_wall", CELL_TYPES.WALL, 4.2);
+        propColliders.push({ kind: "L3999_ROSATIN_GLASS", minX: nx + 8.0, maxX: nx + 16.0, minZ: nz + 18.85, maxZ: nz + 19.15, height: 4.2 });
+        // West wall (x = 5.0) — strictly trimmed inside N/S walls (z = 5.18..18.82, zero corner overlap!)
+        addWallBox(prebuiltWalls, nx + 4.82, nx + 5.18, nz + 5.18, nz + 9.0, h3999, "rosatin_wall");
+        addWallBox(prebuiltWalls, nx + 4.82, nx + 5.18, nz + 15.0, nz + 18.82, h3999, "rosatin_wall");
+        addWallBox(prebuiltWalls, nx + 4.82, nx + 5.18, nz + 9.0, nz + 15.0, 0.95, "rosatin_wall");
+        addWallBox(prebuiltWalls, nx + 4.82, nx + 5.18, nz + 9.0, nz + 15.0, h3999 - 4.2, "rosatin_wall", CELL_TYPES.WALL, 4.2);
+        propColliders.push({ kind: "L3999_ROSATIN_GLASS", minX: nx + 4.85, maxX: nx + 5.15, minZ: nz + 9.0, maxZ: nz + 15.0, height: 4.2 });
+        // East wall (x = 19.0) — strictly trimmed inside N/S walls (z = 5.18..18.82, zero corner overlap!)
+        addWallBox(prebuiltWalls, nx + 18.82, nx + 19.18, nz + 5.18, nz + 9.0, h3999, "rosatin_wall");
+        addWallBox(prebuiltWalls, nx + 18.82, nx + 19.18, nz + 15.0, nz + 18.82, h3999, "rosatin_wall");
+        addWallBox(prebuiltWalls, nx + 18.82, nx + 19.18, nz + 9.0, nz + 15.0, 0.95, "rosatin_wall");
+        addWallBox(prebuiltWalls, nx + 18.82, nx + 19.18, nz + 9.0, nz + 15.0, h3999 - 4.2, "rosatin_wall", CELL_TYPES.WALL, 4.2);
+        propColliders.push({ kind: "L3999_ROSATIN_GLASS", minX: nx + 18.85, maxX: nx + 19.15, minZ: nz + 9.0, maxZ: nz + 15.0, height: 4.2 });
+
+        // Dynamic Rosatin Window planes (1F: clear glass showing The Final Arcade / 2F+: solid Pink Plane of Clouds!)
+        props.push({ kind: "L3999_ROSATIN_WINDOW", x: nx + 12.0, z: nz + 19.0, rotY: 0, w: 8.0 });
+        props.push({ kind: "L3999_ROSATIN_WINDOW", x: nx + 5.0, z: nz + 12.0, rotY: Math.PI / 2, w: 6.0 });
+        props.push({ kind: "L3999_ROSATIN_WINDOW", x: nx + 19.0, z: nz + 12.0, rotY: -Math.PI / 2, w: 6.0 });
+
+        // Rosatin White Key Board + Reception Counter
+        props.push({ kind: "L3999_ROSATIN_BOARD", x: nx + 12.0, z: nz + 15.2, rotY: 0, dynamicKeys: true });
+        propColliders.push({ kind: "L3999_ROSATIN_DESK", minX: nx + 10.1, maxX: nx + 13.9, minZ: nz + 14.8, maxZ: nz + 15.6, height: 1.15 });
+        interactables.push({
+          id: "l3999_rosatin_board",
+          type: "PROP_INTERACT",
+          triggerType: "LORE_HINT",
+          label: "Rosatin Hotel 白い鍵ボード [鍵取得・返却] (Eキー)",
+          x: nx + 12.0,
+          z: nz + 14.2,
+          lx: 3,
+          lz: 4,
+          context: { kind: "ROSATIN_KEY_BOARD" },
+        });
+
+        // Rosatin Lobby Sofa
+        props.push({ kind: "L3999_LOUNGE_SET", x: nx + 10.4, z: nz + 10.2, rotY: 0 });
+        propColliders.push({ kind: "L3999_LOUNGE_SET", minX: nx + 9.25, maxX: nx + 11.55, minZ: nz + 9.7, maxZ: nz + 10.7, height: 0.95 });
+        propColliders.push({ kind: "L3999_LOUNGE_TABLE", minX: nx + 9.8, maxX: nx + 11.0, minZ: nz + 10.88, maxZ: nz + 11.52, height: 0.42 });
+
+        // Rosatin Elevator (1F .. 399F)
+        props.push({ kind: "L3999_ELEVATOR", x: nx + 16.8, z: nz + 6.4, rotY: Math.PI, scope: "hotel" });
+        propColliders.push({ kind: "L3999_ELEVATOR", minX: nx + 15.6, maxX: nx + 18.0, minZ: nz + 5.6, maxZ: nz + 7.2, height: 3.1 });
+        interactables.push({
+          id: "l3999_hotel_elevator",
+          type: "PROP_INTERACT",
+          triggerType: "LORE_HINT",
+          label: "Rosatin Hotel エレベーター [1F〜399F] (Eキー)",
+          x: nx + 16.8,
+          z: nz + 7.7,
+          lx: 5,
+          lz: 2,
+          context: { kind: "HOTEL_ELEVATOR" },
+        });
+
+        // 2 Accessible Guest Rooms (west/east inside back corners with lockable doors linked to key board!)
+        for (const [roomSlot, rx, rz, rRot, doorX, doorZ] of [
+          ["01", nx + 7.2, nz + 16.8, Math.PI, nx + 7.2, nz + 16.1],
+          ["02", nx + 16.8, nz + 16.8, Math.PI, nx + 16.8, nz + 16.1],
+        ]) {
+          props.push({ kind: "L3999_HOTEL_ROOM_DOOR", x: rx, z: rz, rotY: rRot, roomSlot });
+          interactables.push({
+            id: `l3999_room_door_${roomSlot}`,
+            type: "PROP_INTERACT",
+            triggerType: "LORE_HINT",
+            label: `Rosatin 客室ドア [${roomSlot}号室] (Eキー)`,
+            x: doorX,
+            z: doorZ,
+            lx: roomSlot === "01" ? 2 : 5,
+            lz: 5,
+            context: { kind: "ROSATIN_ROOM_DOOR", roomSlot },
+          });
+        }
+
+        // File:The_promised_Land.png alternating glowing pink & cyan ceiling panels
+        const panelCoords = [
+          [7.4, 7.6], [12.0, 7.6], [16.6, 7.6],
+          [7.4, 12.2], [12.0, 12.2], [16.6, 12.2],
+          [8.6, 16.8], [15.4, 16.8],
+        ];
         panelCoords.forEach(([lxPos, lzPos], pIdx) => {
           lights.push({
             x: nx + lxPos,
@@ -4837,76 +5102,90 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
             lightTint: pIdx % 2 === 0 ? 0xff6bd6 : 0x62eeff,
           });
         });
-      }
-
-      const lw = subZones.find((z) => z.kind === "lightwell");
-      if (lw) {
-        lights = lights.filter((lt) => lt.x < lw.minX || lt.x > lw.maxX || lt.z < lw.minZ || lt.z > lw.maxZ);
-      }
-
-      if (cx === 0 && cz === 0) {
+      } else if (cx === -1 && cz === 1) {
+        // ===== (-1,1) West Mall Corridor (49F Elevator, Seating, Vending, Posters) =====
+        areaId = "west_mall_corridor";
+        areaName = "The Final Arcade — 西モール回廊 (エレベーター)";
+        props.push({ kind: "L3999_LOBBY_TILE", x: nx + 12.0, z: nz + 12.0, w: 24.0, d: 24.0 });
+        props.push({ kind: "L3999_ELEVATOR", x: nx + 2.2, z: nz + 12.0, rotY: Math.PI / 2, scope: "mall" });
+        propColliders.push({ kind: "L3999_ELEVATOR", minX: nx + 1.0, maxX: nx + 3.4, minZ: nz + 10.6, maxZ: nz + 13.4, height: 3.1 });
         interactables.push({
-          id: "l3999_revolving_hub",
-          type: "EXIT_DOOR",
-          triggerType: "EXIT_DOOR",
-          label: "ガラス回転扉 [The Hub へ帰還] (Eキー)",
-          x: nx + 15.2,
-          z: nz + 1.8,
-          lx: 5,
-          lz: 0,
-          context: { targetLevelId: "the_hub", portalStyle: "revolving_door", rotY: 0 },
-        });
-        interactables.push({
-          id: "l3999_revolving_l0",
-          type: "EXIT_DOOR",
-          triggerType: "EXIT_DOOR",
-          label: "グランドロビー回転扉 [Level 0 / 原点へ] (Eキー)",
-          x: nx + 21.4,
-          z: nz + 9.8,
-          lx: 7,
-          lz: 3,
-          context: { targetLevelId: "level_0", portalStyle: "revolving_door", rotY: Math.PI / 2 },
-        });
-        interactables.push({
-          id: "l3999_arcade_play",
+          id: "l3999_mall_elevator_w",
           type: "PROP_INTERACT",
           triggerType: "LORE_HINT",
-          label: "大型アーケード筐体・クレーンゲーム [遊ぶ] (Eキー)",
-          x: nx + 10.2,
-          z: nz + 14.7,
-          lx: 3,
-          lz: 4,
-          context: {
-            msg: "アーケードとクレーンゲームでハイスコア達成！ Arcade Attendant が礼儀正しく景品を手渡してくれました。",
-          },
-        });
-        interactables.push({
-          id: "l3999_rosatin_board",
-          type: "PROP_INTERACT",
-          triggerType: "LORE_HINT",
-          label: "Rosatin Hotel 案内・鍵ボード [399階・3,999室] (Eキー)",
-          x: nx + 8.6,
-          z: nz + 19.4,
-          lx: 2,
-          lz: 6,
-          context: {
-            msg: "Rosatin Hotel コンシェルジュ：南側エリア (+Z方向) に Rosatin Hotel 本館、東側 (+X方向) に Neon Natatorium プールがあります。",
-          },
-        });
-        interactables.push({
-          id: "l3999_glitch_wall",
-          type: "GLITCH_WALL",
-          triggerType: "NOCLIP_WALL",
-          label: "ネオン壁面境界 (Nキーでノークリップ)",
-          x: nx + 5.78,
-          z: nz + 16.2,
+          label: "モール・エレベーター [1F〜49F] (Eキー)",
+          x: nx + 4.0,
+          z: nz + 12.0,
           lx: 1,
-          lz: 5,
-          context: {},
+          lz: 4,
+          context: { kind: "MALL_ELEVATOR" },
         });
+        props.push({ kind: "L3999_LOUNGE_SET", x: nx + 11.4, z: nz + 12.0, rotY: 0 });
+        propColliders.push({ kind: "L3999_LOUNGE_SET", minX: nx + 10.25, maxX: nx + 12.55, minZ: nz + 11.5, maxZ: nz + 12.5, height: 0.95 });
+        props.push({ kind: "L3999_VENDING_AW", x: nx + 2.0, z: nz + 7.2, rotY: Math.PI / 2 });
+        propColliders.push({ kind: "L3999_VENDING_AW", minX: nx + 1.4, maxX: nx + 2.6, minZ: nz + 6.6, maxZ: nz + 7.8, height: 2.1 });
+        for (const [lxPos, lzPos, tintHex] of [[8.0, 8.0, 0xb642ff], [16.0, 12.0, 0x5ceeff], [8.0, 16.0, 0xff6bd6]]) {
+          lights.push({ x: nx + lxPos, y: h3999 - 0.05, z: nz + lzPos, rotY: 0, flickerPhase: 0, lightTint: tintHex });
+        }
+      } else if (cx === 1 && cz === 1) {
+        // ===== (1,1) East Mall Corridor (49F Elevator, Lounge, Attendant) =====
+        areaId = "east_mall_corridor";
+        areaName = "The Final Arcade — 東モール回廊 (エレベーター)";
+        props.push({ kind: "L3999_LOBBY_TILE", x: nx + 12.0, z: nz + 12.0, w: 24.0, d: 24.0 });
+        props.push({ kind: "L3999_ELEVATOR", x: nx + 21.8, z: nz + 12.0, rotY: -Math.PI / 2, scope: "mall" });
+        propColliders.push({ kind: "L3999_ELEVATOR", minX: nx + 20.6, maxX: nx + 23.0, minZ: nz + 10.6, maxZ: nz + 13.4, height: 3.1 });
+        interactables.push({
+          id: "l3999_mall_elevator_e",
+          type: "PROP_INTERACT",
+          triggerType: "LORE_HINT",
+          label: "モール・エレベーター [1F〜49F] (Eキー)",
+          x: nx + 20.0,
+          z: nz + 12.0,
+          lx: 6,
+          lz: 4,
+          context: { kind: "MALL_ELEVATOR" },
+        });
+        props.push({ kind: "L3999_LOUNGE_SET", x: nx + 12.0, z: nz + 12.0, rotY: Math.PI });
+        propColliders.push({ kind: "L3999_LOUNGE_SET", minX: nx + 10.85, maxX: nx + 13.15, minZ: nz + 11.5, maxZ: nz + 12.5, height: 0.95 });
+        props.push({ kind: "L3999_ARCADE_ATTENDANT", x: nx + 16.4, z: nz + 15.8, rotY: -Math.PI * 0.75, role: "lobby" });
+        propColliders.push({ kind: "L3999_ATTENDANT", minX: nx + 16.05, maxX: nx + 16.75, minZ: nz + 15.45, maxZ: nz + 16.15, height: 1.55 });
+        for (const [lxPos, lzPos, tintHex] of [[8.0, 8.0, 0x5ceeff], [16.0, 12.0, 0xff6bd6], [8.0, 16.0, 0xb642ff]]) {
+          lights.push({ x: nx + lxPos, y: h3999 - 0.05, z: nz + lzPos, rotY: 0, flickerPhase: 0, lightTint: tintHex });
+        }
+      } else {
+        // ===== South Lobbies & Plaza (cz === 2): Secondary arrival lobbies & mall map =====
+        areaId = cx === 0 ? "south_plaza" : "sub_lobby";
+        areaName =
+          cx === 0
+            ? "The Final Arcade — サウスプラザ (案内所)"
+            : cx === -1
+              ? "The Final Arcade — サブロビー西 (到着地点 B)"
+              : "The Final Arcade — サブロビー東 (到着地点 C)";
+        props.push({ kind: "L3999_LOBBY_TILE", x: nx + 12.0, z: nz + 12.0, w: 24.0, d: 24.0 });
+        props.push({ kind: "L3999_LOUNGE_SET", x: nx + 12.0, z: nz + 10.6, rotY: Math.PI });
+        propColliders.push({ kind: "L3999_LOUNGE_SET", minX: nx + 10.85, maxX: nx + 13.15, minZ: nz + 10.1, maxZ: nz + 11.1, height: 0.95 });
+        if (cx === 0) {
+          props.push({ kind: "L3999_MALL_MAP_SIGN", x: nx + 12.0, z: nz + 16.6, rotY: Math.PI });
+          propColliders.push({ kind: "L3999_MAP_SIGN", minX: nx + 11.3, maxX: nx + 12.7, minZ: nz + 16.4, maxZ: nz + 16.8, height: 2.2 });
+          props.push({ kind: "L3999_VENDING_AW", x: nx + 7.2, z: nz + 22.0, rotY: Math.PI });
+          propColliders.push({ kind: "L3999_VENDING_AW", minX: nx + 6.6, maxX: nx + 7.8, minZ: nz + 21.5, maxZ: nz + 22.5, height: 2.1 });
+        } else {
+          interactables.push({
+            id: `l3999_sub_lobby_door_${cx}`,
+            type: "EXIT_DOOR",
+            triggerType: "EXIT_DOOR",
+            label: "サブロビー回転扉 [Level 4 へ] (Eキー)",
+            x: nx + 12.0,
+            z: nz + 22.2,
+            lx: 3,
+            lz: 7,
+            context: { targetLevelId: "level_4", portalStyle: "revolving_door", rotY: Math.PI },
+          });
+        }
+        for (const [lxPos, lzPos, tintHex] of [[8.0, 9.0, 0x5ceeff], [16.0, 14.0, 0xd13bf7]]) {
+          lights.push({ x: nx + lxPos, y: h3999 - 0.05, z: nz + lzPos, rotY: 0, flickerPhase: 0, lightTint: tintHex });
+        }
       }
-
-      // Removed unmounted global L3999_NEON_ARCH / L3999_NEON_STRIP bars that sliced through open-sky lightwells, curved neon & magenta cove.
     }
   }
 

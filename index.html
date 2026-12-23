@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The Backrooms Wiki 3D FPS Prototype v0.7.1 (CC-BY-SA-3.0)</title>
-  <link rel="stylesheet" href="./style.css?v=0.7.1" />
+  <title>The Backrooms Wiki 3D FPS Prototype v0.8.1 (CC-BY-SA-3.0)</title>
+  <link rel="stylesheet" href="./style.css?v=0.8.1" />
   <script type="importmap">
     {
       "imports": {
@@ -24,7 +24,7 @@
   <!-- Start / Menu Overlay -->
   <div id="start-overlay">
     <div class="panel">
-      <div class="eyebrow">THE BACKROOMS WIKI — GODOT 4.3 MMO PROTOTYPE <span id="start-version" class="version-pill">v0.7.1</span></div>
+      <div class="eyebrow">THE BACKROOMS WIKI — GODOT 4.3 MMO PROTOTYPE <span id="start-version" class="version-pill">v0.8.1</span></div>
       <h1>LEVEL 0 // INFINITE EXPLORATION</h1>
       <p class="subtitle">
         Fandom版「The Backrooms Wiki」一次記事・紐付け画像に準拠した決定論的チャンク無限迷宮 &amp; ノークリップ遷移プロトタイプ
@@ -104,10 +104,11 @@
         <span>シード:</span><strong id="hud-seed">1999</strong>
         <span>テクスチャ:</span><strong id="hud-tex-status">Canvasプロシージャル</strong>
         <span>Level Key:</span><strong id="hud-key-status" class="badge-muted">未所持</strong>
+        <span id="hud-l3999-label" class="hidden">3999状態:</span><strong id="hud-l3999-status" class="hidden">Mall 1F / 24℃</strong>
         <span>懐中電灯:</span><strong id="hud-flashlight">OFF</strong>
         <span>視点モード:</span><strong id="hud-mode">通常探索</strong>
         <span>MMOモード:</span><strong id="hud-mmo-mode">Solo Isolated</strong>
-        <span>バージョン:</span><strong id="hud-version">v0.7.1</strong>
+        <span>バージョン:</span><strong id="hud-version">v0.8.1</strong>
       </div>
     </div>
 
@@ -120,6 +121,10 @@
     </div>
 
     <div id="crosshair">+</div>
+    <div id="natatorium-charge" class="natatorium-charge hidden">
+      <div class="natatorium-charge-label" id="natatorium-charge-label">背後の気配…</div>
+      <div class="natatorium-charge-track"><div id="natatorium-charge-fill" class="natatorium-charge-fill"></div></div>
+    </div>
     <div id="hud-prompt" class="hud-prompt">クリックでマウス視点復帰 / WASD移動 / E調べる / Nノークリップ</div>
 
     <div id="hud-attribution" class="hud-attribution">
@@ -138,6 +143,17 @@
     </div>
   </div>
 
-  <script type="module" src="./main.js?v=0.7.1"></script>
+  <!-- Level 3999 Floor / Rosatin Key Modal -->
+  <div id="l3999-modal" class="modal hidden">
+    <div class="modal-content l3999-modal-content">
+      <div class="modal-header">
+        <h2 id="l3999-modal-title">エレベーター階層選択</h2>
+        <button id="btn-close-l3999-modal" class="btn-secondary">閉じる</button>
+      </div>
+      <div id="l3999-modal-body" class="l3999-modal-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./main.js?v=0.8.1"></script>
 </body>
 </html>

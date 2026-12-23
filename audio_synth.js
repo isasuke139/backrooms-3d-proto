@@ -823,4 +823,77 @@ export class BackroomsAudio {
     noise.start(now);
     noise.stop(now + 0.65);
   }
+
+  playGlassKnock() {
+    if (!this.init() || this.muted) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(340, now);
+    osc.frequency.exponentialRampToValueAtTime(145, now + 0.09);
+    g.gain.setValueAtTime(0.16, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+    osc.connect(g);
+    g.connect(this.sfxGain);
+    osc.start(now);
+    osc.stop(now + 0.12);
+  }
+
+  playElevatorChime() {
+    if (!this.init() || this.muted) return;
+    const now = this.ctx.currentTime;
+    for (const [offset, freq] of [[0, 659.25], [0.16, 880.0]]) {
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + offset);
+      g.gain.setValueAtTime(0.001, now + offset);
+      g.gain.linearRampToValueAtTime(0.14, now + offset + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.55);
+      osc.connect(g);
+      g.connect(this.sfxGain);
+      osc.start(now + offset);
+      osc.stop(now + offset + 0.58);
+    }
+  }
+
+  playKeyPickup() {
+    if (!this.init() || this.muted) return;
+    const now = this.ctx.currentTime;
+    for (const [offset, freq] of [[0, 1480], [0.055, 2217]]) {
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now + offset);
+      g.gain.setValueAtTime(0.09, now + offset);
+      g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18);
+      osc.connect(g);
+      g.connect(this.sfxGain);
+      osc.start(now + offset);
+      osc.stop(now + offset + 0.2);
+    }
+  }
+
+  playNatatoriumTransition() {
+    if (!this.init() || this.muted) return;
+    const now = this.ctx.currentTime;
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = this._createNoiseBuffer(1.1);
+    const bp = this.ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(220, now);
+    bp.frequency.exponentialRampToValueAtTime(860, now + 0.45);
+    bp.frequency.exponentialRampToValueAtTime(320, now + 1.0);
+    bp.Q.value = 1.4;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.002, now);
+    g.gain.linearRampToValueAtTime(0.18, now + 0.22);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 1.08);
+    noise.connect(bp);
+    bp.connect(g);
+    g.connect(this.sfxGain);
+    noise.start(now);
+    noise.stop(now + 1.1);
+  }
 }

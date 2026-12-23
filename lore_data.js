@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.7.1",
-  updatedAt: "2026-12-22",
-  summary: "IMG_2181〜2190 実機スクショ修正（Level 37: 連続アーチ浮遊肌色板＆y=2.6空中ライト撤去・水中HUD残留修正・過密配置離隔化 / Level 4: 配線ポール天井フランジ＆デスク脇移動・柱トーン馴染み・自販機明度改善・雨窓枠整合）",
+  version: "v0.8.1",
+  updatedAt: "2026-12-23",
+  summary: "Level 399『3つの窓と段階的離脱』アートディレクション強化（The Final Arcade: 格子マリオン強調・低い西日＆ネオン二重反射・2000年代PC個室・主役の不在レイアウト / Rosatin Hotel: 桃色間接光の浸食ブレンド・2F+ 雲の樹付き立体雲海・装飾を削いだ空室 / Neon Natatorium: 星が瞬く紫の虚空Void窓・鏡面のように暗いParadis Water水面）",
 });
 
 export const LEVELS = Object.freeze({
@@ -1216,7 +1216,7 @@ export const LEVELS = Object.freeze({
       temperatureC: 24.0,
       humidity: "Comfortable 24C mall / 34C Neon Natatorium",
       description:
-        "通称 Level 3999 / Level 399 'Neon Paradise'（The Final Arcade）。夕陽が差す全面ガラスの吹き抜けロビー、曲線ネオン管、青いチェッカー床のゲームエリア、ピンクと水色に光る Rosatin Hotel、青タイルにマゼンタ光が映える Neon Natatorium を擁する究極の安全地帯。",
+        "通称 Level 3999 / Level 399 'Neon Paradise'（The Final Arcade）。非ユークリッドのねじれがない49階建て・室温24℃の単一複合モール。外周の割れない窓から夕暮れの駐車場が見え、動く歩道・エレベーター・フードコート・アーケード・礼儀正しい Arcade Attendants を備える。モール中央の巨大な柱は399階建て・3,999室の Rosatin Hotel（2階以上の窓外はピンク色の雲海、鍵ボード同期）。地図に載らない Neon Natatorium（約34℃）は通路でしゃがみ続けて後ろを振り返ることで視界外から連続遷移する。",
     },
     textures: {
       wall: {
@@ -1275,9 +1275,10 @@ export const LEVELS = Object.freeze({
       },
     ],
     ambientLogs: [
-      "[LEVEL 3999 / 399] 夕陽の差し込むガラス吹き抜け・曲線ネオン・ゲームエリア・Neon Natatorium が広がる快適な楽園。",
-      "[FACILITIES] Rosatin Hotel（全399階・3,999室）の鍵ボードや青モザイクタイルの虹色プールを探索できます。",
-      "[EXITS] ロビー回転扉 (E) から The Hub または旅の原点 Level 0 へ移動できます。",
+      "[LEVEL 3999 / 399] 3つの窓が示す現実からの段階的離脱 — 夕暮れの駐車場（日常）/ ピンク色の雲海（夢の境界）/ 紫の虚空（異界）。",
+      "[THE FINAL ARCADE] 49階建て・室温24℃の無人の商業施設。西日とネオンがワックス床で二重に反射しています。",
+      "[ROSATIN HOTEL] 中央の巨大な柱内部（399階・3,999室）。2階以上では地面が消え、雲の樹が浮かぶピンクの雲海が広がります。",
+      "[RUMOR] 地図にない Neon Natatorium（約34℃）は、通路でしばらくしゃがみ続けて振り返ると視界外から繋がる…",
     ],
   },
 });

@@ -69,7 +69,16 @@ const ui = {
   hudSeed: document.getElementById("hud-seed"),
   hudTexStatus: document.getElementById("hud-tex-status"),
   hudKeyStatus: document.getElementById("hud-key-status"),
+  hudL3999Label: document.getElementById("hud-l3999-label"),
+  hudL3999Status: document.getElementById("hud-l3999-status"),
   hudFlashlight: document.getElementById("hud-flashlight"),
+  natatoriumCharge: document.getElementById("natatorium-charge"),
+  natatoriumChargeLabel: document.getElementById("natatorium-charge-label"),
+  natatoriumChargeFill: document.getElementById("natatorium-charge-fill"),
+  l3999Modal: document.getElementById("l3999-modal"),
+  l3999ModalTitle: document.getElementById("l3999-modal-title"),
+  l3999ModalBody: document.getElementById("l3999-modal-body"),
+  btnCloseL3999Modal: document.getElementById("btn-close-l3999-modal"),
   hudMode: document.getElementById("hud-mode"),
   hudMmoMode: document.getElementById("hud-mmo-mode"),
   startVersion: document.getElementById("start-version"),
@@ -477,15 +486,195 @@ function createDetailTexture(kind, repeatX = 1, repeatY = 1) {
       }
     }
   } else if (kind === "arcade_carpet") {
-    const tones = ["#172959", "#1d3572", "#26448a", "#142147", "#213a7a"];
+    // Official File:Arcade2-scaled.jpg — woven navy/royal/slate blue patchwork carpet tiles
+    const tones = ["#14244d", "#1a3066", "#214084", "#0f1c3d", "#2a4c94", "#1b336b"];
     const step = 32;
     for (let gy = 0; gy < 256; gy += step) {
       for (let gx = 0; gx < 256; gx += step) {
-        ctx.fillStyle = tones[((gx / step) * 3 + (gy / step) * 7) % tones.length];
+        const ti = ((gx / step) * 5 + (gy / step) * 7) % tones.length;
+        ctx.fillStyle = tones[ti];
         ctx.fillRect(gx, gy, step, step);
-        ctx.strokeStyle = "rgba(8, 14, 34, 0.4)";
-        ctx.strokeRect(gx, gy, step, step);
+        const grad = ctx.createLinearGradient(gx, gy, gx + step, gy + step);
+        grad.addColorStop(0, "rgba(110, 155, 255, 0.12)");
+        grad.addColorStop(0.5, "rgba(0, 0, 0, 0.0)");
+        grad.addColorStop(1, "rgba(6, 12, 32, 0.24)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(gx, gy, step, step);
+        ctx.strokeStyle = "rgba(8, 14, 34, 0.35)";
+        ctx.strokeRect(gx + 0.5, gy + 0.5, step - 1, step - 1);
       }
+    }
+    for (let y = 0; y < 256; y += 2) {
+      ctx.fillStyle = y % 4 === 0 ? "rgba(255,255,255,0.035)" : "rgba(0,0,0,0.06)";
+      ctx.fillRect(0, y, 256, 1);
+    }
+  } else if (kind === "foodcourt_color_tile") {
+    // Official File:Level 3999.png — bright white/cream grid accented with purple, mint & charcoal square tiles
+    ctx.fillStyle = "#524a58";
+    ctx.fillRect(0, 0, 256, 256);
+    const step = 32;
+    const palette = ["#e9e4ec", "#e4dfe8", "#efeaf2", "#d9d3df", "#6c488f", "#7f5aa3", "#8ac3bf", "#453e4e"];
+    for (let gy = 0; gy < 256; gy += step) {
+      for (let gx = 0; gx < 256; gx += step) {
+        const ix = gx / step;
+        const iy = gy / step;
+        const hVal = (ix * 17 + iy * 31 + ix * iy * 7) % 23;
+        let col = palette[hVal % 4];
+        if (hVal === 5 || hVal === 12 || hVal === 19) col = palette[4];
+        else if (hVal === 8 || hVal === 16) col = palette[5];
+        else if (hVal === 3 || hVal === 14) col = palette[6];
+        else if (hVal === 10 || hVal === 21) col = palette[7];
+        ctx.fillStyle = col;
+        ctx.fillRect(gx + 1.5, gy + 1.5, step - 3, step - 3);
+        ctx.fillStyle = "rgba(255,255,255,0.16)";
+        ctx.fillRect(gx + 1.5, gy + 1.5, step - 3, 2);
+      }
+    }
+  } else if (kind === "rosatin_panel_pink" || kind === "rosatin_panel_cyan") {
+    // Official File:The_promised_Land.png — diffuser panel glowing bright white at rim with saturated center
+    const isPink = kind === "rosatin_panel_pink";
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, 256, 256);
+    const gr = ctx.createRadialGradient(128, 128, 18, 128, 128, 126);
+    if (isPink) {
+      gr.addColorStop(0, "#ff48c8");
+      gr.addColorStop(0.45, "#ff8ae0");
+      gr.addColorStop(0.82, "#ffe5f8");
+      gr.addColorStop(1, "#ffffff");
+    } else {
+      gr.addColorStop(0, "#2be8ff");
+      gr.addColorStop(0.48, "#7ef4ff");
+      gr.addColorStop(0.84, "#dffcff");
+      gr.addColorStop(1, "#ffffff");
+    }
+    ctx.fillStyle = gr;
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.strokeStyle = "#d0ccd6";
+    ctx.lineWidth = 10;
+    ctx.strokeRect(5, 5, 246, 246);
+  } else if (kind === "walkway_belt") {
+    ctx.fillStyle = "#222634";
+    ctx.fillRect(0, 0, 256, 256);
+    for (let y = 0; y < 256; y += 16) {
+      ctx.fillStyle = y % 32 === 0 ? "#2c3244" : "#1b1e29";
+      ctx.fillRect(0, y, 256, 12);
+    }
+    ctx.strokeStyle = "#5ceeff";
+    ctx.lineWidth = 8;
+    for (let y = 32; y < 256; y += 64) {
+      ctx.beginPath();
+      ctx.moveTo(64, y + 18);
+      ctx.lineTo(128, y - 14);
+      ctx.lineTo(192, y + 18);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#ff5ad6";
+    ctx.fillRect(0, 0, 12, 256);
+    ctx.fillRect(244, 0, 12, 256);
+  } else if (kind === "pink_cloud_sea") {
+    // Solid rose-pink cloud sea with Cloud Trees under vivid blue sky ("The Plane of Clouds" outside Rosatin Hotel 2F+)
+    const sky = ctx.createLinearGradient(0, 0, 0, 256);
+    sky.addColorStop(0.0, "#4ea8ff");
+    sky.addColorStop(0.46, "#9dd4ff");
+    sky.addColorStop(0.56, "#ffc8e6");
+    sky.addColorStop(0.76, "#ff90cb");
+    sky.addColorStop(1.0, "#ee68b2");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 20; i += 1) {
+      const cx = (i * 53) % 256;
+      const cy = 132 + ((i * 19) % 78);
+      const r = 24 + (i % 4) * 12;
+      const cg = ctx.createRadialGradient(cx, cy - 4, 2, cx, cy, r);
+      cg.addColorStop(0, "rgba(255, 236, 248, 0.96)");
+      cg.addColorStop(0.65, "rgba(255, 160, 212, 0.93)");
+      cg.addColorStop(1, "rgba(238, 104, 178, 0.0)");
+      ctx.fillStyle = cg;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Distant silhouetted "Cloud Trees" rooted on the solid pink cloud horizon
+    for (const [tx, ty, ts] of [[44, 138, 1.0], [118, 134, 0.85], [198, 136, 1.15]]) {
+      ctx.fillStyle = "rgba(222, 118, 178, 0.85)";
+      ctx.fillRect(tx - 2.5 * ts, ty - 28 * ts, 5 * ts, 28 * ts);
+      ctx.fillStyle = "rgba(255, 224, 242, 0.92)";
+      ctx.beginPath();
+      ctx.arc(tx, ty - 34 * ts, 14 * ts, 0, Math.PI * 2);
+      ctx.arc(tx - 9 * ts, ty - 26 * ts, 9 * ts, 0, Math.PI * 2);
+      ctx.arc(tx + 9 * ts, ty - 26 * ts, 10 * ts, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (kind === "void_starfield") {
+    // Deep black-violet Void dotted with crisp distant stars seen through Neon Natatorium windows
+    const vg = ctx.createLinearGradient(0, 0, 0, 256);
+    vg.addColorStop(0.0, "#05020a");
+    vg.addColorStop(0.5, "#110622");
+    vg.addColorStop(1.0, "#1c0834");
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 6; i += 1) {
+      const nx = (i * 47 + 23) % 256;
+      const ny = 40 + ((i * 39) % 160);
+      const ng = ctx.createRadialGradient(nx, ny, 4, nx, ny, 64);
+      ng.addColorStop(0, "rgba(182, 66, 255, 0.14)");
+      ng.addColorStop(1, "rgba(182, 66, 255, 0.0)");
+      ctx.fillStyle = ng;
+      ctx.fillRect(0, 0, 256, 256);
+    }
+    for (let i = 0; i < 160; i += 1) {
+      const sx = (i * 97 + (i % 7) * 19) % 256;
+      const sy = (i * 53 + (i % 5) * 31) % 256;
+      const r = i % 13 === 0 ? 1.8 : i % 5 === 0 ? 1.2 : 0.7;
+      ctx.fillStyle = i % 9 === 0 ? "rgba(255, 196, 248, 0.92)" : i % 7 === 0 ? "rgba(164, 236, 255, 0.88)" : "rgba(255,255,255,0.78)";
+      ctx.beginPath();
+      ctx.arc(sx, sy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (kind === "mall_map_sign") {
+    ctx.fillStyle = "#17112b";
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.strokeStyle = "#64e8f7";
+    ctx.lineWidth = 6;
+    ctx.strokeRect(8, 8, 240, 240);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 16px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("THE FINAL ARCADE", 128, 34);
+    ctx.font = "11px sans-serif";
+    ctx.fillStyle = "#f9a8ff";
+    ctx.fillText("49 FLOORS / 24°C SAFE ZONE", 128, 52);
+    const cells = [
+      [28, 72, "#7e57c2", "FOOD"],
+      [98, 72, "#26a6d1", "LOBBY"],
+      [168, 72, "#3f51b5", "ARCADE"],
+      [28, 130, "#453a63", "W-ELV"],
+      [98, 130, "#e040fb", "ROSATIN"],
+      [168, 130, "#453a63", "E-ELV"],
+      [28, 188, "#31284a", "SUB-W"],
+      [98, 188, "#31284a", "PLAZA"],
+      [168, 188, "#31284a", "SUB-E"],
+    ];
+    for (const [cx0, cy0, col, lbl] of cells) {
+      ctx.fillStyle = col;
+      ctx.fillRect(cx0, cy0, 60, 48);
+      ctx.strokeStyle = "rgba(255,255,255,0.45)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cx0, cy0, 60, 48);
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 10px sans-serif";
+      ctx.fillText(lbl, cx0 + 30, cy0 + 28);
+    }
+    ctx.fillStyle = "#ffb86c";
+    ctx.font = "10px sans-serif";
+    ctx.fillText("▲ NORTH: SUNSET PARKING LOT", 128, 66);
+  } else if (kind === "parking_asphalt") {
+    ctx.fillStyle = "#2b2932";
+    ctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 900; i += 1) {
+      const shade = 36 + (i % 24);
+      ctx.fillStyle = `rgb(${shade},${shade - 1},${shade + 3})`;
+      ctx.fillRect((i * 53) % 256, (i * 97) % 256, 3, 2);
     }
   } else if (kind === "lobby_grid_tile") {
     ctx.fillStyle = "#5d5558";
@@ -2099,13 +2288,32 @@ class LevelMaterialCache {
         l3999LobbyTileMat: new THREE.MeshStandardMaterial({
           map: createDetailTexture("lobby_grid_tile", 1, 1),
           color: 0xffffff,
-          roughness: 0.20,
-          metalness: 0.12,
-          envMapIntensity: 1.55,
+          roughness: 0.14,
+          metalness: 0.16,
+          envMapIntensity: 1.95,
           normalScale: new THREE.Vector2(0.45, 0.45),
           polygonOffset: true,
           polygonOffsetFactor: -1,
           polygonOffsetUnits: -1,
+        }),
+        l3999MullionMat: new THREE.MeshStandardMaterial({ color: 0x16141e, roughness: 0.38, metalness: 0.65 }),
+        l3999VoidStarMat: new THREE.MeshBasicMaterial({
+          map: createDetailTexture("void_starfield", 1, 1),
+          side: THREE.DoubleSide,
+        }),
+        l3999PoolMirrorBandMat: new THREE.MeshBasicMaterial({
+          color: 0xe64cff,
+          transparent: true,
+          opacity: 0.36,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        }),
+        l3999PoolMirrorCyanMat: new THREE.MeshBasicMaterial({
+          color: 0x56ecff,
+          transparent: true,
+          opacity: 0.24,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
         }),
         l3999CarpetMat: new THREE.MeshStandardMaterial({
           map: createDetailTexture("arcade_carpet", 1, 1),
@@ -2139,24 +2347,91 @@ class LevelMaterialCache {
         l3999GlowCyan: new THREE.MeshBasicMaterial({ color: 0x5ceeff, transparent: true, opacity: 0.24, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
         l3999GlowWarm: new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.24, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
         l3999GlowRed: new THREE.MeshBasicMaterial({ color: 0xff3d6e, transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
-        l3999PinkLightMat: new THREE.MeshBasicMaterial({ color: 0xff70d9 }),
-        l3999CyanLightMat: new THREE.MeshBasicMaterial({ color: 0x6cebff }),
-        l3999MagentaCoveMat: new THREE.MeshBasicMaterial({ color: 0xe028ff }),
+        l3999PinkLightMat: new THREE.MeshBasicMaterial({ map: createDetailTexture("rosatin_panel_pink", 1, 1) }),
+        l3999CyanLightMat: new THREE.MeshBasicMaterial({ map: createDetailTexture("rosatin_panel_cyan", 1, 1) }),
+        l3999MagentaCoveMat: new THREE.MeshBasicMaterial({ color: 0xec28ff }),
+        l3999FoodcourtTileMat: new THREE.MeshStandardMaterial({
+          map: createDetailTexture("foodcourt_color_tile", 1, 1),
+          color: 0xffffff,
+          roughness: 0.22,
+          metalness: 0.1,
+          envMapIntensity: 1.45,
+          polygonOffset: true,
+          polygonOffsetFactor: -1,
+          polygonOffsetUnits: -1,
+        }),
+        l3999WalkwayBeltMat: (() => {
+          const beltTex = createDetailTexture("walkway_belt", 1, 4);
+          return new THREE.MeshStandardMaterial({
+            map: beltTex,
+            color: 0xffffff,
+            roughness: 0.55,
+            metalness: 0.18,
+            emissive: 0x162b44,
+            emissiveIntensity: 0.45,
+          });
+        })(),
+        l3999AsphaltMat: new THREE.MeshStandardMaterial({
+          map: createDetailTexture("parking_asphalt", 6, 6),
+          color: 0xffffff,
+          roughness: 0.92,
+          metalness: 0.04,
+        }),
+        l3999PinkCloudMat: new THREE.MeshBasicMaterial({
+          map: createDetailTexture("pink_cloud_sea", 1, 1),
+          side: THREE.DoubleSide,
+        }),
+        l3999CloudGroundMat: new THREE.MeshStandardMaterial({
+          color: 0xffa6d8,
+          emissive: 0xd96ba6,
+          emissiveIntensity: 0.35,
+          roughness: 0.92,
+          metalness: 0.0,
+        }),
+        l3999MallMapMat: new THREE.MeshBasicMaterial({ map: createDetailTexture("mall_map_sign", 1, 1) }),
+        l3999CandySignMat: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "CANDY", "#240a34", "#ff72d9") }),
+        l3999NachosSignMat: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "NACHOS", "#2a1208", "#ffd466") }),
+        l3999TheatreSignMat: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "THEATRE ENTRANCE", "#200c2c", "#ff5f7e") }),
+        l3999VendingMat: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "ALMOND WATER", "#0e2236", "#78f4ff") }),
+        l3999BenchWoodMat: new THREE.MeshStandardMaterial({ color: 0x8b623d, roughness: 0.65, metalness: 0.04 }),
+        l3999AttendantBodyMat: new THREE.MeshStandardMaterial({ color: 0xf4f2f7, roughness: 0.22, metalness: 0.08 }),
+        l3999AttendantUniformMat: new THREE.MeshStandardMaterial({ color: 0x24345c, roughness: 0.55, metalness: 0.12 }),
+        l3999RosatinClearGlassMat: new THREE.MeshStandardMaterial({
+          color: 0xdaf2ff,
+          roughness: 0.06,
+          metalness: 0.12,
+          transparent: true,
+          opacity: 0.18,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+        }),
+        l3999RosatinWallMat: new THREE.MeshStandardMaterial({
+          color: 0xe6e2ec,
+          roughness: 0.68,
+          metalness: 0.04,
+          envMapIntensity: 0.72,
+        }),
+        l3999CarMats: [
+          new THREE.MeshStandardMaterial({ color: 0x9aa4b2, roughness: 0.3, metalness: 0.55 }),
+          new THREE.MeshStandardMaterial({ color: 0x2f3b52, roughness: 0.32, metalness: 0.5 }),
+          new THREE.MeshStandardMaterial({ color: 0x7c2d35, roughness: 0.34, metalness: 0.45 }),
+          new THREE.MeshStandardMaterial({ color: 0xdedad0, roughness: 0.28, metalness: 0.42 }),
+        ],
         arcadeScreenMats: [
           new THREE.MeshBasicMaterial({ map: createDetailTexture("arcade_screen_0", 1, 1) }),
           new THREE.MeshBasicMaterial({ map: createDetailTexture("arcade_screen_1", 1, 1) }),
           new THREE.MeshBasicMaterial({ map: createDetailTexture("arcade_screen_2", 1, 1) }),
         ],
         paradisPoolMat: new THREE.MeshStandardMaterial({
-          color: 0x3b6ce8,
-          emissive: 0x2a1b9c,
-          emissiveIntensity: 0.34,
-          roughness: 0.04,
-          metalness: 0.22,
-          envMapIntensity: 2.3,
-          normalScale: new THREE.Vector2(0.28, 0.28),
+          color: 0x181338,
+          emissive: 0x260c4a,
+          emissiveIntensity: 0.38,
+          roughness: 0.025,
+          metalness: 0.45,
+          envMapIntensity: 2.8,
+          normalScale: new THREE.Vector2(0.16, 0.16),
           transparent: true,
-          opacity: 0.58,
+          opacity: 0.78,
           depthWrite: false,
         }),
         neonColors: [
@@ -2649,6 +2924,12 @@ let ventFanRotors = [];
 let steamPlumes = [];
 let sparkMeshes = [];
 let l11TrafficLights = [];
+let l3999RosatinWindowMeshes = [];
+let l3999KeyFobMeshes = [];
+let l3999RoomDoorMeshes = [];
+let l3999NatatoriumGroup = null;
+let l3999NatatoriumData = null;
+let l3999NatatoriumSteamSprites = [];
 
 const state = {
   started: false,
@@ -2701,6 +2982,19 @@ const state = {
   l0ShiftDistAccum: 0,
   l0ShiftLogCooldown: 0,
   l0LastChunkKey: "",
+  l3999MallFloor: 1,
+  l3999HotelFloor: 1,
+  l3999HeldKey: null,
+  l3999OtherKeys: new Set(["03"]),
+  l3999UnlockedRooms: new Set(),
+  l3999NatatoriumActive: false,
+  l3999CrouchCharge: 0,
+  l3999NatatoriumArmed: false,
+  l3999ArmedYaw: 0,
+  l3999SavedMallState: null,
+  l3999FogBlend: 0,
+  l3999HotelBlend: 0,
+  l3999OtherKeyTimer: 0,
   hudVisible: true,
   camcorderVisible: true,
   logs: [],
@@ -2883,6 +3177,117 @@ function buildChunkGroup(chunkData) {
   const group = new THREE.Group();
   group.name = chunkData.key;
   group.userData = { cx: chunkData.cx, cz: chunkData.cz };
+  if (chunkData.levelId === "level_3999" && chunkData.areaId === "sunset_parking_lot") {
+    const pBatch = new ChunkInstanceBatcher();
+    const ox = chunkData.cx * CHUNK_WORLD_SIZE;
+    const oz = chunkData.cz * CHUNK_WORLD_SIZE;
+    // Asphalt ground plane + concrete sidewalk curb hugging mall curtain wall
+    pBatch.add(getSharedWorldPlaneGeo(CHUNK_WORLD_SIZE, CHUNK_WORLD_SIZE, 6.0), s.l3999AsphaltMat, {
+      x: ox + 12.0,
+      y: -0.08,
+      z: oz + 12.0,
+      rx: -Math.PI / 2,
+      receiveShadow: true,
+    });
+    if (chunkData.cz === -1) {
+      pBatch.add(getSharedBoxGeo(CHUNK_WORLD_SIZE, 0.2, 2.4, 3.0), s.sidewalkMat, {
+        x: ox + 12.0,
+        y: -0.02,
+        z: oz + 22.8,
+        receiveShadow: true,
+      });
+    }
+    // White parking stall stripes
+    for (let sx = 2.5; sx <= 21.5; sx += 3.2) {
+      pBatch.add(SHARED_GEOS.box, s.l4WhitePillarMat, {
+        x: ox + sx,
+        y: -0.06,
+        z: oz + 15.8,
+        sx: 0.12,
+        sy: 0.02,
+        sz: 5.2,
+      });
+      pBatch.add(SHARED_GEOS.box, s.l4WhitePillarMat, {
+        x: ox + sx,
+        y: -0.06,
+        z: oz + 6.4,
+        sx: 0.12,
+        sy: 0.02,
+        sz: 5.2,
+      });
+    }
+    // Parked sedans/SUVs (multi-part unbranded cars visible clearly through the unbreakable window)
+    const carSlots =
+      chunkData.cz === -1
+        ? [
+            [4.1, 15.8, 0, 0],
+            [10.5, 16.0, 0, 1],
+            [16.9, 15.9, Math.PI, 2],
+            [7.3, 6.5, 0, 3],
+            [13.7, 6.4, Math.PI, 0],
+          ]
+        : [];
+    for (const [lx, lz, cry, ci] of carSlots) {
+      const carMat = s.l3999CarMats[(ci + Math.abs(chunkData.cx)) % s.l3999CarMats.length];
+      const wx = ox + lx;
+      const wz = oz + lz;
+      pBatch.add(getSharedBoxGeo(1.78, 0.62, 4.1, 1.5), carMat, { x: wx, y: 0.42, z: wz, ry: cry });
+      pBatch.add(getSharedBoxGeo(1.56, 0.52, 2.15, 1.5), carMat, { x: wx, y: 0.96, z: wz - 0.15 * Math.cos(cry), ry: cry });
+      pBatch.add(SHARED_GEOS.box, s.l3999GlassDoorMat, { x: wx, y: 0.97, z: wz - 0.15 * Math.cos(cry), ry: cry, sx: 1.59, sy: 0.38, sz: 1.92 });
+      for (const [tx, tz] of [[-0.86, -1.25], [0.86, -1.25], [-0.86, 1.25], [0.86, 1.25]]) {
+        pBatch.add(getSharedPipeGeometry(0.32, 0.22, 10), s.tireMat, {
+          x: wx + tx * Math.cos(cry) + tz * Math.sin(cry),
+          y: 0.26,
+          z: wz - tx * Math.sin(cry) + tz * Math.cos(cry),
+          rz: Math.PI / 2,
+          ry: cry,
+        });
+      }
+      // Subtle sunset tail/headlight accents
+      pBatch.add(SHARED_GEOS.box, s.l3999NeonCoreWarm, {
+        x: wx + 1.98 * Math.sin(cry),
+        y: 0.48,
+        z: wz + 1.98 * Math.cos(cry),
+        ry: cry,
+        sx: 1.2,
+        sy: 0.1,
+        sz: 0.1,
+      });
+    }
+    // Street lamps glowing warmly against the sunset sky
+    for (const [lx, lz] of [[3.2, 11.2], [20.8, 11.2]]) {
+      const wx = ox + lx;
+      const wz = oz + lz;
+      pBatch.add(getSharedPipeGeometry(0.08, 6.2, 8), s.fanBodyMat, { x: wx, y: 3.0, z: wz });
+      pBatch.add(SHARED_GEOS.box, s.fanBodyMat, { x: wx, y: 6.1, z: wz + 0.55, sx: 0.12, sy: 0.12, sz: 1.2 });
+      pBatch.add(SHARED_GEOS.box, s.l3999NeonCoreWarm, { x: wx, y: 5.98, z: wz + 1.0, sx: 0.42, sy: 0.1, sz: 0.28 });
+    }
+    // Roadside trees (multi-part trunk + angled foliage clusters, never a single sphere)
+    for (const [tx, tz] of [[1.6, 20.6], [22.2, 20.2], [12.0, 1.4]]) {
+      const wx = ox + tx;
+      const wz = oz + tz;
+      pBatch.add(getSharedPipeGeometry(0.16, 2.8, 8), s.woodMat, { x: wx, y: 1.32, z: wz });
+      for (const [fx, fy, fz, fs] of [[0, 3.0, 0, 1.65], [0.65, 2.7, 0.35, 1.25], [-0.58, 2.75, -0.35, 1.2], [0.1, 3.65, -0.2, 1.15]]) {
+        pBatch.add(SHARED_GEOS.foliage, s.l3999PalmLeafMat, {
+          x: wx + fx,
+          y: fy,
+          z: wz + fz,
+          sx: fs,
+          sy: fs * 0.72,
+          sz: fs,
+        });
+      }
+    }
+    // Distant low commercial horizon silhouette along north edge
+    if (chunkData.cz === -1) {
+      pBatch.add(getSharedBoxGeo(16.0, 6.2, 4.0, 4.0), s.l3999MallMarbleMat, { x: ox + 8.0, y: 3.0, z: oz - 16.0 });
+      pBatch.add(getSharedBoxGeo(11.0, 9.4, 4.0, 4.0), s.l3999BoothBodyMat, { x: ox + 20.0, y: 4.6, z: oz - 20.0 });
+    }
+    pBatch.flushTo(group);
+    scene.add(group);
+    chunkMeshes.set(chunkData.key, group);
+    return group;
+  }
   if (chunkData.isSkyVoid || (chunkData.levelId === "level_188" && chunkData.areaId === "outer_edifice_void")) {
     return group;
   }
@@ -3422,6 +3827,27 @@ function buildChunkGroup(chunkData) {
         sy: 0.12,
         sz: depth + 0.04,
       });
+      continue;
+    }
+
+    if (w.wallStyle === "rosatin_wall") {
+      batch.add(getSharedBoxGeo(width, w.height, depth, 2.0), s.l3999RosatinWallMat, {
+        x: cx,
+        y: (w.minY || 0) + w.height * 0.5,
+        z: cz,
+        receiveShadow: true,
+        castShadow: true,
+      });
+      if ((w.minY || 0) + w.height >= 5.5) {
+        batch.add(SHARED_GEOS.box, s.l3999MagentaCoveMat, {
+          x: cx,
+          y: (w.minY || 0) + w.height - 0.14,
+          z: cz,
+          sx: width + 0.04,
+          sy: 0.09,
+          sz: depth + 0.04,
+        });
+      }
       continue;
     }
 
@@ -7101,7 +7527,7 @@ function buildChunkGroup(chunkData) {
       const numBays = Math.max(2, Math.round(ww / 1.6));
       for (let i = 0; i <= numBays; i++) {
         const mx = -ww * 0.5 + (ww * i) / numBays;
-        batch.add(getSharedBoxGeo(0.09, winH, 0.18, 1.0), s.l4GlassFrameMat, {
+        batch.add(getSharedBoxGeo(0.11, winH, 0.2, 1.0), s.l3999MullionMat, {
           x: prop.x + mx * cosR,
           y: h * 0.5,
           z: prop.z - mx * sinR,
@@ -7111,7 +7537,7 @@ function buildChunkGroup(chunkData) {
       }
       for (const ty of [0.10, 1.05, 2.35, 4.15, h - 0.16]) {
         const isHeavy = ty === 0.10 || ty > h - 0.3;
-        batch.add(getSharedBoxGeo(ww + 0.1, isHeavy ? 0.2 : ty === 2.35 ? 0.12 : 0.07, 0.18, 1.5), s.l4GlassFrameMat, {
+        batch.add(getSharedBoxGeo(ww + 0.1, isHeavy ? 0.22 : ty === 2.35 ? 0.13 : 0.09, 0.2, 1.5), s.l3999MullionMat, {
           x: prop.x,
           y: ty,
           z: prop.z,
@@ -7260,49 +7686,49 @@ function buildChunkGroup(chunkData) {
       const sinR = Math.sin(rot);
       const span = prop.w || 8.2;
 
-      // (a) Deep white-painted drop soffit + diagonal beam (photo top-left) with purple cove indirect wash
-      const sofX = prop.x - 7.8;
-      const sofZ = prop.z - 1.6;
-      batch.add(getSharedBoxGeo(9.2, 1.45, 2.4, 2.0), s.l3999SoffitWallMat, {
+      // (a) Deep white-painted drop soffit + diagonal beam kept strictly clear of chunk edge (x=0) & pillar (5.6,5.6)
+      const sofX = prop.x - 6.8;
+      const sofZ = prop.z - 2.0;
+      batch.add(getSharedBoxGeo(7.6, 1.35, 2.2, 2.0), s.l3999SoffitWallMat, {
         x: sofX,
-        y: h - 0.725,
+        y: h - 0.675,
         z: sofZ,
         receiveShadow: true,
       });
-      batch.add(getSharedBoxGeo(7.8, 0.95, 1.3, 2.0), s.l3999SoffitWallMat, {
-        x: prop.x - 6.8,
-        y: h - 0.475,
-        z: prop.z + 1.5,
-        ry: -0.695,
+      batch.add(getSharedBoxGeo(5.8, 0.85, 1.15, 2.0), s.l3999SoffitWallMat, {
+        x: prop.x - 2.8,
+        y: h - 0.425,
+        z: prop.z - 0.8,
+        ry: -0.64,
         receiveShadow: true,
       });
       // Hidden purple neon tube along soffit bottom edge + additive wash on beam face & ceiling plane
-      batch.add(getSharedPipeGeometry(0.03, 9.0, 8), s.l3999NeonCoreMagenta, {
+      batch.add(getSharedPipeGeometry(0.03, 7.4, 8), s.l3999NeonCoreMagenta, {
         x: sofX,
-        y: h - 1.47,
-        z: sofZ + 1.17,
+        y: h - 1.37,
+        z: sofZ + 1.07,
         rz: Math.PI / 2,
       });
-      batch.add(getSharedPipeGeometry(0.08, 9.0, 10), s.l3999GlowPurple, {
+      batch.add(getSharedPipeGeometry(0.08, 7.4, 10), s.l3999GlowPurple, {
         x: sofX,
-        y: h - 1.47,
-        z: sofZ + 1.17,
+        y: h - 1.37,
+        z: sofZ + 1.07,
         rz: Math.PI / 2,
       });
       batch.add(SHARED_GEOS.plane, s.l3999GlowPurple, {
         x: sofX,
-        y: h - 0.74,
-        z: sofZ + 1.215,
-        sx: 9.1,
-        sy: 1.4,
+        y: h - 0.69,
+        z: sofZ + 1.12,
+        sx: 7.5,
+        sy: 1.3,
       });
       batch.add(SHARED_GEOS.plane, s.l3999GlowPurple, {
-        x: sofX + 0.4,
+        x: sofX + 0.3,
         y: h - 0.03,
-        z: sofZ + 2.6,
+        z: sofZ + 2.3,
         rx: Math.PI / 2,
-        sx: 8.4,
-        sy: 2.8,
+        sx: 7.2,
+        sy: 2.4,
       });
 
       // (b) Two smooth parallel curved neon tubes (warm yellow + cyan) across the grid skylight, with additive halos
@@ -7482,19 +7908,38 @@ function buildChunkGroup(chunkData) {
       batch.add(SHARED_GEOS.box, s.l3999RosatinMat, { x: backX, y: 2.38, z: backZ, ry: rot, sx: 2.3, sy: 0.88, sz: 0.08 });
       // White hotel key board below header displaying glowing numbered room key fobs
       batch.add(SHARED_GEOS.box, s.l4WhitePillarMat, { x: backX, y: 1.62, z: backZ, ry: rot, sx: 2.24, sy: 0.56, sz: 0.06 });
-      for (let row = 0; row < 2; row += 1) {
-        for (let col = 0; col < 6; col += 1) {
-          const kx = (col - 2.5) * 0.32;
-          const ky = 1.48 + row * 0.26;
-          batch.add(SHARED_GEOS.box, s.neonColors[(row + col) % 2], {
-            x: backX + cosR * kx - sinR * 0.04,
-            y: ky,
-            z: backZ - sinR * kx - cosR * 0.04,
-            ry: rot,
-            sx: 0.06,
-            sy: 0.11,
-            sz: 0.03,
-          });
+      if (prop.dynamicKeys) {
+        const slots = ["01", "02", "03", "04", "05", "06"];
+        slots.forEach((slot, col) => {
+          const kx = (col - 2.5) * 0.34;
+          const fobMat = s.neonColors[col % 2];
+          // Two visual copies per key slot; ALL copies disappear when held by another wanderer or player!
+          for (let row = 0; row < 2; row += 1) {
+            const ky = 1.48 + row * 0.24;
+            const fob = new THREE.Mesh(SHARED_GEOS.box, fobMat);
+            fob.scale.set(0.08, 0.12, 0.035);
+            fob.position.set(backX + cosR * kx - sinR * 0.04, ky, backZ - sinR * kx - cosR * 0.04);
+            fob.rotation.y = rot;
+            fob.userData = { keySlot: slot };
+            group.add(fob);
+            l3999KeyFobMeshes.push(fob);
+          }
+        });
+      } else {
+        for (let row = 0; row < 2; row += 1) {
+          for (let col = 0; col < 6; col += 1) {
+            const kx = (col - 2.5) * 0.32;
+            const ky = 1.48 + row * 0.26;
+            batch.add(SHARED_GEOS.box, s.neonColors[(row + col) % 2], {
+              x: backX + cosR * kx - sinR * 0.04,
+              y: ky,
+              z: backZ - sinR * kx - cosR * 0.04,
+              ry: rot,
+              sx: 0.06,
+              sy: 0.11,
+              sz: 0.03,
+            });
+          }
         }
       }
     } else if (prop.kind === "L3999_NEON_STRIP") {
@@ -7999,6 +8444,320 @@ function buildChunkGroup(chunkData) {
         sx: kw * 0.76,
         sy: 0.62,
         sz: 0.06,
+      });
+    } else if (prop.kind === "L3999_FOODCOURT_TILE") {
+      batch.add(getSharedWorldPlaneGeo(prop.w || 24.0, prop.d || 24.0, 2.8), s.l3999FoodcourtTileMat, {
+        x: prop.x,
+        y: 0.015,
+        z: prop.z,
+        rx: -Math.PI / 2,
+        receiveShadow: true,
+      });
+    } else if (prop.kind === "L3999_FOODCOURT_CEILING") {
+      // Official File:Level 3999.png tiered ceiling fascia with purple / cyan / warm white neon bands
+      const cw = prop.w || 18.0;
+      const cd = prop.d || 14.0;
+      for (const [ox, oz, sw, sd, nm] of [
+        [0, -cd * 0.5, cw, 0.28, s.l3999MagentaCoveMat],
+        [0, cd * 0.5, cw, 0.28, s.l3999MagentaCoveMat],
+        [-cw * 0.5, 0, 0.28, cd, s.neonColors[0]],
+        [cw * 0.5, 0, 0.28, cd, s.neonColors[0]],
+      ]) {
+        batch.add(SHARED_GEOS.box, s.l3999SoffitWallMat, { x: prop.x + ox, y: h - 0.34, z: prop.z + oz, sx: sw + 0.5, sy: 0.62, sz: sd + 0.5 });
+        batch.add(SHARED_GEOS.box, nm, { x: prop.x + ox, y: h - 0.66, z: prop.z + oz, sx: sw, sy: 0.08, sz: sd });
+      }
+      batch.add(SHARED_GEOS.plane, s.l3999GlowPurple, { x: prop.x, y: h - 0.04, z: prop.z, rx: Math.PI / 2, sx: cw, sy: cd });
+    } else if (prop.kind === "L3999_FOOD_STALLS") {
+      const rot = prop.rotY || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      const sw = prop.w || 13.0;
+      batch.add(getSharedBoxGeo(sw, 1.05, 1.8, 1.8), s.l3999BoothBodyMat, { x: prop.x, y: 0.525, z: prop.z, ry: rot, castShadow: true });
+      batch.add(SHARED_GEOS.box, s.l4WhitePillarMat, { x: prop.x, y: 1.09, z: prop.z, ry: rot, sx: sw + 0.1, sy: 0.08, sz: 1.92 });
+      batch.add(getSharedBoxGeo(sw + 0.2, 1.4, 2.0, 2.0), s.l3999SoffitWallMat, { x: prop.x, y: 3.55, z: prop.z, ry: rot });
+      for (const sxOff of [-sw * 0.44, 0, sw * 0.44]) {
+        batch.add(getSharedPipeGeometry(0.06, 2.4, 8), s.rimMat, {
+          x: prop.x + sxOff * cosR - 0.6 * sinR,
+          y: 2.3,
+          z: prop.z - sxOff * sinR - 0.6 * cosR,
+        });
+      }
+      batch.add(SHARED_GEOS.box, s.l3999CandySignMat, {
+        x: prop.x - 3.2 * cosR + 1.04 * sinR,
+        y: 3.65,
+        z: prop.z + 3.2 * sinR + 1.04 * cosR,
+        ry: rot,
+        sx: 3.0,
+        sy: 0.85,
+        sz: 0.12,
+      });
+      batch.add(SHARED_GEOS.box, s.l3999NachosSignMat, {
+        x: prop.x + 3.2 * cosR + 1.04 * sinR,
+        y: 3.65,
+        z: prop.z - 3.2 * sinR + 1.04 * cosR,
+        ry: rot,
+        sx: 3.0,
+        sy: 0.85,
+        sz: 0.12,
+      });
+      batch.add(SHARED_GEOS.box, s.l3999NeonCoreWarm, {
+        x: prop.x - 0.55 * sinR,
+        y: 2.3,
+        z: prop.z - 0.55 * cosR,
+        ry: rot,
+        sx: sw * 0.78,
+        sy: 0.65,
+        sz: 0.06,
+      });
+    } else if (prop.kind === "L3999_THEATRE_SIGN") {
+      const rot = prop.rotY || 0;
+      batch.add(SHARED_GEOS.box, s.arcadeCabinetMat, { x: prop.x, y: 3.7, z: prop.z, ry: rot, sx: 6.4, sy: 1.0, sz: 0.24 });
+      batch.add(SHARED_GEOS.box, s.l3999TheatreSignMat, { x: prop.x, y: 3.7, z: prop.z, ry: rot, sx: 5.8, sy: 0.78, sz: 0.28 });
+      batch.add(SHARED_GEOS.box, s.neonColors[0], { x: prop.x, y: 4.24, z: prop.z, ry: rot, sx: 6.5, sy: 0.06, sz: 0.28 });
+      batch.add(SHARED_GEOS.box, s.l3999NeonCoreRed, { x: prop.x, y: 3.16, z: prop.z, ry: rot, sx: 6.5, sy: 0.06, sz: 0.28 });
+    } else if (prop.kind === "L3999_POSTER_WALL") {
+      const rot = prop.rotY || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      for (let i = 0; i < 4; i += 1) {
+        const off = (i - 1.5) * 2.4;
+        const px = prop.x + off * cosR;
+        const pz = prop.z - off * sinR;
+        batch.add(SHARED_GEOS.box, s.fanBodyMat, { x: px, y: 1.85, z: pz, ry: rot, sx: 1.32, sy: 1.86, sz: 0.14 });
+        batch.add(SHARED_GEOS.box, s.arcadeScreenMats[i % s.arcadeScreenMats.length], { x: px, y: 1.85, z: pz, ry: rot, sx: 1.12, sy: 1.62, sz: 0.17 });
+      }
+    } else if (prop.kind === "L3999_WOOD_BENCH") {
+      const rot = prop.rotY || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      batch.add(getSharedBoxGeo(2.2, 0.09, 0.56, 1.4), s.l3999BenchWoodMat, { x: prop.x, y: 0.45, z: prop.z, ry: rot, castShadow: true });
+      for (const lx of [-0.78, 0.78]) {
+        batch.add(SHARED_GEOS.box, s.fanBodyMat, {
+          x: prop.x + lx * cosR,
+          y: 0.21,
+          z: prop.z - lx * sinR,
+          ry: rot,
+          sx: 0.08,
+          sy: 0.42,
+          sz: 0.48,
+        });
+      }
+    } else if (prop.kind === "L3999_VENDING_AW") {
+      const rot = prop.rotY || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      batch.add(getSharedBoxGeo(1.06, 2.04, 0.84, 1.5), s.l4GlassFrameMat, { x: prop.x, y: 1.02, z: prop.z, ry: rot, castShadow: true });
+      batch.add(SHARED_GEOS.box, s.l3999VendingMat, {
+        x: prop.x + 0.43 * sinR,
+        y: 1.24,
+        z: prop.z + 0.43 * cosR,
+        ry: rot,
+        sx: 0.9,
+        sy: 1.18,
+        sz: 0.05,
+      });
+      batch.add(SHARED_GEOS.box, s.neonColors[0], {
+        x: prop.x + 0.43 * sinR,
+        y: 0.36,
+        z: prop.z + 0.43 * cosR,
+        ry: rot,
+        sx: 0.84,
+        sy: 0.26,
+        sz: 0.06,
+      });
+    } else if (prop.kind === "L3999_MOVING_WALKWAY") {
+      const ww = prop.w || 2.2;
+      const wd = prop.d || 10.0;
+      const isAlongX = Math.abs(prop.dirX || 0) > Math.abs(prop.dirZ || 0);
+      batch.add(SHARED_GEOS.box, s.l3999WalkwayBeltMat, {
+        x: prop.x,
+        y: 0.032,
+        z: prop.z,
+        ry: isAlongX ? (prop.dirX > 0 ? -Math.PI / 2 : Math.PI / 2) : prop.dirZ > 0 ? Math.PI : 0,
+        sx: isAlongX ? wd : ww - 0.16,
+        sy: 0.04,
+        sz: isAlongX ? ww - 0.16 : wd,
+      });
+      for (const side of [-1, 1]) {
+        const rx = isAlongX ? 0 : side * (ww * 0.5);
+        const rz = isAlongX ? side * (wd * 0.5) : 0;
+        const railSx = isAlongX ? ww : 0.08;
+        const railSz = isAlongX ? 0.08 : wd;
+        batch.add(SHARED_GEOS.box, s.l3999GlassDoorMat, { x: prop.x + rx, y: 0.52, z: prop.z + rz, sx: railSx, sy: 0.92, sz: railSz });
+        batch.add(SHARED_GEOS.box, s.rimMat, { x: prop.x + rx, y: 1.0, z: prop.z + rz, sx: railSx + 0.04, sy: 0.07, sz: railSz + 0.04 });
+        batch.add(SHARED_GEOS.box, side < 0 ? s.neonColors[0] : s.neonColors[1], {
+          x: prop.x + rx,
+          y: 0.08,
+          z: prop.z + rz,
+          sx: railSx + 0.02,
+          sy: 0.05,
+          sz: railSz + 0.02,
+        });
+      }
+    } else if (prop.kind === "L3999_ARCADE_ATTENDANT") {
+      // Faceless polite humanoid robot (~1.52m / 5ft per Wiki) in navy/white flight-attendant style uniform
+      const rot = prop.rotY || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      const toW = (lx, lz) => [prop.x + lx * cosR + lz * sinR, prop.z - lx * sinR + lz * cosR];
+      // Shoes & legs
+      for (const lx of [-0.11, 0.11]) {
+        const [wx, wz] = toW(lx, 0);
+        batch.add(getSharedPipeGeometry(0.055, 0.68, 8), s.l3999AttendantUniformMat, { x: wx, y: 0.34, z: wz });
+      }
+      // Torso jacket + white collar trim + name badge
+      batch.add(getSharedBoxGeo(0.38, 0.5, 0.22, 1.0), s.l3999AttendantUniformMat, { x: prop.x, y: 0.93, z: prop.z, ry: rot, castShadow: true });
+      batch.add(SHARED_GEOS.box, s.l3999AttendantBodyMat, { x: prop.x + 0.115 * sinR, y: 1.1, z: prop.z + 0.115 * cosR, ry: rot, sx: 0.14, sy: 0.12, sz: 0.02 });
+      batch.add(SHARED_GEOS.box, s.neonColors[0], { x: prop.x + 0.08 * cosR + 0.12 * sinR, y: 1.02, z: prop.z - 0.08 * sinR + 0.12 * cosR, ry: rot, sx: 0.08, sy: 0.03, sz: 0.02 });
+      // Arms
+      for (const lx of [-0.24, 0.24]) {
+        const [wx, wz] = toW(lx, 0);
+        batch.add(getSharedPipeGeometry(0.042, 0.46, 8), s.l3999AttendantUniformMat, { x: wx, y: 0.9, z: wz });
+        batch.add(getSharedPipeGeometry(0.038, 0.08, 8), s.l3999AttendantBodyMat, { x: wx, y: 0.64, z: wz });
+      }
+      // Smooth faceless white plastic head (1.52m crown)
+      batch.add(getSharedPipeGeometry(0.05, 0.08, 8), s.l3999AttendantBodyMat, { x: prop.x, y: 1.22, z: prop.z });
+      batch.add(getSharedPipeGeometry(0.115, 0.24, 14), s.l3999AttendantBodyMat, { x: prop.x, y: 1.39, z: prop.z, castShadow: true });
+    } else if (prop.kind === "L3999_MALL_MAP_SIGN") {
+      const rot = prop.rotY || 0;
+      batch.add(getSharedBoxGeo(1.28, 2.05, 0.18, 1.0), s.fanBodyMat, { x: prop.x, y: 1.025, z: prop.z, ry: rot, castShadow: true });
+      batch.add(SHARED_GEOS.box, s.l3999MallMapMat, { x: prop.x, y: 1.28, z: prop.z, ry: rot, sx: 1.12, sy: 1.12, sz: 0.21 });
+    } else if (prop.kind === "L3999_ELEVATOR") {
+      const rot = prop.rotY || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      const accent = prop.scope === "hotel" ? s.l3999MagentaCoveMat : s.neonColors[0];
+      batch.add(getSharedBoxGeo(2.3, 3.1, 1.2, 1.5), s.l4GlassFrameMat, { x: prop.x, y: 1.55, z: prop.z, ry: rot, castShadow: true });
+      // Twin metallic doors
+      for (const ox of [-0.46, 0.46]) {
+        batch.add(SHARED_GEOS.box, s.rimMat, {
+          x: prop.x + ox * cosR + 0.61 * sinR,
+          y: 1.2,
+          z: prop.z - ox * sinR + 0.61 * cosR,
+          ry: rot,
+          sx: 0.88,
+          sy: 2.34,
+          sz: 0.05,
+        });
+      }
+      // Illuminated floor indicator header
+      batch.add(SHARED_GEOS.box, accent, {
+        x: prop.x + 0.62 * sinR,
+        y: 2.66,
+        z: prop.z + 0.62 * cosR,
+        ry: rot,
+        sx: 1.4,
+        sy: 0.26,
+        sz: 0.08,
+      });
+    } else if (prop.kind === "L3999_ROSATIN_TOWER_SHELL") {
+      const tw = prop.w || 14.0;
+      const td = prop.d || 14.0;
+      // Bright interior carpet/tile pad distinguishing the central Rosatin pillar lobby
+      batch.add(getSharedWorldPlaneGeo(tw - 0.1, td - 0.1, 2.2), s.l3999FoodcourtTileMat, {
+        x: prop.x,
+        y: 0.02,
+        z: prop.z,
+        rx: -Math.PI / 2,
+        receiveShadow: true,
+      });
+      // Exterior pillar corner glowing vertical neon pilasters rising floor-to-ceiling
+      for (const [cxOff, czOff] of [[-tw * 0.5, -td * 0.5], [tw * 0.5, -td * 0.5], [-tw * 0.5, td * 0.5], [tw * 0.5, td * 0.5]]) {
+        batch.add(getSharedBoxGeo(0.28, h, 0.28, 1.0), s.l3999MagentaCoveMat, {
+          x: prop.x + cxOff,
+          y: h * 0.5,
+          z: prop.z + czOff,
+        });
+      }
+      // Prominent north entrance fascia sign directly above open portal
+      batch.add(SHARED_GEOS.box, s.l3999RosatinMat, {
+        x: prop.x,
+        y: 4.15,
+        z: prop.z - td * 0.5 - 0.14,
+        sx: 4.6,
+        sy: 0.92,
+        sz: 0.18,
+      });
+      // Soft pink interior ceiling cove wash
+      batch.add(SHARED_GEOS.plane, s.l3999GlowPurple, {
+        x: prop.x,
+        y: h - 0.04,
+        z: prop.z,
+        rx: Math.PI / 2,
+        sx: tw - 0.4,
+        sy: td - 0.4,
+      });
+    } else if (prop.kind === "L3999_ROSATIN_WINDOW") {
+      // Dynamic window: 1F shows transparent glass into The Final Arcade; 2F+ swaps to solid Pink Plane of Clouds!
+      const rot = prop.rotY || 0;
+      const ww = prop.w || 6.0;
+      const winMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(ww, 3.22, 0.08),
+        state.l3999HotelFloor >= 2 ? s.l3999PinkCloudMat : s.l3999RosatinClearGlassMat
+      );
+      winMesh.position.set(prop.x, 2.58, prop.z);
+      winMesh.rotation.y = rot;
+      winMesh.userData = { isRosatinWindow: true };
+      group.add(winMesh);
+      l3999RosatinWindowMeshes.push(winMesh);
+      // Aluminum mullions framing the window cleanly
+      for (const frac of [-0.5, -0.17, 0.17, 0.5]) {
+        const off = frac * ww;
+        batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, {
+          x: prop.x + off * Math.cos(rot),
+          y: 2.58,
+          z: prop.z - off * Math.sin(rot),
+          ry: rot,
+          sx: 0.09,
+          sy: 3.28,
+          sz: 0.16,
+        });
+      }
+    } else if (prop.kind === "L3999_PC_BOOTH") {
+      // 2000s retro internet-cafe PC cubicle: dividers, desk, bulky CRT monitor, keyboard & office chair
+      const rot = prop.rotY || 0;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+      const toW = (lx, lz) => [prop.x + lx * cosR + lz * sinR, prop.z - lx * sinR + lz * cosR];
+      for (const lx of [-0.72, 0.72]) {
+        const [wx, wz] = toW(lx, 0);
+        batch.add(getSharedBoxGeo(0.06, 1.48, 1.24, 1.0), s.l3999AttendantUniformMat, { x: wx, y: 0.74, z: wz, ry: rot });
+      }
+      const [bx, bz] = toW(0, -0.58);
+      batch.add(getSharedBoxGeo(1.48, 1.48, 0.06, 1.0), s.l3999AttendantUniformMat, { x: bx, y: 0.74, z: bz, ry: rot });
+      const [dx, dz] = toW(0, -0.2);
+      batch.add(getSharedBoxGeo(1.38, 0.05, 0.68, 1.0), s.l4WhitePillarMat, { x: dx, y: 0.74, z: dz, ry: rot });
+      // CRT monitor + glowing retro blue screen + keyboard
+      const [mx, mz] = toW(0, -0.3);
+      batch.add(SHARED_GEOS.box, s.l4WhitePillarMat, { x: mx, y: 0.98, z: mz, ry: rot, sx: 0.44, sy: 0.4, sz: 0.42 });
+      batch.add(SHARED_GEOS.box, s.arcadeScreenMats[0], { x: prop.x - 0.08 * sinR, y: 1.0, z: prop.z - 0.08 * cosR, ry: rot, sx: 0.36, sy: 0.3, sz: 0.04 });
+      const [kx, kz] = toW(0, 0.02);
+      batch.add(SHARED_GEOS.box, s.l4WhitePillarMat, { x: kx, y: 0.775, z: kz, ry: rot, sx: 0.46, sy: 0.025, sz: 0.16 });
+      // Swivel chair
+      const [cx0, cz0] = toW(0, 0.42);
+      batch.add(getSharedPipeGeometry(0.03, 0.42, 8), s.rimMat, { x: cx0, y: 0.21, z: cz0 });
+      batch.add(SHARED_GEOS.box, s.fanBodyMat, { x: cx0, y: 0.44, z: cz0, ry: rot, sx: 0.44, sy: 0.06, sz: 0.42 });
+      batch.add(SHARED_GEOS.box, s.fanBodyMat, { x: cx0 + 0.18 * sinR, y: 0.72, z: cz0 + 0.18 * cosR, ry: rot, sx: 0.42, sy: 0.46, sz: 0.06 });
+    } else if (prop.kind === "L3999_HOTEL_ROOM_DOOR") {
+      const rot = prop.rotY || 0;
+      batch.add(getSharedBoxGeo(1.38, 2.42, 0.2, 1.0), s.l4GlassFrameMat, { x: prop.x, y: 1.21, z: prop.z, ry: rot });
+      const doorLeaf = new THREE.Mesh(
+        new THREE.BoxGeometry(1.18, 2.28, 0.12),
+        s.l3999RosatinWallMat
+      );
+      doorLeaf.position.set(prop.x, 1.15, prop.z);
+      doorLeaf.rotation.y = rot;
+      doorLeaf.userData = { roomSlot: prop.roomSlot, baseX: prop.x, baseZ: prop.z, baseRot: rot };
+      group.add(doorLeaf);
+      l3999RoomDoorMeshes.push(doorLeaf);
+      batch.add(SHARED_GEOS.box, s.neonColors[prop.roomSlot === "01" ? 0 : 1], {
+        x: prop.x,
+        y: 2.58,
+        z: prop.z,
+        ry: rot,
+        sx: 0.72,
+        sy: 0.22,
+        sz: 0.22,
       });
     } else if (prop.kind === "L188_COURTYARD_LAYOUT") {
       // Photo-faithful diagonal (~32deg) olive turf quadrants, central circular wood deck medallion, sweeping East patio & glass rail
@@ -8925,10 +9684,10 @@ function applyLevelEnvironment(levelId) {
   hemiLight.groundColor.setHex(env.hemiGroundColor ?? env.fogColor);
   hemiLight.intensity = env.hemiIntensity ?? 0.28;
   if (levelId === "level_3999") {
-    sunsetDirLight.color.setHex(0xff9b42);
-    sunsetDirLight.position.set(14, 7.2, -22);
-    sunsetDirLight.target.position.set(12, 0, 10);
-    sunsetDirLight.intensity = 2.6;
+    sunsetDirLight.color.setHex(0xff8e36);
+    sunsetDirLight.position.set(12, 4.8, -26);
+    sunsetDirLight.target.position.set(12, 0, 12);
+    sunsetDirLight.intensity = 3.1;
     sunsetDirLight.castShadow = true;
     renderer.shadowMap.needsUpdate = true;
   } else if (levelId === "level_4") {
@@ -9013,6 +9772,23 @@ function switchLevel(targetLevelId, spawnPos = { x: 1.5, z: 1.5 }, reason = "", 
   steamPlumes = [];
   sparkMeshes = [];
   l11TrafficLights = [];
+  l3999RosatinWindowMeshes = [];
+  l3999KeyFobMeshes = [];
+  l3999RoomDoorMeshes = [];
+  if (l3999NatatoriumGroup) {
+    scene.remove(l3999NatatoriumGroup);
+    disposeChunkGroup(l3999NatatoriumGroup);
+    l3999NatatoriumGroup = null;
+  }
+  l3999NatatoriumData = null;
+  l3999NatatoriumSteamSprites = [];
+  state.l3999NatatoriumActive = false;
+  state.l3999CrouchCharge = 0;
+  state.l3999NatatoriumArmed = false;
+  state.l3999SavedMallState = null;
+  state.l3999FogBlend = 0;
+  if (ui.natatoriumCharge) ui.natatoriumCharge.classList.add("hidden");
+  if (ui.l3999Modal) ui.l3999Modal.classList.add("hidden");
   chunkManager.reset(targetLevelId, state.worldSeed, resetOpts);
   configureChunkStreamRadius(targetLevelId);
   state.currentLevelId = targetLevelId;
@@ -9038,6 +9814,11 @@ function switchLevel(targetLevelId, spawnPos = { x: 1.5, z: 1.5 }, reason = "", 
   updateChunkVisibility();
   audio.setLevelAmbience(targetLevelId);
 
+  if (state.currentLevelId === "level_3999") {
+    refreshL3999KeyBoard();
+    refreshL3999RosatinWindows();
+    refreshL3999RoomDoors();
+  }
   if (reason) {
     addLog(`>>> ${reason}`);
   }
@@ -9174,6 +9955,17 @@ function getLevelGroundY(levelId, x, z, refFeetY = 0) {
     return Math.min(...candidates);
   }
   if (levelId === "level_3999") {
+    if (state.l3999NatatoriumActive && l3999NatatoriumData) {
+      const p = l3999NatatoriumData.pool;
+      if (p && x >= p.minX && x <= p.maxX && z >= p.minZ && z <= p.maxZ) {
+        // 3 walkable entry steps along the near edge (-Z local of pool) so players walk in & out without jumping!
+        const rel = z - p.minZ;
+        if (rel < 0.7) return -0.22;
+        if (rel < 1.4) return -0.44;
+        return p.floorY ?? -0.65;
+      }
+      return 0;
+    }
     const { cx, cz } = chunkManager.worldToChunk(x, z);
     const chunk = chunkManager.chunks.get(`level_3999:${cx}:${cz}`);
     if (!chunk || !Array.isArray(chunk.subZones)) return 0;
@@ -9241,6 +10033,17 @@ function updateHudTelemetry() {
   ui.hudKeyStatus.textContent = state.hasLevelKey ? "Object 2 所持中" : "未所持";
   ui.hudKeyStatus.className = state.hasLevelKey ? "badge-ok" : "badge-muted";
   ui.hudFlashlight.textContent = state.flashlightOn ? "ON" : "OFF";
+  if (ui.hudL3999Label && ui.hudL3999Status) {
+    const is3999 = state.currentLevelId === "level_3999";
+    ui.hudL3999Label.classList.toggle("hidden", !is3999);
+    ui.hudL3999Status.classList.toggle("hidden", !is3999);
+    if (is3999) {
+      const keyTag = state.l3999HeldKey ? ` / 鍵:${state.l3999HotelFloor}${state.l3999HeldKey}` : "";
+      ui.hudL3999Status.textContent = state.l3999NatatoriumActive
+        ? `Natatorium / 約34.0℃`
+        : `Mall ${state.l3999MallFloor}F · Hotel ${state.l3999HotelFloor}F / 24.0℃${keyTag}`;
+    }
+  }
 
   const deg = ((-state.player.yaw * 180) / Math.PI) % 360;
   ui.compassNeedle.style.transform = `rotate(${deg}deg)`;
@@ -9249,7 +10052,367 @@ function updateHudTelemetry() {
 // ---------------------------------------------------------------------------
 // Interaction & Noclip Handlers
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// Level 3999 Unified Mall Helpers (Rosatin Sync Keys, Floors, Cloud Sea, Neon Natatorium)
+// ---------------------------------------------------------------------------
+function refreshL3999RosatinWindows() {
+  const mats = materialCache.getMaterials("level_3999");
+  const s = mats.shared;
+  const isCloud = state.l3999HotelFloor >= 2;
+  for (const wm of l3999RosatinWindowMeshes) {
+    wm.material = isCloud ? s.l3999PinkCloudMat : s.l3999RosatinClearGlassMat;
+  }
+}
+
+function refreshL3999KeyBoard() {
+  for (const fob of l3999KeyFobMeshes) {
+    const slot = fob.userData?.keySlot;
+    // All copies vanish if held by another wanderer OR currently carried by the player
+    fob.visible = !state.l3999OtherKeys.has(slot) && state.l3999HeldKey !== slot;
+  }
+}
+
+function refreshL3999RoomDoors() {
+  for (const dm of l3999RoomDoorMeshes) {
+    const slot = dm.userData?.roomSlot;
+    const isOpen = state.l3999UnlockedRooms.has(slot);
+    dm.rotation.y = (dm.userData.baseRot || 0) + (isOpen ? Math.PI * 0.48 : 0);
+    const ox = isOpen ? 0.56 : 0;
+    const oz = isOpen ? 0.42 : 0;
+    dm.position.x = dm.userData.baseX + ox * Math.cos(dm.userData.baseRot || 0);
+    dm.position.z = dm.userData.baseZ - ox * Math.sin(dm.userData.baseRot || 0) + oz * Math.cos(dm.userData.baseRot || 0);
+  }
+}
+
+function closeL3999Modal() {
+  if (ui.l3999Modal) ui.l3999Modal.classList.add("hidden");
+  if (state.started && renderer.domElement.requestPointerLock) {
+    renderer.domElement.requestPointerLock();
+  }
+}
+
+if (ui.btnCloseL3999Modal) {
+  ui.btnCloseL3999Modal.addEventListener("click", closeL3999Modal);
+}
+
+function openL3999Modal(mode, titleText) {
+  if (!ui.l3999Modal || !ui.l3999ModalBody || !ui.l3999ModalTitle) return;
+  if (document.pointerLockElement === renderer.domElement && document.exitPointerLock) {
+    document.exitPointerLock();
+  }
+  ui.l3999ModalTitle.textContent = titleText;
+  ui.l3999ModalBody.innerHTML = "";
+
+  if (mode === "MALL_ELEVATOR") {
+    const note = document.createElement("p");
+    note.className = "l3999-note";
+    note.textContent = `The Final Arcade（全49階・室温24℃）。現在 ${state.l3999MallFloor}F。破損や汚れは自動修復され、どの階も同じ清潔な構造が維持されています。`;
+    const grid = document.createElement("div");
+    grid.className = "l3999-floor-grid";
+    for (const fl of [1, 10, 20, 30, 40, 49]) {
+      const btn = document.createElement("button");
+      btn.className = `l3999-btn${state.l3999MallFloor === fl ? " active" : ""}`;
+      btn.textContent = `${fl}F`;
+      btn.addEventListener("click", () => {
+        state.l3999MallFloor = fl;
+        audio.playElevatorChime();
+        addLog(`[THE FINAL ARCADE] エレベーターで ${fl}F / 49F へ到着しました（室温24.0℃ / 清潔状態）。`);
+        updateHudTelemetry();
+        closeL3999Modal();
+      });
+      grid.appendChild(btn);
+    }
+    ui.l3999ModalBody.append(note, grid);
+  } else if (mode === "HOTEL_ELEVATOR") {
+    const note = document.createElement("p");
+    note.className = "l3999-note";
+    note.textContent = `Rosatin Hotel（全399階・3,999室）。現在 ${state.l3999HotelFloor}F。1Fの窓からはモール空間が見え、2F以上に上がると窓の外が一面「固体のピンク色の雲海（The Plane of Clouds）」へ切り替わります。`;
+    const grid = document.createElement("div");
+    grid.className = "l3999-floor-grid";
+    for (const fl of [1, 2, 50, 150, 299, 399]) {
+      const btn = document.createElement("button");
+      btn.className = `l3999-btn${state.l3999HotelFloor === fl ? " active" : ""}`;
+      btn.textContent = fl === 1 ? "1F (Mall view)" : `${fl}F (Cloud sea)`;
+      btn.addEventListener("click", () => {
+        const prev = state.l3999HotelFloor;
+        state.l3999HotelFloor = fl;
+        refreshL3999RosatinWindows();
+        audio.playElevatorChime();
+        addLog(
+          fl >= 2 && prev === 1
+            ? `[ROSATIN HOTEL] ${fl}F へ上昇。窓の外が固体のピンク色の雲海「The Plane of Clouds」へ切り替わりました。`
+            : fl === 1
+              ? "[ROSATIN HOTEL] 1F へ戻りました。窓の外に The Final Arcade のモール空間が再び見えます。"
+              : `[ROSATIN HOTEL] ${fl}F / 399F へ到着しました。`
+        );
+        updateHudTelemetry();
+        closeL3999Modal();
+      });
+      grid.appendChild(btn);
+    }
+    ui.l3999ModalBody.append(note, grid);
+  } else if (mode === "ROSATIN_KEY_BOARD") {
+    const note = document.createElement("p");
+    note.className = "l3999-note";
+    note.textContent =
+      "他の放浪者が保持している鍵はボード上のコピーがすべて消えます。別の鍵を手に取ると、直前に持っていた鍵は消滅します。";
+    const grid = document.createElement("div");
+    grid.className = "l3999-floor-grid";
+    for (const slot of ["01", "02", "03", "04", "05", "06"]) {
+      const roomNum = `${state.l3999HotelFloor}${slot}`;
+      const isOther = state.l3999OtherKeys.has(slot);
+      const isMine = state.l3999HeldKey === slot;
+      const btn = document.createElement("button");
+      btn.className = `l3999-btn${isMine ? " active" : ""}${isOther ? " occupied" : ""}`;
+      btn.textContent = isOther ? `${roomNum} (使用中)` : isMine ? `${roomNum} (保持中)` : `Room ${roomNum}`;
+      btn.disabled = isOther;
+      btn.addEventListener("click", () => {
+        if (isOther) return;
+        const prev = state.l3999HeldKey;
+        if (isMine) {
+          state.l3999HeldKey = null;
+          state.l3999UnlockedRooms.delete(slot);
+          addLog(`[ROSATIN KEY] 鍵 ${roomNum} を白いボードへ返却しました。再び他の放浪者も利用可能です。`);
+        } else {
+          state.l3999HeldKey = slot;
+          if (prev) {
+            state.l3999UnlockedRooms.delete(prev);
+            addLog(`[ROSATIN KEY] 新しい鍵 ${roomNum} を取得したため、直前に持っていた鍵 ${state.l3999HotelFloor}${prev} は消滅しました。`);
+          } else {
+            addLog(`[ROSATIN KEY] 光るキーホルダー付きの鍵 ${roomNum} を手に取りました。ボード上のコピーはすべて消えました。`);
+          }
+        }
+        audio.playKeyPickup();
+        refreshL3999KeyBoard();
+        refreshL3999RoomDoors();
+        updateHudTelemetry();
+        closeL3999Modal();
+      });
+      grid.appendChild(btn);
+    }
+    ui.l3999ModalBody.append(note, grid);
+  }
+  ui.l3999Modal.classList.remove("hidden");
+}
+
+function buildL3999NatatoriumSpace() {
+  if (l3999NatatoriumGroup) {
+    scene.remove(l3999NatatoriumGroup);
+    disposeChunkGroup(l3999NatatoriumGroup);
+  }
+  l3999NatatoriumSteamSprites = [];
+  const mats = materialCache.getMaterials("level_3999");
+  const s = mats.shared;
+  const grp = new THREE.Group();
+  grp.name = "level_3999_neon_natatorium_dynamic";
+  const batch = new ChunkInstanceBatcher();
+  const ox = 0;
+  const oz = 0;
+  const h = 5.8;
+
+  // Seamless wet blue-mosaic deck (y=0 continuous with player's feet!) around recessed pool (-0.65m)
+  const poolMinX = -5.5;
+  const poolMaxX = 5.5;
+  const poolMinZ = -19.5;
+  const poolMaxZ = -9.5;
+  for (const [x0, x1, z0, z1] of [
+    [-10, 10, -26, poolMinZ],
+    [-10, 10, poolMaxZ, 4],
+    [-10, poolMinX, poolMinZ, poolMaxZ],
+    [poolMaxX, 10, poolMinZ, poolMaxZ],
+  ]) {
+    const sw = x1 - x0;
+    const sd = z1 - z0;
+    batch.add(getSharedBoxGeo(sw, 0.1, sd, 2.0), s.l3999PoolTileMat, {
+      x: (x0 + x1) * 0.5,
+      y: -0.05,
+      z: (z0 + z1) * 0.5,
+      receiveShadow: true,
+    });
+  }
+  // Pool recessed floor + 4 mosaic inner walls + 3 walkable steps along south (+Z) edge
+  batch.add(getSharedBoxGeo(11.0, 0.1, 10.0, 1.6), s.l3999PoolTileMat, { x: 0, y: -0.7, z: -14.5, receiveShadow: true });
+  for (const [rx, rz, rw, rd] of [
+    [0, poolMinZ - 0.05, 11.2, 0.1],
+    [0, poolMaxZ + 0.05, 11.2, 0.1],
+    [poolMinX - 0.05, -14.5, 0.1, 10.0],
+    [poolMaxX + 0.05, -14.5, 0.1, 10.0],
+  ]) {
+    batch.add(getSharedBoxGeo(rw, 0.72, rd, 1.6), s.l3999PoolTileMat, { x: rx, y: -0.34, z: rz });
+  }
+  // Two crisp walkable entry steps on the near edge (poolMaxZ -> inward)
+  batch.add(getSharedBoxGeo(4.0, 0.22, 0.7, 1.4), s.l3999PoolTileMat, { x: 0, y: -0.33, z: poolMaxZ - 0.35 });
+  batch.add(getSharedBoxGeo(4.0, 0.22, 0.7, 1.4), s.l3999PoolTileMat, { x: 0, y: -0.54, z: poolMaxZ - 1.05 });
+
+  // Waterline neon LEDs + Paradis Water iridescent shimmering surface
+  for (const [px, pz, sxN, szN, matN] of [
+    [0, poolMinZ + 0.04, 10.8, 0.06, s.neonColors[0]],
+    [0, poolMaxZ - 0.04, 10.8, 0.06, s.l3999MagentaCoveMat],
+    [poolMinX + 0.04, -14.5, 0.06, 9.8, s.neonColors[0]],
+    [poolMaxX - 0.04, -14.5, 0.06, 9.8, s.l3999MagentaCoveMat],
+  ]) {
+    batch.add(SHARED_GEOS.box, matN, { x: px, y: -0.14, z: pz, sx: sxN, sy: 0.06, sz: szN });
+  }
+  batch.add(SHARED_GEOS.plane, s.paradisPoolMat, { x: 0, y: -0.06, z: -14.5, rx: -Math.PI / 2, sx: 11.0, sy: 10.0 });
+
+  // Enclosing walls + north lattice windows opening onto the star-dotted purple Void (File:Level 6999.jpeg)
+  batch.add(getSharedBoxGeo(20.0, 0.36, 30.0, 3.0), s.l3999SoffitWallMat, { x: 0, y: h + 0.18, z: -11.0 });
+  batch.add(getSharedBoxGeo(0.4, h, 30.0, 2.0), s.l3999SoffitWallMat, { x: -9.8, y: h * 0.5, z: -11.0 });
+  batch.add(getSharedBoxGeo(0.4, h, 30.0, 2.0), s.l3999SoffitWallMat, { x: 9.8, y: h * 0.5, z: -11.0 });
+  batch.add(getSharedBoxGeo(20.0, h, 0.4, 2.0), s.l3999BoothBodyMat, { x: 0, y: h * 0.5, z: 3.8 });
+  // Void starfield panorama behind crisp dark lattice mullions (NO opaque brown wall blocking the Void!)
+  batch.add(SHARED_GEOS.plane, s.l3999VoidStarMat, { x: 0, y: h * 0.5, z: -27.2, sx: 24.0, sy: 8.6 });
+  for (let i = -9; i <= 9; i += 2.25) {
+    batch.add(SHARED_GEOS.box, s.l3999MullionMat, { x: i, y: h * 0.5, z: -25.4, sx: 0.12, sy: h, sz: 0.2 });
+  }
+  for (const ry0 of [0.15, 2.4, 4.6, h - 0.15]) {
+    batch.add(SHARED_GEOS.box, s.l3999MullionMat, { x: 0, y: ry0, z: -25.4, sx: 20.0, sy: 0.12, sz: 0.2 });
+  }
+  // 3D twinkling star particles drifting inside the Void beyond the window
+  const starCount = 180;
+  const starPos = new Float32Array(starCount * 3);
+  for (let si = 0; si < starCount; si += 1) {
+    starPos[si * 3] = (((si * 73) % 240) / 10) - 12;
+    starPos[si * 3 + 1] = 0.2 + (((si * 41) % 68) / 10);
+    starPos[si * 3 + 2] = -25.8 - (((si * 29) % 13) / 10);
+  }
+  const starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+  const starMat = new THREE.PointsMaterial({ color: 0xf4dcff, size: 0.12, transparent: true, opacity: 0.9 });
+  grp.add(new THREE.Points(starGeo, starMat));
+  // Mirror-like neon reflection bands stretching straight across the dark Paradis Water surface
+  for (const [rx0, rz0, sw, sd, rMat] of [
+    [-3.2, -14.5, 0.38, 9.6, s.l3999PoolMirrorBandMat],
+    [3.2, -14.5, 0.38, 9.6, s.l3999PoolMirrorBandMat],
+    [0, -14.5, 0.28, 9.6, s.l3999PoolMirrorCyanMat],
+    [0, -11.2, 10.6, 0.32, s.l3999PoolMirrorBandMat],
+    [0, -17.8, 10.6, 0.32, s.l3999PoolMirrorBandMat],
+  ]) {
+    batch.add(SHARED_GEOS.plane, rMat, { x: rx0, y: -0.052, z: rz0, rx: -Math.PI / 2, sx: sw, sy: sd });
+  }
+  // Vivid magenta neon cove bands flooding ceiling & pool reflections
+  for (const [cx0, cz0, sw, sd] of [
+    [0, -9.0, 13.0, 0.16],
+    [0, -20.0, 13.0, 0.16],
+    [-6.5, -14.5, 0.16, 11.0],
+    [6.5, -14.5, 0.16, 11.0],
+  ]) {
+    batch.add(SHARED_GEOS.box, s.l3999MagentaCoveMat, { x: cx0, y: h - 0.12, z: cz0, sx: sw, sy: 0.12, sz: sd });
+  }
+  batch.add(SHARED_GEOS.plane, s.l3999GlowPurple, { x: 0, y: h - 0.05, z: -14.5, rx: Math.PI / 2, sx: 16.0, sy: 18.0 });
+
+  // Warm-water Circular Hot Tub (Jacuzzi) on west deck + steam sprites
+  batch.add(getSharedPipeGeometry(2.1, 0.65, 24), s.l3999PoolTileMat, { x: -7.5, y: 0.32, z: -5.5 });
+  batch.add(getSharedPipeGeometry(1.75, 0.58, 24), s.paradisPoolMat, { x: -7.5, y: 0.36, z: -5.5 });
+  batch.add(getSharedPipeGeometry(1.88, 0.05, 24), s.l3999MagentaCoveMat, { x: -7.5, y: 0.66, z: -5.5 });
+
+  // Auto-tracking shower booth on east deck (overhead showerhead + drain + control panel)
+  batch.add(getSharedBoxGeo(0.14, 2.5, 2.4, 1.0), s.l3999PoolTileMat, { x: 6.4, y: 1.25, z: -5.5 });
+  batch.add(getSharedPipeGeometry(0.28, 0.08, 12), s.rimMat, { x: 7.9, y: 2.65, z: -5.5 });
+  batch.add(getSharedPipeGeometry(0.03, 1.15, 8), s.rimMat, { x: 7.9, y: 3.25, z: -5.5 });
+  batch.add(SHARED_GEOS.box, s.neonColors[0], { x: 6.52, y: 1.4, z: -5.5, sx: 0.05, sy: 0.36, sz: 0.24 });
+
+  // Poolside deck chairs facing pool
+  for (const dcX of [-3.4, 0, 3.4]) {
+    batch.add(SHARED_GEOS.box, s.rimMat, { x: dcX, y: 0.22, z: -7.2, sx: 0.7, sy: 0.06, sz: 1.65 });
+    batch.add(SHARED_GEOS.box, s.l3999RedSeatMat, { x: dcX, y: 0.29, z: -7.0, sx: 0.62, sy: 0.08, sz: 1.1 });
+    batch.add(SHARED_GEOS.box, s.l3999RedSeatMat, { x: dcX, y: 0.52, z: -7.7, rx: 0.55, sx: 0.62, sy: 0.08, sz: 0.7 });
+  }
+
+  // Rising warm vapor steam sprites (34°C humid atmosphere)
+  const steamMat = new THREE.SpriteMaterial({
+    map: createGlowSpriteTexture("#f2a6ff"),
+    transparent: true,
+    opacity: 0.2,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  for (const [sx0, sz0, isShower] of [[-7.5, -5.5, false], [-7.0, -5.0, false], [-2.0, -13.0, false], [2.4, -15.5, false], [7.9, -5.5, true]]) {
+    const sp = new THREE.Sprite(steamMat);
+    sp.position.set(sx0, isShower ? 1.8 : 0.9, sz0);
+    sp.scale.set(isShower ? 1.8 : 3.4, isShower ? 2.6 : 2.2, 1);
+    sp.userData = { baseY: isShower ? 1.5 : 0.7, phase: Math.random() * Math.PI * 2, isShower };
+    grp.add(sp);
+    l3999NatatoriumSteamSprites.push(sp);
+  }
+
+  batch.flushTo(grp);
+  // Subtle magenta point lights inside Neon Natatorium
+  const pl1 = new THREE.PointLight(0xe842ff, 4.2, 22, 1.4);
+  pl1.position.set(0, 4.8, -14.5);
+  const pl2 = new THREE.PointLight(0x4ee8ff, 3.0, 18, 1.5);
+  pl2.position.set(0, 3.8, -4.5);
+  grp.add(pl1, pl2);
+
+  scene.add(grp);
+  l3999NatatoriumGroup = grp;
+  l3999NatatoriumData = {
+    pool: { minX: poolMinX, maxX: poolMaxX, minZ: poolMinZ, maxZ: poolMaxZ, floorY: -0.65 },
+    showerPos: { x: 7.9, z: -5.5 },
+  };
+  void ox;
+  void oz;
+}
+
+function toggleL3999NatatoriumTransition() {
+  audio.playNatatoriumTransition();
+  if (!state.l3999NatatoriumActive) {
+    // Save exact mall pose & swap unseen background seamlessly into Neon Natatorium (zero black fade, zero step!)
+    state.l3999SavedMallState = {
+      x: state.player.x,
+      z: state.player.z,
+      yaw: state.player.yaw,
+      pitch: state.player.pitch,
+    };
+    state.l3999NatatoriumActive = true;
+    for (const grp of chunkMeshes.values()) grp.visible = false;
+    skyDomeMesh.visible = false;
+    sunsetDirLight.intensity = 0;
+    buildL3999NatatoriumSpace();
+    state.player.x = 0;
+    state.player.z = 0.2;
+    state.player.feetY = 0;
+    state.player.yaw = 0; // looking straight down -Z across the seamless wet deck into the magenta neon pool!
+    addLog("[NEON NATATORIUM] 視界外の通路が連続的に書き換わり、室温約34℃の紫ネオンプール空間へ繋がりました。戻るときも同じ「しゃがみ待機→振り返り」で帰還できます。");
+  } else {
+    state.l3999NatatoriumActive = false;
+    if (l3999NatatoriumGroup) {
+      scene.remove(l3999NatatoriumGroup);
+      disposeChunkGroup(l3999NatatoriumGroup);
+      l3999NatatoriumGroup = null;
+    }
+    l3999NatatoriumData = null;
+    l3999NatatoriumSteamSprites = [];
+    for (const grp of chunkMeshes.values()) grp.visible = true;
+    skyDomeMesh.visible = true;
+    sunsetDirLight.intensity = 2.6;
+    if (state.l3999SavedMallState) {
+      state.player.x = state.l3999SavedMallState.x;
+      state.player.z = state.l3999SavedMallState.z;
+      state.player.yaw = state.l3999SavedMallState.yaw;
+      state.player.pitch = state.l3999SavedMallState.pitch;
+      state.l3999SavedMallState = null;
+    }
+    state.player.feetY = 0;
+    addLog("[THE FINAL ARCADE] 視界外の空間が再び49階建ての清潔なモール（室温24℃）へ戻りました。");
+  }
+  state.l3999NatatoriumArmed = false;
+  state.l3999CrouchCharge = 0;
+  if (ui.natatoriumCharge) ui.natatoriumCharge.classList.add("hidden");
+  updateChunkVisibility();
+  updateHudTelemetry();
+}
+
 function executeInteraction() {
+  if (state.currentLevelId === "level_3999" && state.l3999NatatoriumActive) {
+    if (l3999NatatoriumData && Math.hypot(state.player.x - l3999NatatoriumData.showerPos.x, state.player.z - l3999NatatoriumData.showerPos.z) < 2.8) {
+      audio.playSteamBurst();
+      addLog("[SHOWER] 自動追従シャワーが温水を調整しました。自己洗浄タイルが瞬時に清潔さを保ちます。");
+    } else {
+      addLog("[NEON NATATORIUM] 温水 Paradis Water（約34℃）。元のモールへ戻るには、一定時間しゃがみ続けてから後ろを振り返ってください。");
+    }
+    return;
+  }
   const item = chunkManager.findNearestInteractable(state.player.x, state.player.z, 3.0, state.player.feetY);
   if (!item) {
     addLog("周囲にインタラクト可能な対象がありません。");
@@ -9257,6 +10420,44 @@ function executeInteraction() {
   }
 
   if (item.triggerType === "LORE_HINT") {
+    const kind = item.context?.kind;
+    if (kind === "UNBREAKABLE_GLASS") {
+      audio.playGlassKnock();
+      addLog(item.context.msg);
+      return;
+    }
+    if (kind === "MALL_ELEVATOR") {
+      openL3999Modal("MALL_ELEVATOR", "The Final Arcade エレベーター (1F〜49F)");
+      return;
+    }
+    if (kind === "HOTEL_ELEVATOR") {
+      openL3999Modal("HOTEL_ELEVATOR", "Rosatin Hotel エレベーター (1F〜399F)");
+      return;
+    }
+    if (kind === "ROSATIN_KEY_BOARD") {
+      openL3999Modal("ROSATIN_KEY_BOARD", `Rosatin Hotel 白い鍵ボード (${state.l3999HotelFloor}F)`);
+      return;
+    }
+    if (kind === "ROSATIN_ROOM_DOOR") {
+      const slot = item.context.roomSlot;
+      const roomNum = `${state.l3999HotelFloor}${slot}`;
+      if (state.l3999HeldKey === slot) {
+        if (state.l3999UnlockedRooms.has(slot)) {
+          state.l3999UnlockedRooms.delete(slot);
+          addLog(`[ROSATIN ROOM] 客室 ${roomNum} を施錠しました。`);
+        } else {
+          state.l3999UnlockedRooms.add(slot);
+          addLog(`[ROSATIN ROOM] 鍵 ${roomNum} で客室ドアを解錠しました！室内はあなたの好みに自在にカスタマイズ可能です。`);
+        }
+        audio.playKeyPickup();
+        refreshL3999RoomDoors();
+      } else if (state.l3999OtherKeys.has(slot)) {
+        addLog(`[ROSATIN ROOM] 客室 ${roomNum} の鍵は現在ほかの放浪者が保持しています。`);
+      } else {
+        addLog(`[ROSATIN ROOM] 客室 ${roomNum} は施錠されています。中央ロビーの白いボードで鍵 ${roomNum} を取ってください。`);
+      }
+      return;
+    }
     audio.playDoorTransition();
     addLog(item.context?.msg || item.label);
     return;
@@ -9846,6 +11047,52 @@ function updateAtmosphere(dt, elapsedSec) {
     s.poolWaterNormalTex.offset.x = (elapsedSec * 0.045) % 1;
     s.poolWaterNormalTex.offset.y = (elapsedSec * 0.032) % 1;
   }
+  if (state.currentLevelId === "level_3999" && s?.l3999WalkwayBeltMat?.map) {
+    s.l3999WalkwayBeltMat.map.offset.y = (elapsedSec * 0.85) % 1;
+  }
+  if (state.currentLevelId === "level_3999") {
+    const insideRosatinNow =
+      !state.l3999NatatoriumActive &&
+      state.player.x >= 5.0 &&
+      state.player.x <= 19.0 &&
+      state.player.z >= 29.0 &&
+      state.player.z <= 43.0;
+    const targetHotelBlend = insideRosatinNow ? 1 : 0;
+    state.l3999HotelBlend += (targetHotelBlend - state.l3999HotelBlend) * Math.min(1, dt * 3.5);
+    const targetBlend = state.l3999NatatoriumActive ? 1 : 0;
+    state.l3999FogBlend += (targetBlend - state.l3999FogBlend) * Math.min(1, dt * 3.0);
+    const b = state.l3999FogBlend;
+    const hb = state.l3999HotelBlend;
+    if (Math.abs(b) > 0.001 || Math.abs(hb) > 0.001) {
+      const rMix = (0x1e * (1 - hb) + 0x52 * hb) * (1 - b) + 0x28 * b;
+      const gMix = (0x14 * (1 - hb) + 0x22 * hb) * (1 - b) + 0x0d * b;
+      const bMix = (0x32 * (1 - hb) + 0x48 * hb) * (1 - b) + 0x42 * b;
+      if (scene.fog) {
+        scene.fog.color.setRGB(rMix / 255, gMix / 255, bMix / 255);
+        scene.fog.density = 0.011 + b * 0.024 + hb * 0.004;
+      }
+      if (scene.background) scene.background.setRGB(rMix / 255, gMix / 255, bMix / 255);
+      const ar = (0x3b * (1 - hb) + 0xff * hb) * (1 - b) + 0x9a * b;
+      const ag = (0x2a * (1 - hb) + 0x92 * hb) * (1 - b) + 0x36 * b;
+      const ab = (0x58 * (1 - hb) + 0xd8 * hb) * (1 - b) + 0xff * b;
+      ambientLight.color.setRGB(ar / 255, ag / 255, ab / 255);
+      ambientLight.intensity = 0.24 + hb * 0.26 + b * 0.14;
+      if (!state.l3999NatatoriumActive) {
+        sunsetDirLight.intensity = 3.1 * (1 - hb * 0.85);
+      }
+    }
+    if (state.l3999NatatoriumActive && l3999NatatoriumSteamSprites.length > 0) {
+      for (const sp of l3999NatatoriumSteamSprites) {
+        const { baseY, phase, isShower } = sp.userData;
+        const nearShower =
+          isShower &&
+          l3999NatatoriumData &&
+          Math.hypot(state.player.x - l3999NatatoriumData.showerPos.x, state.player.z - l3999NatatoriumData.showerPos.z) < 2.8;
+        sp.position.y = baseY + ((elapsedSec * 0.35 + phase) % 1.4);
+        sp.material.opacity = isShower ? (nearShower ? 0.38 : 0.05) : 0.2 + Math.sin(elapsedSec * 1.4 + phase) * 0.04;
+      }
+    }
+  }
   if (s?.l37CausticsTex && state.currentLevelId === "level_37") {
     s.l37CausticsTex.offset.x = (elapsedSec * 0.028) % 1;
     s.l37CausticsTex.offset.y = (-elapsedSec * 0.021) % 1;
@@ -10024,15 +11271,43 @@ function animate(now) {
       const prevActivePit = state.currentLevelId === "level_37" ? getL37DeepPitAt(prevPlayerX, prevPlayerZ) : null;
       const swimDrag = state.player.swimming ? 0.62 : 1.0;
 
-      if (moving || vx !== 0 || vz !== 0) {
-        const resolved = chunkManager.resolveCollision(
-          state.player.x + vx * swimDrag,
-          state.player.z + vz * swimDrag,
-          PLAYER_RADIUS,
-          state.player.feetY
-        );
-        let nextX = resolved.x;
-        let nextZ = resolved.z;
+      if (moving || vx !== 0 || vz !== 0 || (state.currentLevelId === "level_3999" && !state.l3999NatatoriumActive)) {
+        // High-speed moving walkway assist in Level 3999 ("The Final Arcade")
+        if (state.currentLevelId === "level_3999" && !state.l3999NatatoriumActive) {
+          const { cx: wcx, cz: wcz } = chunkManager.worldToChunk(state.player.x, state.player.z);
+          const wChunk = chunkManager.chunks.get(`level_3999:${wcx}:${wcz}`);
+          if (wChunk?.subZones) {
+            for (const sz of wChunk.subZones) {
+              if (
+                sz.kind === "walkway" &&
+                state.player.x >= sz.minX &&
+                state.player.x <= sz.maxX &&
+                state.player.z >= sz.minZ &&
+                state.player.z <= sz.maxZ
+              ) {
+                vx += (sz.dirX || 0) * (sz.speed || 3.2) * dt;
+                vz += (sz.dirZ || 0) * (sz.speed || 3.2) * dt;
+                break;
+              }
+            }
+          }
+        }
+        let nextX = state.player.x + vx * swimDrag;
+        let nextZ = state.player.z + vz * swimDrag;
+        if (state.currentLevelId === "level_3999" && state.l3999NatatoriumActive) {
+          // Dedicated collision bounds inside dynamic Neon Natatorium (zero ghost mall walls!)
+          nextX = Math.max(-9.1, Math.min(9.1, nextX));
+          nextZ = Math.max(-24.9, Math.min(3.0, nextZ));
+        } else {
+          const resolved = chunkManager.resolveCollision(
+            nextX,
+            nextZ,
+            PLAYER_RADIUS,
+            state.player.feetY
+          );
+          nextX = resolved.x;
+          nextZ = resolved.z;
+        }
         // Keep player strictly inside the circular L37_DEEP_PIT shaft cylinder once submerged below y=-0.15m
         if (prevActivePit && state.player.feetY < -0.15) {
           const dPit = Math.hypot(nextX - prevActivePit.pit.x, nextZ - prevActivePit.pit.z);
@@ -10043,7 +11318,12 @@ function animate(now) {
             nextZ = prevActivePit.pit.z + (nextZ - prevActivePit.pit.z) * inv * maxR;
           }
         }
-        if (state.currentLevelId === "level_178_eta" || state.currentLevelId === "level_188" || state.currentLevelId === "level_37") {
+        if (
+          state.currentLevelId === "level_178_eta" ||
+          state.currentLevelId === "level_188" ||
+          state.currentLevelId === "level_37" ||
+          (state.currentLevelId === "level_3999" && state.l3999NatatoriumActive)
+        ) {
           const MAX_STEP_UP = state.currentLevelId === "level_178_eta" ? 0.28 : 0.42;
           const curGroundY = getLevelGroundY(state.currentLevelId, prevPlayerX, prevPlayerZ, state.player.feetY);
           const refFeetY = state.player.grounded
@@ -10059,11 +11339,58 @@ function animate(now) {
         state.player.x = nextX;
         state.player.z = nextZ;
 
-        const streamRes = chunkManager.update(state.player.x, state.player.z);
-        if (streamRes.loadedKeys.length > 0 || streamRes.unloadedKeys.length > 0) {
-          updateChunkVisibility();
-          updateHudTelemetry();
+        if (!(state.currentLevelId === "level_3999" && state.l3999NatatoriumActive)) {
+          const streamRes = chunkManager.update(state.player.x, state.player.z);
+          if (streamRes.loadedKeys.length > 0 || streamRes.unloadedKeys.length > 0) {
+            updateChunkVisibility();
+            updateHudTelemetry();
+          }
         }
+      }
+
+      // Level 3999 intentional crouch-hold + turn-around continuous rewrite into / out of Neon Natatorium
+      if (state.currentLevelId === "level_3999" && !state.spectatorMode) {
+        const insideRosatin =
+          !state.l3999NatatoriumActive &&
+          state.player.x >= 5.0 &&
+          state.player.x <= 19.0 &&
+          state.player.z >= 29.0 &&
+          state.player.z <= 43.0;
+        const CHARGE_REQ = 1.8;
+        if (!insideRosatin && isCrouching) {
+          state.l3999CrouchCharge = Math.min(CHARGE_REQ, state.l3999CrouchCharge + dt);
+          if (ui.natatoriumCharge && ui.natatoriumChargeFill && ui.natatoriumChargeLabel) {
+            ui.natatoriumCharge.classList.remove("hidden");
+            const pct = Math.min(100, (state.l3999CrouchCharge / CHARGE_REQ) * 100);
+            ui.natatoriumChargeFill.style.width = `${pct.toFixed(1)}%`;
+            ui.natatoriumChargeLabel.textContent = state.l3999NatatoriumArmed
+              ? "そのまま後ろを振り返ってください"
+              : state.l3999NatatoriumActive
+                ? "元のモールへの気配… (しゃがみ継続)"
+                : "背後の湿度が変わっていく… (しゃがみ継続)";
+          }
+          if (state.l3999CrouchCharge >= CHARGE_REQ && !state.l3999NatatoriumArmed) {
+            state.l3999NatatoriumArmed = true;
+            state.l3999ArmedYaw = state.player.yaw;
+            audio.playSpatialShiftHum();
+          }
+        } else {
+          if (state.l3999NatatoriumArmed) {
+            state.l3999CrouchCharge = Math.max(0, state.l3999CrouchCharge - dt * 0.45);
+            if (state.l3999CrouchCharge <= 0.1) {
+              state.l3999NatatoriumArmed = false;
+              if (ui.natatoriumCharge) ui.natatoriumCharge.classList.add("hidden");
+            }
+          } else {
+            state.l3999CrouchCharge = 0;
+            if (ui.natatoriumCharge) ui.natatoriumCharge.classList.add("hidden");
+          }
+        }
+        if (state.l3999NatatoriumArmed && Math.cos(state.player.yaw - state.l3999ArmedYaw) < -0.5) {
+          toggleL3999NatatoriumTransition();
+        }
+      } else if (ui.natatoriumCharge && !ui.natatoriumCharge.classList.contains("hidden")) {
+        ui.natatoriumCharge.classList.add("hidden");
       }
 
       if (ENABLE_L0_NON_EUCLIDEAN_SHIFT && state.currentLevelId === "level_0") {
