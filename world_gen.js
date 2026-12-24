@@ -4858,7 +4858,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         addLoungeWithColliders(4.2, 13.8, Math.PI / 2);
 
         // Lobby Arcade Attendant positioned subtly beside ticket booth so arrival sightline preserves "empty prepared lobby"
-        props.push({ kind: "L3999_ARCADE_ATTENDANT", x: nx + 18.2, z: nz + 6.95, rotY: 0, role: "lobby" });
+        props.push({ kind: "L3999_ARCADE_ATTENDANT", x: nx + 19.6, z: nz + 8.6, rotY: -Math.PI * 0.72, role: "lobby" });
         propColliders.push({ kind: "L3999_ATTENDANT", minX: nx + 19.25, maxX: nx + 19.95, minZ: nz + 8.25, maxZ: nz + 8.95, height: 1.55 });
         interactables.push({
           id: "l3999_attendant_lobby",

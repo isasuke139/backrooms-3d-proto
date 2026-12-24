@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.10.2",
+  version: "v0.12.0",
   updatedAt: "2026-12-24",
-  summary: "Level 399 Batch 1 一次出典連動QA推進: 05_bg_streetlamp_bldg 85/100 PASS（全軸16+）達成。512pxボタニカル広葉樹スプリグ・一体型ロフトSUV/セダン＆前面ナンバーUV/埋込ライト修正・シームレスライムストーン/大判大理石床・Rosatin中段ルーバー前面化・外周樹木離隔で窓貫通解消",
+  summary: "Level 399 Batch 1 全6種PASS(85/100+)公開反映＋Batch 2 全8種（ロビー周辺）大型改修: チケットブース連続楕円ネオン＆内装・回転扉4枚羽根枠/プッシュバー/開口スロート・スタンション面取り台座/黒カセットヘッド・曲線ネオンTubeGeometry化・ソファ回転修正＆湾曲ヤシ＆GLITCH_WALL統一・512px案内看板/動く歩道踏板・Arcade Attendant位置ずれ解消＆造形刷新",
 });
 
 export const LEVELS = Object.freeze({
@@ -1199,13 +1199,13 @@ export const LEVELS = Object.freeze({
     mmoInstanceMode: "shared_shard",
     environment: {
       ceilingHeight: 7.6,
-      fogColor: 0xb8a29f,
-      fogDensity: 0.0086,
+      fogColor: 0xcabcb4,
+      fogDensity: 0.0062,
       ambientColor: 0x8f94a0,
-      ambientIntensity: 0.16,
+      ambientIntensity: 0.12,
       hemiSkyColor: 0xc4cade,
       hemiGroundColor: 0x3a3c46,
-      hemiIntensity: 0.20,
+      hemiIntensity: 0.15,
       lightColor: 0xffd6a0,
       lightIntensity: 3.30,
       exposure: 1.08,
