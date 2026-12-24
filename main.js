@@ -888,15 +888,24 @@ function createDetailTexture(kind, repeatX = 1, repeatY = 1) {
       ctx.fillRect(sx, sy, 2, 2);
     }
   } else if (kind === "megacolony_flag") {
-    // Official File:399megacolonyflag.webp — crisp neon magenta cross on matte black banner
-    ctx.fillStyle = "#08060b";
+    // Muted architectural directory plaque (replaces loud RPG-healing-icon neon magenta '+'!)
+    c.width = 256; c.height = 256;
+    ctx.fillStyle = "#1d1c22";
     ctx.fillRect(0, 0, 256, 256);
-    ctx.fillStyle = "#ff0098";
-    ctx.fillRect(102, 46, 52, 164);
-    ctx.fillRect(46, 102, 164, 52);
-    ctx.strokeStyle = "rgba(255, 0, 152, 0.35)";
-    ctx.lineWidth = 6;
-    ctx.strokeRect(10, 10, 236, 236);
+    ctx.strokeStyle = "rgba(216, 206, 214, 0.35)";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(14, 14, 228, 228);
+    // Subtle restrained cross emblem referencing Lore without screaming neon
+    ctx.fillStyle = "rgba(212, 168, 198, 0.55)";
+    ctx.fillRect(120, 62, 16, 64);
+    ctx.fillRect(96, 86, 64, 16);
+    ctx.fillStyle = "rgba(232, 228, 234, 0.85)";
+    ctx.font = "600 18px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("THE FINAL ARCADE", 128, 174);
+    ctx.fillStyle = "rgba(182, 174, 186, 0.72)";
+    ctx.font = "14px sans-serif";
+    ctx.fillText("LEVEL 399 // CONCOURSE", 128, 200);
   } else if (kind === "chess_board") {
     const step = 32;
     for (let gy = 0; gy < 256; gy += step) {
@@ -2168,11 +2177,11 @@ class LevelMaterialCache {
 
       const l3999PoolTileMat = new THREE.MeshStandardMaterial({
         map: makeFallbackTex("level1_concrete", 779, [1, 1]),
-        color: 0xffffff,
-        roughness: 0.14,
-        metalness: 0.15,
-        envMapIntensity: 1.4,
-        normalScale: new THREE.Vector2(0.85, 0.85),
+        color: 0xe6e4ec,
+        roughness: 0.16,
+        metalness: 0.08,
+        envMapIntensity: 1.55,
+        normalScale: new THREE.Vector2(0.55, 0.55),
         polygonOffset: true,
         polygonOffsetFactor: -1,
         polygonOffsetUnits: -1,
@@ -2551,9 +2560,9 @@ class LevelMaterialCache {
         l178eFutonSheetMat: new THREE.MeshStandardMaterial({ color: 0xf0ece0, roughness: 0.9 }),
         l178eScrollMat: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "京 都 夢", "#ede4cf", "#4a5948") }),
         l178eFridgeMat: new THREE.MeshStandardMaterial({ color: 0xeae5d8, roughness: 0.28, metalness: 0.2 }),
-        l3999MallMarbleMat: new THREE.MeshStandardMaterial({ color: 0x766c8a, roughness: 0.28, metalness: 0.12, envMapIntensity: 1.05 }),
-        l3999SoffitWallMat: new THREE.MeshStandardMaterial({ color: 0xd6d2dc, roughness: 0.76, metalness: 0.04, envMapIntensity: 0.55 }),
-        l3999BoothBodyMat: new THREE.MeshStandardMaterial({ color: 0x624a59, roughness: 0.5, metalness: 0.14, envMapIntensity: 0.85 }),
+        l3999MallMarbleMat: new THREE.MeshStandardMaterial({ color: 0xd8d3d6, roughness: 0.24, metalness: 0.06, envMapIntensity: 1.2 }),
+        l3999SoffitWallMat: new THREE.MeshStandardMaterial({ color: 0xe8e5e9, roughness: 0.72, metalness: 0.02, envMapIntensity: 0.65 }),
+        l3999BoothBodyMat: new THREE.MeshStandardMaterial({ color: 0x7c7680, roughness: 0.42, metalness: 0.14, envMapIntensity: 0.9 }),
         l3999GlassDoorMat: new THREE.MeshStandardMaterial({
           color: 0x99d6ff,
           roughness: 0.08,
@@ -2590,7 +2599,9 @@ class LevelMaterialCache {
         l3999PalmBarkMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("palm_bark", 1, 3), color: 0xffffff, roughness: 0.92, metalness: 0.0 }),
         l3999CubicleFabricMat: new THREE.MeshStandardMaterial({ color: 0x555d70, roughness: 0.92, metalness: 0.03 }),
         l3999CrtBeigeMat: new THREE.MeshStandardMaterial({ color: 0xd6d0c4, roughness: 0.62, metalness: 0.05 }),
-        l3999PillowMat: new THREE.MeshStandardMaterial({ color: 0xc28ea8, roughness: 0.9, metalness: 0.02 }),
+        l3999PillowMat: new THREE.MeshStandardMaterial({ color: 0xcbc4cd, roughness: 0.9, metalness: 0.02 }),
+        l3999SlideWhiteMat: new THREE.MeshPhysicalMaterial({ color: 0xeae8ee, roughness: 0.14, metalness: 0.04, clearcoat: 0.88, clearcoatRoughness: 0.1, envMapIntensity: 1.4 }),
+        l3999NightMirrorGlassMat: new THREE.MeshPhysicalMaterial({ color: 0x0b0814, roughness: 0.04, metalness: 0.28, reflectivity: 1.0, clearcoat: 1.0, clearcoatRoughness: 0.04, transparent: true, opacity: 0.84, envMapIntensity: 2.2, depthWrite: false, side: THREE.DoubleSide }),
         l3999SandAlphaMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("sand_patch_alpha", 1, 1), transparent: true, depthWrite: false, roughness: 0.96, metalness: 0.0 }),
         l3999MegacolonyMat: new THREE.MeshBasicMaterial({ map: createDetailTexture("megacolony_flag", 1, 1) }),
         l3999ChessBoardMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("chess_board", 1, 1), roughness: 0.38, metalness: 0.04 }),
@@ -2636,7 +2647,7 @@ class LevelMaterialCache {
         l3999RosatinMat: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "ROSATIN HOTEL 399F", "#140b29", "#72f5ff") }),
         l3999KitchenSignMat: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "KITCHEN", "#24140a", "#ffdf88") }),
         l3999ClawYellowMat: new THREE.MeshStandardMaterial({ color: 0xf7b722, emissive: 0x402a04, emissiveIntensity: 0.3, roughness: 0.35 }),
-        l3999RedSeatMat: new THREE.MeshStandardMaterial({ color: 0xd92626, roughness: 0.45, metalness: 0.15 }),
+        l3999RedSeatMat: new THREE.MeshStandardMaterial({ color: 0xd4cfd4, roughness: 0.76, metalness: 0.04 }),
         l3999SunbeamMat: new THREE.MeshBasicMaterial({
           map: createDetailTexture("sunbeam_grad", 1, 1),
           color: 0xffc870,
@@ -2650,13 +2661,13 @@ class LevelMaterialCache {
         l3999NeonCoreCyan: new THREE.MeshBasicMaterial({ color: 0xe8ffff }),
         l3999NeonCoreMagenta: new THREE.MeshBasicMaterial({ color: 0xffe6f8 }),
         l3999NeonCoreRed: new THREE.MeshBasicMaterial({ color: 0xffe0e8 }),
-        l3999GlowPurple: new THREE.MeshBasicMaterial({ color: 0xb642ff, transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
-        l3999GlowCyan: new THREE.MeshBasicMaterial({ color: 0x5ceeff, transparent: true, opacity: 0.24, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
-        l3999GlowWarm: new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.24, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
-        l3999GlowRed: new THREE.MeshBasicMaterial({ color: 0xff3d6e, transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
+        l3999GlowPurple: new THREE.MeshBasicMaterial({ color: 0xd48af2, transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
+        l3999GlowCyan: new THREE.MeshBasicMaterial({ color: 0x9ceeff, transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
+        l3999GlowWarm: new THREE.MeshBasicMaterial({ color: 0xffe2ad, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
+        l3999GlowRed: new THREE.MeshBasicMaterial({ color: 0xff8ea6, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
         l3999PinkLightMat: new THREE.MeshBasicMaterial({ map: createDetailTexture("rosatin_panel_pink", 1, 1) }),
         l3999CyanLightMat: new THREE.MeshBasicMaterial({ map: createDetailTexture("rosatin_panel_cyan", 1, 1) }),
-        l3999MagentaCoveMat: new THREE.MeshBasicMaterial({ color: 0xec28ff }),
+        l3999MagentaCoveMat: new THREE.MeshBasicMaterial({ color: 0xf4c8f2 }),
         l3999FoodcourtTileMat: new THREE.MeshStandardMaterial({
           map: createDetailTexture("foodcourt_color_tile", 1, 1),
           color: 0xffffff,
@@ -2787,7 +2798,7 @@ class LevelMaterialCache {
         arcadeCabinetMat: new THREE.MeshStandardMaterial({ color: 0x332b4d, roughness: 0.42, metalness: 0.28 }),
         loungeMat: new THREE.MeshStandardMaterial({
           map: createDetailTexture("velvet_fabric", 2, 2),
-          color: 0x866196,
+          color: 0x8e8692,
           roughness: 0.88,
           metalness: 0.02,
         }),
@@ -4337,9 +4348,9 @@ function buildChunkGroup(chunkData) {
     }
 
     if (w.wallStyle === "mall_pillar") {
-      // Architectural mall column: sculpted plinth base, marble shaft, subtle capital collar + accent light rings
+      // Clean sterile limestone architectural column (no loud cyberpunk cyan/magenta stripes!)
       batch.add(getSharedBoxGeo(width + 0.16, 0.42, depth + 0.16, 1.5), s.l4BaseboardMat, { x: cx, y: 0.21, z: cz });
-      batch.add(getSharedBoxGeo(width + 0.08, 0.14, depth + 0.08, 1.5), s.rimMat, { x: cx, y: 0.49, z: cz });
+      batch.add(getSharedBoxGeo(width + 0.08, 0.1, depth + 0.08, 1.5), s.rimMat, { x: cx, y: 0.47, z: cz });
       batch.add(getSharedBoxGeo(width, w.height, depth, 2.0), s.l3999MallMarbleMat, {
         x: cx,
         y: w.height * 0.5,
@@ -4347,22 +4358,15 @@ function buildChunkGroup(chunkData) {
         receiveShadow: true,
         castShadow: true,
       });
-      batch.add(getSharedBoxGeo(width + 0.16, 0.32, depth + 0.16, 1.5), s.l3999SoffitWallMat, { x: cx, y: w.height - 0.16, z: cz });
-      batch.add(SHARED_GEOS.box, s.neonColors[0], {
+      batch.add(getSharedBoxGeo(width + 0.16, 0.28, depth + 0.16, 1.5), s.l3999SoffitWallMat, { x: cx, y: w.height - 0.14, z: cz });
+      // Subtle recessed warm-ivory indirect reveal only at capital collar
+      batch.add(SHARED_GEOS.box, s.l3999NeonCoreWarm, {
         x: cx,
-        y: 0.58,
+        y: w.height - 0.31,
         z: cz,
-        sx: width + 0.05,
-        sy: 0.05,
-        sz: depth + 0.05,
-      });
-      batch.add(SHARED_GEOS.box, s.neonColors[1], {
-        x: cx,
-        y: w.height - 0.35,
-        z: cz,
-        sx: width + 0.05,
-        sy: 0.06,
-        sz: depth + 0.05,
+        sx: width + 0.04,
+        sy: 0.035,
+        sz: depth + 0.04,
       });
       continue;
     }
@@ -11461,13 +11465,13 @@ function buildL3999NatatoriumSpace() {
       varying vec3 vWorldPos;
       void main() {
         vec2 p = vWorldPos.xz;
-        float w1 = sin(p.x * 2.1 + uTime * 0.9) * cos(p.y * 1.7 - uTime * 0.7);
-        float w2 = sin(p.x * 3.4 - uTime * 1.1 + p.y * 2.6);
-        vec3 N = normalize(vec3((w1 * 0.045 + w2 * 0.03), 1.0, (w1 * 0.04 - w2 * 0.035)));
+        float w1 = sin(p.x * 1.45 + uTime * 0.55) * cos(p.y * 1.25 - uTime * 0.45);
+        float w2 = sin(p.x * 2.3 - uTime * 0.72 + p.y * 1.9);
+        vec3 N = normalize(vec3((w1 * 0.022 + w2 * 0.015), 1.0, (w1 * 0.02 - w2 * 0.016)));
         vec3 V = normalize(cameraPosition - vWorldPos);
         float ndv = clamp(dot(N, V), 0.0, 1.0);
-        // Schlick Fresnel: transparent looking straight down, mirror-like at grazing angles
-        float fresnel = 0.08 + 0.92 * pow(1.0 - ndv, 4.0);
+        // Calm glassy mirror Fresnel: smooth reflections of glowing ceiling coves & pale walls
+        float fresnel = 0.16 + 0.84 * pow(1.0 - ndv, 3.2);
         vec3 R = reflect(-V, N);
         // Convert world position & reflection ray into Natatorium local space (anchored at 12,0,72 rotated PI)
         vec2 lp = vec2(12.0 - vWorldPos.x, 72.0 - vWorldPos.z);
@@ -11475,20 +11479,19 @@ function buildL3999NatatoriumSpace() {
         float tHit = max(0.0, (7.6 - vWorldPos.y) / max(0.08, R.y));
         vec2 hit = lp + lR * tHit;
         float inRoom0 = step(-26.0, hit.y) * step(hit.y, 0.0);
-        float bandMag0 = smoothstep(0.55, 0.08, abs(abs(hit.x) - 6.5)) * step(-20.2, hit.y) * step(hit.y, -8.8);
-        float bandMag0B = smoothstep(0.55, 0.08, abs(abs(hit.y + 14.5) - 5.5)) * step(abs(hit.x), 7.2);
-        float bandCyan0 = smoothstep(0.42, 0.06, abs(hit.x)) * step(-20.0, hit.y) * step(hit.y, -9.0);
-        // Extra rooms: idx >= 1 centered at pzC = -40.0 - (idx-1)*28.0 with alternating magenta/cyan bands
+        float bandMag0 = smoothstep(1.35, 0.12, abs(abs(hit.x) - 6.5)) * step(-21.0, hit.y) * step(hit.y, -8.2);
+        float bandMag0B = smoothstep(1.35, 0.12, abs(abs(hit.y + 14.5) - 5.5)) * step(abs(hit.x), 7.8);
+        float bandSoft0 = smoothstep(3.2, 0.4, abs(hit.x)) * step(-20.5, hit.y) * step(hit.y, -8.5);
+        // Extra rooms: idx >= 1 centered at pzC = -40.0 - (idx-1)*28.0
         float inExtra = step(hit.y, -26.0);
         float rIdx = floor((-26.0 - hit.y) / 28.0) + 1.0;
         float rCenter = -40.0 - (rIdx - 1.0) * 28.0;
-        float isEven = 1.0 - mod(rIdx, 2.0);
-        float extraBand = smoothstep(0.6, 0.08, abs(hit.y - rCenter)) * step(abs(hit.x), 7.2) * inExtra;
-        float extraSide = smoothstep(0.55, 0.08, abs(abs(hit.x) - 5.6)) * step(abs(hit.y - rCenter), 5.2) * inExtra;
-        vec3 reflCol = vec3(0.09, 0.03, 0.16);
-        reflCol += vec3(0.95, 0.18, 1.0) * (max(bandMag0, bandMag0B) * inRoom0 * 1.4 + extraBand * isEven * 1.45 + extraSide * 0.45);
-        reflCol += vec3(0.28, 0.92, 1.0) * (bandCyan0 * inRoom0 * 0.72 + extraBand * (1.0 - isEven) * 1.25);
-        vec3 deepCol = vec3(0.06, 0.04, 0.18);
+        float extraBand = smoothstep(1.4, 0.14, abs(hit.y - rCenter)) * step(abs(hit.x), 8.2) * inExtra;
+        float extraSide = smoothstep(1.2, 0.16, abs(abs(hit.x) - 5.8)) * step(abs(hit.y - rCenter), 5.6) * inExtra;
+        vec3 reflCol = vec3(0.09, 0.06, 0.13);
+        reflCol += vec3(0.95, 0.72, 0.96) * (max(bandMag0, bandMag0B) * inRoom0 * 0.92 + extraBand * 0.85);
+        reflCol += vec3(0.68, 0.56, 0.88) * (bandSoft0 * inRoom0 * 0.28 + extraSide * 0.35);
+        vec3 deepCol = vec3(0.05, 0.04, 0.10);
         vec3 col = mix(deepCol, reflCol, fresnel);
         float alpha = clamp(0.68 + fresnel * 0.28, 0.68, 0.96);
         gl_FragColor = vec4(col, alpha);
@@ -11510,6 +11513,8 @@ function buildL3999NatatoriumSpace() {
       batch.add(SHARED_GEOS.box, s.l3999MullionMat, { x: sxW, y: 2.88, z: mz, sx: 0.16, sy: 3.9, sz: 0.12 });
     }
     batch.add(SHARED_GEOS.box, s.l3999MullionMat, { x: sxW, y: 2.88, z: -13.0, sx: 0.16, sy: 0.1, sz: 26.0 });
+    // Dark night-mirror glass panes turning open holes into nocturnal reflective spa windows!
+    batch.add(SHARED_GEOS.plane, s.l3999NightMirrorGlassMat, { x: sxW + (sxW < 0 ? 0.06 : -0.06), y: 2.88, z: -13.0, ry: sxW < 0 ? Math.PI / 2 : -Math.PI / 2, sx: 26.0, sy: 3.86 });
   }
   // Open entry portal doorway connecting seamlessly to South Plaza (lx=-2.2..2.2, y=0..3.4)!
   batch.add(getSharedBoxGeo(7.8, h, 0.4, 2.0), s.l3999NatWallMat, { x: -6.1, y: h * 0.5, z: -0.2 });
@@ -11522,9 +11527,9 @@ function buildL3999NatatoriumSpace() {
   }
   batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: 0, y: h - 0.08, z: -25.6, sx: 19.0, sy: 0.1, sz: 0.34 });
   batch.add(SHARED_GEOS.box, s.l3999MagentaCoveMat, { x: 0, y: h - 0.16, z: -25.6, sx: 18.8, sy: 0.12, sz: 0.22 });
-  // Round soft twinkling pinpoint stars (NO blocky square pixels!)
+  // Extremely faint distant star specks behind dark mirror glass (no uniform game skybox!)
   const starDotTex = createGlowSpriteTexture("#ffffff");
-  for (const [layerX, count, sz, col] of [[-12.2, 260, 0.11, 0xf2d0ff], [12.2, 260, 0.11, 0xbef4ff]]) {
+  for (const [layerX, count, sz, col] of [[-12.6, 55, 0.055, 0xd8c8f0], [12.6, 55, 0.055, 0xc2d8ee]]) {
     const starPos = new Float32Array(count * 3);
     for (let si = 0; si < count; si += 1) {
       starPos[si * 3] = layerX + (layerX < 0 ? -((si * 13) % 24) / 10 : ((si * 13) % 24) / 10);
@@ -11533,19 +11538,20 @@ function buildL3999NatatoriumSpace() {
     }
     const starGeo = new THREE.BufferGeometry();
     starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
-    grp.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ map: starDotTex, color: col, size: sz, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending })));
+    grp.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ map: starDotTex, color: col, size: sz, transparent: true, opacity: 0.28, depthWrite: false, blending: THREE.AdditiveBlending })));
   }
-  // Vivid magenta neon cove bands with slim aluminum ceiling mounting channels (zero floating bars!)
+  // Soft architectural indirect cove bands: narrow bright white-lavender core melting into wide soft pink halo apron
   for (const [cx0, cz0, sw, sd] of [
-    [0, -9.0, 13.0, 0.16],
-    [0, -20.0, 13.0, 0.16],
-    [-6.5, -14.5, 0.16, 11.0],
-    [6.5, -14.5, 0.16, 11.0],
+    [0, -9.0, 13.0, 0.14],
+    [0, -20.0, 13.0, 0.14],
+    [-6.5, -14.5, 0.14, 11.0],
+    [6.5, -14.5, 0.14, 11.0],
   ]) {
     batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: cx0, y: h - 0.04, z: cz0, sx: sw + 0.08, sy: 0.08, sz: sd + 0.08 });
-    batch.add(SHARED_GEOS.box, s.l3999MagentaCoveMat, { x: cx0, y: h - 0.11, z: cz0, sx: sw, sy: 0.08, sz: sd });
+    batch.add(SHARED_GEOS.box, s.l3999MagentaCoveMat, { x: cx0, y: h - 0.1, z: cz0, sx: sw, sy: 0.06, sz: sd });
+    batch.add(SHARED_GEOS.plane, s.l3999GlowPurple, { x: cx0, y: h - 0.06, z: cz0, rx: Math.PI / 2, sx: sw + 1.4, sy: sd + 1.4 });
   }
-  batch.add(SHARED_GEOS.plane, s.l3999GlowPurple, { x: 0, y: h - 0.05, z: -14.5, rx: Math.PI / 2, sx: 16.0, sy: 18.0 });
+  batch.add(SHARED_GEOS.plane, s.l3999GlowPurple, { x: 0, y: h - 0.05, z: -14.5, rx: Math.PI / 2, sx: 17.5, sy: 19.5 });
 
   // Real 3D hollowed circular Hot Tub (Jacuzzi): donut rim (y=0..0.68) + basin floor (y=0.06) + lower water (y=0.52) = ZERO Z-fighting!
   const tubShape = new THREE.Shape();
@@ -11619,12 +11625,12 @@ function buildL3999NatatoriumSpace() {
   const slideGroup = new THREE.Group();
   slideGroup.position.copy(slideStart).addScaledVector(slideVec, 0.5);
   slideGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), slideVec.clone().normalize());
-  const chuteDeck = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.16, slideLen), s.l3999SoffitWallMat);
-  const chuteWaterBed = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.04, slideLen - 0.06), s.neonColors[0]);
+  const chuteDeck = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.16, slideLen), s.l3999SlideWhiteMat);
+  const chuteWaterBed = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.04, slideLen - 0.06), s.l3999PoolTileMat);
   chuteWaterBed.position.set(0, 0.09, 0);
-  const chuteRailL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.42, slideLen), s.l3999MagentaCoveMat);
+  const chuteRailL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.42, slideLen), s.l3999SlideWhiteMat);
   chuteRailL.position.set(-0.56, 0.22, 0);
-  const chuteRailR = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.42, slideLen), s.l3999MagentaCoveMat);
+  const chuteRailR = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.42, slideLen), s.l3999SlideWhiteMat);
   chuteRailR.position.set(0.56, 0.22, 0);
   slideGroup.add(chuteDeck, chuteWaterBed, chuteRailL, chuteRailR);
   grp.add(slideGroup);
@@ -11766,6 +11772,7 @@ function buildL3999NatatoriumSpace() {
       for (let mz = pzC - 13.0; mz <= pzC + 13.0; mz += 3.25) {
         hb.add(SHARED_GEOS.box, s.l3999MullionMat, { x: sxW, y: 2.88, z: mz, sx: 0.16, sy: 3.9, sz: 0.12 });
       }
+      hb.add(SHARED_GEOS.plane, s.l3999NightMirrorGlassMat, { x: sxW + (sxW < 0 ? 0.06 : -0.06), y: 2.88, z: pzC, ry: sxW < 0 ? Math.PI / 2 : -Math.PI / 2, sx: 28.0, sy: 3.86 });
       hb.add(SHARED_GEOS.plane, s.l3999VoidStarMat, {
         x: sxW + (sxW < 0 ? -4.5 : 4.5),
         y: h * 0.48,
