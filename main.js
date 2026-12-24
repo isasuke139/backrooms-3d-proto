@@ -801,32 +801,92 @@ function createDetailTexture(kind, repeatX = 1, repeatY = 1) {
     ctx.lineWidth = 4;
     ctx.strokeRect(8, 8, 240, 240);
   } else if (kind === "pc_desktop_2000s") {
-    // Classic early-2000s teal-blue desktop wallpaper + icons + taskbar
-    const dg = ctx.createLinearGradient(0, 0, 0, 226);
-    dg.addColorStop(0, "#245edc");
-    dg.addColorStop(0.6, "#4d8ff7");
-    dg.addColorStop(0.62, "#4a9e3d");
-    dg.addColorStop(1, "#2f7426");
+    // Realistic early-2000s CRT desktop (soft sky/meadow gradient, crisp icons, browser window, taskbar clock)
+    const dg = ctx.createLinearGradient(0, 0, 0, 228);
+    dg.addColorStop(0, "#1c54bd");
+    dg.addColorStop(0.56, "#6ea9f5");
+    dg.addColorStop(0.59, "#6bb34e");
+    dg.addColorStop(0.75, "#428b31");
+    dg.addColorStop(1, "#2a611e");
     ctx.fillStyle = dg;
     ctx.fillRect(0, 0, 256, 256);
+    // Soft clouds
+    ctx.fillStyle = "rgba(255,255,255,0.48)";
+    ctx.beginPath(); ctx.ellipse(90, 56, 46, 14, 0, 0, Math.PI * 2); ctx.ellipse(190, 42, 34, 10, 0, 0, Math.PI * 2); ctx.fill();
     for (let i = 0; i < 4; i += 1) {
-      ctx.fillStyle = "#f2f6ff";
-      ctx.fillRect(16, 18 + i * 34, 22, 18);
-      ctx.fillStyle = "rgba(255,255,255,0.72)";
-      ctx.fillRect(14, 39 + i * 34, 28, 4);
+      ctx.fillStyle = i % 2 === 0 ? "#ffe37d" : "#dceeff";
+      ctx.fillRect(18, 16 + i * 38, 18, 15);
+      ctx.fillStyle = "rgba(255,255,255,0.8)";
+      ctx.fillRect(12, 35 + i * 38, 30, 3);
     }
-    // Floating chat/browser window
     ctx.fillStyle = "#ece9d8";
-    ctx.fillRect(72, 46, 152, 118);
-    ctx.fillStyle = "#0b54d8";
-    ctx.fillRect(72, 46, 152, 18);
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(80, 72, 136, 82);
-    // Taskbar
-    ctx.fillStyle = "#1f59c9";
-    ctx.fillRect(0, 226, 256, 30);
+    ctx.fillRect(70, 48, 158, 124);
+    ctx.fillStyle = "#0a51d1";
+    ctx.fillRect(70, 48, 158, 16);
+    ctx.fillStyle = "#d9432d";
+    ctx.fillRect(212, 51, 12, 10);
+    ctx.fillStyle = "#f9faff";
+    ctx.fillRect(74, 68, 150, 100);
+    ctx.fillStyle = "#cfd8e8";
+    ctx.fillRect(82, 78, 134, 12);
+    ctx.fillRect(82, 98, 96, 8);
+    ctx.fillRect(82, 112, 118, 8);
+    // Subtle taskbar + clock
+    ctx.fillStyle = "#1d57c7";
+    ctx.fillRect(0, 228, 256, 28);
     ctx.fillStyle = "#3ba137";
-    ctx.fillRect(0, 226, 54, 30);
+    ctx.fillRect(0, 228, 52, 28);
+    ctx.fillStyle = "#1391e8";
+    ctx.fillRect(204, 228, 52, 28);
+    ctx.fillStyle = "#eef6ff";
+    ctx.font = "bold 11px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("17:42", 230, 246);
+  } else if (kind === "tree_bark") {
+    // Matte grey-brown vertical fissured bark (zero glossy orange indoor-wood look!)
+    c.width = 256; c.height = 256;
+    ctx.fillStyle = "#48423d";
+    ctx.fillRect(0, 0, 256, 256);
+    for (let x = 0; x < 256; x += 6) {
+      const shade = 52 + ((x * 23) % 28);
+      ctx.fillStyle = `rgb(${shade + 6}, ${shade + 2}, ${shade - 2})`;
+      ctx.fillRect(x, 0, 4, 256);
+    }
+    ctx.fillStyle = "rgba(24, 20, 18, 0.55)";
+    for (let i = 0; i < 120; i += 1) {
+      ctx.fillRect((i * 47) % 256, (i * 83) % 256, 2 + (i % 3), 16 + (i % 24));
+    }
+  } else if (kind === "palm_bark") {
+    // Subtle ringed tan-grey palm trunk bark
+    c.width = 256; c.height = 256;
+    ctx.fillStyle = "#7a6d5e";
+    ctx.fillRect(0, 0, 256, 256);
+    for (let y = 0; y < 256; y += 14) {
+      ctx.fillStyle = y % 28 === 0 ? "#685c4f" : "#897c6d";
+      ctx.fillRect(0, y, 256, 6);
+      ctx.fillStyle = "rgba(42, 36, 30, 0.35)";
+      ctx.fillRect(0, y + 6, 256, 2);
+    }
+  } else if (kind === "sand_patch_alpha") {
+    // Organic radial-feathered damp sand patch (no hard brown cracker disc!)
+    c.width = 256; c.height = 256;
+    ctx.clearRect(0, 0, 256, 256);
+    const rg = ctx.createRadialGradient(128, 128, 18, 128, 128, 118);
+    rg.addColorStop(0.0, "rgba(218, 198, 158, 0.94)");
+    rg.addColorStop(0.55, "rgba(202, 182, 144, 0.72)");
+    rg.addColorStop(0.84, "rgba(182, 162, 126, 0.25)");
+    rg.addColorStop(1.0, "rgba(182, 162, 126, 0.0)");
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 650; i += 1) {
+      const a = (i * 2.3999) % (Math.PI * 2);
+      const r = Math.sqrt((i + 1) / 650) * 106;
+      const sx = 128 + Math.cos(a) * r;
+      const sy = 128 + Math.sin(a) * r;
+      const v = 165 + (i % 55);
+      ctx.fillStyle = `rgba(${v + 18}, ${v + 4}, ${v - 24}, ${(1 - r / 118) * 0.55})`;
+      ctx.fillRect(sx, sy, 2, 2);
+    }
   } else if (kind === "megacolony_flag") {
     // Official File:399megacolonyflag.webp — crisp neon magenta cross on matte black banner
     ctx.fillStyle = "#08060b";
@@ -2525,7 +2585,13 @@ class LevelMaterialCache {
           polygonOffsetFactor: -1,
           polygonOffsetUnits: -1,
         }),
-        l3999TreeLeafMat: new THREE.MeshStandardMaterial({ color: 0x2d4a31, roughness: 0.84, metalness: 0.02 }),
+        l3999TreeLeafMat: new THREE.MeshStandardMaterial({ color: 0x3b6339, emissive: 0x0b160a, emissiveIntensity: 0.16, roughness: 0.86, metalness: 0.02 }),
+        l3999TreeBarkMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("tree_bark", 1, 2), color: 0xffffff, roughness: 0.96, metalness: 0.0 }),
+        l3999PalmBarkMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("palm_bark", 1, 3), color: 0xffffff, roughness: 0.92, metalness: 0.0 }),
+        l3999CubicleFabricMat: new THREE.MeshStandardMaterial({ color: 0x555d70, roughness: 0.92, metalness: 0.03 }),
+        l3999CrtBeigeMat: new THREE.MeshStandardMaterial({ color: 0xd6d0c4, roughness: 0.62, metalness: 0.05 }),
+        l3999PillowMat: new THREE.MeshStandardMaterial({ color: 0xc28ea8, roughness: 0.9, metalness: 0.02 }),
+        l3999SandAlphaMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("sand_patch_alpha", 1, 1), transparent: true, depthWrite: false, roughness: 0.96, metalness: 0.0 }),
         l3999MegacolonyMat: new THREE.MeshBasicMaterial({ map: createDetailTexture("megacolony_flag", 1, 1) }),
         l3999ChessBoardMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("chess_board", 1, 1), roughness: 0.38, metalness: 0.04 }),
         l3999SandMat: new THREE.MeshStandardMaterial({ color: 0xdcc79c, roughness: 0.96, metalness: 0.0 }),
@@ -2721,9 +2787,9 @@ class LevelMaterialCache {
         arcadeCabinetMat: new THREE.MeshStandardMaterial({ color: 0x332b4d, roughness: 0.42, metalness: 0.28 }),
         loungeMat: new THREE.MeshStandardMaterial({
           map: createDetailTexture("velvet_fabric", 2, 2),
-          color: 0x74478e,
-          roughness: 0.84,
-          metalness: 0.04,
+          color: 0x866196,
+          roughness: 0.88,
+          metalness: 0.02,
         }),
         zoneStencilMatCache: new Map(),
         fakeExitSignMatCache: new Map(),
@@ -3639,20 +3705,28 @@ function buildChunkGroup(chunkData) {
       lampHalo.scale.set(5.2, 5.2, 1);
       group.add(lampHalo);
     }
-    // Roadside trees seated cleanly on sidewalk curb (z=22.6 for cz=-1) using realistic matte dark green foliage
+    // Roadside trees seated cleanly on sidewalk curb with matte fissured bark, branches & twilight olive foliage
     const treeCoords = chunkData.cz === -1 ? [[2.0, 22.6], [22.0, 22.6], [12.0, 1.4]] : [[12.0, 11.2]];
     for (const [tx, tz] of treeCoords) {
       const wx = ox + tx;
       const wz = oz + tz;
       const baseY = chunkData.cz === -1 && tz > 21.5 ? 0.08 : -0.08;
-      pBatch.add(getSharedPipeGeometry(0.16, 2.8, 8), s.woodMat, { x: wx, y: baseY + 1.4, z: wz });
-      for (const [fx, fy, fz, fs] of [[0, 3.0, 0, 1.65], [0.65, 2.7, 0.35, 1.25], [-0.58, 2.75, -0.35, 1.2], [0.1, 3.65, -0.2, 1.15]]) {
+      // Tapered main trunk (two segments) + angled upper limbs
+      pBatch.add(getSharedPipeGeometry(0.18, 1.5, 10), s.l3999TreeBarkMat, { x: wx, y: baseY + 0.75, z: wz });
+      pBatch.add(getSharedPipeGeometry(0.13, 1.55, 10), s.l3999TreeBarkMat, { x: wx, y: baseY + 2.2, z: wz });
+      for (const [bx, bz, rxB, rzB] of [[-0.25, 0.15, 0.25, 0.55], [0.28, -0.18, -0.28, -0.5]]) {
+        pBatch.add(getSharedPipeGeometry(0.065, 1.25, 8), s.l3999TreeBarkMat, { x: wx + bx, y: baseY + 2.75, z: wz + bz, rx: rxB, rz: rzB });
+      }
+      for (const [fx, fy, fz, fs] of [
+        [0, 3.25, 0, 1.6], [0.78, 2.95, 0.38, 1.22], [-0.72, 3.0, -0.35, 1.18],
+        [0.15, 3.85, -0.2, 1.22], [-0.35, 3.45, 0.58, 1.08], [0.42, 3.55, -0.55, 1.04],
+      ]) {
         pBatch.add(SHARED_GEOS.foliage, s.l3999TreeLeafMat, {
           x: wx + fx,
           y: baseY + fy,
           z: wz + fz,
           sx: fs,
-          sy: fs * 0.72,
+          sy: fs * 0.68,
           sz: fs,
         });
       }
@@ -4263,6 +4337,9 @@ function buildChunkGroup(chunkData) {
     }
 
     if (w.wallStyle === "mall_pillar") {
+      // Architectural mall column: sculpted plinth base, marble shaft, subtle capital collar + accent light rings
+      batch.add(getSharedBoxGeo(width + 0.16, 0.42, depth + 0.16, 1.5), s.l4BaseboardMat, { x: cx, y: 0.21, z: cz });
+      batch.add(getSharedBoxGeo(width + 0.08, 0.14, depth + 0.08, 1.5), s.rimMat, { x: cx, y: 0.49, z: cz });
       batch.add(getSharedBoxGeo(width, w.height, depth, 2.0), s.l3999MallMarbleMat, {
         x: cx,
         y: w.height * 0.5,
@@ -4270,12 +4347,13 @@ function buildChunkGroup(chunkData) {
         receiveShadow: true,
         castShadow: true,
       });
+      batch.add(getSharedBoxGeo(width + 0.16, 0.32, depth + 0.16, 1.5), s.l3999SoffitWallMat, { x: cx, y: w.height - 0.16, z: cz });
       batch.add(SHARED_GEOS.box, s.neonColors[0], {
         x: cx,
-        y: 0.35,
+        y: 0.58,
         z: cz,
         sx: width + 0.05,
-        sy: 0.08,
+        sy: 0.05,
         sz: depth + 0.05,
       });
       batch.add(SHARED_GEOS.box, s.neonColors[1], {
@@ -4283,7 +4361,7 @@ function buildChunkGroup(chunkData) {
         y: w.height - 0.35,
         z: cz,
         sx: width + 0.05,
-        sy: 0.08,
+        sy: 0.06,
         sz: depth + 0.05,
       });
       continue;
@@ -4728,6 +4806,25 @@ function buildChunkGroup(chunkData) {
         sy: 0.13,
         sz: isEw3999 ? depth + 0.03 : depth,
       });
+      // Architectural mall chair-rail molding & upper cornice trim breaking up large flat walls
+      if (w.wallStyle === "solid" && w.height >= 4.0) {
+        batch.add(SHARED_GEOS.box, s.l3999SoffitWallMat, {
+          x: cx,
+          y: 1.15,
+          z: cz,
+          sx: isEw3999 ? width : width + 0.04,
+          sy: 0.07,
+          sz: isEw3999 ? depth + 0.04 : depth,
+        });
+        batch.add(SHARED_GEOS.box, s.l4BaseboardMat, {
+          x: cx,
+          y: w.height - 0.14,
+          z: cz,
+          sx: isEw3999 ? width : width + 0.06,
+          sy: 0.2,
+          sz: isEw3999 ? depth + 0.06 : depth,
+        });
+      }
     }
 
     if (
@@ -8497,6 +8594,11 @@ function buildChunkGroup(chunkData) {
         batch.add(getSharedBoxGeo(0.18, 0.38, 0.8, 1.0), s.loungeMat, { x: wx, y: 0.33, z: wz, ry: rot });
         batch.add(getSharedPipeGeometry(0.09, 0.8, 12), s.loungeMat, { x: wx, y: 0.53, z: wz, ry: rot, rx: Math.PI / 2 });
       }
+      // Two contrasting velvet throw pillows nestled against sofa armrests
+      for (const [px0, pz0, pTilt] of [[-0.68, -0.14, 0.24], [0.68, -0.14, -0.24]]) {
+        const [wx, wz] = toW(px0, pz0);
+        batch.add(SHARED_GEOS.box, s.l3999PillowMat, { x: wx, y: 0.56, z: wz, ry: rot, rz: pTilt, rx: -0.22, sx: 0.34, sy: 0.3, sz: 0.11 });
+      }
       // Glass coffee table with thin metal frame
       const [tx0, tz0] = toW(0, 1.0);
       batch.add(getSharedBoxGeo(1.1, 0.025, 0.6, 1.0), s.l3999GlassDoorMat, { x: tx0, y: 0.36, z: tz0, ry: rot });
@@ -8505,46 +8607,66 @@ function buildChunkGroup(chunkData) {
         batch.add(getSharedPipeGeometry(0.015, 0.35, 6), s.rimMat, { x: wx, y: 0.175, z: wz });
       }
 
-      // Indoor mall palm: pot, soil, 3 slender trunks and 10 arching two-segment fronds (no blob foliage)
+      // Realistic indoor mall palm: ringed palm bark trunks + true pinnate fronds (curved rachis + angled narrow leaflets!)
       const [px, pz] = toW(1.55, 0);
-      batch.add(getSharedPipeGeometry(0.28, 0.45, 16), s.l3999MallMarbleMat, { x: px, y: 0.225, z: pz, castShadow: true });
-      batch.add(getSharedPipeGeometry(0.25, 0.03, 16), s.tireMat, { x: px, y: 0.44, z: pz });
+      batch.add(getSharedPipeGeometry(0.32, 0.48, 20), s.l3999MallMarbleMat, { x: px, y: 0.24, z: pz, castShadow: true });
+      batch.add(getSharedPipeGeometry(0.34, 0.05, 20), s.rimMat, { x: px, y: 0.48, z: pz });
+      batch.add(getSharedPipeGeometry(0.28, 0.03, 18), s.tireMat, { x: px, y: 0.46, z: pz });
       const crowns = [];
-      for (const [tx, tz, tilt, tLen] of [[0.0, 0.0, 0.0, 1.45], [0.07, 0.05, -0.12, 1.2], [-0.06, -0.04, 0.14, 1.05]]) {
-        batch.add(getSharedPipeGeometry(0.035, tLen, 8), s.woodMat, {
+      for (const [tx, tz, tilt, tLen] of [[0.0, 0.0, 0.02, 1.5], [0.07, 0.05, -0.14, 1.26], [-0.06, -0.04, 0.15, 1.1]]) {
+        batch.add(getSharedPipeGeometry(0.036, tLen, 10), s.l3999PalmBarkMat, {
           x: px + tx - Math.sin(tilt) * tLen * 0.5,
-          y: 0.45 + tLen * 0.5,
+          y: 0.46 + tLen * Math.cos(tilt) * 0.5,
           z: pz + tz,
           rz: tilt,
           castShadow: true,
         });
-        crowns.push([px + tx - Math.sin(tilt) * tLen, 0.45 + tLen * Math.cos(tilt), pz + tz]);
+        crowns.push([px + tx - Math.sin(tilt) * tLen, 0.46 + tLen * Math.cos(tilt), pz + tz]);
       }
-      for (let li = 0; li < 10; li++) {
+      for (let li = 0; li < 9; li++) {
         const [cx0, cy0, cz0] = crowns[li % crowns.length];
-        const yaw = (li / 10) * Math.PI * 2 + (li % 2) * 0.31;
-        // Graceful upward arch then gentle outward tip (never drooping straight down like a broken umbrella!)
-        const phi1 = li < 5 ? 0.36 : 0.18;
-        const phi2 = phi1 - 0.42;
-        const l1 = 0.52;
-        const l2 = 0.46;
-        const d1x = Math.cos(phi1) * Math.cos(yaw);
-        const d1y = Math.sin(phi1);
-        const d1z = -Math.cos(phi1) * Math.sin(yaw);
-        batch.add(SHARED_GEOS.box, s.l3999PalmLeafMat, {
-          x: cx0 + d1x * l1 * 0.5, y: cy0 + d1y * l1 * 0.5, z: cz0 + d1z * l1 * 0.5,
-          rz: phi1, ry: yaw, sx: l1, sy: 0.012, sz: 0.17, castShadow: true,
-        });
-        const ex0 = cx0 + d1x * l1;
-        const ey0 = cy0 + d1y * l1;
-        const ez0 = cz0 + d1z * l1;
-        const d2x = Math.cos(phi2) * Math.cos(yaw);
-        const d2y = Math.sin(phi2);
-        const d2z = -Math.cos(phi2) * Math.sin(yaw);
-        batch.add(SHARED_GEOS.box, s.l3999PalmLeafMat, {
-          x: ex0 + d2x * l2 * 0.5, y: ey0 + d2y * l2 * 0.5, z: ez0 + d2z * l2 * 0.5,
-          rz: phi2, ry: yaw, sx: l2, sy: 0.012, sz: 0.11, castShadow: true,
-        });
+        const yaw = (li / 9) * Math.PI * 2 + (li % 2) * 0.28;
+        const cosY = Math.cos(yaw);
+        const sinY = Math.sin(yaw);
+        // Side vector perpendicular to frond direction for angled pinnate leaflets
+        const sxV = sinY;
+        const szV = cosY;
+        let rx0 = cx0;
+        let ry0 = cy0;
+        let rz0 = cz0;
+        const pitches = li < 4 ? [0.62, 0.24, -0.16] : [0.42, 0.04, -0.34];
+        for (let seg = 0; seg < 3; seg += 1) {
+          const phi = pitches[seg];
+          const sLen = 0.36;
+          const dx = Math.cos(phi) * cosY;
+          const dy = Math.sin(phi);
+          const dz = -Math.cos(phi) * sinY;
+          batch.add(SHARED_GEOS.box, s.l3999PalmLeafMat, {
+            x: rx0 + dx * sLen * 0.5, y: ry0 + dy * sLen * 0.5, z: rz0 + dz * sLen * 0.5,
+            rz: phi, ry: yaw, sx: sLen, sy: 0.012, sz: 0.022,
+          });
+          // 2 pairs of slender tapered leaflets per segment
+          for (const fFrac of [0.35, 0.8]) {
+            const lxBase = rx0 + dx * sLen * fFrac;
+            const lyBase = ry0 + dy * sLen * fFrac;
+            const lzBase = rz0 + dz * sLen * fFrac;
+            const leafW = seg === 1 ? 0.24 : 0.17;
+            for (const side of [-1, 1]) {
+              batch.add(SHARED_GEOS.box, s.l3999PalmLeafMat, {
+                x: lxBase + sxV * side * leafW * 0.45,
+                y: lyBase,
+                z: lzBase + szV * side * leafW * 0.45,
+                ry: yaw - side * 0.92,
+                sx: leafW,
+                sy: 0.008,
+                sz: 0.055,
+              });
+            }
+          }
+          rx0 += dx * sLen;
+          ry0 += dy * sLen;
+          rz0 += dz * sLen;
+        }
       }
     } else if (prop.kind === "L3999_NEON_POOL") {
       // Official Level_6999.jpeg: true 3D recessed iridescent blue mosaic pool (-0.65m deep) with flush deck rim & waterline neon LEDs
@@ -9476,30 +9598,56 @@ function buildChunkGroup(chunkData) {
         });
       }
     } else if (prop.kind === "L3999_PC_BOOTH") {
-      // 2000s retro internet-cafe PC cubicle: dividers, desk, bulky CRT monitor, keyboard & office chair
+      // Realistic 2000s internet-cafe PC cubicle: fabric grey dividers + aluminum trim, tapered CRT, PC tower, mouse, 5-caster chair
       const rot = prop.rotY || 0;
       const cosR = Math.cos(rot);
       const sinR = Math.sin(rot);
       const toW = (lx, lz) => [prop.x + lx * cosR + lz * sinR, prop.z - lx * sinR + lz * cosR];
       for (const lx of [-0.72, 0.72]) {
         const [wx, wz] = toW(lx, 0);
-        batch.add(getSharedBoxGeo(0.08, 1.88, 1.32, 1.0), s.l3999AttendantUniformMat, { x: wx, y: 0.94, z: wz, ry: rot });
+        batch.add(getSharedBoxGeo(0.07, 1.84, 1.32, 1.0), s.l3999CubicleFabricMat, { x: wx, y: 0.92, z: wz, ry: rot });
+        batch.add(SHARED_GEOS.box, s.rimMat, { x: wx, y: 1.86, z: wz, ry: rot, sx: 0.09, sy: 0.04, sz: 1.34 });
       }
       const [bx, bz] = toW(0, -0.62);
-      batch.add(getSharedBoxGeo(1.52, 1.88, 0.08, 1.0), s.l3999AttendantUniformMat, { x: bx, y: 0.94, z: bz, ry: rot });
+      batch.add(getSharedBoxGeo(1.52, 1.84, 0.07, 1.0), s.l3999CubicleFabricMat, { x: bx, y: 0.92, z: bz, ry: rot });
+      batch.add(SHARED_GEOS.box, s.rimMat, { x: bx, y: 1.86, z: bz, ry: rot, sx: 1.54, sy: 0.04, sz: 0.09 });
       const [dx, dz] = toW(0, -0.2);
       batch.add(getSharedBoxGeo(1.38, 0.05, 0.68, 1.0), s.l4WhitePillarMat, { x: dx, y: 0.74, z: dz, ry: rot });
-      // CRT monitor resting strictly flush on desk top (y=0.765) + glowing 2000s retro desktop screen + keyboard
-      const [mx, mz] = toW(0, -0.3);
-      batch.add(SHARED_GEOS.box, s.l4WhitePillarMat, { x: mx, y: 0.965, z: mz, ry: rot, sx: 0.44, sy: 0.4, sz: 0.42 });
-      batch.add(SHARED_GEOS.box, s.l3999PcScreenMat, { x: prop.x - 0.08 * sinR, y: 0.985, z: prop.z - 0.08 * cosR, ry: rot, sx: 0.36, sy: 0.3, sz: 0.04 });
-      const [kx, kz] = toW(0, 0.02);
-      batch.add(SHARED_GEOS.box, s.l4WhitePillarMat, { x: kx, y: 0.775, z: kz, ry: rot, sx: 0.46, sy: 0.025, sz: 0.16 });
-      // Swivel chair
-      const [cx0, cz0] = toW(0, 0.42);
-      batch.add(getSharedPipeGeometry(0.03, 0.42, 8), s.rimMat, { x: cx0, y: 0.21, z: cz0 });
-      batch.add(SHARED_GEOS.box, s.fanBodyMat, { x: cx0, y: 0.44, z: cz0, ry: rot, sx: 0.44, sy: 0.06, sz: 0.42 });
-      batch.add(SHARED_GEOS.box, s.fanBodyMat, { x: cx0 + 0.18 * sinR, y: 0.72, z: cz0 + 0.18 * cosR, ry: rot, sx: 0.42, sy: 0.46, sz: 0.06 });
+      // Beige mini-tower PC case resting on right desk corner + tapered CRT monitor + keyboard + mousepad/mouse
+      const [pcx, pcz] = toW(0.46, -0.28);
+      batch.add(getSharedBoxGeo(0.2, 0.42, 0.44, 1.0), s.l3999CrtBeigeMat, { x: pcx, y: 0.975, z: pcz, ry: rot });
+      batch.add(SHARED_GEOS.box, s.neonColors[0], { x: pcx + 0.22 * sinR, y: 1.12, z: pcz + 0.22 * cosR, ry: rot, sx: 0.025, sy: 0.02, sz: 0.02 });
+      const [mx, mz] = toW(-0.04, -0.28);
+      batch.add(getSharedBoxGeo(0.26, 0.04, 0.22, 1.0), s.l3999CrtBeigeMat, { x: mx, y: 0.785, z: mz, ry: rot }); // monitor base
+      batch.add(getSharedBoxGeo(0.42, 0.36, 0.2, 1.0), s.l3999CrtBeigeMat, { x: mx + 0.08 * sinR, y: 0.985, z: mz + 0.08 * cosR, ry: rot }); // front bezel
+      batch.add(getSharedBoxGeo(0.32, 0.28, 0.22, 1.0), s.l3999CrtBeigeMat, { x: mx - 0.1 * sinR, y: 0.97, z: mz - 0.1 * cosR, ry: rot }); // tapered rear housing
+      batch.add(SHARED_GEOS.box, s.l3999PcScreenMat, { x: mx + 0.185 * sinR, y: 0.985, z: mz + 0.185 * cosR, ry: rot, sx: 0.34, sy: 0.28, sz: 0.02 });
+      const [kx, kz] = toW(-0.06, 0.02);
+      batch.add(SHARED_GEOS.box, s.l3999CrtBeigeMat, { x: kx, y: 0.775, z: kz, ry: rot, sx: 0.44, sy: 0.024, sz: 0.15 });
+      const [msx, msz] = toW(0.28, 0.02);
+      batch.add(SHARED_GEOS.box, s.l3999CubicleFabricMat, { x: msx, y: 0.768, z: msz, ry: rot, sx: 0.2, sy: 0.008, sz: 0.22 }); // mousepad
+      batch.add(SHARED_GEOS.box, s.l3999CrtBeigeMat, { x: msx, y: 0.785, z: msz, ry: rot, sx: 0.06, sy: 0.03, sz: 0.09 }); // mouse
+      // Ergonomic 5-spoke swivel office chair with grounded wheels, spine & tucked armrests
+      const [cx0, cz0] = toW(-0.04, 0.44);
+      for (let sp = 0; sp < 5; sp += 1) {
+        const sa = (sp / 5) * Math.PI * 2;
+        batch.add(SHARED_GEOS.box, s.rimMat, {
+          x: cx0 + Math.cos(sa) * 0.14, y: 0.045, z: cz0 + Math.sin(sa) * 0.14,
+          ry: -sa, sx: 0.26, sy: 0.03, sz: 0.03,
+        });
+        batch.add(getSharedPipeGeometry(0.02, 0.035, 6), s.fanBodyMat, {
+          x: cx0 + Math.cos(sa) * 0.25, y: 0.0175, z: cz0 + Math.sin(sa) * 0.25,
+        });
+      }
+      batch.add(getSharedPipeGeometry(0.028, 0.39, 8), s.rimMat, { x: cx0, y: 0.225, z: cz0 });
+      batch.add(SHARED_GEOS.box, s.l3999CubicleFabricMat, { x: cx0, y: 0.44, z: cz0, ry: rot, sx: 0.46, sy: 0.06, sz: 0.44 });
+      batch.add(SHARED_GEOS.box, s.fanBodyMat, { x: cx0 + 0.19 * sinR, y: 0.52, z: cz0 + 0.19 * cosR, ry: rot, sx: 0.08, sy: 0.16, sz: 0.04 });
+      batch.add(SHARED_GEOS.box, s.l3999CubicleFabricMat, { x: cx0 + 0.19 * sinR, y: 0.68, z: cz0 + 0.19 * cosR, ry: rot, sx: 0.42, sy: 0.44, sz: 0.06 });
+      for (const armX of [-0.21, 0.21]) {
+        const [axW, azW] = toW(-0.04 + armX, 0.44);
+        batch.add(SHARED_GEOS.box, s.fanBodyMat, { x: axW, y: 0.54, z: azW, ry: rot, sx: 0.04, sy: 0.16, sz: 0.04 });
+        batch.add(SHARED_GEOS.box, s.fanBodyMat, { x: axW, y: 0.62, z: azW, ry: rot, sx: 0.06, sy: 0.03, sz: 0.26 });
+      }
     } else if (prop.kind === "L3999_HOTEL_ROOM_DOOR") {
       const rot = prop.rotY || 0;
       const cosR = Math.cos(rot);
@@ -11490,20 +11638,25 @@ function buildL3999NatatoriumSpace() {
   }
   batch.add(getSharedPipeGeometry(0.04, 0.84, 8), s.rimMat, { x: midX, y: 0.45, z: midZ, rx: Math.PI / 2, ry: -0.6 });
 
-  // Poolside deck chairs with 4 grounded metal legs facing NORTH toward pool & Void window (-Z!)
+  // Poolside deck chairs with slim side rails, coral cushions & draped white pool towels facing pool
   for (const dcX of [-3.4, 0, 3.4]) {
     for (const [lx, lz] of [[-0.28, -0.68], [0.28, -0.68], [-0.28, 0.68], [0.28, 0.68]]) {
       batch.add(getSharedPipeGeometry(0.022, 0.22, 6), s.rimMat, { x: dcX + lx, y: 0.11, z: -7.2 + lz });
     }
     batch.add(SHARED_GEOS.box, s.rimMat, { x: dcX, y: 0.22, z: -7.2, sx: 0.7, sy: 0.06, sz: 1.65 });
-    batch.add(SHARED_GEOS.box, s.l3999RedSeatMat, { x: dcX, y: 0.29, z: -7.4, sx: 0.62, sy: 0.08, sz: 1.1 });
-    batch.add(SHARED_GEOS.box, s.l3999RedSeatMat, { x: dcX, y: 0.52, z: -6.7, rx: -0.55, sx: 0.62, sy: 0.08, sz: 0.7 });
+    for (const arX of [-0.33, 0.33]) {
+      batch.add(SHARED_GEOS.box, s.rimMat, { x: dcX + arX, y: 0.275, z: -7.2, sx: 0.04, sy: 0.05, sz: 1.56 });
+    }
+    batch.add(SHARED_GEOS.box, s.l3999RedSeatMat, { x: dcX, y: 0.29, z: -7.4, sx: 0.6, sy: 0.08, sz: 1.08 });
+    batch.add(SHARED_GEOS.box, s.l3999RedSeatMat, { x: dcX, y: 0.52, z: -6.7, rx: -0.55, sx: 0.6, sy: 0.08, sz: 0.7 });
+    // Draped crisp white pool towel across seat
+    batch.add(SHARED_GEOS.box, s.l4WhitePillarMat, { x: dcX, y: 0.34, z: -7.32, sx: 0.52, sy: 0.02, sz: 0.44 });
   }
 
-  // Poolside vending machine (Mixologist's Delight / Moth Jelly per Wiki!) & rare sand patch rumor (Level 290)
+  // Poolside vending machine (Mixologist's Delight / Moth Jelly per Wiki!) & feathered organic sand patch (Level 290)
   batch.add(getSharedBoxGeo(1.06, 2.04, 0.84, 1.5), s.l3999AttendantUniformMat, { x: 8.6, y: 1.02, z: -13.5, ry: -Math.PI / 2 });
   batch.add(SHARED_GEOS.box, s.l3999VendingMat, { x: 8.17, y: 1.12, z: -13.5, ry: -Math.PI / 2, sx: 0.94, sy: 1.48, sz: 0.05 });
-  batch.add(getSharedPipeGeometry(0.95, 0.03, 18), s.l3999SandMat, { x: -7.8, y: 0.015, z: -12.6 });
+  batch.add(SHARED_GEOS.plane, s.l3999SandAlphaMat, { x: -7.8, y: 0.012, z: -12.6, rx: -Math.PI / 2, sx: 2.3, sy: 2.0 });
 
   // Open side lattice windows looking out to endless Void starfields + seamless repeating -Z corridor portal!
   for (const [rxSide, zSpan] of [[-9.8, -11.0], [9.8, -11.0]]) {

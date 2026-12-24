@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.9.4",
+  version: "v0.9.5",
   updatedAt: "2026-12-24",
-  summary: "Level 399 単一連続空間（Portal式・転移ゼロ）統合（駐車場をy=0完全固定 / Neon Natatoriumをサウスプラザ南開口 z=72〜+∞ へ実空間接続＆距離連動フォグ・照明クロスフェード / Rosatin Hotel 2F+を中央巨柱の真上 y=22m へ実配置しピンク雲海層 y=15.5m をエレベーターで実際に垂直上昇通過 / モール2F〜49Fも実垂直上昇展望デッキ化 / チャンク非表示差し替え＆座標テレポート完全廃止）",
+  summary: "Level 399 実機スクショ4枚(IMG_2215〜2218)リアル化刷新（街路樹のマット樹皮＆枝分かれ＆夕暮れ緑葉 / PC個室のグレー布パーテーション＆アルミ枠＆5本脚オフィスチェア＆テーパーCRT・PC本体・マウス / 室内ヤシの羽状葉＆リング幹 / ソファ明度＆クッション追加 / モール壁の腰壁モールディング＆柱台座・柱頭 / Natatorium有機フェード砂テクスチャ＆白いタオル付きデッキチェア＆タワー建築ディテール / 柔らか水面波紋）",
 });
 
 export const LEVELS = Object.freeze({
