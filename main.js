@@ -3214,6 +3214,25 @@ let l3999NatatoriumData = null;
 let l3999NatatoriumSteamSprites = [];
 let l3999NatatoriumShowerStream = null;
 let l3999NatatoriumWaterMat = null;
+let l3999NatPortalDoorMesh = null;
+let l3999RosatinUpperGroup = null;
+let l3999MallUpperGroup = null;
+const L3999_NAT_ANCHOR_X = 12.0;
+const L3999_NAT_ANCHOR_Z = 72.0;
+const L3999_ROSATIN_SKY_Y = 22.0;
+const L3999_CLOUD_SEA_Y = 15.5;
+function toNatLocal(wx, wz) {
+  return [L3999_NAT_ANCHOR_X - wx, L3999_NAT_ANCHOR_Z - wz];
+}
+function toNatWorld(lx, lz) {
+  return [L3999_NAT_ANCHOR_X - lx, L3999_NAT_ANCHOR_Z - lz];
+}
+function getL3999MallUpperY(floor) {
+  return floor <= 1 ? 0 : 10.5 + (Math.min(49, floor) - 2) * 0.9;
+}
+function isInRosatinFootprint(x, z) {
+  return x >= 4.8 && x <= 19.2 && z >= 28.8 && z <= 43.2;
+}
 let l3999WheelGeo = null;
 function getL3999WheelGeo() {
   if (!l3999WheelGeo) {
@@ -3280,6 +3299,9 @@ const state = {
   l3999OtherKeys: new Set(["03"]),
   l3999UnlockedRooms: new Set(),
   l3999NatatoriumActive: false,
+  l3999NatPortalOpen: false,
+  l3999ElevRide: null,
+  l3999ActiveUpperZone: null,
   l3999CrouchCharge: 0,
   l3999NatatoriumArmed: false,
   l3999ArmedYaw: 0,
@@ -3397,19 +3419,10 @@ function updateChunkVisibility() {
       ? 1
       : 2;
   for (const group of chunkMeshes.values()) {
-    if (state.currentLevelId === "level_3999") {
-      if (state.l3999NatatoriumActive) {
-        group.visible = false;
-        continue;
-      }
-      if (state.l3999HotelFloor >= 2) {
-        group.visible = group.userData.cx === 0 && group.userData.cz === 1;
-        continue;
-      }
-    }
     const dx = Math.abs(group.userData.cx - pcx);
     const dz = Math.abs(group.userData.cz - pcz);
-    group.visible = Math.max(dx, dz) <= maxVisRadius;
+    // Single continuous world: Level 3999 NEVER hides mall chunks when entering Natatorium or Rosatin 2F+!
+    group.visible = state.currentLevelId === "level_3999" ? true : Math.max(dx, dz) <= maxVisRadius;
   }
 }
 
@@ -3491,8 +3504,8 @@ function buildChunkGroup(chunkData) {
     const pBatch = new ChunkInstanceBatcher();
     const ox = chunkData.cx * CHUNK_WORLD_SIZE;
     const oz = chunkData.cz * CHUNK_WORLD_SIZE;
-    // Match active mall elevation immediately when newly streaming in chunks at 2F..49F!
-    group.position.y = -(Math.max(1, state.l3999MallFloor) - 1) * 1.1;
+    // Parking lot stays permanently anchored at y=0 (ZERO floating/dropped chunks!)
+    group.position.y = 0;
     // Thick solid double-sided asphalt slab (never backface-culled from below or 49F side angles!)
     pBatch.add(getSharedBoxGeo(CHUNK_WORLD_SIZE + 0.04, 0.42, CHUNK_WORLD_SIZE + 0.04, 6.0), s.l3999AsphaltMat, {
       x: ox + 12.0,
@@ -9405,77 +9418,26 @@ function buildChunkGroup(chunkData) {
         sy: td - 0.4,
       });
     } else if (prop.kind === "L3999_ROSATIN_NORTH_PORTAL") {
-      // At 1F this portal stays open straight into The Final Arcade; at 2F+ it seals with semi-translucent cloud barrier!
-      const pMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(prop.w || 4.4, 3.2, 0.12),
-        s.l3999RosatinClearGlassMat
+      // Single continuous space: 1F north portal ALWAYS stays open; 2F+ lives physically above at y=L3999_ROSATIN_SKY_Y!
+      l3999RosatinNorthPortalMesh = null;
+      l3999CloudDioramaGroup = null;
+    } else if (prop.kind === "L3999_NAT_PORTAL_DOOR") {
+      // Portal threshold seam wall on South Plaza south edge (x=9.8..14.2, z=71.82) — opens silently behind you!
+      const doorGrp = new THREE.Group();
+      const panel = new THREE.Mesh(
+        new THREE.BoxGeometry(prop.w || 4.4, prop.h || 3.4, 0.32),
+        s.l3999BoothBodyMat
       );
-      pMesh.position.set(prop.x, 1.6, prop.z);
-      pMesh.visible = state.l3999HotelFloor >= 2;
-      group.add(pMesh);
-      l3999RosatinNorthPortalMesh = pMesh;
-      // Vast horizon Cloud Sea diorama (r=75m cloud plane + sculpted billowing Cloud Trees) — replaces miniature cylinder!
-      if (l3999CloudDioramaGroup) {
-        group.remove(l3999CloudDioramaGroup);
-      }
-      const cGrp = new THREE.Group();
-      const cloudSkyWall = new THREE.Mesh(
-        new THREE.CylinderGeometry(78.0, 78.0, 62.0, 48, 1, true),
-        s.l3999PinkCloudMat
+      panel.position.set(prop.x, (prop.h || 3.4) * 0.5, prop.z);
+      const seam = new THREE.Mesh(
+        new THREE.BoxGeometry(prop.w || 4.4, 0.06, 0.38),
+        s.l3999MagentaCoveMat
       );
-      cloudSkyWall.position.set(prop.x, 12.0, prop.z + 7.0);
-      // Vast hollow donut cloud sea strictly OUTSIDE Rosatin Hotel walls (x=5..19, z=29..43) so interior is NEVER buried!
-      const cfShape = new THREE.Shape();
-      cfShape.absarc(0, 0, 77.5, 0, Math.PI * 2, false);
-      const cfHole = new THREE.Path();
-      cfHole.moveTo(-7.15, -7.15);
-      cfHole.lineTo(7.15, -7.15);
-      cfHole.lineTo(7.15, 7.15);
-      cfHole.lineTo(-7.15, 7.15);
-      cfHole.closePath();
-      cfShape.holes.push(cfHole);
-      const cloudFloorGeo = new THREE.ShapeGeometry(cfShape, 48);
-      cloudFloorGeo.rotateX(-Math.PI / 2);
-      const cloudFloor = new THREE.Mesh(cloudFloorGeo, s.l3999CloudGroundMat);
-      cloudFloor.position.set(prop.x, 0.02, prop.z + 7.0);
-      cGrp.add(cloudSkyWall, cloudFloor);
-      // Rolling low cloud billows stretching across the horizon around the tower
-      for (let bi = 0; bi < 18; bi += 1) {
-        const ang = (bi / 18) * Math.PI * 2;
-        const rad = 18.0 + (bi % 3) * 14.0;
-        const mound = new THREE.Mesh(SHARED_GEOS.foliage, bi % 2 === 0 ? s.l3999CloudSoftMat : s.l3999CloudGroundMat);
-        mound.scale.set(9.5 + (bi % 4) * 2.5, 2.2 + (bi % 3) * 0.8, 7.8 + (bi % 3) * 2.1);
-        mound.position.set(prop.x + Math.cos(ang) * rad, -0.5 + (bi % 2) * 0.35, prop.z + 7.0 + Math.sin(ang) * rad);
-        cGrp.add(mound);
-      }
-      // Sculpted multi-cluster Cloud Trees (varied overlapping puffs + tapered trunk, zero lollipop spheres!)
-      for (const [cxOff, czOff, ts] of [
-        [-17.0, 7.0, 1.1], [17.0, 7.0, 1.15],
-        [-14.5, -10.5, 0.95], [14.5, -10.5, 1.05],
-        [-14.0, 24.0, 1.2], [14.0, 24.0, 1.0],
-        [0, 29.0, 1.35], [0, -16.0, 1.1],
-      ]) {
-        const tx = prop.x + cxOff;
-        const tz = prop.z + czOff;
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * ts, 0.34 * ts, 4.2 * ts, 10), s.l3999SoffitWallMat);
-        trunk.position.set(tx, 2.1 * ts, tz);
-        cGrp.add(trunk);
-        for (const [px, py, pz, rx, ry, rz, matC] of [
-          [0, 4.5, 0, 2.3, 1.15, 2.0, s.l3999CloudSoftMat],
-          [-1.5, 3.85, 0.7, 1.65, 0.95, 1.5, s.l3999CloudGroundMat],
-          [1.6, 4.0, -0.6, 1.8, 0.95, 1.6, s.l3999CloudGroundMat],
-          [0.2, 5.25, -0.2, 1.45, 0.85, 1.35, s.l3999CloudSoftMat],
-          [-0.5, 3.9, -1.25, 1.45, 0.85, 1.4, s.l3999CloudSoftMat],
-        ]) {
-          const puff = new THREE.Mesh(SHARED_GEOS.foliage, matC);
-          puff.scale.set(rx * ts, ry * ts, rz * ts);
-          puff.position.set(tx + px * ts, py * ts, tz + pz * ts);
-          cGrp.add(puff);
-        }
-      }
-      cGrp.visible = state.l3999HotelFloor >= 2;
-      group.add(cGrp);
-      l3999CloudDioramaGroup = cGrp;
+      seam.position.set(prop.x, 0.04, prop.z);
+      doorGrp.add(panel, seam);
+      doorGrp.visible = !state.l3999NatPortalOpen;
+      group.add(doorGrp);
+      l3999NatPortalDoorMesh = doorGrp;
     } else if (prop.kind === "L3999_ROSATIN_WINDOW") {
       // Dynamic window: 1F shows transparent glass into The Final Arcade; 2F+ swaps to solid Pink Plane of Clouds!
       const rot = prop.rotY || 0;
@@ -10606,9 +10568,23 @@ function switchLevel(targetLevelId, spawnPos = { x: 1.5, z: 1.5 }, reason = "", 
     disposeChunkGroup(l3999NatatoriumGroup);
     l3999NatatoriumGroup = null;
   }
+  if (l3999RosatinUpperGroup) {
+    scene.remove(l3999RosatinUpperGroup);
+    disposeChunkGroup(l3999RosatinUpperGroup);
+    l3999RosatinUpperGroup = null;
+  }
+  if (l3999MallUpperGroup) {
+    scene.remove(l3999MallUpperGroup);
+    disposeChunkGroup(l3999MallUpperGroup);
+    l3999MallUpperGroup = null;
+  }
+  l3999NatPortalDoorMesh = null;
   l3999NatatoriumData = null;
   l3999NatatoriumSteamSprites = [];
   state.l3999NatatoriumActive = false;
+  state.l3999NatPortalOpen = false;
+  state.l3999ElevRide = null;
+  state.l3999ActiveUpperZone = null;
   state.l3999CrouchCharge = 0;
   state.l3999NatatoriumArmed = false;
   state.l3999SavedMallState = null;
@@ -10647,6 +10623,8 @@ function switchLevel(targetLevelId, spawnPos = { x: 1.5, z: 1.5 }, reason = "", 
 
   if (state.currentLevelId === "level_3999") {
     state.player.yaw = 0; // face north directly across empty sunset lobby, curved neon & parking lot
+    buildL3999NatatoriumSpace();
+    buildL3999RosatinUpperSpace();
     refreshL3999KeyBoard();
     refreshL3999RosatinWindows();
     refreshL3999RoomDoors();
@@ -10787,38 +10765,45 @@ function getLevelGroundY(levelId, x, z, refFeetY = 0) {
     return Math.min(...candidates);
   }
   if (levelId === "level_3999") {
-    if (state.l3999NatatoriumActive && l3999NatatoriumData) {
+    // Upper physical floors inside the SAME single continuous world (strictly disjoint footprints!):
+    if (
+      state.l3999ActiveUpperZone === "hotel" &&
+      isInRosatinFootprint(x, z) &&
+      refFeetY >= L3999_ROSATIN_SKY_Y - 2.0 &&
+      refFeetY <= L3999_ROSATIN_SKY_Y + 8.0
+    ) {
+      return L3999_ROSATIN_SKY_Y;
+    }
+    const mallUpY = getL3999MallUpperY(state.l3999MallFloor);
+    if (state.l3999ActiveUpperZone === "mall" && state.l3999MallFloor >= 2 && refFeetY >= mallUpY - 2.0) {
+      return mallUpY;
+    }
+    // Physically connected Neon Natatorium directly south of South Plaza (world z >= 72.0 -> local lz <= 0)
+    if (z >= L3999_NAT_ANCHOR_Z && l3999NatatoriumData) {
+      const [lx, lz] = toNatLocal(x, z);
       // Check hollowed Hot Tub interior in room 0 (basin top y=0.10) + exact 2-step entry (pad 0.36m -> rim top 0.68m)
-      const tubD = Math.hypot(x - (-7.2), z - (-5.5));
+      const tubD = Math.hypot(lx - (-7.2), lz - (-5.5));
       if (tubD < 1.72) {
         return 0.1;
       }
-      if (tubD >= 1.72 && tubD <= 2.18 && x > -5.6 && Math.abs(z - (-5.5)) < 0.72) {
+      if (tubD >= 1.72 && tubD <= 2.18 && lx > -5.6 && Math.abs(lz - (-5.5)) < 0.72) {
         return 0.68;
       }
-      if (tubD > 2.18 && tubD <= 2.38 && x > -5.08 && Math.abs(z - (-5.5)) < 0.62) {
+      if (tubD > 2.18 && tubD <= 2.38 && lx > -5.08 && Math.abs(lz - (-5.5)) < 0.62) {
         return 0.36;
       }
-      // Match pool basin across SEAMLESS INFINITE repeating Natatorium rooms (Room 0 north edge at z=-26.0, then 28.0m exact pitch!)
-      const rIdx = z >= -26.0 ? 0 : Math.floor((-26.0 - z) / 28) + 1;
+      // Match pool basin across SEAMLESS INFINITE repeating Natatorium rooms (Room 0 ends at lz=-26.0, then 28.0m pitch!)
+      const rIdx = lz >= -26.0 ? 0 : Math.floor((-26.0 - lz) / 28) + 1;
       const pCenterZ = rIdx === 0 ? -14.5 : -40.0 - (rIdx - 1) * 28.0;
-      if (x >= -5.5 && x <= 5.5 && z >= pCenterZ - 5.0 && z <= pCenterZ + 5.0) {
-        if (Math.abs(x) <= 2.1) {
-          const rel = (pCenterZ + 5.0) - z;
+      if (lx >= -5.5 && lx <= 5.5 && lz >= pCenterZ - 5.0 && lz <= pCenterZ + 5.0) {
+        if (Math.abs(lx) <= 2.1) {
+          const rel = (pCenterZ + 5.0) - lz;
           if (rel >= 0 && rel < 0.7) return -0.22;
           if (rel >= 0.7 && rel < 1.4) return -0.44;
         }
         return -0.65;
       }
       return 0;
-    }
-    const { cx, cz } = chunkManager.worldToChunk(x, z);
-    const chunk = chunkManager.chunks.get(`level_3999:${cx}:${cz}`);
-    if (!chunk || !Array.isArray(chunk.subZones)) return 0;
-    for (const sz of chunk.subZones) {
-      if (sz.kind === "neon_pool" && x >= sz.minX && x <= sz.maxX && z >= sz.minZ && z <= sz.maxZ) {
-        return sz.floorY ?? -0.65;
-      }
     }
     return 0;
   }
@@ -10885,9 +10870,12 @@ function updateHudTelemetry() {
     ui.hudL3999Status.classList.toggle("hidden", !is3999);
     if (is3999) {
       const keyTag = state.l3999HeldKey ? ` / 鍵:${state.l3999HotelFloor}${state.l3999HeldKey}` : "";
-      ui.hudL3999Status.textContent = state.l3999NatatoriumActive
+      const inNat = state.player.z >= L3999_NAT_ANCHOR_Z;
+      ui.hudL3999Status.textContent = inNat
         ? `Natatorium / 約34.0℃`
-        : `Mall ${state.l3999MallFloor}F · Hotel ${state.l3999HotelFloor}F / 24.0℃${keyTag}`;
+        : state.player.feetY >= L3999_ROSATIN_SKY_Y - 2.0
+          ? `Rosatin ${state.l3999HotelFloor}F (Cloud Sea)${keyTag}`
+          : `Mall ${state.l3999MallFloor}F · Hotel ${state.l3999HotelFloor}F / 24.0℃${keyTag}`;
     }
   }
 
@@ -10902,45 +10890,192 @@ function updateHudTelemetry() {
 // Level 3999 Unified Mall Helpers (Rosatin Sync Keys, Floors, Cloud Sea, Neon Natatorium)
 // ---------------------------------------------------------------------------
 function refreshL3999MallElevation() {
-  const dropY = -(Math.max(1, state.l3999MallFloor) - 1) * 1.1;
+  // Single continuous world: parking lot NEVER drops below y=0!
   for (const [k, grp] of chunkMeshes.entries()) {
     if (k.startsWith("level_3999:")) {
-      const czStr = k.split(":")[2];
-      if (Number(czStr) < 0) {
-        grp.position.y = dropY;
-      }
+      grp.position.y = 0;
     }
+  }
+  const fl = state.l3999MallFloor;
+  if (l3999MallUpperGroup) {
+    scene.remove(l3999MallUpperGroup);
+    disposeChunkGroup(l3999MallUpperGroup);
+    l3999MallUpperGroup = null;
+  }
+  if (fl >= 2 && state.currentLevelId === "level_3999") {
+    const mats = materialCache.getMaterials("level_3999");
+    const s = mats.shared;
+    const uY = getL3999MallUpperY(fl);
+    const grp = new THREE.Group();
+    const b = new ChunkInstanceBatcher();
+    const skyH = 5.4;
+    // U-shaped panoramic sky-lobby terrace wrapping strictly OUTSIDE Rosatin central tower (x=4.8..19.2, z=28.8..43.2)!
+    const slabs = [
+      [12.0, 26.3, 72.0, 5.0],    // North Sky-Bridge overlooking y=0 sunset parking lot (z=23.8..28.8)
+      [-9.65, 35.4, 28.7, 13.2],  // West Wing connecting West Elevator (x=-24.0..4.7, z=28.8..42.0)
+      [33.65, 35.4, 28.7, 13.2],  // East Wing connecting East Elevator (x=19.3..48.0, z=28.8..42.0)
+    ];
+    for (const [sx0, sz0, sw, sd] of slabs) {
+      b.add(getSharedBoxGeo(sw, 0.36, sd, 4.0), s.l3999LobbyTileMat, { x: sx0, y: uY - 0.18, z: sz0 });
+      b.add(getSharedBoxGeo(sw, 0.3, sd, 4.0), s.l3999RoofMat, { x: sx0, y: uY + skyH + 0.15, z: sz0 });
+    }
+    // Continuous structural elevator shafts anchored strictly down to y=0 mall floor!
+    for (const ex of [-22.4, 46.4]) {
+      b.add(getSharedBoxGeo(2.8, Math.max(1.0, uY - 7.6), 3.6, 6.0), s.l3999MallFacadeMat, { x: ex, y: 7.6 + Math.max(1.0, uY - 7.6) * 0.5, z: 36.0 });
+    }
+    // Panoramic floor-to-ceiling safety glass walls enclosing the U-shaped sky terrace
+    for (const [gx, gz, gw, gd] of [
+      [12.0, 23.86, 72.0, 0.12],  // North panorama glass
+      [-9.65, 41.94, 28.7, 0.12], // West wing south glass
+      [33.65, 41.94, 28.7, 0.12], // East wing south glass
+      [-23.94, 32.9, 0.12, 18.2], // West outer glass
+      [47.94, 32.9, 0.12, 18.2],  // East outer glass
+    ]) {
+      b.add(SHARED_GEOS.box, s.l3999RosatinClearGlassMat, { x: gx, y: uY + skyH * 0.5, z: gz, sx: gw, sy: skyH, sz: gd });
+      b.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: gx, y: uY + 0.95, z: gz, sx: gw + 0.06, sy: 0.08, sz: gd + 0.06 });
+      b.add(SHARED_GEOS.box, s.l3999MagentaCoveMat, { x: gx, y: uY + skyH - 0.12, z: gz, sx: gw, sy: 0.08, sz: gd + 0.06 });
+    }
+    // Elevator cab return doors at both west/east ends
+    for (const [ex, rot] of [[-21.8, Math.PI / 2], [45.8, -Math.PI / 2]]) {
+      b.add(getSharedBoxGeo(2.3, 3.1, 1.2, 1.5), s.l4GlassFrameMat, { x: ex, y: uY + 1.55, z: 36.0, ry: rot });
+      b.add(SHARED_GEOS.box, s.neonColors[0], { x: ex + (rot > 0 ? 0.64 : -0.64), y: uY + 2.66, z: 36.0, ry: rot, sx: 1.4, sy: 0.26, sz: 0.08 });
+    }
+    b.flushTo(grp);
+    scene.add(grp);
+    l3999MallUpperGroup = grp;
   }
 }
 
 function refreshL3999RosatinWindows() {
+  // Single continuous world: NEVER hide surrounding mall chunks!
+  // 1F sits at y=0 overlooking the mall; 2F+ sits physically above at y=L3999_ROSATIN_SKY_Y overlooking the pink Cloud Sea!
+  if (l3999NatPortalDoorMesh) {
+    l3999NatPortalDoorMesh.visible = !state.l3999NatPortalOpen;
+  }
+  const southChunk = chunkManager.chunks.get("level_3999:0:2");
+  if (southChunk?.propColliders) {
+    const portalCol = southChunk.propColliders.find((c) => c.kind === "L3999_NAT_PORTAL_BLOCK");
+    if (portalCol) {
+      portalCol.minY = state.l3999NatPortalOpen ? 100 : 0;
+    }
+  }
+}
+
+function buildL3999RosatinUpperSpace() {
+  if (l3999RosatinUpperGroup) {
+    scene.remove(l3999RosatinUpperGroup);
+    disposeChunkGroup(l3999RosatinUpperGroup);
+    l3999RosatinUpperGroup = null;
+  }
   const mats = materialCache.getMaterials("level_3999");
   const s = mats.shared;
-  const isCloud = state.l3999HotelFloor >= 2;
-  for (const wm of l3999RosatinWindowMeshes) {
-    wm.material = s.l3999RosatinClearGlassMat;
+  const grp = new THREE.Group();
+  const b = new ChunkInstanceBatcher();
+  const h = 7.6;
+  const cx = 12.0;
+  const cz = 36.0;
+  const skyY = L3999_ROSATIN_SKY_Y;
+  const cloudY = L3999_CLOUD_SEA_Y;
+
+  // Monolithic exterior central tower shaft rising straight out of the 1F mall roof through the pink Cloud Sea!
+  const shaftH = skyY - h;
+  b.add(getSharedBoxGeo(14.0, shaftH, 14.0, 6.0), s.l3999MallFacadeMat, { x: cx, y: h + shaftH * 0.5, z: cz });
+  for (const [ox, oz] of [[-7.05, -7.05], [7.05, -7.05], [-7.05, 7.05], [7.05, 7.05]]) {
+    b.add(SHARED_GEOS.box, s.l3999MagentaCoveMat, { x: cx + ox, y: h + (skyY + h - h) * 0.5, z: cz + oz, sx: 0.22, sy: skyY, sz: 0.22 });
   }
-  if (l3999RosatinNorthPortalMesh) {
-    l3999RosatinNorthPortalMesh.visible = isCloud;
+
+  // Vast pink Cloud Sea layer floating at y=15.5m (r=140m hollow donut around the central tower!)
+  const cfShape = new THREE.Shape();
+  cfShape.absarc(0, 0, 140.0, 0, Math.PI * 2, false);
+  const cfHole = new THREE.Path();
+  cfHole.moveTo(-7.25, -7.25);
+  cfHole.lineTo(7.25, -7.25);
+  cfHole.lineTo(7.25, 7.25);
+  cfHole.lineTo(-7.25, 7.25);
+  cfHole.closePath();
+  cfShape.holes.push(cfHole);
+  const cloudFloorGeo = new THREE.ShapeGeometry(cfShape, 48);
+  cloudFloorGeo.rotateX(-Math.PI / 2);
+  const cloudFloor = new THREE.Mesh(cloudFloorGeo, s.l3999CloudGroundMat);
+  cloudFloor.position.set(cx, cloudY, cz);
+  grp.add(cloudFloor);
+
+  // Soft enveloping blue-to-pink sky horizon ring high above the cloud sea
+  const skyRing = new THREE.Mesh(new THREE.CylinderGeometry(138.0, 138.0, 68.0, 48, 1, true), s.l3999PinkCloudMat);
+  skyRing.position.set(cx, cloudY + 22.0, cz);
+  grp.add(skyRing);
+
+  // Rolling low cloud billows & sculpted multi-cluster Cloud Trees
+  for (let bi = 0; bi < 20; bi += 1) {
+    const ang = (bi / 20) * Math.PI * 2;
+    const rad = 20.0 + (bi % 4) * 18.0;
+    const mound = new THREE.Mesh(SHARED_GEOS.foliage, bi % 2 === 0 ? s.l3999CloudSoftMat : s.l3999CloudGroundMat);
+    mound.scale.set(11.0 + (bi % 4) * 3.0, 2.4 + (bi % 3) * 0.9, 9.0 + (bi % 3) * 2.5);
+    mound.position.set(cx + Math.cos(ang) * rad, cloudY + 0.1 + (bi % 2) * 0.5, cz + Math.sin(ang) * rad);
+    grp.add(mound);
   }
-  if (l3999CloudDioramaGroup) {
-    l3999CloudDioramaGroup.visible = isCloud;
-  }
-  // Hide surrounding 1F mall chunks while on 2F+ so only the Rosatin tower & Plane of Clouds appear through windows
-  if (!state.l3999NatatoriumActive) {
-    for (const [k, grp] of chunkMeshes.entries()) {
-      if (k.startsWith("level_3999:")) {
-        grp.visible = isCloud ? k === "level_3999:0:1" : true;
-      }
+  for (const [cxOff, czOff, ts] of [
+    [-19.0, 0.0, 1.35], [19.0, 0.0, 1.4],
+    [-15.5, -18.5, 1.2], [15.5, -18.5, 1.25],
+    [-15.5, 18.5, 1.3], [15.5, 18.5, 1.2],
+    [0, 24.0, 1.5], [0, -24.0, 1.35],
+  ]) {
+    const tx = cx + cxOff;
+    const tz = cz + czOff;
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22 * ts, 0.42 * ts, 5.8 * ts, 10), s.l3999SoffitWallMat);
+    trunk.position.set(tx, cloudY + 2.9 * ts, tz);
+    grp.add(trunk);
+    for (const [px, py, pz, rx, ry, rz, matC] of [
+      [0, 6.2, 0, 2.8, 1.35, 2.5, s.l3999CloudSoftMat],
+      [-1.8, 5.3, 0.8, 1.9, 1.1, 1.7, s.l3999CloudGroundMat],
+      [1.9, 5.5, -0.7, 2.1, 1.1, 1.85, s.l3999CloudGroundMat],
+      [0.2, 7.1, -0.2, 1.7, 0.95, 1.6, s.l3999CloudSoftMat],
+    ]) {
+      const puff = new THREE.Mesh(SHARED_GEOS.foliage, matC);
+      puff.scale.set(rx * ts, ry * ts, rz * ts);
+      puff.position.set(tx + px * ts, cloudY + py * ts, tz + pz * ts);
+      grp.add(puff);
     }
   }
-  const hotelChunk = chunkManager.chunks.get("level_3999:0:1");
-  if (hotelChunk?.propColliders) {
-    const northCol = hotelChunk.propColliders.find((c) => c.kind === "L3999_ROSATIN_NORTH_BLOCK");
-    if (northCol) {
-      northCol.minY = isCloud ? 0 : 100;
-    }
+
+  // Real physical 2F+ Rosatin Hotel Sky Lobby (y = 22.0m..29.6m) with 4-sided panoramic Cloud Sea windows!
+  b.add(getSharedBoxGeo(14.0, 0.36, 14.0, 2.4), s.l3999RosatinCarpetMat, { x: cx, y: skyY - 0.18, z: cz });
+  b.add(getSharedBoxGeo(14.0, 0.36, 14.0, 2.4), s.l3999SoffitWallMat, { x: cx, y: skyY + h + 0.18, z: cz });
+  for (const [wx, wz, ww, wd, isEW] of [
+    [cx, 29.0, 14.0, 0.36, true],
+    [cx, 43.0, 14.0, 0.36, true],
+    [5.0, cz, 0.36, 13.64, false],
+    [19.0, cz, 0.36, 13.64, false],
+  ]) {
+    b.add(getSharedBoxGeo(ww, 0.95, wd, 2.0), s.l3999RosatinWallMat, { x: wx, y: skyY + 0.475, z: wz });
+    b.add(getSharedBoxGeo(ww, h - 4.2, wd, 2.0), s.l3999RosatinWallMat, { x: wx, y: skyY + 4.2 + (h - 4.2) * 0.5, z: wz });
+    b.add(SHARED_GEOS.box, s.l3999RosatinClearGlassMat, { x: wx, y: skyY + 2.58, z: wz, sx: isEW ? ww - 0.4 : 0.08, sy: 3.25, sz: isEW ? 0.08 : wd - 0.4 });
+    b.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: wx, y: skyY + 0.98, z: wz, sx: isEW ? ww : 0.44, sy: 0.08, sz: isEW ? 0.44 : wd });
+    b.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: wx, y: skyY + 4.18, z: wz, sx: isEW ? ww : 0.44, sy: 0.08, sz: isEW ? 0.44 : wd });
+    b.add(SHARED_GEOS.box, s.l3999MagentaCoveMat, { x: wx, y: skyY + h - 0.14, z: wz, sx: isEW ? ww : 0.42, sy: 0.08, sz: isEW ? 0.42 : wd });
   }
+  // Upper lobby alternating glowing pink & cyan ceiling panels
+  for (const [lx, lz, isPink] of [
+    [8.2, 32.2, true], [12.0, 32.2, false], [15.8, 32.2, true],
+    [8.2, 36.0, false], [12.0, 36.0, true], [15.8, 36.0, false],
+    [8.2, 39.8, true], [15.8, 39.8, true],
+  ]) {
+    b.add(SHARED_GEOS.plane, isPink ? s.l3999PinkLightMat : s.l3999CyanLightMat, { x: lx, y: skyY + h - 0.05, z: lz, rx: Math.PI / 2, sx: 1.8, sy: 1.8 });
+  }
+  // Matching elevator cab & sign at (16.8, skyY, 30.0) facing south (+Z)
+  b.add(getSharedBoxGeo(2.3, 3.1, 1.2, 1.5), s.l4GlassFrameMat, { x: 16.8, y: skyY + 1.55, z: 30.0 });
+  b.add(SHARED_GEOS.box, s.l3999MagentaCoveMat, { x: 16.8, y: skyY + 2.66, z: 30.64, sx: 1.4, sy: 0.26, sz: 0.08 });
+  // Matching reception desk & brass bell
+  b.add(getSharedBoxGeo(3.6, 1.08, 0.72, 1.5), s.l3999MallMarbleMat, { x: cx, y: skyY + 0.54, z: 39.2 });
+  b.add(SHARED_GEOS.box, s.l3999RosatinMat, { x: cx, y: skyY + 2.38, z: 39.52, sx: 2.3, sy: 0.88, sz: 0.08 });
+  b.add(SHARED_GEOS.box, s.l4WhitePillarMat, { x: cx, y: skyY + 1.62, z: 39.52, sx: 2.2, sy: 0.54, sz: 0.05 });
+
+  b.flushTo(grp);
+  const upLight = new THREE.PointLight(0xff8be0, 3.6, 28, 1.2);
+  upLight.position.set(cx, skyY + 5.2, cz);
+  grp.add(upLight);
+  scene.add(grp);
+  l3999RosatinUpperGroup = grp;
 }
 
 function refreshL3999KeyBoard() {
@@ -11002,11 +11137,18 @@ function openL3999Modal(mode, titleText) {
       btn.className = `l3999-btn${state.l3999MallFloor === fl ? " active" : ""}`;
       btn.textContent = `${fl}F`;
       btn.addEventListener("click", () => {
+        const prevY = state.player.feetY;
         state.l3999MallFloor = fl;
+        const targetY = getL3999MallUpperY(fl);
         l3999ElevatorDoorAnim = 2.6;
-        refreshL3999MallElevation();
+        // Build destination deck immediately when ascending; keep old floor under feet until ride finishes when descending!
+        if (targetY > prevY) {
+          state.l3999ActiveUpperZone = "mall";
+          refreshL3999MallElevation();
+        }
+        state.l3999ElevRide = { startY: prevY, targetY, t: 0, dur: Math.abs(targetY - prevY) < 0.5 ? 0.1 : 1.9, scope: "mall", floor: fl };
         audio.playElevatorChime();
-        addLog(`[THE FINAL ARCADE] エレベーターで ${fl}F / 49F へ到着しました（室温24.0℃ / 清潔状態）。`);
+        addLog(`[THE FINAL ARCADE] エレベーターで ${fl}F / 49F へ垂直移動中（駐車場は地上 y=0 固定）。`);
         updateHudTelemetry();
         closeL3999Modal();
       });
@@ -11025,16 +11167,20 @@ function openL3999Modal(mode, titleText) {
       btn.textContent = fl === 1 ? "1F (Mall view)" : `${fl}F (Cloud sea)`;
       btn.addEventListener("click", () => {
         const prev = state.l3999HotelFloor;
+        const prevY = state.player.feetY;
         state.l3999HotelFloor = fl;
+        const targetY = fl >= 2 ? L3999_ROSATIN_SKY_Y : 0;
+        if (fl >= 2) state.l3999ActiveUpperZone = "hotel";
         l3999ElevatorDoorAnim = 2.6;
+        state.l3999ElevRide = { startY: prevY, targetY, t: 0, dur: Math.abs(targetY - prevY) < 0.5 ? 0.1 : 2.2, scope: "hotel", floor: fl };
         refreshL3999RosatinWindows();
         audio.playElevatorChime();
         addLog(
           fl >= 2 && prev === 1
-            ? `[ROSATIN HOTEL] ${fl}F へ上昇。窓の外が固体のピンク色の雲海「The Plane of Clouds」へ切り替わりました。`
+            ? `[ROSATIN HOTEL] ${fl}F へ垂直上昇開始。ピンクの雲海層を突き抜け上空ロビーへ向かいます…`
             : fl === 1
-              ? "[ROSATIN HOTEL] 1F へ戻りました。窓の外に The Final Arcade のモール空間が再び見えます。"
-              : `[ROSATIN HOTEL] ${fl}F / 399F へ到着しました。`
+              ? "[ROSATIN HOTEL] 1F へ垂直下降開始。雲海の下のモール空間へ戻ります…"
+              : `[ROSATIN HOTEL] ${fl}F / 399F へ移動しました。`
         );
         updateHudTelemetry();
         closeL3999Modal();
@@ -11102,14 +11248,17 @@ function buildL3999NatatoriumSpace() {
   const oz = 0;
   const h = getLevelData("level_3999").environment.ceilingHeight;
 
-  // Seamless wet blue-mosaic deck (y=0 continuous with player's feet!) around recessed pool (-0.65m)
+  // Permanently attached in world space at South Plaza south edge (12, 0, 72) rotated PI so local -Z extends straight south (+Z)!
+  grp.position.set(L3999_NAT_ANCHOR_X, 0, L3999_NAT_ANCHOR_Z);
+  grp.rotation.y = Math.PI;
+
   const poolMinX = -5.5;
   const poolMaxX = 5.5;
   const poolMinZ = -19.5;
   const poolMaxZ = -9.5;
   for (const [x0, x1, z0, z1] of [
     [-10, 10, -26, poolMinZ],
-    [-10, 10, poolMaxZ, 4],
+    [-10, 10, poolMaxZ, 0],
     [-10, poolMinX, poolMinZ, poolMaxZ],
     [poolMaxX, 10, poolMinZ, poolMaxZ],
   ]) {
@@ -11168,14 +11317,16 @@ function buildL3999NatatoriumSpace() {
         float w2 = sin(p.x * 3.4 - uTime * 1.1 + p.y * 2.6);
         vec3 N = normalize(vec3((w1 * 0.045 + w2 * 0.03), 1.0, (w1 * 0.04 - w2 * 0.035)));
         vec3 V = normalize(cameraPosition - vWorldPos);
-        float ndv = max(dot(N, V), 0.0);
+        float ndv = clamp(dot(N, V), 0.0, 1.0);
         // Schlick Fresnel: transparent looking straight down, mirror-like at grazing angles
         float fresnel = 0.08 + 0.92 * pow(1.0 - ndv, 4.0);
         vec3 R = reflect(-V, N);
-        // Project reflected ray onto ceiling cove height (y=7.6) across Room 0 AND infinite 28m repeating halls!
+        // Convert world position & reflection ray into Natatorium local space (anchored at 12,0,72 rotated PI)
+        vec2 lp = vec2(12.0 - vWorldPos.x, 72.0 - vWorldPos.z);
+        vec2 lR = vec2(-R.x, -R.z);
         float tHit = max(0.0, (7.6 - vWorldPos.y) / max(0.08, R.y));
-        vec2 hit = vWorldPos.xz + R.xz * tHit;
-        float inRoom0 = step(-26.0, hit.y) * step(hit.y, -3.0);
+        vec2 hit = lp + lR * tHit;
+        float inRoom0 = step(-26.0, hit.y) * step(hit.y, 0.0);
         float bandMag0 = smoothstep(0.55, 0.08, abs(abs(hit.x) - 6.5)) * step(-20.2, hit.y) * step(hit.y, -8.8);
         float bandMag0B = smoothstep(0.55, 0.08, abs(abs(hit.y + 14.5) - 5.5)) * step(abs(hit.x), 7.2);
         float bandCyan0 = smoothstep(0.42, 0.06, abs(hit.x)) * step(-20.0, hit.y) * step(hit.y, -9.0);
@@ -11202,19 +11353,21 @@ function buildL3999NatatoriumSpace() {
   waterMesh.position.set(0, -0.06, -14.5);
   grp.add(waterMesh);
 
-  // Enclosing white-tiled walls + north lattice windows opening onto 3-layer star-dotted purple Void
-  batch.add(getSharedBoxGeo(20.0, 0.36, 30.0, 3.0), s.l3999SoffitWallMat, { x: 0, y: h + 0.18, z: -11.0 });
-  // Side walls with tiled ceramic dado + large Void lattice windows opening onto endless crisp pinpoint star Void
+  // Enclosing walls + ceiling flush with South Plaza doorway at lz=0 (world z=72.0)!
+  batch.add(getSharedBoxGeo(20.0, 0.36, 26.0, 3.0), s.l3999SoffitWallMat, { x: 0, y: h + 0.18, z: -13.0 });
   for (const sxW of [-9.8, 9.8]) {
-    batch.add(getSharedBoxGeo(0.4, 0.95, 30.0, 2.0), s.l3999NatWallMat, { x: sxW, y: 0.475, z: -11.0 });
-    batch.add(getSharedBoxGeo(0.4, Math.max(0.4, h - 4.8), 30.0, 2.0), s.l3999NatWallMat, { x: sxW, y: 4.8 + Math.max(0.4, h - 4.8) * 0.5, z: -11.0 });
-    for (let mz = -25.0; mz <= 3.0; mz += 2.8) {
+    batch.add(getSharedBoxGeo(0.4, 0.95, 26.0, 2.0), s.l3999NatWallMat, { x: sxW, y: 0.475, z: -13.0 });
+    batch.add(getSharedBoxGeo(0.4, Math.max(0.4, h - 4.8), 26.0, 2.0), s.l3999NatWallMat, { x: sxW, y: 4.8 + Math.max(0.4, h - 4.8) * 0.5, z: -13.0 });
+    for (let mz = -25.0; mz <= -1.0; mz += 3.0) {
       batch.add(SHARED_GEOS.box, s.l3999MullionMat, { x: sxW, y: 2.88, z: mz, sx: 0.16, sy: 3.9, sz: 0.12 });
     }
-    batch.add(SHARED_GEOS.box, s.l3999MullionMat, { x: sxW, y: 2.88, z: -11.0, sx: 0.16, sy: 0.1, sz: 30.0 });
+    batch.add(SHARED_GEOS.box, s.l3999MullionMat, { x: sxW, y: 2.88, z: -13.0, sx: 0.16, sy: 0.1, sz: 26.0 });
   }
-  batch.add(getSharedBoxGeo(20.0, h, 0.4, 2.0), s.l3999NatWallMat, { x: 0, y: h * 0.5, z: 3.8 });
-  batch.add(SHARED_GEOS.box, s.l3999MagentaCoveMat, { x: 0, y: h - 0.16, z: 3.55, sx: 19.2, sy: 0.12, sz: 0.14 });
+  // Open entry portal doorway connecting seamlessly to South Plaza (lx=-2.2..2.2, y=0..3.4)!
+  batch.add(getSharedBoxGeo(7.8, h, 0.4, 2.0), s.l3999NatWallMat, { x: -6.1, y: h * 0.5, z: -0.2 });
+  batch.add(getSharedBoxGeo(7.8, h, 0.4, 2.0), s.l3999NatWallMat, { x: 6.1, y: h * 0.5, z: -0.2 });
+  batch.add(getSharedBoxGeo(4.4, h - 3.4, 0.4, 2.0), s.l3999NatWallMat, { x: 0, y: 3.4 + (h - 3.4) * 0.5, z: -0.2 });
+  batch.add(SHARED_GEOS.box, s.l3999MagentaCoveMat, { x: 0, y: 3.42, z: -0.42, sx: 4.6, sy: 0.1, sz: 0.12 });
   // Open north portal straight into INFINITE repeating purple pool halls along -Z!
   for (const pxArch of [-9.4, 9.4]) {
     batch.add(getSharedBoxGeo(0.6, h, 0.8, 1.4), s.l3999NatWallMat, { x: pxArch, y: h * 0.5, z: -25.6 });
@@ -11228,7 +11381,7 @@ function buildL3999NatatoriumSpace() {
     for (let si = 0; si < count; si += 1) {
       starPos[si * 3] = layerX + (layerX < 0 ? -((si * 13) % 24) / 10 : ((si * 13) % 24) / 10);
       starPos[si * 3 + 1] = -0.3 + (((si * 47) % 85) / 10);
-      starPos[si * 3 + 2] = 3.2 - (((si * 89) % 290) / 10);
+      starPos[si * 3 + 2] = -0.5 - (((si * 89) % 250) / 10);
     }
     const starGeo = new THREE.BufferGeometry();
     starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
@@ -11512,67 +11665,47 @@ function buildL3999NatatoriumSpace() {
 
 function toggleL3999NatatoriumTransition() {
   audio.playNatatoriumTransition();
-  if (!state.l3999NatatoriumActive) {
-    // Save exact mall pose & swap unseen background seamlessly into Neon Natatorium (zero black fade, zero step!)
-    state.l3999SavedMallState = {
-      x: state.player.x,
-      z: state.player.z,
-      yaw: state.player.yaw,
-      pitch: state.player.pitch,
-    };
-    state.l3999NatatoriumActive = true;
+  state.l3999NatPortalOpen = !state.l3999NatPortalOpen;
+  if (state.l3999NatPortalOpen) {
     state.l3999Tasks.natatorium = true;
-    for (const grp of chunkMeshes.values()) grp.visible = false;
-    skyDomeMesh.visible = false;
-    sunsetDirLight.intensity = 0;
-    buildL3999NatatoriumSpace();
-    state.player.x = 0;
-    state.player.z = 0.2;
-    state.player.feetY = 0;
-    state.player.yaw = 0; // looking straight down -Z across the seamless wet deck into the magenta neon pool!
-    addLog("[NEON NATATORIUM] 視界外の通路が連続的に書き換わり、室温約34℃の紫ネオンプール空間へ繋がりました。戻るときも同じ「しゃがみ待機→振り返り」で帰還できます。");
+    addLog("[NEON NATATORIUM] 視界外の空間が静かに開通しました。サウスプラザ南のアーチから、転移なしでそのまま紫ネオンプール（約34℃）へ歩いて入れます。");
   } else {
-    state.l3999NatatoriumActive = false;
-    if (l3999NatatoriumGroup) {
-      scene.remove(l3999NatatoriumGroup);
-      disposeChunkGroup(l3999NatatoriumGroup);
-      l3999NatatoriumGroup = null;
-    }
-    l3999NatatoriumData = null;
-    l3999NatatoriumSteamSprites = [];
-    if (state.l3999NatatoriumRooms) state.l3999NatatoriumRooms.clear();
-    for (const grp of chunkMeshes.values()) grp.visible = true;
-    skyDomeMesh.visible = true;
-    sunsetDirLight.intensity = 3.1;
-    if (state.l3999SavedMallState) {
-      state.player.x = state.l3999SavedMallState.x;
-      state.player.z = state.l3999SavedMallState.z;
-      state.player.yaw = state.l3999SavedMallState.yaw;
-      state.player.pitch = state.l3999SavedMallState.pitch;
-      state.l3999SavedMallState = null;
-    }
-    state.player.feetY = 0;
-    refreshL3999RosatinWindows();
-    refreshL3999MallElevation();
-    addLog("[THE FINAL ARCADE] 視界外の空間が再び49階建ての清潔なモール（室温24℃）へ戻りました。");
+    addLog("[THE FINAL ARCADE] サウスプラザ南の境界扉が再び静かに閉じました。");
   }
+  refreshL3999RosatinWindows();
   state.player.crouching = false;
   state.l3999NatatoriumArmed = false;
   state.l3999CrouchCharge = 0;
   if (ui.natatoriumCharge) ui.natatoriumCharge.classList.add("hidden");
-  updateChunkVisibility();
   updateHudTelemetry();
 }
 
 function executeInteraction() {
-  if (state.currentLevelId === "level_3999" && state.l3999NatatoriumActive) {
-    if (l3999NatatoriumData?.slidePos && Math.hypot(state.player.x - l3999NatatoriumData.slidePos.x, state.player.z - l3999NatatoriumData.slidePos.z) < 2.6) {
+  if (state.currentLevelId === "level_3999" && state.player.feetY >= L3999_ROSATIN_SKY_Y - 2.0) {
+    if (Math.hypot(state.player.x - 16.8, state.player.z - 31.45) < 3.2) {
+      openL3999Modal("HOTEL_ELEVATOR", `Rosatin Hotel エレベーター (${state.l3999HotelFloor}F)`);
+      return;
+    }
+    if (Math.hypot(state.player.x - 12.0, state.player.z - 38.2) < 3.2) {
+      openL3999Modal("ROSATIN_KEY_BOARD", `Rosatin Hotel 白い鍵ボード (${state.l3999HotelFloor}F)`);
+      return;
+    }
+    addLog(`[ROSATIN HOTEL ${state.l3999HotelFloor}F] 窓の外一面にピンクの雲海（The Plane of Clouds）が広がっています。エレベーターで 1F のモールへ戻れます。`);
+    return;
+  }
+  if (state.currentLevelId === "level_3999" && state.l3999MallFloor >= 2 && state.player.feetY >= getL3999MallUpperY(state.l3999MallFloor) - 2.0) {
+    openL3999Modal("MALL_ELEVATOR", `The Final Arcade エレベーター (${state.l3999MallFloor}F)`);
+    return;
+  }
+  if (state.currentLevelId === "level_3999" && state.player.z >= L3999_NAT_ANCHOR_Z && l3999NatatoriumData) {
+    const [lx, lz] = toNatLocal(state.player.x, state.player.z);
+    if (l3999NatatoriumData.slidePos && Math.hypot(lx - l3999NatatoriumData.slidePos.x, lz - l3999NatatoriumData.slidePos.z) < 2.6) {
       state.l3999SlideAnim = { t: 0, dur: 1.35 };
       audio.playPuddleSplash();
       addLog("[SLIDE] ネオンスライダーを一気に滑り降り、温かい Paradis Water へ飛び込みました！");
       return;
     }
-    if (l3999NatatoriumData?.vendingPos && Math.hypot(state.player.x - l3999NatatoriumData.vendingPos.x, state.player.z - l3999NatatoriumData.vendingPos.z) < 2.6) {
+    if (l3999NatatoriumData.vendingPos && Math.hypot(lx - l3999NatatoriumData.vendingPos.x, lz - l3999NatatoriumData.vendingPos.z) < 2.6) {
       const nowMs = performance.now();
       if (nowMs < state.l3999VendingCooldownUntil) {
         addLog("[POOL VENDING] 自動補充中です…少々お待ちください。");
@@ -11584,16 +11717,16 @@ function executeInteraction() {
       addLog(`[POOL VENDING] Mixologist's Delight / Moth Jelly を入手（累計 ${state.l3999Snacks} 個）。期限切れになることはありません。`);
       return;
     }
-    if (l3999NatatoriumData?.sandPos && Math.hypot(state.player.x - l3999NatatoriumData.sandPos.x, state.player.z - l3999NatatoriumData.sandPos.z) < 2.2) {
+    if (l3999NatatoriumData.sandPos && Math.hypot(lx - l3999NatatoriumData.sandPos.x, lz - l3999NatatoriumData.sandPos.z) < 2.2) {
       audio.playSpatialShiftHum();
       addLog("[SAND PATCH] 稀な砂だまりに触れました。さらに深く潜り込めば Level 290 へ至るという噂があります…");
       return;
     }
-    if (l3999NatatoriumData && Math.hypot(state.player.x - l3999NatatoriumData.showerPos.x, state.player.z - l3999NatatoriumData.showerPos.z) < 2.8) {
+    if (Math.hypot(lx - l3999NatatoriumData.showerPos.x, lz - l3999NatatoriumData.showerPos.z) < 2.8) {
       audio.playSteamBurst();
       addLog("[SHOWER] 自動追従シャワーが温水を調整しました。自己洗浄タイルが瞬時に清潔さを保ちます。");
     } else {
-      addLog("[NEON NATATORIUM] 無限に続く温水 Paradis Water プール群（約34℃）。奥(-Z)へ進み続けるか、しゃがみ待機→振り返りでモールへ戻れます。");
+      addLog("[NEON NATATORIUM] 無限に続く温水 Paradis Water プール群（約34℃）。奥(+Z)へ進み続けるか、北のアーチからそのままモールへ戻れます。");
     }
     return;
   }
@@ -11649,6 +11782,10 @@ function executeInteraction() {
       if (m3999?.l3999RosatinRoomLightMat) m3999.l3999RosatinRoomLightMat.color.setHex(colHex);
       audio.playFlashlightClick(true);
       addLog(`[ROSATIN ROOM] Phenomenon 9×14：客室 ${item.context.roomSlot} の照明テーマを「${label}」にカスタマイズしました。`);
+      return;
+    }
+    if (kind === "NATATORIUM_PORTAL") {
+      toggleL3999NatatoriumTransition();
       return;
     }
     if (kind === "UNBREAKABLE_GLASS") {
@@ -11932,7 +12069,7 @@ const shiftProbeVec = new THREE.Vector3();
 
 function updatePointLightPool(elapsedSec, currentLightHex, levelData) {
   const env = levelData.environment;
-  const isolatedOnly = state.blackoutActive || (state.currentLevelId === "level_3999" && state.l3999NatatoriumActive);
+  const isolatedOnly = state.blackoutActive || (state.currentLevelId === "level_3999" && state.player.z >= L3999_NAT_ANCHOR_Z);
   if (isolatedOnly && state.currentLevelId !== "level_1") {
     for (const pt of pointLightPool) pt.intensity = 0;
     return;
@@ -12282,36 +12419,41 @@ function updateAtmosphere(dt, elapsedSec) {
   }
   if (state.currentLevelId === "level_3999") {
     const insideRosatinNow =
-      !state.l3999NatatoriumActive &&
+      state.player.z < L3999_NAT_ANCHOR_Z &&
       state.player.x >= 5.0 &&
       state.player.x <= 19.0 &&
       state.player.z >= 29.0 &&
       state.player.z <= 43.0;
+    const inCloudAltitude = Math.max(0, Math.min(1, (state.player.feetY - 11.0) / 8.0));
     const targetHotelBlend = insideRosatinNow ? 1 : 0;
     state.l3999HotelBlend += (targetHotelBlend - state.l3999HotelBlend) * Math.min(1, dt * 3.5);
-    const targetBlend = state.l3999NatatoriumActive ? 1 : 0;
-    state.l3999FogBlend += (targetBlend - state.l3999FogBlend) * Math.min(1, dt * 3.0);
+    // Portal-style continuous crossfade across South Plaza doorway (z=68..76 -> 0.0..1.0)!
+    const portalRatio = state.l3999NatPortalOpen
+      ? Math.max(0, Math.min(1, (state.player.z - 68.0) / 8.0))
+      : state.player.z >= L3999_NAT_ANCHOR_Z ? 1 : 0;
+    state.l3999FogBlend += (portalRatio - state.l3999FogBlend) * Math.min(1, dt * 6.0);
     const b = state.l3999FogBlend;
     const hb = state.l3999HotelBlend;
-    if (Math.abs(b) > 0.001 || Math.abs(hb) > 0.001) {
+    if (Math.abs(b) > 0.001 || Math.abs(hb) > 0.001 || inCloudAltitude > 0.001) {
       const rMix = (0x1e * (1 - hb) + 0x52 * hb) * (1 - b) + 0x28 * b;
       const gMix = (0x14 * (1 - hb) + 0x22 * hb) * (1 - b) + 0x0d * b;
       const bMix = (0x32 * (1 - hb) + 0x48 * hb) * (1 - b) + 0x42 * b;
+      const cr = rMix * (1 - inCloudAltitude) + 0xf2 * inCloudAltitude;
+      const cg = gMix * (1 - inCloudAltitude) + 0xa6 * inCloudAltitude;
+      const cb = bMix * (1 - inCloudAltitude) + 0xd8 * inCloudAltitude;
       if (scene.fog) {
-        scene.fog.color.setRGB(rMix / 255, gMix / 255, bMix / 255);
-        scene.fog.density = 0.011 + b * 0.024 + hb * 0.004;
+        scene.fog.color.setRGB(cr / 255, cg / 255, cb / 255);
+        scene.fog.density = 0.011 + b * 0.022 + hb * 0.003 + inCloudAltitude * 0.002;
       }
-      if (scene.background) scene.background.setRGB(rMix / 255, gMix / 255, bMix / 255);
+      if (scene.background) scene.background.setRGB(cr / 255, cg / 255, cb / 255);
       const ar = (0x3b * (1 - hb) + 0xff * hb) * (1 - b) + 0x9a * b;
       const ag = (0x2a * (1 - hb) + 0x92 * hb) * (1 - b) + 0x36 * b;
       const ab = (0x58 * (1 - hb) + 0xd8 * hb) * (1 - b) + 0xff * b;
       ambientLight.color.setRGB(ar / 255, ag / 255, ab / 255);
-      ambientLight.intensity = 0.24 + hb * 0.26 + b * 0.14;
-      if (!state.l3999NatatoriumActive) {
-        sunsetDirLight.intensity = 3.1 * (1 - hb * 0.85);
-      }
+      ambientLight.intensity = 0.24 + hb * 0.26 + b * 0.14 + inCloudAltitude * 0.22;
+      sunsetDirLight.intensity = 3.1 * (1 - b * 0.92) * (1 - hb * 0.7);
     }
-    if (state.l3999NatatoriumActive && l3999NatatoriumWaterMat?.uniforms?.uTime) {
+    if (l3999NatatoriumWaterMat?.uniforms?.uTime) {
       l3999NatatoriumWaterMat.uniforms.uTime.value = elapsedSec;
     }
     if (l3999ElevatorDoorAnim > 0) {
@@ -12323,31 +12465,20 @@ function updateAtmosphere(dt, elapsedSec) {
         ed.position.z = baseZ - sign * slide * sinR;
       }
     }
-    if (state.l3999NatatoriumActive && l3999NatatoriumShowerStream && l3999NatatoriumData) {
+    if (l3999NatatoriumShowerStream && l3999NatatoriumData) {
+      const [slx, slz] = toNatLocal(state.player.x, state.player.z);
       const nearShower =
-        Math.hypot(state.player.x - l3999NatatoriumData.showerPos.x, state.player.z - l3999NatatoriumData.showerPos.z) < 2.2;
+        Math.hypot(slx - l3999NatatoriumData.showerPos.x, slz - l3999NatatoriumData.showerPos.z) < 2.2;
       l3999NatatoriumShowerStream.visible = nearShower;
     }
-    if (state.currentLevelId === "level_3999") {
-      // Live subtle rotation of another wanderer occupying a Rosatin Hotel key slot
-      state.l3999OtherKeyTimer += dt;
-      if (state.l3999OtherKeyTimer > 45) {
-        state.l3999OtherKeyTimer = 0;
-        const poolSlots = ["03", "04", "05", "06"].filter((k) => k !== state.l3999HeldKey);
-        if (poolSlots.length > 0) {
-          const picked = poolSlots[Math.floor(elapsedSec) % poolSlots.length];
-          state.l3999OtherKeys = new Set([picked]);
-          refreshL3999KeyBoard();
-        }
-      }
-    }
-    if (state.l3999NatatoriumActive && l3999NatatoriumSteamSprites.length > 0) {
+    if (l3999NatatoriumSteamSprites.length > 0) {
+      const [stlx, stlz] = toNatLocal(state.player.x, state.player.z);
       for (const sp of l3999NatatoriumSteamSprites) {
         const { baseY, phase, isShower } = sp.userData;
         const nearShower =
           isShower &&
           l3999NatatoriumData &&
-          Math.hypot(state.player.x - l3999NatatoriumData.showerPos.x, state.player.z - l3999NatatoriumData.showerPos.z) < 2.8;
+          Math.hypot(stlx - l3999NatatoriumData.showerPos.x, stlz - l3999NatatoriumData.showerPos.z) < 2.8;
         sp.position.y = baseY + ((elapsedSec * 0.35 + phase) % 1.4);
         sp.material.opacity = isShower ? (nearShower ? 0.38 : 0.05) : 0.2 + Math.sin(elapsedSec * 1.4 + phase) * 0.04;
       }
@@ -12394,7 +12525,7 @@ function updateAtmosphere(dt, elapsedSec) {
       if (audio.underwaterActive) audio.setUnderwater(false, 0);
     }
   }
-  if (state.currentLevelId === "level_3999" && state.l3999NatatoriumActive) {
+  if (state.currentLevelId === "level_3999" && state.player.z >= L3999_NAT_ANCHOR_Z) {
     if (state.currentAreaId !== "neon_natatorium_active") {
       state.currentAreaId = "neon_natatorium_active";
       ui.hudLevelSub.textContent = "Neon Natatorium（約34.0℃ / 紫の虚空）";
@@ -12538,13 +12669,39 @@ function animate(now) {
       const prevActivePit = state.currentLevelId === "level_37" ? getL37DeepPitAt(prevPlayerX, prevPlayerZ) : null;
       const swimDrag = state.player.swimming ? 0.62 : 1.0;
 
-      // Drive water slide animation cleanly without WASD/collision/gravity interference
-      const slideActive = Boolean(state.currentLevelId === "level_3999" && state.l3999NatatoriumActive && state.l3999SlideAnim);
+      // Smooth physical vertical elevator ride (Mall 1F..49F & Rosatin 1F..399F through real pink Cloud Sea!)
+      const elevActive = Boolean(state.currentLevelId === "level_3999" && state.l3999ElevRide);
+      if (elevActive) {
+        state.l3999ElevRide.t += dt;
+        const eu = Math.min(1, state.l3999ElevRide.t / Math.max(0.05, state.l3999ElevRide.dur));
+        const smooth = eu * eu * (3 - 2 * eu);
+        state.player.feetY = state.l3999ElevRide.startY + (state.l3999ElevRide.targetY - state.l3999ElevRide.startY) * smooth;
+        state.player.vy = 0;
+        state.player.grounded = true;
+        if (eu >= 1) {
+          const doneRide = state.l3999ElevRide;
+          state.l3999ElevRide = null;
+          state.l3999ActiveUpperZone = doneRide.floor >= 2 ? doneRide.scope : null;
+          if (doneRide.scope === "mall") {
+            refreshL3999MallElevation();
+          }
+          addLog(
+            doneRide.scope === "hotel"
+              ? doneRide.floor >= 2
+                ? `[ROSATIN HOTEL] ${doneRide.floor}F 到着。窓の外に固体のピンク雲海が広がっています。`
+                : "[ROSATIN HOTEL] 1F 到着。雲海の下のモール空間へ戻りました。"
+              : `[THE FINAL ARCADE] ${doneRide.floor}F / 49F 到着。下方に y=0 の夕暮れ駐車場が見えます。`
+          );
+        }
+      }
+      // Drive water slide animation cleanly in world coords (mapped from Natatorium local chute!)
+      const slideActive = Boolean(state.currentLevelId === "level_3999" && state.player.z >= L3999_NAT_ANCHOR_Z && state.l3999SlideAnim);
       if (slideActive) {
         state.l3999SlideAnim.t += dt;
         const u = Math.min(1, state.l3999SlideAnim.t / state.l3999SlideAnim.dur);
-        state.player.x = -6.05 + u * 3.45;
-        state.player.z = -18.8 + u * 2.4;
+        const [swx, swz] = toNatWorld(-6.05 + u * 3.45, -18.8 + u * 2.4);
+        state.player.x = swx;
+        state.player.z = swz;
         // Ride exactly flush along chute deck (-6.05,2.7 -> -2.6,0.06), then splash down to pool floor (-0.65)
         state.player.feetY =
           u < 0.88
@@ -12558,9 +12715,9 @@ function animate(now) {
           state.player.grounded = true;
         }
       }
-      if (!slideActive && (moving || vx !== 0 || vz !== 0 || (state.currentLevelId === "level_3999" && !state.l3999NatatoriumActive))) {
+      if (!slideActive && !elevActive && (moving || vx !== 0 || vz !== 0 || state.currentLevelId === "level_3999")) {
         // High-speed moving walkway assist in Level 3999 ("The Final Arcade")
-        if (state.currentLevelId === "level_3999" && !state.l3999NatatoriumActive) {
+        if (state.currentLevelId === "level_3999" && state.player.z < L3999_NAT_ANCHOR_Z && state.player.feetY < 5.0) {
           const { cx: wcx, cz: wcz } = chunkManager.worldToChunk(state.player.x, state.player.z);
           const wChunk = chunkManager.chunks.get(`level_3999:${wcx}:${wcz}`);
           if (wChunk?.subZones) {
@@ -12581,13 +12738,47 @@ function animate(now) {
         }
         let nextX = state.player.x + vx * swimDrag;
         let nextZ = state.player.z + vz * swimDrag;
-        if (state.currentLevelId === "level_3999" && state.l3999NatatoriumActive) {
-          // Infinite corridor along -Z: dynamically spawn upcoming pool halls & evict distant ones!
-          if (!state.l3999SlideAnim) {
-            nextX = Math.max(-9.1, Math.min(9.1, nextX));
-            nextZ = Math.min(3.0, nextZ); // NO north wall limit — INFINITE along -Z!
+        if (state.currentLevelId === "level_3999" && state.l3999ActiveUpperZone === "hotel" && state.player.feetY >= L3999_ROSATIN_SKY_Y - 2.0) {
+          // Upper Rosatin sky floor perimeter + internal desk & elevator cab colliders
+          nextX = Math.max(5.6, Math.min(18.4, nextX));
+          nextZ = Math.max(29.6, Math.min(42.4, nextZ));
+          for (const c of [
+            { minX: 10.1, maxX: 13.9, minZ: 38.8, maxZ: 39.6 },
+            { minX: 15.6, maxX: 18.0, minZ: 29.35, maxZ: 30.65 },
+          ]) {
+            const cxC = Math.max(c.minX, Math.min(nextX, c.maxX));
+            const czC = Math.max(c.minZ, Math.min(nextZ, c.maxZ));
+            const dx = nextX - cxC;
+            const dz = nextZ - czC;
+            const dSq = dx * dx + dz * dz;
+            if (dSq < PLAYER_RADIUS * PLAYER_RADIUS) {
+              const d = Math.sqrt(dSq) || 1e-5;
+              nextX = cxC + (dx / d) * PLAYER_RADIUS;
+              nextZ = czC + (dz / d) * PLAYER_RADIUS;
+            }
           }
-          const curIdx = nextZ >= -26.0 ? 0 : Math.floor((-26.0 - nextZ) / 28) + 1;
+        } else if (state.currentLevelId === "level_3999" && state.l3999ActiveUpperZone === "mall" && state.l3999MallFloor >= 2 && state.player.feetY >= getL3999MallUpperY(state.l3999MallFloor) - 2.0) {
+          // U-shaped Mall upper sky-lobby bounds (strictly excludes central Rosatin tower shaft!)
+          nextX = Math.max(-23.2, Math.min(47.2, nextX));
+          nextZ = Math.max(24.4, Math.min(41.4, nextZ));
+          const sxMin = 4.3, sxMax = 19.7, szMin = 28.4;
+          if (nextX > sxMin && nextX < sxMax && nextZ > szMin) {
+            const dN = Math.abs(nextZ - szMin);
+            const dW = Math.abs(nextX - sxMin);
+            const dE = Math.abs(sxMax - nextX);
+            if (dN <= dW && dN <= dE) nextZ = szMin;
+            else if (dW <= dE) nextX = sxMin;
+            else nextX = sxMax;
+          }
+        } else if (state.currentLevelId === "level_3999" && nextZ >= L3999_NAT_ANCHOR_Z - 0.1) {
+          // Inside physically connected Neon Natatorium (world z >= 72.0): convert to local coords for exact colliders & infinite +Z rooms!
+          let [lx, lz] = toNatLocal(nextX, nextZ);
+          lx = Math.max(-9.1, Math.min(9.1, lx));
+          // Only let player pass north back out into South Plaza when the portal door is actually OPEN!
+          if (lz > -0.3 && (!state.l3999NatPortalOpen || Math.abs(lx) > 1.8)) {
+            lz = -0.3;
+          }
+          const curIdx = lz >= -26.0 ? 0 : Math.floor((-26.0 - lz) / 28) + 1;
           if (l3999NatatoriumGroup && l3999NatatoriumData?.makeExtraPoolHall) {
             for (const want of [curIdx, curIdx + 1, curIdx + 2]) {
               if (want >= 1 && !state.l3999NatatoriumRooms.has(want)) {
@@ -12604,51 +12795,37 @@ function animate(now) {
               }
             }
           }
-          if (l3999NatatoriumData?.colliders && !state.l3999SlideAnim) {
-            // Hollow hot tub rim ring collision (blocks clipping through 0.68m wall except at eastern walk-in step!)
-            const hdx = nextX - (-7.2);
-            const hdz = nextZ - (-5.5);
+          if (l3999NatatoriumData?.colliders) {
+            const hdx = lx - (-7.2);
+            const hdz = lz - (-5.5);
             const hd = Math.hypot(hdx, hdz);
-            const inTubStep = nextX > -5.7 && Math.abs(hdz) < 0.72;
+            const inTubStep = lx > -5.7 && Math.abs(hdz) < 0.72;
             if (!inTubStep && hd > 1.72 - PLAYER_RADIUS && hd < 2.15 + PLAYER_RADIUS) {
               const targetR = hd < 1.93 ? Math.max(0.2, 1.72 - PLAYER_RADIUS) : 2.15 + PLAYER_RADIUS;
               const inv = hd > 1e-5 ? 1 / hd : 1;
-              nextX = -7.2 + hdx * inv * targetR;
-              nextZ = -5.5 + hdz * inv * targetR;
+              lx = -7.2 + hdx * inv * targetR;
+              lz = -5.5 + hdz * inv * targetR;
             }
             const allNatColliders = [...l3999NatatoriumData.colliders];
             if (state.l3999NatatoriumRooms) {
               for (const rm of state.l3999NatatoriumRooms.values()) {
-                if (Array.isArray(rm.userData?.colliders)) {
-                  allNatColliders.push(...rm.userData.colliders);
-                }
+                if (Array.isArray(rm.userData?.colliders)) allNatColliders.push(...rm.userData.colliders);
               }
             }
             for (const c of allNatColliders) {
-              if (c.shape === "cyl") {
-                const dx = nextX - c.cx;
-                const dz = nextZ - c.cz;
-                const d = Math.hypot(dx, dz);
-                const minD = c.r + PLAYER_RADIUS;
-                if (d < minD) {
-                  const inv = d > 1e-5 ? 1 / d : 1;
-                  nextX = c.cx + dx * inv * minD;
-                  nextZ = c.cz + dz * inv * minD;
-                }
-              } else {
-                const cxC = Math.max(c.minX, Math.min(nextX, c.maxX));
-                const czC = Math.max(c.minZ, Math.min(nextZ, c.maxZ));
-                const dx = nextX - cxC;
-                const dz = nextZ - czC;
-                const dSq = dx * dx + dz * dz;
-                if (dSq < PLAYER_RADIUS * PLAYER_RADIUS) {
-                  const d = Math.sqrt(dSq) || 1e-5;
-                  nextX = cxC + (dx / d) * PLAYER_RADIUS;
-                  nextZ = czC + (dz / d) * PLAYER_RADIUS;
-                }
+              const cxC = Math.max(c.minX, Math.min(lx, c.maxX));
+              const czC = Math.max(c.minZ, Math.min(lz, c.maxZ));
+              const dx = lx - cxC;
+              const dz = lz - czC;
+              const dSq = dx * dx + dz * dz;
+              if (dSq < PLAYER_RADIUS * PLAYER_RADIUS) {
+                const d = Math.sqrt(dSq) || 1e-5;
+                lx = cxC + (dx / d) * PLAYER_RADIUS;
+                lz = czC + (dz / d) * PLAYER_RADIUS;
               }
             }
           }
+          [nextX, nextZ] = toNatWorld(lx, lz);
         } else {
           const resolved = chunkManager.resolveCollision(
             nextX,
@@ -12673,7 +12850,7 @@ function animate(now) {
           state.currentLevelId === "level_178_eta" ||
           state.currentLevelId === "level_188" ||
           state.currentLevelId === "level_37" ||
-          (state.currentLevelId === "level_3999" && state.l3999NatatoriumActive)
+          (state.currentLevelId === "level_3999" && state.player.z >= L3999_NAT_ANCHOR_Z)
         ) {
           const MAX_STEP_UP = state.currentLevelId === "level_178_eta" ? 0.28 : 0.42;
           const curGroundY = getLevelGroundY(state.currentLevelId, prevPlayerX, prevPlayerZ, state.player.feetY);
@@ -12690,7 +12867,7 @@ function animate(now) {
         state.player.x = nextX;
         state.player.z = nextZ;
 
-        if (!(state.currentLevelId === "level_3999" && state.l3999NatatoriumActive)) {
+        if (!(state.currentLevelId === "level_3999" && state.player.z >= L3999_NAT_ANCHOR_Z)) {
           const streamRes = chunkManager.update(state.player.x, state.player.z);
           if (streamRes.loadedKeys.length > 0 || streamRes.unloadedKeys.length > 0) {
             updateChunkVisibility();
@@ -12702,11 +12879,8 @@ function animate(now) {
       // Level 3999 intentional crouch-hold + turn-around continuous rewrite into / out of Neon Natatorium
       if (state.currentLevelId === "level_3999" && !state.spectatorMode) {
         const insideRosatin =
-          !state.l3999NatatoriumActive &&
-          state.player.x >= 5.0 &&
-          state.player.x <= 19.0 &&
-          state.player.z >= 29.0 &&
-          state.player.z <= 43.0;
+          state.player.z < L3999_NAT_ANCHOR_Z &&
+          isInRosatinFootprint(state.player.x, state.player.z);
         const CHARGE_REQ = 1.8;
         if (!insideRosatin && isCrouching) {
           state.l3999CrouchCharge = Math.min(CHARGE_REQ, state.l3999CrouchCharge + dt);
@@ -12812,8 +12986,8 @@ function animate(now) {
         state.player.swimming = false;
       }
 
-      if (slideActive) {
-        // Keep slide trajectory locked above gravity/ground-snap until splashdown
+      if (slideActive || elevActive) {
+        // Keep vertical elevator ride / slide trajectory locked cleanly above gravity/ground-snap
       } else if (state.player.swimming && activePit) {
         const swimUp = state.keysPressed.has("Space");
         const swimDown =
@@ -12852,7 +13026,11 @@ function animate(now) {
           const localCeilY =
             state.currentLevelId === "level_188" && !inL188Courtyard
               ? groundY + 3.04
-              : levelData.environment.ceilingHeight;
+              : state.currentLevelId === "level_3999" && state.l3999ActiveUpperZone === "hotel"
+                ? groundY + 7.6
+                : state.currentLevelId === "level_3999" && state.l3999ActiveUpperZone === "mall"
+                  ? groundY + 5.4
+                  : levelData.environment.ceilingHeight;
           const maxFeetY = Math.max(groundY, localCeilY - state.player.eyeHeight - 0.14);
           if (state.player.feetY > maxFeetY) {
             state.player.feetY = maxFeetY;

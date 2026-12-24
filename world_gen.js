@@ -4757,7 +4757,16 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       if (cz === 2) {
         const sMinX = cx === -1 ? nx + 0.36 : nx + 0.0;
         const sMaxX = cx === 1 ? nx + CHUNK_WORLD_SIZE - 0.36 : nx + CHUNK_WORLD_SIZE;
-        addWallBox(prebuiltWalls, sMinX, sMaxX, nz + CHUNK_WORLD_SIZE - 0.36, nz + CHUNK_WORLD_SIZE, h3999, "solid");
+        if (cx === 0) {
+          // Wide continuous Portal archway connecting South Plaza (0,2) straight south into Neon Natatorium (z=72..+∞)!
+          addWallBox(prebuiltWalls, sMinX, nx + 9.8, nz + CHUNK_WORLD_SIZE - 0.36, nz + CHUNK_WORLD_SIZE, h3999, "solid");
+          addWallBox(prebuiltWalls, nx + 14.2, sMaxX, nz + CHUNK_WORLD_SIZE - 0.36, nz + CHUNK_WORLD_SIZE, h3999, "solid");
+          addWallBox(prebuiltWalls, nx + 9.8, nx + 14.2, nz + CHUNK_WORLD_SIZE - 0.36, nz + CHUNK_WORLD_SIZE, h3999 - 3.4, "solid", CELL_TYPES.WALL, 3.4);
+          props.push({ kind: "L3999_NAT_PORTAL_DOOR", x: nx + 12.0, z: nz + CHUNK_WORLD_SIZE - 0.18, w: 4.4, h: 3.4 });
+          propColliders.push({ kind: "L3999_NAT_PORTAL_BLOCK", minX: nx + 9.8, maxX: nx + 14.2, minZ: nz + CHUNK_WORLD_SIZE - 0.36, maxZ: nz + CHUNK_WORLD_SIZE, height: 3.4, minY: 0 });
+        } else {
+          addWallBox(prebuiltWalls, sMinX, sMaxX, nz + CHUNK_WORLD_SIZE - 0.36, nz + CHUNK_WORLD_SIZE, h3999, "solid");
+        }
         props.push({ kind: "L3999_MALL_SKIRT", x: nx + CHUNK_WORLD_SIZE * 0.5, z: nz + CHUNK_WORLD_SIZE - 0.12, w: CHUNK_WORLD_SIZE, rotY: Math.PI });
       }
 
@@ -5357,8 +5366,19 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
               : "The Final Arcade — サブロビー東 (到着地点 C)";
         props.push({ kind: "L3999_LOBBY_TILE", x: nx + 12.0, z: nz + 12.0, w: 24.0, d: 24.0 });
         addLoungeWithColliders(12.0, 10.6, Math.PI);
-        props.push({ kind: "L3999_MEGACOLONY_BANNER", x: nx + 12.0, z: nz + 23.56, rotY: Math.PI });
+        props.push({ kind: "L3999_MEGACOLONY_BANNER", x: nx + (cx === 0 ? 4.8 : 12.0), z: nz + 23.56, rotY: Math.PI });
         if (cx === 0) {
+          interactables.push({
+            id: "l3999_nat_portal_seam",
+            type: "PROP_INTERACT",
+            triggerType: "LORE_HINT",
+            label: "湿った紫の継ぎ目 [Neon Natatorium 境界] (Eキー / しゃがみ振り返り)",
+            x: nx + 12.0,
+            z: nz + 22.8,
+            lx: 3,
+            lz: 7,
+            context: { kind: "NATATORIUM_PORTAL" },
+          });
           props.push({ kind: "L3999_MALL_MAP_SIGN", x: nx + 12.0, z: nz + 16.6, rotY: Math.PI });
           propColliders.push({ kind: "L3999_MAP_SIGN", minX: nx + 11.3, maxX: nx + 12.7, minZ: nz + 16.4, maxZ: nz + 16.8, height: 2.2 });
           props.push({ kind: "L3999_VENDING_AW", x: nx + 7.2, z: nz + 22.0, rotY: Math.PI });

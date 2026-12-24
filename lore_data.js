@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.9.3",
-  updatedAt: "2026-12-23",
-  summary: "Level 399 実機スクショ24枚(IMG_2191〜2214)全面修正（THEATRE ENTRANCE上下逆転壁minY修正 / 49F駐車場のストリーミング標高同期＆厚板アスファルト化＆遠景地面エプロン / 49Fビル外装カーテンウォール全4面＆屋上防水コンクリート・パラペット / Rosatin 2F+雲海地平線＆立体雲の樹 / 客室ドアZファイティング解消・対比色・取っ手・文字看板・チェス移動・鍵フック・額縁＆TV造形 / 暗潰れ材質＆ヤシ葉角度改善 / リアルEXIT看板 / フードコート・スナックバー・錆び筐体・自販機改善 / Neon Natatorium丸い微細星屑＆立体スライダー＆2本脚＆天井ネオンハウジング＆自販機クールダウン / スペクテイターHUD位置修正）",
+  version: "v0.9.4",
+  updatedAt: "2026-12-24",
+  summary: "Level 399 単一連続空間（Portal式・転移ゼロ）統合（駐車場をy=0完全固定 / Neon Natatoriumをサウスプラザ南開口 z=72〜+∞ へ実空間接続＆距離連動フォグ・照明クロスフェード / Rosatin Hotel 2F+を中央巨柱の真上 y=22m へ実配置しピンク雲海層 y=15.5m をエレベーターで実際に垂直上昇通過 / モール2F〜49Fも実垂直上昇展望デッキ化 / チャンク非表示差し替え＆座標テレポート完全廃止）",
 });
 
 export const LEVELS = Object.freeze({
