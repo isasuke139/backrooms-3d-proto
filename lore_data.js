@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.10.0",
+  version: "v0.10.1",
   updatedAt: "2026-12-24",
-  summary: "Level 399 Batch 1 r7-r11 大型刷新（実景CubeCamera PMREM・マルチステーションロフト立体セダン＆精密頂点ベイクA/Cピラー・Lathe丸断面タイヤ・399-LMTナンバー・26クラスター丸型樹木＆埋め込みグレーチング・異素材高層ビル＆遠景遮蔽・柱支持キャノピー＆399銘板・3D埋め込みダウンライト＆ルーバー付きHVAC吹出口）",
+  summary: "Level 399 Batch 1 r12-r15 Blender 4.0 全9 GLBパイプライン統合（中空5ツインスポークセダン・縦割れ樹皮PBR立体広葉樹3種・鋳鉄放射グレーチング・7.3mLED街灯・異種3類型3D遠景ビル＆店舗ファサード・Rosatin4面マリオン＆銘板・一次資料＆公式写真照合採点フロー確立）",
 });
 
 export const LEVELS = Object.freeze({
@@ -1199,16 +1199,16 @@ export const LEVELS = Object.freeze({
     mmoInstanceMode: "shared_shard",
     environment: {
       ceilingHeight: 7.6,
-      fogColor: 0x765a6e,
-      fogDensity: 0.0105,
-      ambientColor: 0x8d8896,
-      ambientIntensity: 0.28,
-      hemiSkyColor: 0xcfc4cf,
-      hemiGroundColor: 0x453e4a,
-      hemiIntensity: 0.30,
-      lightColor: 0xffe2c6,
-      lightIntensity: 2.25,
-      exposure: 1.06,
+      fogColor: 0x8f7e88,
+      fogDensity: 0.0082,
+      ambientColor: 0xa2a2a8,
+      ambientIntensity: 0.30,
+      hemiSkyColor: 0xd8d2d5,
+      hemiGroundColor: 0x4e4c52,
+      hemiIntensity: 0.34,
+      lightColor: 0xffe4c4,
+      lightIntensity: 2.35,
+      exposure: 1.08,
       lightFlicker: false,
       blackoutIntervalSec: 0,
       blackoutDurationSec: 0,

@@ -4951,7 +4951,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
 
         props.push({ kind: "L3999_FOODCOURT_TILE", x: nx + 12.0, z: nz + 12.0, w: 24.0, d: 24.0 });
         props.push({ kind: "L3999_SUNBEAM", x: nx + 12.0, z: nz + 4.4, rotY: 0.14 });
-        props.push({ kind: "L3999_FOODCOURT_CEILING", x: nx + 12.0, z: nz + 12.0, w: 18.0, d: 14.0 });
+        props.push({ kind: "L3999_FOODCOURT_CEILING", x: nx + 12.0, z: nz + 12.6, w: 22.8, d: 12.6 });
         props.push({ kind: "L3999_FOOD_STALLS", x: nx + 1.4, z: nz + 12.2, rotY: Math.PI / 2, w: 13.0 });
         propColliders.push({ kind: "L3999_FOOD_STALLS", minX: nx + 0.36, maxX: nx + 2.45, minZ: nz + 5.7, maxZ: nz + 18.7, height: 3.2 });
         // Grounded south theatre wall supporting THEATRE ENTRANCE sign, posters & vending machine (wide open doorway x=8.8..15.2)
