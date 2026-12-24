@@ -4832,7 +4832,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         props.push({ kind: "L3999_MEZZANINE", x: nx + 12.0, z: nz + 22.8, w: 23.2, d: 2.2, y: 4.4 });
         // Megacolony™ banner mounted high on the west lobby pier
         props.push({ kind: "L3999_MEGACOLONY_BANNER", x: nx + 5.6, z: nz + 5.98, rotY: 0 });
-        props.push({ kind: "L3999_CURVED_NEON", x: nx + 12.2, z: nz + 4.6, y: h3999 - 0.45, w: 8.2 });
+        props.push({ kind: "L3999_CURVED_NEON", x: nx + 12.2, z: nz + 6.4, y: h3999 - 0.72, w: 8.6 });
 
         // Zigzag multi-lane queue stanchions with side return belts matching File:Level 3999.jpg
         props.push({ kind: "L3999_STANCHION_ROW", x: nx + 9.2, z: nz + 3.0, w: 5.0 });
@@ -4858,7 +4858,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         addLoungeWithColliders(4.2, 13.8, Math.PI / 2);
 
         // Lobby Arcade Attendant positioned subtly beside ticket booth so arrival sightline preserves "empty prepared lobby"
-        props.push({ kind: "L3999_ARCADE_ATTENDANT", x: nx + 19.6, z: nz + 8.6, rotY: -0.95, role: "lobby" });
+        props.push({ kind: "L3999_ARCADE_ATTENDANT", x: nx + 18.2, z: nz + 6.95, rotY: 0, role: "lobby" });
         propColliders.push({ kind: "L3999_ATTENDANT", minX: nx + 19.25, maxX: nx + 19.95, minZ: nz + 8.25, maxZ: nz + 8.95, height: 1.55 });
         interactables.push({
           id: "l3999_attendant_lobby",
@@ -5182,8 +5182,8 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
           context: { kind: "ROSATIN_KEY_BOARD" },
         });
 
-        // Rosatin Lobby Sofa + exact table & palm colliders
-        addLoungeWithColliders(10.4, 10.2, 0);
+        // Rosatin Lobby Sofa + exact table & palm colliders (shifted west so desk & key board stay completely unobstructed!)
+        addLoungeWithColliders(7.6, 10.4, Math.PI / 2);
 
         // Rosatin Elevator (1F .. 399F) facing SOUTH (rotY: 0) into lobby!
         props.push({ kind: "L3999_ELEVATOR", x: nx + 16.8, z: nz + 6.0, rotY: 0, scope: "hotel" });

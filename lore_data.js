@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.9.6",
+  version: "v0.9.7",
   updatedAt: "2026-12-24",
-  summary: "Level 399 無菌リミナル美術刷新（無彩色・低彩度アルベド＋色光・映り込みで染める現実的ホテル／スパ建築へ統一 / 柱の原色ネオン帯＆RPG風ピンク十字サイン撤去 / プール滑り台を光沢パールホワイト化・デッキチェアを淡ストーン化 / プール窓を黒鏡ナイトミラーガラス化＋星屑極減 / 天井コーブを白芯＋広域ソフト滲み化 / 穏やかで滑らかな鏡面水面シェーダー）",
+  summary: "Level 399 WebGL実描画3周監査＆無菌リミナル最終刷新（Natatorium大判パールホワイト磁器タイルデッキ・槽内限定青モザイク・澄んだ鏡面青水面＆単一グラデーションコーブ・奥端の空漏れ遮断 / ロビー窓外ピンクUFO雲除去・紫＋赤ネオン発色復元・回転扉ダーク枠・399銘板・無人ロビー整理 / Rosatin 1F視線遮蔽ヤシ移設・2F看板アルミ枠＆巾木整理 / RIDE筐体低彩度化）",
 });
 
 export const LEVELS = Object.freeze({
