@@ -4933,14 +4933,14 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         });
 
         for (const [lxPos, lzPos, tintHex] of [
-          [3.5, 4.5, 0xb642ff],
-          [11.0, 2.8, 0xffa64d],
-          [15.8, 2.4, 0xff9a3d],
-          [12.2, 5.2, 0x5ceeff],
-          [18.2, 6.4, 0xff4fa8],
-          [4.0, 14.5, 0x9b59ff],
-          [12.0, 17.6, 0x5be8ff],
-          [19.2, 16.0, 0xff6bd6],
+          [3.5, 3.6, 0xfff0e0],
+          [11.0, 2.8, 0xffd8b0],
+          [15.8, 2.4, 0xffd8b0],
+          [12.2, 3.6, 0xffeef8],
+          [18.2, 3.6, 0xfff0e4],
+          [4.0, 14.5, 0xf2e4ff],
+          [12.0, 17.6, 0xd8f4ff],
+          [19.2, 16.0, 0xffe0f2],
         ]) {
           lights.push({ x: nx + lxPos, y: h3999 - 0.05, z: nz + lzPos, rotY: 0, flickerPhase: 0, lightTint: tintHex });
         }

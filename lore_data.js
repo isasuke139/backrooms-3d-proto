@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.9.9",
+  version: "v0.10.0",
   updatedAt: "2026-12-24",
-  summary: "Level 399 Batch 1 r5-r6 曲線3Dジオメトリ＆フルPBR4セット刷新（磨き石灰岩・石膏ボード・骨材アスファルト・1024pxカーテンウォール高層ビルPBR＋emissiveMap / 角丸ExtrudeGeometry柱＋72m通しソフィット梁柱芯整合＋2段奥行き反射カーテンウォール / フェザーsunbeam_grad / Bézier曲面＆法線スムージングセダン＋タイヤハウス＋反射ガラス / LatheGeometry一体幹＆茎なし512px広葉樹ドーム / TubeGeometry曲線街灯）",
+  summary: "Level 399 Batch 1 r7-r11 大型刷新（実景CubeCamera PMREM・マルチステーションロフト立体セダン＆精密頂点ベイクA/Cピラー・Lathe丸断面タイヤ・399-LMTナンバー・26クラスター丸型樹木＆埋め込みグレーチング・異素材高層ビル＆遠景遮蔽・柱支持キャノピー＆399銘板・3D埋め込みダウンライト＆ルーバー付きHVAC吹出口）",
 });
 
 export const LEVELS = Object.freeze({
@@ -1199,16 +1199,16 @@ export const LEVELS = Object.freeze({
     mmoInstanceMode: "shared_shard",
     environment: {
       ceilingHeight: 7.6,
-      fogColor: 0x1e1432,
-      fogDensity: 0.011,
-      ambientColor: 0x3b2a58,
-      ambientIntensity: 0.24,
-      hemiSkyColor: 0x9970c8,
-      hemiGroundColor: 0x2a1c36,
-      hemiIntensity: 0.22,
-      lightColor: 0xffb3f6,
-      lightIntensity: 2.05,
-      exposure: 1.04,
+      fogColor: 0x765a6e,
+      fogDensity: 0.0105,
+      ambientColor: 0x8d8896,
+      ambientIntensity: 0.28,
+      hemiSkyColor: 0xcfc4cf,
+      hemiGroundColor: 0x453e4a,
+      hemiIntensity: 0.30,
+      lightColor: 0xffe2c6,
+      lightIntensity: 2.25,
+      exposure: 1.06,
       lightFlicker: false,
       blackoutIntervalSec: 0,
       blackoutDurationSec: 0,
