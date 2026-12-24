@@ -2407,10 +2407,10 @@ class LevelMaterialCache {
 
       const l3999MallMarbleMat = new THREE.MeshStandardMaterial({
         map: makeFallbackTex("level1_concrete", 778, [1, 1]),
-        color: 0xf4f0f2,
-        roughness: 0.44,
+        color: 0xd6d9e2,
+        roughness: 0.48,
         metalness: 0.04,
-        envMapIntensity: 1.3,
+        envMapIntensity: 1.25,
         normalScale: new THREE.Vector2(0.75, 0.75),
       });
       loadSharedPbr(
@@ -2422,7 +2422,7 @@ class LevelMaterialCache {
       );
       const l3999SoffitWallMat = new THREE.MeshStandardMaterial({
         map: makeFallbackTex("level1_concrete", 777, [1, 1]),
-        color: 0xf2f0f4,
+        color: 0xd3d7e2,
         roughness: 0.74,
         metalness: 0.02,
         envMapIntensity: 0.72,
@@ -2942,15 +2942,20 @@ class LevelMaterialCache {
           side: THREE.DoubleSide,
         }),
         l3999LobbyTileMat: new THREE.MeshPhysicalMaterial({
-          map: createDetailTexture("lobby_grid_tile", 1, 1),
-          color: 0xe4e8ec,
+          map: (() => {
+            const mt = new THREE.TextureLoader().load(`./assets/textures/tex_l3999_marble.jpg?v=${APP_VERSION.version}`);
+            mt.colorSpace = THREE.SRGBColorSpace;
+            mt.wrapS = THREE.RepeatWrapping;
+            mt.wrapT = THREE.RepeatWrapping;
+            mt.repeat.set(1, 1);
+            return mt;
+          })(),
+          color: 0xeceae8,
           roughness: 0.08,
-          metalness: 0.06,
+          metalness: 0.04,
           clearcoat: 1.0,
-          clearcoatRoughness: 0.06,
+          clearcoatRoughness: 0.05,
           envMapIntensity: 2.55,
-          clearcoatRoughness: 0.10,
-          envMapIntensity: 2.25,
           polygonOffset: true,
           polygonOffsetFactor: -1,
           polygonOffsetUnits: -1,
@@ -3054,6 +3059,7 @@ class LevelMaterialCache {
         l3999ContactAoMat: new THREE.MeshBasicMaterial({
           map: createDetailTexture("contact_ao_soft", 1, 1),
           transparent: true,
+          opacity: 0.94,
           depthWrite: false,
           polygonOffset: true,
           polygonOffsetFactor: -2,
@@ -3061,9 +3067,9 @@ class LevelMaterialCache {
         }),
         l3999LampPoolMat: new THREE.MeshBasicMaterial({
           map: createDetailTexture("lamp_ground_pool", 1, 1),
-          color: 0xffc272,
+          color: 0xffd08e,
           transparent: true,
-          opacity: 0.86,
+          opacity: 0.60,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
           polygonOffset: true,
@@ -3280,7 +3286,6 @@ class LevelMaterialCache {
         [this.shared.l178eShrubMat, "kyoto_moss", [2, 2]],
         [this.shared.l178eYakisugiMat, "wood_grain", [1, 1]],
         [this.shared.l178eDomaMat, "city_hollow_concrete", [1, 1]],
-        [this.shared.l3999LobbyTileMat, "lobby_grid_tile", [1, 1]],
         [this.shared.l3999CarpetMat, "arcade_carpet", [1, 1]],
       ];
       loadSharedPbr(
@@ -4139,6 +4144,7 @@ function loadL3999Glbs() {
     });
   l3999GlbLoadPromise = Promise.all([
     loadOne("l3999_sedan.glb"),
+    loadOne("l3999_suv.glb"),
     loadOne("l3999_tree_a.glb"),
     loadOne("l3999_tree_b.glb"),
     loadOne("l3999_tree_c.glb"),
@@ -4147,15 +4153,16 @@ function loadL3999Glbs() {
     loadOne("l3999_skyline_a.glb"),
     loadOne("l3999_skyline_b.glb"),
     loadOne("l3999_skyline_c.glb"),
-  ]).then(([sedan, treeA, treeB, treeC, treeGrate, streetlamp, skyA, skyB, skyC]) => {
+  ]).then(([sedan, suv, treeA, treeB, treeC, treeGrate, streetlamp, skyA, skyB, skyC]) => {
     l3999GlbCache = {
       sedan,
+      suv,
       trees: [treeA, treeB, treeC].filter(Boolean),
       treeGrate,
       streetlamp,
       skyline: [skyA, skyB, skyC].filter(Boolean),
     };
-    l3999GlbsReady = Boolean(sedan || treeA || streetlamp || skyA);
+    l3999GlbsReady = Boolean(sedan || suv || treeA || streetlamp || skyA);
     if (l3999GlbsReady && state.currentLevelId === "level_3999") {
       // Rebuild loaded parking-lot chunks seamlessly so high-detail Blender meshes replace fallback proxies
       for (const [key, cData] of chunkManager.chunks.entries()) {
@@ -4175,8 +4182,9 @@ function loadL3999Glbs() {
   });
   return l3999GlbLoadPromise;
 }
-function cloneL3999Sedan(carMat, s) {
-  const root = l3999GlbCache.sedan.clone(true);
+function cloneL3999Sedan(carMat, s, isSuv = false) {
+  const src = isSuv && l3999GlbCache.suv ? l3999GlbCache.suv : l3999GlbCache.sedan;
+  const root = src.clone(true);
   root.traverse((obj) => {
     if (!obj.isMesh || !obj.material) return;
     const mn = obj.material.name || "";
@@ -4186,16 +4194,24 @@ function cloneL3999Sedan(carMat, s) {
       obj.receiveShadow = true;
     } else if (mn === "SedanGlass") {
       obj.material = new THREE.MeshPhysicalMaterial({
-        color: 0x202736,
-        metalness: 0.36,
-        roughness: 0.03,
+        color: 0x1e2c42,
+        metalness: 0.90,
+        roughness: 0.025,
         clearcoat: 1.0,
         clearcoatRoughness: 0.02,
-        transparent: true,
-        opacity: 0.44,
-        envMapIntensity: 2.6,
+        transparent: false,
+        envMapIntensity: 4.8,
       });
       obj.castShadow = false;
+    } else if (mn === "SedanTrim") {
+      obj.material = new THREE.MeshStandardMaterial({
+        color: 0x14161c,
+        metalness: 0.36,
+        roughness: 0.28,
+        envMapIntensity: 1.4,
+      });
+      obj.castShadow = true;
+      obj.receiveShadow = true;
     } else if (mn === "SedanInterior") {
       obj.material = new THREE.MeshStandardMaterial({ color: 0x34373f, roughness: 0.86, metalness: 0.0 });
     } else if (mn === "SedanPlate" && obj.material.map) {
@@ -4234,16 +4250,20 @@ function cloneL3999Tree(variantIdx, s) {
       obj.castShadow = true;
       obj.receiveShadow = true;
     } else if (mn === "TreeLeaves") {
-      const m = new THREE.MeshLambertMaterial({
+      // Natural deep forest-sage broadleaf reacting physically to golden sunset directional light (ZERO black shadow clip!)
+      const m = new THREE.MeshStandardMaterial({
         map: obj.material.map || s.l3999TreeLeafCardMat.map,
-        color: 0xf2f4d8,
-        emissive: 0x625824,
-        emissiveIntensity: 0.56,
-        alphaTest: 0.34,
+        color: 0xc2d8ba,
+        emissive: 0x20341e,
+        emissiveIntensity: 0.30,
+        roughness: 0.80,
+        metalness: 0.0,
+        alphaTest: 0.36,
         side: THREE.DoubleSide,
       });
       obj.material = m;
       obj.castShadow = true;
+      obj.receiveShadow = true;
     }
   });
   return root;
@@ -4258,10 +4278,10 @@ function cloneL3999TreeGrate() {
       obj.material = new THREE.MeshStandardMaterial({ color: 0x4b4844, roughness: 0.96, metalness: 0.0 });
     } else {
       obj.material = new THREE.MeshStandardMaterial({
-        color: 0x767882,
-        roughness: 0.38,
+        color: 0x8e929c,
+        roughness: 0.34,
         metalness: 0.78,
-        envMapIntensity: 1.75,
+        envMapIntensity: 1.95,
       });
     }
   });
@@ -4286,8 +4306,9 @@ function cloneL3999Skyline(idx) {
       obj.material = new THREE.MeshStandardMaterial({
         map: obj.material.map,
         color: 0xf4f0ec,
-        metalness: 0.18,
-        roughness: 0.32,
+        metalness: 0.44,
+        roughness: 0.17,
+        envMapIntensity: 1.55,
       });
     } else if (mn === "BldgTrim") {
       obj.material = new THREE.MeshStandardMaterial({ color: 0x5c5e66, metalness: 0.52, roughness: 0.38 });
@@ -4612,10 +4633,10 @@ function buildChunkGroup(chunkData) {
       });
     }
     if (chunkData.cz === -1) {
-      pBatch.add(getSharedBoxGeo(CHUNK_WORLD_SIZE, 0.2, 2.4, 3.0), s.sidewalkMat, {
+      pBatch.add(getSharedBoxGeo(CHUNK_WORLD_SIZE, 0.2, 3.2, 3.0), s.sidewalkMat, {
         x: ox + 12.0,
         y: -0.02,
-        z: oz + 22.8,
+        z: oz + 22.4,
         receiveShadow: true,
       });
     }
@@ -4638,21 +4659,29 @@ function buildChunkGroup(chunkData) {
         sz: 5.2,
       });
     }
-    // Sculpted multi-station lofted sedans (real tumblehome, rounded plan curvature, Lathe tires, brake discs, chrome trim & contact AO!)
+    // Mix modern rounded sedans & crossover SUVs; clear the 399 main entrance canopy apron!
     const carSlots =
       chunkData.cz === -1
-        ? [
-            [4.1, 15.8, 0, 0],
-            [10.5, 16.0, 0, 1],
-            [16.9, 15.9, Math.PI, 2],
-            [7.3, 6.5, 0, 3],
-            [13.7, 6.4, Math.PI, 0],
-          ]
+        ? chunkData.cx === 0
+          ? [
+              [4.1, 15.8, 0, 0, false],
+              [7.3, 15.9, Math.PI, 2, true],
+              [20.1, 15.9, 0, 1, true],
+              [4.1, 6.5, 0, 3, true],
+              [10.5, 6.4, Math.PI, 0, false],
+            ]
+          : [
+              [4.1, 15.8, 0, 0, true],
+              [10.5, 16.0, 0, 1, false],
+              [16.9, 15.9, Math.PI, 2, true],
+              [7.3, 6.5, 0, 3, false],
+              [13.7, 6.4, Math.PI, 0, true],
+            ]
         : chunkData.cz === -2
           ? [
-              [4.1, 15.8, Math.PI, 2],
-              [13.7, 15.8, 0, 1],
-              [20.1, 6.4, 0, 3],
+              [4.1, 15.8, Math.PI, 2, false],
+              [13.7, 15.8, 0, 1, true],
+              [20.1, 6.4, 0, 3, false],
             ]
           : [];
     const wheelGeo = getL3999WheelGeo();
@@ -4660,7 +4689,7 @@ function buildChunkGroup(chunkData) {
     const brakeGeo = getL3999BrakeDiscGeo();
     const bodyGeo = getL3999SedanBodyGeo();
     const glassGeo = getL3999SedanGlassGeo();
-    for (const [lx, lz, cry, ci] of carSlots) {
+    for (const [lx, lz, cry, ci, isSuv] of carSlots) {
       const carMat = s.l3999CarMats[(ci + Math.abs(chunkData.cx + chunkData.cz)) % s.l3999CarMats.length];
       const wx = ox + lx;
       const wz = oz + lz;
@@ -4668,14 +4697,18 @@ function buildChunkGroup(chunkData) {
       const sinC = Math.sin(cry);
       const toCarW = (cx0, cz0) => [wx + cx0 * cosC + cz0 * sinC, wz - cx0 * sinC + cz0 * cosC];
       // Deep underbody contact AO + tight skirt shadow + 4 wheel AO ovals
-      pBatch.add(SHARED_GEOS.plane, s.l3999ContactAoMat, { x: wx, y: -0.068, z: wz, rx: -Math.PI / 2, ry: cry, sx: 2.55, sy: 5.15 });
-      pBatch.add(SHARED_GEOS.plane, s.l3999ContactAoMat, { x: wx, y: -0.067, z: wz, rx: -Math.PI / 2, ry: cry, sx: 1.95, sy: 4.35 });
-      for (const [tx, tz] of [[-0.84, -1.35], [0.84, -1.35], [-0.84, 1.35], [0.84, 1.35]]) {
+      pBatch.add(SHARED_GEOS.plane, s.l3999ContactAoMat, { x: wx, y: -0.068, z: wz, rx: -Math.PI / 2, ry: cry, sx: isSuv ? 2.8 : 2.55, sy: 5.25 });
+      pBatch.add(SHARED_GEOS.plane, s.l3999ContactAoMat, { x: wx, y: -0.066, z: wz, rx: -Math.PI / 2, ry: cry, sx: isSuv ? 2.2 : 1.98, sy: 4.45 });
+      for (const [tx, tz] of [[-0.86, -1.36], [0.86, -1.36], [-0.86, 1.36], [0.86, 1.36]]) {
         const [ttx, ttz] = toCarW(tx, tz);
-        pBatch.add(SHARED_GEOS.plane, s.l3999ContactAoMat, { x: ttx, y: -0.064, z: ttz, rx: -Math.PI / 2, ry: cry, sx: 0.72, sy: 1.0 });
+        pBatch.add(SHARED_GEOS.plane, s.l3999ContactAoMat, { x: ttx, y: -0.063, z: ttz, rx: -Math.PI / 2, ry: cry, sx: 0.78, sy: 1.08 });
       }
-      if (l3999GlbCache?.sedan) {
-        const carObj = cloneL3999Sedan(carMat, s);
+      if (l3999GlbCache?.sedan || l3999GlbCache?.suv) {
+        // Low chamfered concrete parking wheel-stop anchoring each occupied bay neatly inside white stripes
+        const stopX = wx;
+        const stopZ = wz + (lz > 10 ? 2.15 : -2.15);
+        pBatch.add(getSharedBoxGeo(1.75, 0.11, 0.16, 1.0), s.l3999TreeCurbMat, { x: stopX, y: -0.025, z: stopZ, receiveShadow: true });
+        const carObj = cloneL3999Sedan(carMat, s, isSuv);
         carObj.position.set(wx, -0.078, wz);
         carObj.rotation.y = cry;
         group.add(carObj);
@@ -4757,8 +4790,9 @@ function buildChunkGroup(chunkData) {
     for (const [lx, lz] of [[3.2, 11.2], [20.8, 11.2]]) {
       const wx = ox + lx;
       const wz = oz + lz;
-      // Tight dark contact AO cleanly hugging concrete plinth (NOT blurred over by light decal!)
-      pBatch.add(SHARED_GEOS.plane, s.l3999ContactAoMat, { x: wx, y: -0.068, z: wz, rx: -Math.PI / 2, sx: 1.25, sy: 1.25 });
+      // Tight dark contact AO + small concrete curb collar hugging streetlamp plinth
+      pBatch.add(SHARED_GEOS.plane, s.l3999ContactAoMat, { x: wx, y: -0.068, z: wz, rx: -Math.PI / 2, sx: 1.75, sy: 1.75 });
+      pBatch.add(getSharedPipeGeometry(0.34, 0.045, 16), s.l3999TreeCurbMat, { x: wx, y: -0.056, z: wz, receiveShadow: true });
       // Subtle fixture glow halo tight around lens (7.3m commercial streetlamp height!)
       const lampHalo = new THREE.Sprite(
         new THREE.SpriteMaterial({
@@ -4772,8 +4806,8 @@ function buildChunkGroup(chunkData) {
       lampHalo.position.set(wx, 7.05, wz + 1.26);
       lampHalo.scale.set(2.1, 1.5, 1);
       group.add(lampHalo);
-      // Physically aligned warm amber cutoff pool CENTERED directly under the luminaire head (NOT on plinth!)
-      pBatch.add(SHARED_GEOS.plane, s.l3999LampPoolMat, { x: wx, y: -0.062, z: wz + 1.26, rx: -Math.PI / 2, sx: 6.2, sy: 6.2 });
+      // Physically aligned wide Type-III cutoff pool directly beneath luminaire head (plinth stays grounded w/ dark contact AO!)
+      pBatch.add(SHARED_GEOS.plane, s.l3999LampPoolMat, { x: wx, y: -0.062, z: wz + 2.08, rx: -Math.PI / 2, sx: 8.8, sy: 7.6 });
       if (l3999GlbCache?.streetlamp) {
         const lampObj = cloneL3999Streetlamp();
         lampObj.position.set(wx, -0.08, wz);
@@ -4815,22 +4849,22 @@ function buildChunkGroup(chunkData) {
       // Physically aligned warm amber cutoff pool strictly beneath the glowing luminaire head (base plinth stays dark!)
       pBatch.add(SHARED_GEOS.plane, s.l3999LampPoolMat, { x: wx, y: -0.062, z: wz + 2.35, rx: -Math.PI / 2, sx: 5.4, sy: 4.8 });
     }
-    // Organic multi-variant street trees (clear opening flanking 399 entrance canopy; wide yaw/scale variation!)
+    // Organic multi-variant street trees pulled well forward from glass wall (ZERO interior leaf clipping!)
     const treeCoords =
       chunkData.cz === -1
-        ? (Math.abs(chunkData.cx) >= 1 ? [[5.6, 22.25], [18.8, 22.25], [12.0, 2.2]] : [[3.8, 22.25], [21.0, 22.25]])
+        ? (Math.abs(chunkData.cx) >= 1 ? [[5.6, 21.15], [18.8, 21.15], [12.0, 2.2]] : [[3.8, 21.15], [21.0, 21.15]])
         : [[1.8, 11.2]];
     const clusterGeo = getL3999TreeClusterGeo();
     for (let ti = 0; ti < treeCoords.length; ti += 1) {
       const [tx, tz] = treeCoords[ti];
       const wx = ox + tx;
       const wz = oz + tz;
-      const onCurb = chunkData.cz === -1 && tz > 21.5;
+      const onCurb = chunkData.cz === -1 && tz > 20.5;
       const baseY = onCurb ? 0.08 : -0.08;
       const tSeed = Math.abs(chunkData.cx * 29 + chunkData.cz * 43 + ti * 19 + 11);
-      const tVariant = (Math.abs(chunkData.cx) * 2 + ti * 2 + (chunkData.cz === -1 ? 0 : 1)) % 3;
-      const tYaw = ((tSeed * 2.47) % (Math.PI * 2));
-      const tScale = 0.84 + ((tSeed * 3 + ti) % 5) * 0.085;
+      const tVariant = (Math.abs(chunkData.cx) + ti + (chunkData.cz === -1 ? 0 : 2)) % 3;
+      const tYaw = ((tSeed * 2.13 + ti * 2.09) % (Math.PI * 2));
+      const tScale = 0.84 + ((tSeed * 3 + ti * 2) % 5) * 0.095;
       // Flush embedded soil pit + contact AO + Blender 3D cast-iron radial grate + Blender organic tree!
       pBatch.add(SHARED_GEOS.plane, s.l3999ContactAoMat, { x: wx + 0.15, y: baseY + 0.008, z: wz + 0.25, rx: -Math.PI / 2, sx: 3.1 * tScale, sy: 3.1 * tScale });
       pBatch.add(getSharedBoxGeo(1.10, 0.018, 1.10, 1.0), s.l3999TreePitDarkMat, { x: wx, y: baseY + 0.009, z: wz });
@@ -4841,9 +4875,15 @@ function buildChunkGroup(chunkData) {
         group.add(grObj);
         const trObj = cloneL3999Tree(tVariant, s);
         trObj.position.set(wx, baseY + 0.005, wz);
-        trObj.rotation.y = tYaw;
-        const tsY = tScale * (0.94 + tVariant * 0.05);
-        trObj.scale.set(tScale, tsY, tScale);
+        trObj.rotation.set(
+          (((tSeed * 7) % 5) - 2) * 0.012,
+          tYaw,
+          (((tSeed * 13) % 5) - 2) * 0.014
+        );
+        const tsX = tScale * (0.93 + ((tSeed * 3) % 4) * 0.055);
+        const tsY = tScale * (0.92 + ((tVariant + tSeed) % 4) * 0.065);
+        const tsZ = tScale * (0.93 + ((tSeed * 5) % 4) * 0.055);
+        trObj.scale.set(tsX, tsY, tsZ);
         group.add(trObj);
         continue;
       }
@@ -4886,17 +4926,20 @@ function buildChunkGroup(chunkData) {
         });
       }
     }
-    // Diverse Blender 3D recessed-window commercial skyline along north edge (real mullions, spandrels, 1F canopy, HVAC!)
+    // Low 1-2 story suburban commercial retail / roadside plaza buildings (File:Level 3999.jpg wide golden-hour sky!)
     if (chunkData.cz === -2) {
-      pBatch.add(getSharedBoxGeo(CHUNK_WORLD_SIZE + 0.4, 0.34, 1.4, 2.0), s.l3999TreeCurbMat, { x: ox + 12.0, y: 0.08, z: oz - 1.5 });
+      // Continuous sidewalk + curb buffer separating asphalt from retail storefronts (no walls stabbing asphalt!)
+      pBatch.add(getSharedBoxGeo(CHUNK_WORLD_SIZE + 0.4, 0.34, 3.2, 2.0), s.sidewalkMat, { x: ox + 12.0, y: 0.08, z: oz - 14.5 });
       const bSpecs =
         chunkData.cx === 0
-          ? [[4.5, -18.0, 0, 1.0, 0.96], [19.2, -26.5, 1, 1.0, 1.02]]
+          ? [[12.0, -21.0, 0, 1.0, 1.0]]
           : chunkData.cx === -1
-            ? [[6.4, -22.5, 1, 0.96, 0.90], [19.8, -16.5, 2, 1.02, 1.05]]
+            ? [[9.0, -22.5, 2, 1.0, 1.05]]
             : chunkData.cx < -1
-              ? [[6.0, -20.0, 2, 1.08, 1.15], [19.2, -25.0, 0, 1.0, 0.92]]
-              : [[7.2, -16.5, 2, 0.98, 1.08], [20.4, -27.5, 1, 1.06, 1.12]];
+              ? [[10.5, -24.0, 1, 0.95, 0.92]]
+              : chunkData.cx === 1
+                ? [[14.5, -22.0, 1, 0.92, 0.96]]
+                : [[12.5, -23.0, 2, 1.05, 1.0]];
       for (let bi = 0; bi < bSpecs.length; bi += 1) {
         const [bx, bz, sKind, scXZ, scY] = bSpecs[bi];
         const skyObj = cloneL3999Skyline(sKind);
@@ -4904,43 +4947,45 @@ function buildChunkGroup(chunkData) {
           skyObj.position.set(ox + bx, -0.08, oz + bz);
           skyObj.scale.set(scXZ, scY, scXZ);
           group.add(skyObj);
-        } else {
-          const bMat = sKind === 1 ? s.l3999HorizonBldgAltMat : s.l3999HorizonBldgMat;
-          pBatch.add(new THREE.BoxGeometry(12.4, 18.0, 6.8), bMat, { x: ox + bx, y: 8.9, z: oz + bz });
         }
       }
-      // Deep horizon low-rise backdrop plugging ALL sky-ground gaps including far-left/right wings!
-      pBatch.add(new THREE.BoxGeometry(CHUNK_WORLD_SIZE + 18.0, 14.0 + Math.abs(chunkData.cx) * 3.0, 10.0), chunkData.cx % 2 === 0 ? s.l3999HorizonBldgAltMat : s.l3999HorizonBldgMat, { x: ox + 12.0, y: 6.5, z: oz - 52.0 });
-      if (chunkData.cx === -1 || chunkData.cx === -2) {
-        const fillWest = cloneL3999Skyline(2);
-        if (fillWest) {
-          fillWest.position.set(ox - 12.0, -0.08, oz - 28.0);
-          fillWest.scale.set(1.35, 1.1, 1.1);
-          group.add(fillWest);
-        }
-      }
-      if (chunkData.cx === 1 || chunkData.cx === 2) {
-        const fillEast = cloneL3999Skyline(0);
-        if (fillEast) {
-          fillEast.position.set(ox + 34.0, -0.08, oz - 30.0);
-          fillEast.scale.set(1.25, 0.95, 1.1);
-          group.add(fillEast);
+      // Subtle low manicured hedge berm bordering parking lot curb + scattered organic distant trees (NO flat black wall!)
+      pBatch.add(getSharedBoxGeo(CHUNK_WORLD_SIZE, 0.68, 1.0, 2.0), s.l178eShrubMat || s.l3999TreePitDarkMat, { x: ox + 12.0, y: 0.24, z: oz - 12.8 });
+      if (l3999GlbCache?.trees?.length) {
+        const gapTrees = [
+          [2.2, -26.5, 1.35],
+          [11.5, -31.0, 1.55],
+          [22.4, -27.0, 1.42],
+        ];
+        for (let gi = 0; gi < gapTrees.length; gi += 1) {
+          const [gx, gz, gs] = gapTrees[gi];
+          const gTree = cloneL3999Tree((Math.abs(chunkData.cx) + gi) % 3, s);
+          gTree.position.set(ox + gx, -0.08, oz + gz);
+          gTree.rotation.y = ((Math.abs(chunkData.cx) * 1.9 + gi * 2.3) % (Math.PI * 2));
+          gTree.scale.set(gs * 1.15, gs, gs * 1.10);
+          group.add(gTree);
         }
       }
     }
-    // Flanking distant commercial silhouettes at east & west ends eliminating dark void plane!
-    if (chunkData.cx === -2 || chunkData.cx === 2 || (Math.abs(chunkData.cx) === 1 && chunkData.cz === -1)) {
+    // Gentle distant low-rise commercial wings & organic flanking trees east/west (open sunset horizon!)
+    if (chunkData.cx === -2 || chunkData.cx === 2) {
       const sideSign = chunkData.cx < 0 ? -1 : 1;
-      const sxOut = ox + (sideSign < 0 ? -15.0 : 39.0);
-      pBatch.add(getSharedBoxGeo(0.9, 0.34, CHUNK_WORLD_SIZE + 0.4, 2.0), s.l3999TreeCurbMat, { x: ox + (sideSign < 0 ? -1.4 : 25.4), y: 0.08, z: oz + 12.0 });
+      const sxOut = ox + (sideSign < 0 ? -16.0 : 40.0);
       const flank = cloneL3999Skyline(sideSign < 0 ? 0 : 2);
       if (flank) {
         flank.position.set(sxOut, -0.08, oz + 12.0);
         flank.rotation.y = Math.PI * 0.5;
-        flank.scale.set(1.15, 0.92 + Math.abs(chunkData.cz) * 0.12, 1.0);
+        flank.scale.set(1.15, 0.95, 1.0);
         group.add(flank);
-      } else {
-        pBatch.add(new THREE.BoxGeometry(10.0, 12.0 + Math.abs(chunkData.cz) * 4.5, 16.0), s.l3999HorizonBldgMat, { x: sxOut, y: 6.0, z: oz + 12.0 });
+      }
+      if (l3999GlbCache?.trees?.length) {
+        for (let fi = 0; fi < 2; fi += 1) {
+          const fTree = cloneL3999Tree((fi + (sideSign < 0 ? 0 : 1)) % 3, s);
+          fTree.position.set(sxOut + sideSign * 11.5, -0.08, oz + (fi === 0 ? 2.0 : 21.0));
+          fTree.rotation.y = fi * 2.2 + sideSign;
+          fTree.scale.set(1.5, 1.32, 1.45);
+          group.add(fTree);
+        }
       }
     }
     pBatch.flushTo(group);
@@ -5544,8 +5589,8 @@ function buildChunkGroup(chunkData) {
     }
 
     if (w.wallStyle === "mall_pillar") {
-      // Smooth rounded-corner honed limestone PBR column with stepped anodized baseboard & floor contact AO
-      batch.add(SHARED_GEOS.plane, s.l3999ContactAoMat, { x: cx, y: 0.012, z: cz, rx: -Math.PI / 2, sx: width + 1.18, sy: depth + 1.18 });
+      // Smooth rounded-corner honed limestone PBR column with stepped anodized baseboard, shadow-line capital collar & floor contact AO
+      batch.add(SHARED_GEOS.plane, s.l3999ContactAoMat, { x: cx, y: 0.012, z: cz, rx: -Math.PI / 2, sx: width + 1.25, sy: depth + 1.25 });
       batch.add(getRoundedColGeo(width + 0.09, 0.16, depth + 0.09, 0.08), s.l3999MullionMat, { x: cx, y: 0, z: cz });
       batch.add(getRoundedColGeo(width + 0.05, 0.035, depth + 0.05, 0.075), s.rimMat, { x: cx, y: 0.16, z: cz });
       batch.add(getRoundedColGeo(width, w.height, depth, 0.065), s.l3999MallMarbleMat, {
@@ -5555,8 +5600,9 @@ function buildChunkGroup(chunkData) {
         receiveShadow: true,
         castShadow: true,
       });
+      batch.add(getRoundedColGeo(width + 0.05, 0.03, depth + 0.05, 0.072), s.l3999MullionMat, { x: cx, y: w.height - 0.96, z: cz });
       batch.add(getRoundedColGeo(width + 0.14, 0.22, depth + 0.14, 0.08), s.l3999SoffitWallMat, { x: cx, y: w.height - 0.22, z: cz });
-      batch.add(getRoundedColGeo(width + 0.03, 0.04, depth + 0.03, 0.07), s.l3999MullionMat, { x: cx, y: w.height - 0.26, z: cz });
+      batch.add(getRoundedColGeo(width + 0.04, 0.04, depth + 0.04, 0.07), s.rimMat, { x: cx, y: w.height - 0.26, z: cz });
       continue;
     }
 
@@ -9432,25 +9478,34 @@ function buildChunkGroup(chunkData) {
       batch.add(getSharedBoxGeo(71.8, 0.06, 1.50, 2.0), s.l3999SoffitWallMat, { x: sofX, y: h - 0.86, z: sofZ, receiveShadow: true });
       batch.add(getSharedBoxGeo(71.8, 0.055, 0.08, 2.0), s.l3999MullionMat, { x: sofX, y: h - 0.86, z: sofZ + 0.74 });
       batch.add(getSharedBoxGeo(71.8, 0.055, 0.08, 2.0), s.l3999MullionMat, { x: sofX, y: h - 0.86, z: sofZ - 0.74 });
-      batch.add(getSharedPipeGeometry(0.03, 70.0, 8), s.l3999NeonCoreMagenta, {
+      // Crisp magenta/cyan cove bounce wash illuminating main soffit & ceiling (File:Level 3999.jpg!)
+      batch.add(getSharedPipeGeometry(0.045, 70.0, 8), s.l3999NeonCoreMagenta, {
         x: sofX,
-        y: h - 0.9,
+        y: h - 0.90,
         z: sofZ + 0.72,
         rz: Math.PI / 2,
       });
-      batch.add(getSharedPipeGeometry(0.075, 70.0, 10), s.l3999GlowPurple, {
+      batch.add(getSharedPipeGeometry(0.14, 70.0, 10), s.l3999GlowPurple, {
         x: sofX,
-        y: h - 0.9,
+        y: h - 0.90,
         z: sofZ + 0.72,
         rz: Math.PI / 2,
       });
       batch.add(SHARED_GEOS.plane, s.l3999GlowPurple, {
-        x: sofX + 0.2,
-        y: h - 0.03,
-        z: sofZ + 1.8,
+        x: sofX,
+        y: h - 0.04,
+        z: sofZ + 2.2,
         rx: Math.PI / 2,
-        sx: 5.2,
-        sy: 1.8,
+        sx: 68.0,
+        sy: 5.4,
+      });
+      batch.add(SHARED_GEOS.plane, s.l3999GlowCyan, {
+        x: sofX,
+        y: h - 0.03,
+        z: sofZ - 2.6,
+        rx: Math.PI / 2,
+        sx: 68.0,
+        sy: 3.8,
       });
 
       // (b) Two smooth parallel curved neon tubes (warm yellow + cyan) across the grid skylight, with additive halos
@@ -9494,6 +9549,8 @@ function buildChunkGroup(chunkData) {
       const rot = prop.rotY || 0;
       const ex = 1.56;
       const ez = 0.98;
+      // Grounded dark floor contact AO hugging elliptical ticket booth base
+      batch.add(SHARED_GEOS.plane, s.l3999ContactAoMat, { x: prop.x, y: 0.014, z: prop.z, rx: -Math.PI / 2, ry: rot, sx: ex * 2.85, sy: ez * 2.95 });
       batch.add(getSharedPipeGeometry(1.0, 1.05, 32), s.l3999BoothBodyMat, {
         x: prop.x, y: 0.525, z: prop.z, ry: rot, sx: ex, sz: ez, castShadow: true, receiveShadow: true,
       });
@@ -11524,24 +11581,37 @@ function buildChunkGroup(chunkData) {
           doorGroup.add(bar);
         }
       } else if (portalStyle === "revolving_door") {
-        // Floor contact AO ring + circular brushed threshold ring + sturdy upper drum header!
-        const rdAo = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 3.1), s.l3999ContactAoMat);
+        // Architectural vestibule framing the revolving door flush against glass curtain wall (NO floating cylinder!)
+        const rdAo = new THREE.Mesh(new THREE.PlaneGeometry(3.5, 3.5), s.l3999ContactAoMat);
         rdAo.rotation.x = -Math.PI / 2;
         rdAo.position.set(0, 0.012, 0);
-        const floorRing = new THREE.Mesh(new THREE.CylinderGeometry(1.26, 1.26, 0.04, 24), s.rimMat);
+        const matGeo = new THREE.BoxGeometry(2.85, 0.018, 1.35);
+        const walkMat = new THREE.Mesh(matGeo, new THREE.MeshStandardMaterial({ color: 0x2a2930, roughness: 0.96, metalness: 0.0 }));
+        walkMat.position.set(0, 0.010, 1.55);
+        const floorRing = new THREE.Mesh(new THREE.CylinderGeometry(1.28, 1.28, 0.04, 28), s.rimMat);
         floorRing.position.set(0, 0.02, 0);
         const drum = new THREE.Mesh(
-          new THREE.CylinderGeometry(1.18, 1.18, 2.45, 24, 1, true),
+          new THREE.CylinderGeometry(1.18, 1.18, 2.45, 28, 1, true),
           s.l3999GlassDoorMat
         );
         drum.position.set(0, 1.24, 0);
-        const cap = new THREE.Mesh(new THREE.CylinderGeometry(1.26, 1.26, 0.28, 24), s.l3999MullionMat);
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(1.28, 1.28, 0.28, 28), s.l3999MullionMat);
         cap.position.set(0, 2.58, 0);
-        const capTrim = new THREE.Mesh(new THREE.CylinderGeometry(1.29, 1.29, 0.06, 24), s.rimMat);
+        const capTrim = new THREE.Mesh(new THREE.CylinderGeometry(1.31, 1.31, 0.06, 28), s.rimMat);
         capTrim.position.set(0, 2.46, 0);
-        const hubCol = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 2.45, 14), s.rimMat);
+        const hubCol = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 2.45, 16), s.rimMat);
         hubCol.position.set(0, 1.24, 0);
-        doorGroup.add(rdAo, floorRing, drum, cap, capTrim, hubCol);
+        // Side aluminum vestibule jambs + top transom surround tying drum into curtain wall frame
+        for (const sxJ of [-1.42, 1.42]) {
+          const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.02, 0.34), s.l3999MullionMat);
+          jamb.position.set(sxJ, 1.51, 0);
+          doorGroup.add(jamb);
+        }
+        const transomBar = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.24, 0.36), s.l3999MullionMat);
+        transomBar.position.set(0, 2.90, 0);
+        const transomTrim = new THREE.Mesh(new THREE.BoxGeometry(3.02, 0.05, 0.40), s.rimMat);
+        transomTrim.position.set(0, 2.76, 0);
+        doorGroup.add(rdAo, walkMat, floorRing, drum, cap, capTrim, hubCol, transomBar, transomTrim);
         for (let wIdx = 0; wIdx < 4; wIdx += 1) {
           const wing = new THREE.Mesh(new THREE.BoxGeometry(1.06, 2.36, 0.04), s.l3999GlassDoorMat);
           wing.position.set(Math.cos((wIdx * Math.PI) / 2) * 0.56, 1.2, Math.sin((wIdx * Math.PI) / 2) * 0.56);
@@ -12414,29 +12484,81 @@ function buildL3999RosatinUpperSpace() {
   const skyY = L3999_ROSATIN_SKY_Y;
   const cloudY = L3999_CLOUD_SEA_Y;
 
-  // Monolithic exterior central tower shaft with crisp readable curtain-wall window grid, corner piers & rooftop HVAC!
-  const shaftH = skyY - h;
-  b.add(new THREE.BoxGeometry(14.0, shaftH, 14.0), s.l3999HorizonBldgMat, { x: cx, y: h + shaftH * 0.5, z: cz });
-  for (const [ox, oz] of [[-7.08, -7.08], [7.08, -7.08], [-7.08, 7.08], [7.08, 7.08]]) {
-    b.add(getSharedBoxGeo(0.56, skyY, 0.56, 2.0), s.l3999SoffitWallMat, { x: cx + ox, y: h + skyY * 0.5, z: cz + oz });
+  // Futuristic sleek high-rise Rosatin Hotel central tower (flush stepped corner ribs — ZERO goalpost ears!)
+  const shaftH = skyY + 0.42;
+  b.add(new THREE.BoxGeometry(14.0, skyY - h, 14.0), s.l3999HorizonBldgAltMat, { x: cx, y: h + (skyY - h) * 0.5, z: cz });
+  b.add(new THREE.BoxGeometry(11.6, 11.5, 11.6), s.l3999HorizonBldgAltMat, { x: cx, y: skyY + h + 5.75, z: cz });
+  // Lower wide corner piers terminating cleanly at middle transition cornice
+  for (const [ox, oz, nMat] of [
+    [-7.12, -7.12, s.l3999NeonCoreMagenta],
+    [ 7.12, -7.12, s.l3999NeonCoreCyan],
+    [-7.12,  7.12, s.l3999NeonCoreCyan],
+    [ 7.12,  7.12, s.l3999NeonCoreMagenta],
+  ]) {
+    b.add(getSharedBoxGeo(0.56, shaftH, 0.56, 2.0), s.l3999SoffitWallMat, { x: cx + ox * 0.99, y: h + shaftH * 0.5, z: cz + oz * 0.99 });
+    b.add(SHARED_GEOS.box, nMat, { x: cx + ox * 1.03, y: h + shaftH * 0.5, z: cz + oz * 1.03, sx: 0.14, sy: shaftH - 0.8, sz: 0.14 });
   }
-  // Roof parapet coping ring, louver fascia & rooftop HVAC penthouse above sky lobby
-  b.add(getSharedBoxGeo(14.5, 0.28, 14.5, 2.0), s.l3999SoffitWallMat, { x: cx, y: skyY + h + 0.42, z: cz });
-  b.add(getSharedBoxGeo(14.7, 0.14, 14.7, 2.0), s.l3999MullionMat, { x: cx, y: skyY + h + 0.62, z: cz });
-  b.add(getSharedBoxGeo(5.8, 2.1, 4.6, 2.0), s.l3999SoffitWallMat, { x: cx - 1.6, y: skyY + h + 1.62, z: cz - 1.0 });
-  b.add(getSharedBoxGeo(6.0, 0.18, 4.8, 2.0), s.l3999MullionMat, { x: cx - 1.6, y: skyY + h + 2.74, z: cz - 1.0 });
-  b.add(getSharedBoxGeo(2.8, 1.35, 2.6, 2.0), s.l3999MullionMat, { x: cx + 3.2, y: skyY + h + 1.28, z: cz + 1.6 });
-  // Grounded monumental entrance canopy (thicker fascia, soffit downlights, larger backlit 399 sign, sliding vestibule framing!)
-  b.add(getSharedBoxGeo(8.2, 0.62, 3.6, 2.0), s.l3999SoffitWallMat, { x: 15.2, y: 3.42, z: -1.75, castShadow: true });
-  b.add(SHARED_GEOS.box, s.l3999MullionMat, { x: 15.2, y: 3.76, z: -3.54, sx: 8.32, sy: 0.12, sz: 0.14 });
-  b.add(SHARED_GEOS.box, s.l3999NeonCoreWarm, { x: 15.2, y: 3.09, z: -1.85, sx: 6.8, sy: 0.032, sz: 0.14 });
-  for (const dlX of [13.0, 15.2, 17.4]) {
-    b.add(getSharedPipeGeometry(0.16, 0.03, 14), s.l3999DownlightLensMat, { x: dlX, y: 3.10, z: -2.4 });
+  // Upper setback corner piers terminating flush with upper crown!
+  for (const [ux, uz, nMat] of [
+    [-5.86, -5.86, s.l3999NeonCoreCyan],
+    [ 5.86, -5.86, s.l3999NeonCoreMagenta],
+    [-5.86,  5.86, s.l3999NeonCoreMagenta],
+    [ 5.86,  5.86, s.l3999NeonCoreCyan],
+  ]) {
+    b.add(getSharedBoxGeo(0.42, 11.6, 0.42, 2.0), s.l3999SoffitWallMat, { x: cx + ux, y: skyY + h + 5.8, z: cz + uz });
+    b.add(SHARED_GEOS.box, nMat, { x: cx + ux * 1.02, y: skyY + h + 5.8, z: cz + uz * 1.02, sx: 0.10, sy: 11.0, sz: 0.10 });
   }
-  for (const cxCol of [11.65, 18.75]) {
-    b.add(SHARED_GEOS.plane, s.l3999ContactAoMat, { x: cxCol, y: 0.088, z: -3.1, rx: -Math.PI / 2, sx: 1.0, sy: 1.0 });
-    b.add(getSharedPipeGeometry(0.18, 0.14, 14), s.l3999MullionMat, { x: cxCol, y: 0.15, z: -3.1 });
-    b.add(getSharedPipeGeometry(0.125, 3.06, 14), s.rimMat, { x: cxCol, y: 1.69, z: -3.1, castShadow: true });
+  // Articulated vertical fins + horizontal anodized louvers + glowing cyan/magenta slits proud of Rosatin outer wall (cz - 7.18)!
+  for (const fxOff of [-5.2, -2.6, 0.0, 2.6, 5.2]) {
+    b.add(SHARED_GEOS.box, s.l3999MullionMat, { x: cx + fxOff, y: skyY + 5.9, z: cz - 7.26, sx: 0.22, sy: 3.4, sz: 0.20 });
+  }
+  for (const lyOff of [4.60, 5.15, 5.70, 6.25, 6.80, 7.35]) {
+    b.add(SHARED_GEOS.box, s.l3999MullionMat, { x: cx, y: skyY + lyOff, z: cz - 7.24, sx: 14.0, sy: 0.13, sz: 0.16 });
+  }
+  b.add(SHARED_GEOS.box, s.l3999NeonCoreCyan, { x: cx, y: skyY + 4.32, z: cz - 7.32, sx: 14.3, sy: 0.12, sz: 0.12 });
+  b.add(SHARED_GEOS.box, s.l3999NeonCoreMagenta, { x: cx, y: skyY + 7.62, z: cz - 7.32, sx: 14.3, sy: 0.11, sz: 0.12 });
+  // Irregular softly illuminated architectural window slits (Rosatin Hotel Wiki description!)
+  for (const [ix, iy, iw, nm] of [
+    [-3.2, h + 6.5, 2.4, s.l3999MagentaCoveMat],
+    [ 2.6, h + 9.2, 3.1, s.l3999NeonCoreCyan],
+    [-1.4, skyY + h + 3.8, 3.6, s.l3999MagentaCoveMat],
+    [ 3.1, skyY + h + 7.2, 2.2, s.l3999NeonCoreCyan],
+    [-2.8, skyY + h + 9.4, 2.8, s.l3999NeonCoreWarm],
+  ]) {
+    b.add(SHARED_GEOS.box, nm, { x: cx + ix, y: iy, z: iy > skyY + h ? cz - 5.88 : cz - 7.22, sx: iw, sy: 0.30, sz: 0.10 });
+  }
+  // Futuristic upper setback crown & glowing neon collar ring + framed high-contrast ROSATIN HOTEL sign
+  b.add(getSharedBoxGeo(14.6, 0.32, 14.6, 2.0), s.l3999SoffitWallMat, { x: cx, y: skyY + h + 0.42, z: cz });
+  b.add(getSharedBoxGeo(12.2, 0.38, 12.2, 2.0), s.l3999MullionMat, { x: cx, y: skyY + h + 11.65, z: cz });
+  b.add(SHARED_GEOS.box, s.l3999NeonCoreMagenta, { x: cx, y: skyY + h + 11.88, z: cz - 6.14, sx: 12.0, sy: 0.18, sz: 0.14 });
+  // Crisp clean Neon Paradise mall roof fascia LED accent strips (Level 399 signature!)
+  b.add(SHARED_GEOS.box, s.l3999NeonCoreCyan, { x: 12.0, y: h + 0.56, z: -0.08, sx: 71.8, sy: 0.11, sz: 0.12 });
+  b.add(SHARED_GEOS.box, s.l3999NeonCoreMagenta, { x: 12.0, y: h + 0.76, z: -0.08, sx: 71.8, sy: 0.09, sz: 0.10 });
+  // Monumental double-tier entrance canopy (11.8m x 4.6m) w/ recessed downlights & framed vestibule!
+  b.add(getSharedBoxGeo(11.8, 0.80, 4.6, 2.0), s.l3999SoffitWallMat, { x: 15.2, y: 3.60, z: -2.20, castShadow: true });
+  b.add(getSharedBoxGeo(9.6, 0.36, 3.8, 2.0), s.l3999MullionMat, { x: 15.2, y: 4.14, z: -1.90 });
+  b.add(SHARED_GEOS.box, s.l3999NeonCoreCyan, { x: 15.2, y: 3.22, z: -4.44, sx: 11.6, sy: 0.10, sz: 0.10 });
+  b.add(SHARED_GEOS.box, s.l3999NeonCoreMagenta, { x: 15.2, y: 4.02, z: -4.44, sx: 11.6, sy: 0.08, sz: 0.10 });
+  b.add(SHARED_GEOS.box, s.l3999NeonCoreWarm, { x: 15.2, y: 3.19, z: -2.15, sx: 8.8, sy: 0.032, sz: 0.14 });
+  for (const dlX of [11.6, 13.8, 15.2, 16.6, 18.8]) {
+    b.add(getSharedPipeGeometry(0.16, 0.03, 14), s.l3999DownlightLensMat, { x: dlX, y: 3.21, z: -2.8 });
+  }
+  for (const cxCol of [10.0, 20.4]) {
+    b.add(SHARED_GEOS.plane, s.l3999ContactAoMat, { x: cxCol, y: 0.088, z: -3.75, rx: -Math.PI / 2, sx: 1.05, sy: 1.05 });
+    b.add(getSharedPipeGeometry(0.19, 0.14, 14), s.l3999MullionMat, { x: cxCol, y: 0.15, z: -3.75 });
+    b.add(getSharedPipeGeometry(0.135, 3.18, 14), s.rimMat, { x: cxCol, y: 1.74, z: -3.75, castShadow: true });
+  }
+  // Ceiling-anchored Level 3999.jpg cyan, yellow & magenta neon accents clearly glowing through front glass curtain wall!
+  for (const [nx0, nCol, nGlow] of [
+    [-4.0, s.l3999NeonCoreCyan, s.l3999GlowCyan],
+    [12.0, s.l3999NeonCoreWarm, s.l3999GlowWarm],
+    [28.0, s.l3999NeonCoreMagenta, s.l3999GlowPurple],
+  ]) {
+    b.add(getSharedPipeGeometry(0.085, 11.4, 10), nCol, { x: nx0, y: 6.95, z: 3.4, rz: Math.PI / 2 });
+    b.add(getSharedPipeGeometry(0.18, 11.4, 10), nGlow, { x: nx0, y: 6.95, z: 3.4, rz: Math.PI / 2 });
+    for (const rOff of [-4.6, 0.0, 4.6]) {
+      b.add(getSharedPipeGeometry(0.020, 0.65, 6), s.rimMat, { x: nx0 + rOff, y: 7.28, z: 3.4 });
+    }
   }
   // Rosatin central tower SOLID interior core shaft + ceiling/floor slabs + 4-SIDED mullions (ZERO empty sky bleeding through!)
   b.add(getSharedBoxGeo(11.4, 3.5, 11.4, 2.0), s.l3999MullionMat, { x: cx, y: skyY + 2.58, z: cz });
@@ -12448,10 +12570,12 @@ function buildL3999RosatinUpperSpace() {
     b.add(getSharedBoxGeo(0.26, 3.4, 0.16, 1.0), s.l3999MullionMat, { x: 5.0, y: skyY + 2.58, z: cz + mxOff });
     b.add(getSharedBoxGeo(0.26, 3.4, 0.16, 1.0), s.l3999MullionMat, { x: 19.0, y: skyY + 2.58, z: cz + mxOff });
   }
-  // Architectural minimalist "ROSATIN HOTEL • 399F" parapet fascia sign
+  // High-contrast backlit dark-slate "ROSATIN HOTEL • 399 FLOORS" architectural fascia sign w/ metallic bezel frame!
   const rosatinSignTex = new THREE.TextureLoader().load(`./assets/textures/tex_l3999_rosatin_sign.png?v=${APP_VERSION.version}`);
   rosatinSignTex.colorSpace = THREE.SRGBColorSpace;
-  b.add(SHARED_GEOS.box, new THREE.MeshStandardMaterial({ map: rosatinSignTex, roughness: 0.36, metalness: 0.1 }), { x: cx, y: skyY + 5.75, z: 28.88, sx: 8.4, sy: 2.1, sz: 0.14 });
+  b.add(SHARED_GEOS.box, s.l3999MullionMat, { x: cx, y: skyY + h + 8.6, z: cz - 5.82, sx: 9.64, sy: 2.74, sz: 0.22 });
+  b.add(SHARED_GEOS.box, s.rimMat, { x: cx, y: skyY + h + 8.6, z: cz - 5.88, sx: 9.40, sy: 2.50, sz: 0.18 });
+  b.add(SHARED_GEOS.box, new THREE.MeshBasicMaterial({ map: rosatinSignTex }), { x: cx, y: skyY + h + 8.6, z: cz - 5.93, sx: 9.16, sy: 2.26, sz: 0.12 });
   // Curtain wall anodized aluminum interior floor sill curb along z=0 & lobby transition strips (x=0, x=24)
   b.add(SHARED_GEOS.box, s.l3999MullionMat, { x: 12.0, y: 0.06, z: 0.18, sx: 72.0, sy: 0.12, sz: 0.16 });
   b.add(SHARED_GEOS.box, s.rimMat, { x: 0.0, y: 0.015, z: 12.0, sx: 0.075, sy: 0.014, sz: 24.0 });
@@ -12527,9 +12651,9 @@ function buildL3999RosatinUpperSpace() {
   b.add(SHARED_GEOS.box, s.l3999MagentaCoveMat, { x: 16.8, y: skyY + 2.66, z: 30.64, sx: 1.4, sy: 0.26, sz: 0.08 });
   // Global exterior ground horizon apron (360x360m at y=-0.44) eliminating ALL floating diorama edges!
   b.add(getSharedBoxGeo(360.0, 0.2, 360.0, 48.0), s.l3999AsphaltMat, { x: 12.0, y: -0.44, z: 12.0 });
-  // Crisp high-res backlit "399 / THE FINAL ARCADE" canopy fascia sign + 4 sturdy architectural bollards with contact AO
-  b.add(SHARED_GEOS.box, s.l3999CarTrimMat, { x: 15.2, y: 4.30, z: -3.60, sx: 4.68, sy: 1.18, sz: 0.18 });
-  b.add(SHARED_GEOS.box, s.l3999CanopySignMat, { x: 15.2, y: 4.30, z: -3.70, sx: 4.48, sy: 1.06, sz: 0.04 });
+  // Crisp high-res backlit "399 / THE FINAL ARCADE" canopy fascia sign proud on double-tier canopy + bollards
+  b.add(SHARED_GEOS.box, s.l3999CarTrimMat, { x: 15.2, y: 4.55, z: -3.68, sx: 5.4, sy: 1.32, sz: 0.20 });
+  b.add(SHARED_GEOS.box, s.l3999CanopySignMat, { x: 15.2, y: 4.55, z: -3.79, sx: 5.18, sy: 1.20, sz: 0.04 });
   for (const bx of [12.8, 14.0, 16.4, 17.6]) {
     b.add(SHARED_GEOS.plane, s.l3999ContactAoMat, { x: bx, y: 0.088, z: -1.78, rx: -Math.PI / 2, sx: 0.65, sy: 0.65 });
     b.add(getSharedPipeGeometry(0.145, 0.055, 14), s.l3999CarTrimMat, { x: bx, y: 0.11, z: -1.78 });

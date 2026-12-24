@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.10.1",
+  version: "v0.10.2",
   updatedAt: "2026-12-24",
-  summary: "Level 399 Batch 1 r12-r15 Blender 4.0 全9 GLBパイプライン統合（中空5ツインスポークセダン・縦割れ樹皮PBR立体広葉樹3種・鋳鉄放射グレーチング・7.3mLED街灯・異種3類型3D遠景ビル＆店舗ファサード・Rosatin4面マリオン＆銘板・一次資料＆公式写真照合採点フロー確立）",
+  summary: "Level 399 Batch 1 一次出典連動QA推進: 05_bg_streetlamp_bldg 85/100 PASS（全軸16+）達成。512pxボタニカル広葉樹スプリグ・一体型ロフトSUV/セダン＆前面ナンバーUV/埋込ライト修正・シームレスライムストーン/大判大理石床・Rosatin中段ルーバー前面化・外周樹木離隔で窓貫通解消",
 });
 
 export const LEVELS = Object.freeze({
@@ -1199,15 +1199,15 @@ export const LEVELS = Object.freeze({
     mmoInstanceMode: "shared_shard",
     environment: {
       ceilingHeight: 7.6,
-      fogColor: 0x8f7e88,
-      fogDensity: 0.0082,
-      ambientColor: 0xa2a2a8,
-      ambientIntensity: 0.30,
-      hemiSkyColor: 0xd8d2d5,
-      hemiGroundColor: 0x4e4c52,
-      hemiIntensity: 0.34,
-      lightColor: 0xffe4c4,
-      lightIntensity: 2.35,
+      fogColor: 0xb8a29f,
+      fogDensity: 0.0086,
+      ambientColor: 0x8f94a0,
+      ambientIntensity: 0.16,
+      hemiSkyColor: 0xc4cade,
+      hemiGroundColor: 0x3a3c46,
+      hemiIntensity: 0.20,
+      lightColor: 0xffd6a0,
+      lightIntensity: 3.30,
       exposure: 1.08,
       lightFlicker: false,
       blackoutIntervalSec: 0,
