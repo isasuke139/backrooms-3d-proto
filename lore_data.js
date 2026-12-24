@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.9.8",
+  version: "v0.9.9",
   updatedAt: "2026-12-24",
-  summary: "Level 399 Batch 1 オブジェクト単体 QA 大幅刷新（ExtrudeGeometry セダン・5スポークアルミホイール・スモーク反射ガラス・接触AO / アルファ抜けオリーブ枝葉ツリー＆金属グレーチング / コンクリート台座カットオフ街灯＆路面光プール / 窓列付き遠景ビル群＆Rosatin中央塔カーテンウォール＆玄関庇 / 連続ソフィット梁・チャコール巾木・ブロンズマリオン）",
+  summary: "Level 399 Batch 1 r5-r6 曲線3Dジオメトリ＆フルPBR4セット刷新（磨き石灰岩・石膏ボード・骨材アスファルト・1024pxカーテンウォール高層ビルPBR＋emissiveMap / 角丸ExtrudeGeometry柱＋72m通しソフィット梁柱芯整合＋2段奥行き反射カーテンウォール / フェザーsunbeam_grad / Bézier曲面＆法線スムージングセダン＋タイヤハウス＋反射ガラス / LatheGeometry一体幹＆茎なし512px広葉樹ドーム / TubeGeometry曲線街灯）",
 });
 
 export const LEVELS = Object.freeze({
