@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.9.7",
+  version: "v0.9.8",
   updatedAt: "2026-12-24",
-  summary: "Level 399 WebGL実描画3周監査＆無菌リミナル最終刷新（Natatorium大判パールホワイト磁器タイルデッキ・槽内限定青モザイク・澄んだ鏡面青水面＆単一グラデーションコーブ・奥端の空漏れ遮断 / ロビー窓外ピンクUFO雲除去・紫＋赤ネオン発色復元・回転扉ダーク枠・399銘板・無人ロビー整理 / Rosatin 1F視線遮蔽ヤシ移設・2F看板アルミ枠＆巾木整理 / RIDE筐体低彩度化）",
+  summary: "Level 399 Batch 1 オブジェクト単体 QA 大幅刷新（ExtrudeGeometry セダン・5スポークアルミホイール・スモーク反射ガラス・接触AO / アルファ抜けオリーブ枝葉ツリー＆金属グレーチング / コンクリート台座カットオフ街灯＆路面光プール / 窓列付き遠景ビル群＆Rosatin中央塔カーテンウォール＆玄関庇 / 連続ソフィット梁・チャコール巾木・ブロンズマリオン）",
 });
 
 export const LEVELS = Object.freeze({
