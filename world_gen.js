@@ -1762,8 +1762,8 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         const tsx = Math.abs(cosR) > 0.5 ? 0.58 : 0.34;
         const tsz = Math.abs(cosR) > 0.5 ? 0.34 : 0.58;
         propColliders.push({ kind: "L3999_LOUNGE_TABLE", minX: tx - tsx, maxX: tx + tsx, minZ: tz - tsz, maxZ: tz + tsz, height: 0.44 });
-        const [px, pz] = toW(1.55, 0);
-        propColliders.push({ kind: "L3999_PALM_POT", minX: px - 0.32, maxX: px + 0.32, minZ: pz - 0.32, maxZ: pz + 0.32, height: 1.9 });
+        const [px, pz] = toW(1.98, 0);
+        propColliders.push({ kind: "L3999_PALM_POT", minX: px - 0.34, maxX: px + 0.34, minZ: pz - 0.34, maxZ: pz + 0.34, height: 1.9 });
       };
 
       if (cx === 0 && cz === 0) {
@@ -2671,8 +2671,8 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         const tsx = Math.abs(cosR) > 0.5 ? 0.58 : 0.34;
         const tsz = Math.abs(cosR) > 0.5 ? 0.34 : 0.58;
         propColliders.push({ kind: "L3999_LOUNGE_TABLE", minX: tx - tsx, maxX: tx + tsx, minZ: tz - tsz, maxZ: tz + tsz, height: 0.44 });
-        const [px, pz] = toW(1.55, 0);
-        propColliders.push({ kind: "L3999_PALM_POT", minX: px - 0.32, maxX: px + 0.32, minZ: pz - 0.32, maxZ: pz + 0.32, height: 1.9 });
+        const [px, pz] = toW(1.98, 0);
+        propColliders.push({ kind: "L3999_PALM_POT", minX: px - 0.34, maxX: px + 0.34, minZ: pz - 0.34, maxZ: pz + 0.34, height: 1.9 });
       };
 
       if (cx === 0 && cz === 0) {
@@ -4814,8 +4814,8 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         const tsx = Math.abs(cosR) > 0.5 ? 0.58 : 0.34;
         const tsz = Math.abs(cosR) > 0.5 ? 0.34 : 0.58;
         propColliders.push({ kind: "L3999_LOUNGE_TABLE", minX: tx - tsx, maxX: tx + tsx, minZ: tz - tsz, maxZ: tz + tsz, height: 0.44 });
-        const [px, pz] = toW(1.55, 0);
-        propColliders.push({ kind: "L3999_PALM_POT", minX: px - 0.32, maxX: px + 0.32, minZ: pz - 0.32, maxZ: pz + 0.32, height: 1.9 });
+        const [px, pz] = toW(1.98, 0);
+        propColliders.push({ kind: "L3999_PALM_POT", minX: px - 0.34, maxX: px + 0.34, minZ: pz - 0.34, maxZ: pz + 0.34, height: 1.9 });
       };
 
       if (cx === 0 && cz === 0) {
@@ -4834,18 +4834,13 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         props.push({ kind: "L3999_MEGACOLONY_BANNER", x: nx + 5.6, z: nz + 5.98, rotY: 0 });
         props.push({ kind: "L3999_CURVED_NEON", x: nx + 12.2, z: nz + 6.4, y: h3999 - 0.72, w: 8.6 });
 
-        // Zigzag multi-lane queue stanchions with side return belts matching File:Level 3999.jpg
-        props.push({ kind: "L3999_STANCHION_ROW", x: nx + 9.2, z: nz + 3.0, w: 5.0 });
-        propColliders.push({ kind: "L3999_STANCHION", minX: nx + 6.7, maxX: nx + 11.7, minZ: nz + 2.85, maxZ: nz + 3.15, height: 1.0 });
-        props.push({ kind: "L3999_STANCHION_ROW", x: nx + 9.2, z: nz + 4.5, w: 5.0 });
-        propColliders.push({ kind: "L3999_STANCHION", minX: nx + 6.7, maxX: nx + 11.7, minZ: nz + 4.35, maxZ: nz + 4.65, height: 1.0 });
-        props.push({ kind: "L3999_STANCHION_ROW", x: nx + 9.2, z: nz + 6.0, w: 5.0 });
-        propColliders.push({ kind: "L3999_STANCHION", minX: nx + 6.7, maxX: nx + 11.7, minZ: nz + 5.85, maxZ: nz + 6.15, height: 1.0 });
-        // Connecting turn belts closing zigzag ends on alternating sides (with matching colliders!)
-        props.push({ kind: "L3999_STANCHION_ROW", x: nx + 11.7, z: nz + 3.75, w: 1.5, rotY: Math.PI / 2 });
-        propColliders.push({ kind: "L3999_STANCHION", minX: nx + 11.55, maxX: nx + 11.85, minZ: nz + 3.0, maxZ: nz + 4.5, height: 1.0 });
-        props.push({ kind: "L3999_STANCHION_ROW", x: nx + 6.7, z: nz + 5.25, w: 1.5, rotY: Math.PI / 2 });
-        propColliders.push({ kind: "L3999_STANCHION", minX: nx + 6.55, maxX: nx + 6.85, minZ: nz + 4.5, maxZ: nz + 6.0, height: 1.0 });
+        // Clean 2-lane staggered walkable S-curve serpentine queue (zero dead-ends, zero E-shape!)
+        props.push({ kind: "L3999_STANCHION_ROW", x: nx + 10.20, z: nz + 3.0, w: 3.5 });
+        propColliders.push({ kind: "L3999_STANCHION", minX: nx + 8.45, maxX: nx + 11.95, minZ: nz + 2.85, maxZ: nz + 3.15, height: 1.0 });
+        props.push({ kind: "L3999_STANCHION_ROW", x: nx + 8.70, z: nz + 4.5, w: 3.5 });
+        propColliders.push({ kind: "L3999_STANCHION", minX: nx + 6.95, maxX: nx + 10.45, minZ: nz + 4.35, maxZ: nz + 4.65, height: 1.0 });
+        props.push({ kind: "L3999_STANCHION_ROW", x: nx + 9.45, z: nz + 6.0, w: 5.0 });
+        propColliders.push({ kind: "L3999_STANCHION", minX: nx + 6.95, maxX: nx + 11.95, minZ: nz + 5.85, maxZ: nz + 6.15, height: 1.0 });
 
         props.push({ kind: "L3999_TICKET_BOOTH", x: nx + 18.2, z: nz + 6.4 });
         propColliders.push({ kind: "L3999_TICKET_BOOTH", minX: nx + 16.4, maxX: nx + 20.0, minZ: nz + 5.2, maxZ: nz + 7.6, height: 3.1 });
@@ -4857,8 +4852,8 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         // Lounge seating & indoor mall palm on west lobby flank (exact sofa + glass table + palm colliders)
         addLoungeWithColliders(4.2, 13.8, Math.PI / 2);
 
-        // Lobby Arcade Attendant positioned subtly beside ticket booth so arrival sightline preserves "empty prepared lobby"
-        props.push({ kind: "L3999_ARCADE_ATTENDANT", x: nx + 19.6, z: nz + 8.6, rotY: -Math.PI * 0.72, role: "lobby" });
+        // Lobby Arcade Attendant positioned subtly beside ticket booth facing arriving guests in lobby
+        props.push({ kind: "L3999_ARCADE_ATTENDANT", x: nx + 19.6, z: nz + 8.6, rotY: -0.52, role: "lobby" });
         propColliders.push({ kind: "L3999_ATTENDANT", minX: nx + 19.25, maxX: nx + 19.95, minZ: nz + 8.25, maxZ: nz + 8.95, height: 1.55 });
         interactables.push({
           id: "l3999_attendant_lobby",
@@ -4902,12 +4897,12 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
           triggerType: "EXIT_DOOR",
           label: "ガラス回転扉 [The Hub へ帰還] (Eキー)",
           x: nx + 15.2,
-          z: nz + 2.0,
+          z: nz + 0.45,
           lx: 5,
           lz: 0,
           context: { targetLevelId: "the_hub", portalStyle: "revolving_door", rotY: 0 },
         });
-        propColliders.push({ kind: "L3999_REVOLVING_DOOR", minX: nx + 14.55, maxX: nx + 15.85, minZ: nz + 1.35, maxZ: nz + 2.65, height: 2.5 });
+        propColliders.push({ kind: "L3999_REVOLVING_DOOR", minX: nx + 14.0, maxX: nx + 16.4, minZ: nz + 0.0, maxZ: nz + 1.7, height: 2.8 });
         interactables.push({
           id: "l3999_revolving_l0",
           type: "EXIT_DOOR",
