@@ -4834,13 +4834,12 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         props.push({ kind: "L3999_MEGACOLONY_BANNER", x: nx + 5.6, z: nz + 5.98, rotY: 0 });
         props.push({ kind: "L3999_CURVED_NEON", x: nx + 12.2, z: nz + 6.4, y: h3999 - 0.72, w: 8.6 });
 
-        // Clean 2-lane staggered walkable S-curve serpentine queue (zero dead-ends, zero E-shape!)
-        props.push({ kind: "L3999_STANCHION_ROW", x: nx + 10.20, z: nz + 3.0, w: 3.5 });
-        propColliders.push({ kind: "L3999_STANCHION", minX: nx + 8.45, maxX: nx + 11.95, minZ: nz + 2.85, maxZ: nz + 3.15, height: 1.0 });
-        props.push({ kind: "L3999_STANCHION_ROW", x: nx + 8.70, z: nz + 4.5, w: 3.5 });
-        propColliders.push({ kind: "L3999_STANCHION", minX: nx + 6.95, maxX: nx + 10.45, minZ: nz + 4.35, maxZ: nz + 4.65, height: 1.0 });
-        props.push({ kind: "L3999_STANCHION_ROW", x: nx + 9.45, z: nz + 6.0, w: 5.0 });
-        propColliders.push({ kind: "L3999_STANCHION", minX: nx + 6.95, maxX: nx + 11.95, minZ: nz + 5.85, maxZ: nz + 6.15, height: 1.0 });
+        // Clean wide U-turn 2-row guide queue with generous door clearance pointing toward revolving door & ticket booth
+        props.push({ kind: "L3999_STANCHION_ROW", x: nx + 8.90, z: nz + 3.2, w: 4.2, endLinkZ: 1.8, endLinkSide: -1 });
+        propColliders.push({ kind: "L3999_STANCHION", minX: nx + 6.80, maxX: nx + 11.00, minZ: nz + 3.06, maxZ: nz + 3.34, height: 1.0 });
+        propColliders.push({ kind: "L3999_STANCHION", minX: nx + 6.66, maxX: nx + 6.94, minZ: nz + 3.20, maxZ: nz + 5.00, height: 1.0 });
+        props.push({ kind: "L3999_STANCHION_ROW", x: nx + 8.90, z: nz + 5.0, w: 4.2 });
+        propColliders.push({ kind: "L3999_STANCHION", minX: nx + 6.80, maxX: nx + 11.00, minZ: nz + 4.86, maxZ: nz + 5.14, height: 1.0 });
 
         props.push({ kind: "L3999_TICKET_BOOTH", x: nx + 18.2, z: nz + 6.4 });
         propColliders.push({ kind: "L3999_TICKET_BOOTH", minX: nx + 16.4, maxX: nx + 20.0, minZ: nz + 5.2, maxZ: nz + 7.6, height: 3.1 });

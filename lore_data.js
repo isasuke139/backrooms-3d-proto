@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.13.0",
-  updatedAt: "2026-12-24",
-  summary: "Level 399 Batch 2 全8種（ロビー・回転扉・スタンション・曲線ネオン天井・ラウンジ/ヤシ・案内キオスク・高速動く歩道・Blender 4.0 Subsurf Arcade Attendant GLB）大幅改善＆CubeCamera虹色反射除去・柱頭カラー座標修正・S字キュー動線修正・Rosatin 2F天井明度修正・HUDログ見切れ修正（実機試遊エラー0確認済）",
+  version: "v0.14.0",
+  updatedAt: "2026-12-26",
+  summary: "Level 399 Batch 2 改善（08_revolving_door 合格 86/100：ガラス・レール開口分割／EXITライトボックス大型化／マット刷新、07フルハイト裏扉＆ダークバーガンディ幕板調光、09二列U字キュー、10四面ホワイトコファー＆曲線ネオン、11織物ラグ・クッション・2段テーブル、12OLED #03050a マップ＆ガラス反射＆タッチタブ＆アンカーボルト、13遠端踊り場採光改善、14顔レス・両耳スピーカー版 Arcade Attendant GLB 刷新）",
 });
 
 export const LEVELS = Object.freeze({
