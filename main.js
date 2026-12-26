@@ -1226,7 +1226,7 @@ function createDetailTexture(kind, repeatX = 1, repeatY = 1) {
     // Clean legend cards below map (generous 26px gutters!)
     const legend = [
       [72, 868, "#1e5068", "1F LOBBY", "ARRIVAL / EXIT"],
-      [378, 868, "#583462", "CENTRAL TOWER", "ROSATIN HOTEL"],
+      [378, 868, "#3e3a52", "SERVICES", "INFO & LOCKERS"],
       [684, 868, "#283a56", "EAST WING", "ARCADE / PC"],
       [72, 1014, "#34364a", "WEST WING", "FOOD COURT"],
       [378, 1014, "#232b3c", "TRANSIT", "WALKWAY / ELEV"],
@@ -1243,23 +1243,28 @@ function createDetailTexture(kind, repeatX = 1, repeatY = 1) {
       ctx.fillStyle = "rgba(222, 228, 240, 0.90)"; ctx.font = "600 22px sans-serif";
       ctx.fillText(t2, lx0 + 134, ly0 + 90);
     }
-    ctx.fillStyle = "rgba(196, 206, 222, 0.80)";
-    ctx.font = "600 22px sans-serif";
-    ctx.fillText("SELF-REGENERATING SAFE ZONE  ·  MEGACOLONY DIRECTORY", 512, 1184);
-    ctx.fillStyle = "rgba(170, 182, 204, 0.68)";
-    ctx.font = "500 20px sans-serif";
-    ctx.fillText("* Shifting Zones (Neon Natatorium) are not included in maps", 512, 1218);
-    // Crisp modern interactive floorplan touch-tab bar across bottom edge
-    ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
-    ctx.fillRect(72, 1138, 880, 2);
-    ctx.fillStyle = "rgba(104, 236, 250, 0.22)";
-    ctx.fillRect(72, 1146, 204, 34);
-    ctx.fillStyle = "#b8f4ff"; ctx.font = "700 18px sans-serif";
-    ctx.fillText("1F CONCOURSE", 174, 1169);
-    ctx.fillStyle = "rgba(210, 218, 234, 0.72)"; ctx.font = "600 18px sans-serif";
-    ctx.fillText("2F–49F", 386, 1169);
-    ctx.fillText("DIRECTORY", 608, 1169);
-    ctx.fillText("HELP", 832, 1169);
+    // Crisp modern interactive floorplan touch-tab bar (clean separation above footer captions — ZERO overlap!)
+    ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+    ctx.fillRect(72, 1144, 880, 2);
+    ctx.fillStyle = "rgba(104, 236, 250, 0.24)";
+    ctx.fillRect(72, 1152, 206, 36);
+    ctx.strokeStyle = "rgba(104, 236, 250, 0.55)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(72, 1152, 206, 36);
+    ctx.fillStyle = "#c8f8ff"; ctx.font = "700 18px sans-serif";
+    ctx.fillText("1F CONCOURSE", 175, 1176);
+    ctx.fillStyle = "rgba(214, 224, 238, 0.80)"; ctx.font = "600 18px sans-serif";
+    ctx.fillText("2F–49F", 386, 1176);
+    ctx.fillText("DIRECTORY", 608, 1176);
+    ctx.fillText("HELP", 832, 1176);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.10)";
+    ctx.fillRect(72, 1196, 880, 1.5);
+    ctx.fillStyle = "rgba(196, 208, 224, 0.78)";
+    ctx.font = "600 17px sans-serif";
+    ctx.fillText("SELF-REGENERATING SAFE ZONE  ·  MEGACOLONY DIRECTORY", 512, 1218);
+    ctx.fillStyle = "rgba(168, 182, 204, 0.65)";
+    ctx.font = "500 15px sans-serif";
+    ctx.fillText("* Shifting Zones (Neon Natatorium) are not included in maps", 512, 1240);
   } else if (kind === "parking_asphalt") {
     ctx.fillStyle = "#4d4a54";
     ctx.fillRect(0, 0, 256, 256);
@@ -2016,7 +2021,7 @@ class LevelMaterialCache {
                 : 0xffffff,
         roughness:
           levelId === "level_3999" && slot === "floor"
-            ? 0.24
+            ? 0.38
             : levelId === "level_3999" && (slot === "wall" || slot === "ceiling")
               ? 0.72
               : levelId === "level_37" && slot === "floor"
@@ -2042,7 +2047,7 @@ class LevelMaterialCache {
                 : 0.05,
         envMapIntensity:
           levelId === "level_3999" && slot === "floor"
-            ? 1.45
+            ? 1.32
             : levelId === "level_3999" && (slot === "wall" || slot === "ceiling")
               ? 0.65
               : levelId === "level_37" && slot === "ceiling"
@@ -9682,44 +9687,48 @@ function buildChunkGroup(chunkData) {
       const beltTexC = document.createElement("canvas");
       beltTexC.width = 64; beltTexC.height = 32;
       const bctx = beltTexC.getContext("2d");
-      bctx.fillStyle = "#262a34";
+      bctx.fillStyle = "#343b49";
       bctx.fillRect(0, 0, 64, 32);
       for (let x = 0; x < 64; x += 2) {
-        bctx.fillStyle = x % 4 === 0 ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.09)";
+        bctx.fillStyle = x % 4 === 0 ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.09)";
         bctx.fillRect(x, 0, 1, 32);
       }
       for (let y = 0; y < 32; y += 2) {
-        bctx.fillStyle = y % 4 === 0 ? "rgba(255,235,215,0.05)" : "rgba(0,0,0,0.04)";
+        bctx.fillStyle = y % 4 === 0 ? "rgba(255,235,215,0.07)" : "rgba(0,0,0,0.04)";
         bctx.fillRect(0, y, 64, 1);
       }
+      // Subtle woven selvedge edge hem top & bottom so belts separate crisply from dark mullions
+      bctx.fillStyle = "rgba(220, 224, 234, 0.24)";
+      bctx.fillRect(0, 0, 64, 2);
+      bctx.fillRect(0, 30, 64, 2);
       const beltTex = new THREE.CanvasTexture(beltTexC);
       beltTex.colorSpace = THREE.SRGBColorSpace;
       beltTex.wrapS = THREE.RepeatWrapping; beltTex.wrapT = THREE.RepeatWrapping;
       beltTex.repeat.set(Math.max(4, len * 3), 1);
-      // Deep matte charcoal woven nylon webbing with subtle sunset fabric sheen (never crushes pure black!)
+      // Rich matte charcoal woven nylon webbing with subtle sunset fabric sheen (never merges with dark mullions!)
       const beltMat = new THREE.MeshPhysicalMaterial({
-        map: beltTex, color: 0x767e8e, roughness: 0.74, metalness: 0.04,
-        sheen: 0.68, sheenColor: new THREE.Color(0xf6dec4), sheenRoughness: 0.44,
+        map: beltTex, color: 0x9099aa, roughness: 0.70, metalness: 0.05,
+        sheen: 0.78, sheenColor: new THREE.Color(0xfae0c6), sheenRoughness: 0.40,
       });
-      // Ultra-low-profile flat weighted brushed stainless disc base wrapped in subtle muted grey gasket (visible ABOVE y=0.014 marble floor!)
+      // Solid commercial Tensabarrier weighted cylinder base with vertical rubber bumper lip & beveled brushed-steel crown
       const baseProfile = [
         new THREE.Vector2(0.0, 0.016),
-        new THREE.Vector2(0.145, 0.016),
-        new THREE.Vector2(0.143, 0.023),
-        new THREE.Vector2(0.132, 0.029),
-        new THREE.Vector2(0.040, 0.033),
-        new THREE.Vector2(0.032, 0.042),
-        new THREE.Vector2(0.027, 0.046),
+        new THREE.Vector2(0.156, 0.016),
+        new THREE.Vector2(0.156, 0.028),
+        new THREE.Vector2(0.146, 0.036),
+        new THREE.Vector2(0.046, 0.044),
+        new THREE.Vector2(0.035, 0.054),
+        new THREE.Vector2(0.028, 0.058),
       ];
       const baseGeo = new THREE.LatheGeometry(baseProfile, 36);
       for (let i = 0; i < count; i++) {
         const lx = -len * 0.5 + (len * i) / (count - 1);
         const ao = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
         ao.rotation.x = -Math.PI / 2;
-        ao.position.set(lx, 0.016, 0);
-        ao.scale.set(0.36, 0.36, 1);
-        const bumpRing = new THREE.Mesh(new THREE.CylinderGeometry(0.146, 0.148, 0.005, 36), new THREE.MeshStandardMaterial({ color: 0x6c717a, roughness: 0.78, metalness: 0.06 }));
-        bumpRing.position.set(lx, 0.0175, 0);
+        ao.position.set(lx, 0.0155, 0);
+        ao.scale.set(0.32, 0.32, 1);
+        const bumpRing = new THREE.Mesh(new THREE.CylinderGeometry(0.158, 0.159, 0.013, 36), new THREE.MeshStandardMaterial({ color: 0x262932, roughness: 0.86, metalness: 0.06 }));
+        bumpRing.position.set(lx, 0.0225, 0);
         const base = new THREE.Mesh(baseGeo, s.rimMat);
         base.position.set(lx, 0.0, 0);
         base.castShadow = true;
@@ -9855,9 +9864,27 @@ function buildChunkGroup(chunkData) {
       washUnder.position.set(sofX, h - 0.896, sofZ + 0.08);
       group.add(washFront, washCeilEdge, washUnder);
 
-      // Bright bounce-lit white drywall bulkhead pocket framing the curved neon bay (ZERO black undersides, real ceiling grid visible inside!)
-      const cofferWhiteMat = new THREE.MeshStandardMaterial({ color: 0xebe8ef, emissive: 0x7b7386, emissiveIntensity: 0.44, roughness: 0.86, metalness: 0.02 });
-      const cofferTrimMat = new THREE.MeshStandardMaterial({ color: 0xc2c6cf, emissive: 0x454952, emissiveIntensity: 0.25, roughness: 0.36, metalness: 0.65 });
+      // Bright bounce-lit white drywall bulkhead pocket framing the curved neon bay (bright architectural white sides, ZERO hard black gap!)
+      const cofferWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf4f2f8, emissive: 0xa49cb0, emissiveIntensity: 0.56, roughness: 0.80, metalness: 0.02 });
+      const cofGridC = document.createElement("canvas");
+      cofGridC.width = 256; cofGridC.height = 256;
+      const cgCtx = cofGridC.getContext("2d");
+      cgCtx.fillStyle = "#e8e4ec"; cgCtx.fillRect(0, 0, 256, 256);
+      cgCtx.strokeStyle = "#b8b4be"; cgCtx.lineWidth = 4;
+      for (let g = 0; g <= 256; g += 64) {
+        cgCtx.beginPath(); cgCtx.moveTo(g, 0); cgCtx.lineTo(g, 256); cgCtx.stroke();
+        cgCtx.beginPath(); cgCtx.moveTo(0, g); cgCtx.lineTo(256, g); cgCtx.stroke();
+      }
+      const cofGridTex = new THREE.CanvasTexture(cofGridC);
+      cofGridTex.colorSpace = THREE.SRGBColorSpace;
+      cofGridTex.wrapS = THREE.RepeatWrapping; cofGridTex.wrapT = THREE.RepeatWrapping;
+      // BoxGeo(12.16, 0.05, 3.06, 1.0) already tiles UV per meter -> repeat(0.45, 0.45) yields clean ~55cm acoustic T-bar tiles!
+      cofGridTex.repeat.set(0.45, 0.45);
+      const cofferInsetMat = new THREE.MeshStandardMaterial({ map: cofGridTex, color: 0xffffff, emissive: 0x7b7388, emissiveIntensity: 0.34, roughness: 0.88, metalness: 0.04 });
+      const cofferTrimMat = new THREE.MeshStandardMaterial({ color: 0xd0d4de, emissive: 0x4b505a, emissiveIntensity: 0.28, roughness: 0.34, metalness: 0.70 });
+      const cofferStandoffMat = new THREE.MeshStandardMaterial({ color: 0xd8dce4, emissive: 0x4a4c54, emissiveIntensity: 0.28, roughness: 0.38, metalness: 0.42 });
+      // Clean stepped white cap hiding dark top seam over purple linear beam
+      batch.add(getSharedBoxGeo(72.0, 0.08, 0.24, 1.0), cofferWhiteMat, { x: sofX, y: h - 0.04, z: sofZ + 0.76 });
       batch.add(getSharedBoxGeo(11.8, 0.56, 0.34, 1.0), cofferWhiteMat, { x: prop.x, y: h - 0.28, z: 5.12 });
       batch.add(getSharedBoxGeo(11.8, 0.036, 0.38, 1.0), cofferTrimMat, { x: prop.x, y: h - 0.565, z: 5.12 });
       batch.add(getSharedBoxGeo(12.2, 0.56, 0.34, 1.0), cofferWhiteMat, { x: prop.x, y: h - 0.28, z: 1.78 });
@@ -9866,17 +9893,21 @@ function buildChunkGroup(chunkData) {
         batch.add(getSharedBoxGeo(0.36, 0.56, 3.6, 1.0), cofferWhiteMat, { x: prop.x + sideX, y: h - 0.28, z: 3.45 });
         batch.add(getSharedBoxGeo(0.40, 0.036, 3.6, 1.0), cofferTrimMat, { x: prop.x + sideX, y: h - 0.565, z: 3.45 });
       }
-      // Curved neon coffer bay: closed cleanly into the purple beam at z=6.75 (NO overhanging ends crossing beam, bright white undersides!)
-      batch.add(getSharedBoxGeo(12.6, 0.54, 0.36, 1.0), cofferWhiteMat, { x: prop.x, y: h - 0.27, z: 9.75 });
-      batch.add(getSharedBoxGeo(12.6, 0.036, 0.40, 1.0), cofferTrimMat, { x: prop.x, y: h - 0.545, z: 9.75 });
+      // Curved neon coffer bay: EXACT corner-flush 4-sided pocket (identical height 0.56, bottom h-0.56, ZERO miter overhang!)
+      batch.add(getSharedBoxGeo(12.24, 0.05, 2.96, 1.0), cofferInsetMat, { x: prop.x, y: h - 0.025, z: 8.26 });
+      batch.add(getSharedBoxGeo(12.62, 0.56, 0.38, 1.0), cofferWhiteMat, { x: prop.x, y: h - 0.28, z: 9.74 });
+      batch.add(getSharedBoxGeo(12.66, 0.038, 0.42, 1.0), cofferTrimMat, { x: prop.x, y: h - 0.565, z: 9.74 });
+      batch.add(getSharedBoxGeo(12.62, 0.56, 0.38, 1.0), cofferWhiteMat, { x: prop.x, y: h - 0.28, z: 6.78 });
+      batch.add(getSharedBoxGeo(12.66, 0.038, 0.42, 1.0), cofferTrimMat, { x: prop.x, y: h - 0.565, z: 6.78 });
+      batch.add(getSharedBoxGeo(11.86, 0.04, 0.14, 1.0), cofferTrimMat, { x: prop.x, y: h - 0.055, z: 9.52 });
       for (const sideX of [-6.12, 6.12]) {
-        batch.add(getSharedBoxGeo(0.36, 0.54, 3.00, 1.0), cofferWhiteMat, { x: prop.x + sideX, y: h - 0.27, z: 8.26 });
-        batch.add(getSharedBoxGeo(0.40, 0.036, 3.00, 1.0), cofferTrimMat, { x: prop.x + sideX, y: h - 0.545, z: 8.26 });
+        batch.add(getSharedBoxGeo(0.38, 0.56, 2.58, 1.0), cofferWhiteMat, { x: prop.x + sideX, y: h - 0.28, z: 8.26 });
+        batch.add(getSharedBoxGeo(0.42, 0.038, 2.58, 1.0), cofferTrimMat, { x: prop.x + sideX, y: h - 0.565, z: 8.26 });
       }
       const arcY = h - 0.36;
       const arcR_out = 13.8;
       const arcR_in = 13.34;
-      const halfAng = 0.47;
+      const halfAng = 0.42;
       const circleCz = sofZ - 10.65;
       const makeRibbonWashMat = (rgbaPeak, rgbaMid) => {
         const wc = document.createElement("canvas");
@@ -9903,11 +9934,11 @@ function buildChunkGroup(chunkData) {
           transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
         });
       };
-      const warmCeilWash = makeRibbonWashMat("rgba(255, 198, 42, 0.34)", "rgba(255, 178, 28, 0.14)");
-      const cyanCeilWash = makeRibbonWashMat("rgba(26, 214, 255, 0.32)", "rgba(18, 186, 240, 0.13)");
+      const warmCeilWash = makeRibbonWashMat("rgba(255, 198, 48, 0.36)", "rgba(255, 174, 24, 0.16)");
+      const cyanCeilWash = makeRibbonWashMat("rgba(10, 220, 255, 0.34)", "rgba(0, 188, 240, 0.15)");
       for (const [rad, coreMat, glowMat, washMat, washHalfW] of [
-        [arcR_out, new THREE.MeshBasicMaterial({ color: 0xffd246 }), s.l3999GlowWarm, warmCeilWash, 0.86],
-        [arcR_in, new THREE.MeshBasicMaterial({ color: 0x38e4ff }), s.l3999GlowCyan, cyanCeilWash, 0.80],
+        [arcR_out, new THREE.MeshBasicMaterial({ color: 0xffbc18 }), s.l3999GlowWarm, warmCeilWash, 1.12],
+        [arcR_in, new THREE.MeshBasicMaterial({ color: 0x10d8ff }), s.l3999GlowCyan, cyanCeilWash, 1.02],
       ]) {
         const curvePts = [];
         const curveSamples = 32;
@@ -9922,10 +9953,10 @@ function buildChunkGroup(chunkData) {
           ));
         }
         const curve = new THREE.CatmullRomCurve3(curvePts);
-        const coreMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 72, 0.022, 10, false), coreMat);
-        const haloMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 72, 0.056, 10, false), glowMat);
+        const coreMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 72, 0.020, 10, false), coreMat);
+        const haloMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 72, 0.064, 10, false), glowMat);
         group.add(coreMesh, haloMesh);
-        // Continuous curved ribbon wash directly along the neon arc on ceiling (ZERO discrete circular spots!)
+        // Continuous curved ribbon wash directly along the neon arc on smooth recessed coffer liner (ZERO discrete circular spots!)
         const ribSegs = 48;
         const rPositions = [];
         const rUvs = [];
@@ -9938,7 +9969,7 @@ function buildChunkGroup(chunkData) {
           const zIn = circleCz + ca * (rad - washHalfW);
           const xOut = prop.x + sa * (rad + washHalfW);
           const zOut = circleCz + ca * (rad + washHalfW);
-          rPositions.push(xIn, h - 0.014, zIn, xOut, h - 0.014, zOut);
+          rPositions.push(xIn, h - 0.056, zIn, xOut, h - 0.056, zOut);
           rUvs.push(t, 0, t, 1);
           if (i < ribSegs) {
             const b = i * 2;
@@ -9951,20 +9982,27 @@ function buildChunkGroup(chunkData) {
         ribGeo.setIndex(rIndices);
         ribGeo.computeVertexNormals();
         group.add(new THREE.Mesh(ribGeo, washMat));
-        // Suspension rods, ceiling junction escutcheons & black electrode end-boots
-        for (const frac of [0.0, 0.25, 0.5, 0.75, 1.0]) {
+        // 5 bright satin-silver vertical ceiling standoffs + saddle clips + clean silicone end boots!
+        for (const frac of [0.0, 0.16, 0.33, 0.5, 0.67, 0.84, 1.0]) {
           const pt = curve.getPoint(frac);
-          const rodH = Math.max(0.03, h - pt.y);
-          batch.add(getSharedPipeGeometry(frac === 0.0 || frac === 1.0 ? 0.014 : 0.010, rodH, 8), s.rimMat, {
+          const rodH = Math.max(0.03, (h - 0.05) - pt.y);
+          batch.add(getSharedPipeGeometry(frac === 0.0 || frac === 1.0 ? 0.015 : 0.011, rodH, 10), cofferStandoffMat, {
             x: pt.x, y: pt.y + rodH * 0.5, z: pt.z,
           });
+          batch.add(getSharedPipeGeometry(0.028, 0.026, 12), cofferStandoffMat, {
+            x: pt.x, y: pt.y, z: pt.z, rz: Math.PI / 2,
+          });
           if (frac === 0.0 || frac === 1.0) {
-            batch.add(getSharedPipeGeometry(0.030, 0.085, 10), s.l3999BaffleDarkMat, {
+            // Vertical riser grommet collar cleanly anchoring tube end UP into ceiling (ZERO isolated corner block!)
+            batch.add(getSharedPipeGeometry(0.036, 0.07, 12), s.l3999MullionMat, {
+              x: pt.x, y: pt.y + 0.02, z: pt.z,
+            });
+            batch.add(getSharedPipeGeometry(0.046, 0.024, 12), cofferStandoffMat, {
               x: pt.x, y: pt.y, z: pt.z, rz: Math.PI / 2,
             });
           }
-          batch.add(getSharedPipeGeometry(frac === 0.0 || frac === 1.0 ? 0.068 : 0.036, 0.036, 12), s.l3999MullionMat, {
-            x: pt.x, y: h - 0.018, z: pt.z,
+          batch.add(getSharedPipeGeometry(frac === 0.0 || frac === 1.0 ? 0.068 : 0.042, 0.022, 14), cofferStandoffMat, {
+            x: pt.x, y: h - 0.056, z: pt.z,
           });
         }
       }
@@ -9973,10 +10011,10 @@ function buildChunkGroup(chunkData) {
       const rot = prop.rotY || 0;
       const ex = 1.56;
       const ez = 0.98;
-      // Enclosed architectural tempered glass with faint sage-grey tint, real Fresnel sheen & dark glazing gaskets!
+      // Enclosed architectural tempered glass with crisp Fresnel reflection & dark glazing gaskets!
       const boothGlassMat = new THREE.MeshPhysicalMaterial({
-        color: 0xc8dcde, roughness: 0.018, metalness: 0.28, reflectivity: 1.0, clearcoat: 1.0, clearcoatRoughness: 0.016,
-        transparent: true, opacity: 0.25, envMapIntensity: 5.2, depthWrite: false, side: THREE.DoubleSide,
+        color: 0xc2d8dc, roughness: 0.016, metalness: 0.34, reflectivity: 1.0, clearcoat: 1.0, clearcoatRoughness: 0.014,
+        transparent: true, opacity: 0.31, envMapIntensity: 6.8, depthWrite: false, side: THREE.DoubleSide,
       });
       // Crisp dark floor contact AO + tight skirt shadow ring (strictly ABOVE y=0.014 marble floor!)
       batch.add(SHARED_GEOS.plane, s.l3999ContactAoMat, { x: prop.x, y: 0.017, z: prop.z, rx: -Math.PI / 2, ry: rot, sx: ex * 2.58, sy: ez * 2.68 });
@@ -10021,8 +10059,8 @@ function buildChunkGroup(chunkData) {
       );
       litSoffit.scale.set(ex - 0.12, 1.0, ez - 0.12);
       litSoffit.position.y = 2.442;
-      const boothLight = new THREE.PointLight(0xffe9c8, 3.0, 5.6, 2);
-      boothLight.position.set(0, 1.72, -0.10);
+      const boothLight = new THREE.PointLight(0xffebd0, 3.8, 6.2, 2);
+      boothLight.position.set(0, 1.88, -0.10);
       tbGrp.add(litSoffit, boothLight);
       for (const [dx0, dz0] of [[-0.82, -0.22], [0.0, -0.34], [0.82, -0.22], [-0.55, 0.24], [0.0, 0.30], [0.55, 0.24]]) {
         const ring = new THREE.Mesh(new THREE.RingGeometry(0.042, 0.068, 20), s.rimMat);
@@ -10033,12 +10071,12 @@ function buildChunkGroup(chunkData) {
         lens.position.set(dx0, 2.427, dz0);
         tbGrp.add(ring, lens);
       }
-      // Curved architectural interior privacy partition conforming smoothly to booth ellipse!
+      // Curved architectural interior privacy cabinet with brushed-aluminum drawer dividers & pulls!
       const tbPartGeo = new THREE.CylinderGeometry(1.0, 1.0, 0.64, 32, 1, true, -0.78, 1.56);
       const tbPart = new THREE.Mesh(tbPartGeo, s.l3999BoothBodyMat);
       tbPart.scale.set(ex - 0.16, 1.0, ez - 0.16);
       tbPart.position.set(0, 1.44, 0.0);
-      // Crisp solid brushed-aluminum coping cap along privacy partition top edge (closed top/sides — zero thin shell!)
+      // Crisp solid brushed-aluminum coping cap + drawer reveal strips along privacy cabinet!
       const tbPartCap = new THREE.Mesh(
         new THREE.CylinderGeometry(1.0, 1.0, 0.042, 32, 1, false, -0.80, 1.60),
         s.rimMat
@@ -10046,6 +10084,18 @@ function buildChunkGroup(chunkData) {
       tbPartCap.scale.set(ex - 0.135, 1.0, ez - 0.135);
       tbPartCap.position.set(0, 1.775, 0.0);
       tbGrp.add(tbPartCap);
+      for (const ribY of [1.26, 1.48, 1.68]) {
+        const rib = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.012, 32, 1, true, -0.76, 1.52), s.rimMat);
+        rib.scale.set(ex - 0.148, 1.0, ez - 0.148);
+        rib.position.set(0, ribY, 0.0);
+        tbGrp.add(rib);
+      }
+      for (const pullAng of [-0.36, 0.36]) {
+        const pull = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.014, 0.022), s.rimMat);
+        pull.position.set(Math.sin(pullAng) * (ex - 0.14), 1.38, Math.cos(pullAng) * (ez - 0.14));
+        pull.rotation.y = pullAng;
+        tbGrp.add(pull);
+      }
       // Clean white framed acrylic facility info placard mounted inside front-right glass bay (matching Regal Elmwood Center!)
       const infoC = document.createElement("canvas");
       infoC.width = 256; infoC.height = 320;
@@ -10155,28 +10205,37 @@ function buildChunkGroup(chunkData) {
       const tkTex = new THREE.CanvasTexture(tkC);
       tkTex.colorSpace = THREE.SRGBColorSpace;
       const tkMat = new THREE.MeshBasicMaterial({ map: tkTex });
-      const tkCase = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.27, 0.08), s.rimMat);
-      tkCase.position.set(0, 2.28, -ez + 0.08);
-      const tkFront = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 0.23), tkMat);
-      tkFront.position.set(0, 2.28, -ez + 0.039);
+      const tkCase = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.28, 0.09), s.rimMat);
+      tkCase.position.set(0, 2.31, -ez + 0.07);
+      const tkFront = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 0.24), tkMat);
+      tkFront.position.set(0, 2.31, -ez + 0.024);
       tkFront.rotation.y = Math.PI;
       for (const rdx of [-0.30, 0.30]) {
         const rd = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, 0.16, 8), s.rimMat);
         rd.position.set(rdx, 2.43, -ez + 0.08);
         tbGrp.add(rd);
       }
-      // Subtle white ceiling-mounted security dome camera on soffit overhang matching File:Level_3999.jpg
-      const camBase = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.025, 14), s.l4WhitePillarMat);
-      camBase.position.set(ex - 0.18, 2.46, -0.58);
-      const camDome = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 8), s.l3999BaffleDarkMat);
-      camDome.position.set(ex - 0.18, 2.435, -0.58);
-      // Full-height 2.14m commercial staff entry door framing seamlessly up into upper transom (ZERO waist-high door contradiction!)
-      const sdOuter = new THREE.Mesh(new THREE.BoxGeometry(0.76, 2.22, 0.036), s.l3999BaffleDarkMat);
-      sdOuter.position.set(0.0, 1.15, ez - 0.022);
-      const sdGap = new THREE.Mesh(new THREE.BoxGeometry(0.72, 2.16, 0.032), s.l3999BaffleDarkMat);
-      sdGap.position.set(0.0, 1.13, ez - 0.017);
-      const sdLeaf = new THREE.Mesh(new THREE.BoxGeometry(0.69, 2.13, 0.036), s.l3999BoothBodyMat);
-      sdLeaf.position.set(0.0, 1.12, ez - 0.011);
+      // Visible white ceiling-mounted security dome camera on front-right soffit overhang matching File:Level_3999.jpg
+      const camBase = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.032, 18), s.l4WhitePillarMat);
+      camBase.position.set(ex - 0.22, 2.46, -0.72);
+      const camTrim = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.068, 0.018, 18), s.rimMat);
+      camTrim.position.set(ex - 0.22, 2.442, -0.72);
+      const camDome = new THREE.Mesh(new THREE.SphereGeometry(0.056, 16, 12), s.l3999BaffleDarkMat);
+      camDome.position.set(ex - 0.22, 2.426, -0.72);
+      tbGrp.add(camTrim);
+      // Full-height 2.14m commercial staff entry door w/ extruded frame jambs, hinges & door closer arm!
+      const sdOuter = new THREE.Mesh(new THREE.BoxGeometry(0.79, 2.24, 0.048), s.l3999MullionMat);
+      sdOuter.position.set(0.0, 1.15, ez - 0.020);
+      const sdGap = new THREE.Mesh(new THREE.BoxGeometry(0.72, 2.16, 0.036), s.l3999BaffleDarkMat);
+      sdGap.position.set(0.0, 1.13, ez - 0.015);
+      const sdLeaf = new THREE.Mesh(new THREE.BoxGeometry(0.69, 2.13, 0.038), s.l3999BoothBodyMat);
+      sdLeaf.position.set(0.0, 1.12, ez - 0.010);
+      const sdCloser = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.050, 0.048), s.rimMat);
+      sdCloser.position.set(-0.18, 2.10, ez + 0.020);
+      const sdCloserArm = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.014, 0.020), s.l3999MullionMat);
+      sdCloserArm.position.set(-0.08, 2.14, ez + 0.034);
+      sdCloserArm.rotation.z = -0.18;
+      tbGrp.add(sdCloser, sdCloserArm);
       const sdLiteFrame = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.88, 0.042), s.rimMat);
       sdLiteFrame.position.set(0.0, 1.56, ez - 0.009);
       const sdLiteGlass = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.82, 0.044), boothGlassMat);
@@ -10232,10 +10291,10 @@ function buildChunkGroup(chunkData) {
       const dealWell = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.012, 0.14), s.l3999BaffleDarkMat);
       dealWell.position.set(0.0, 1.126, -ez + 0.015);
       tbGrp.add(tbPart, tbDesk, tbKb, tbPrinter, tbPrintSlot, tbCard, tkCase, tkFront, camBase, camDome, sdOuter, sdLeaf, sdHandle, speakRing, speakDisc, dealTray, dealWell);
-      // Canon slender white-cored glass neon tubes hovering on dark aluminum standoffs (blue-violet upper + ruby-red lower, File:Level_3999.jpg!)
-      const coreViolet = new THREE.MeshBasicMaterial({ color: 0xe6deff });
-      const glowViolet = new THREE.MeshBasicMaterial({ color: 0x6c42ff, transparent: true, opacity: 0.30, blending: THREE.AdditiveBlending, depthWrite: false });
-      const coreCoral = new THREE.MeshBasicMaterial({ color: 0xffd6de });
+      // Canon vivid blue-violet upper + coral-red lower glass neon tubes (zero blown-out white ribbon!)
+      const coreViolet = new THREE.MeshBasicMaterial({ color: 0xb68aff });
+      const glowViolet = new THREE.MeshBasicMaterial({ color: 0x6234ff, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false });
+      const coreCoral = new THREE.MeshBasicMaterial({ color: 0xff6b82 });
       const makeSpillMat = (rgbaPeak) => {
         const sc = document.createElement("canvas");
         sc.width = 16; sc.height = 64;
@@ -10250,23 +10309,23 @@ function buildChunkGroup(chunkData) {
           map: new THREE.CanvasTexture(sc), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
         });
       };
-      const violetSpill = makeSpillMat("rgba(128, 86, 255, 0.38)");
-      const redSpill = makeSpillMat("rgba(255, 58, 96, 0.40)");
+      const violetSpill = makeSpillMat("rgba(136, 92, 255, 0.50)");
+      const redSpill = makeSpillMat("rgba(255, 62, 102, 0.54)");
       // Continuous curved horizontal transom bar tying TICKETS lightbox seamlessly into side mullions (skip rear staff door!)
       batch.add(new THREE.CylinderGeometry(1.0, 1.0, 0.044, 40, 1, false, doorHalfAng, Math.PI * 2 - doorHalfAng * 2), s.rimMat, {
         x: prop.x, y: 2.16, z: prop.z, ry: rot, sx: ex - 0.01, sz: ez - 0.01,
       });
-      // Slim cool-grey raceway backing behind neon tubes (canon two-tier mounting depth without thick white band!)
-      const backRacewayMat = new THREE.MeshStandardMaterial({ color: 0x9aa0ac, roughness: 0.45, metalness: 0.22 });
+      // Slim cool-grey raceway backing behind neon tubes (canon two-tier mounting depth + soft bounce fascia spill!)
+      const backRacewayMat = new THREE.MeshStandardMaterial({ color: 0xb0b6c4, roughness: 0.36, metalness: 0.58 });
       for (const [ry0, coreMat, glowMat, spillMat] of [
         [2.89, coreViolet, glowViolet, violetSpill],
         [2.59, coreCoral, s.l3999GlowRed, redSpill],
       ]) {
-        const backChannel = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.042, 56, 1, true), backRacewayMat);
+        const backChannel = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.046, 56, 1, true), backRacewayMat);
         backChannel.scale.set(ex + 0.102, 1.0, ez + 0.102);
         backChannel.position.y = ry0;
-        const fasciaSpill = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.20, 56, 1, true), spillMat);
-        fasciaSpill.scale.set(ex + 0.106, 1.0, ez + 0.106);
+        const fasciaSpill = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.25, 56, 1, true), spillMat);
+        fasciaSpill.scale.set(ex + 0.108, 1.0, ez + 0.108);
         fasciaSpill.position.y = ry0;
         const coreRing = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.012, 12, 64), coreMat);
         coreRing.rotation.x = Math.PI / 2;
@@ -10306,8 +10365,8 @@ function buildChunkGroup(chunkData) {
           ry: rot,
         });
       }
-      // Smooth cool deep burgundy-charcoal upper curved fascia (zero terracotta shift or stripes!)
-      const boothUpperFasciaMat = new THREE.MeshStandardMaterial({ color: 0x2d2028, roughness: 0.60, metalness: 0.08, envMapIntensity: 0.65 });
+      // Smooth cool deep burgundy-charcoal upper curved fascia (rich dead-matte architectural finish, ZERO PVC glare band!)
+      const boothUpperFasciaMat = new THREE.MeshStandardMaterial({ color: 0x42313b, roughness: 0.88, metalness: 0.02, envMapIntensity: 0.24 });
       batch.add(getSharedPipeGeometry(1.0, 0.56, 64), boothUpperFasciaMat, {
         x: prop.x, y: 2.76, z: prop.z, ry: rot, sx: ex + 0.10, sz: ez + 0.10, castShadow: true,
       });
@@ -10543,50 +10602,73 @@ function buildChunkGroup(chunkData) {
       const lgGrp = new THREE.Group();
       lgGrp.position.set(prop.x, 0, prop.z);
       lgGrp.rotation.y = rot;
-      // Spotless woven dove-grey low-pile architectural area rug grounding the entire lounge cluster cleanly onto marble!
+      // Spotless woven warm-greige low-pile architectural area rug (clean tonal separation from mauve sofa, ZERO gloss!)
       const rugC = document.createElement("canvas");
       rugC.width = 256; rugC.height = 256;
       const rgCtx = rugC.getContext("2d");
-      rgCtx.fillStyle = "#c9c6cc"; rgCtx.fillRect(0, 0, 256, 256);
+      rgCtx.fillStyle = "#c8c4be"; rgCtx.fillRect(0, 0, 256, 256);
       for (let ry0 = 0; ry0 < 256; ry0 += 2) {
-        rgCtx.fillStyle = ry0 % 4 === 0 ? "rgba(255,255,255,0.08)" : "rgba(60,55,68,0.06)";
+        rgCtx.fillStyle = ry0 % 4 === 0 ? "rgba(255,255,255,0.09)" : "rgba(62,56,50,0.07)";
         rgCtx.fillRect(0, ry0, 256, 1);
       }
-      rgCtx.strokeStyle = "rgba(92,84,104,0.28)"; rgCtx.lineWidth = 10; rgCtx.strokeRect(5, 5, 246, 246);
+      for (let rx0 = 0; rx0 < 256; rx0 += 4) {
+        rgCtx.fillStyle = "rgba(70,64,58,0.04)";
+        rgCtx.fillRect(rx0, 0, 1, 256);
+      }
+      rgCtx.strokeStyle = "rgba(96,88,80,0.34)"; rgCtx.lineWidth = 10; rgCtx.strokeRect(5, 5, 246, 246);
       const rugTex = new THREE.CanvasTexture(rugC);
       rugTex.colorSpace = THREE.SRGBColorSpace;
-      const rugMat = new THREE.MeshStandardMaterial({ map: rugTex, roughness: 0.98, metalness: 0.0, envMapIntensity: 0.06 });
-      const rugMesh = new THREE.Mesh(new THREE.BoxGeometry(4.55, 0.010, 2.55), rugMat);
-      rugMesh.position.set(0.45, 0.019, 0.36);
+      // Woven low-pile matte rug normal/bump map (eliminates plastic sheen band!)
+      const rugBumpC = document.createElement("canvas");
+      rugBumpC.width = 128; rugBumpC.height = 128;
+      const rbCtx = rugBumpC.getContext("2d");
+      rbCtx.fillStyle = "#808080"; rbCtx.fillRect(0, 0, 128, 128);
+      for (let by = 0; by < 128; by += 2) for (let bx = 0; bx < 128; bx += 2) {
+        const v = ((bx + by) % 4 === 0) ? 168 : 96;
+        rbCtx.fillStyle = `rgb(${v},${v},${v})`; rbCtx.fillRect(bx, by, 2, 2);
+      }
+      const rugBumpTex = new THREE.CanvasTexture(rugBumpC);
+      rugBumpTex.wrapS = THREE.RepeatWrapping; rugBumpTex.wrapT = THREE.RepeatWrapping;
+      rugBumpTex.repeat.set(16, 10);
+      const rugMat = new THREE.MeshStandardMaterial({ map: rugTex, bumpMap: rugBumpTex, bumpScale: 0.012, roughness: 1.0, metalness: 0.0, envMapIntensity: 0.0 });
+      const rugMesh = new THREE.Mesh(new THREE.BoxGeometry(4.55, 0.014, 2.55), rugMat);
+      rugMesh.position.set(0.45, 0.021, 0.36);
       rugMesh.receiveShadow = true;
       rugMesh.castShadow = true;
-      const rugEdgeMat = new THREE.MeshStandardMaterial({ color: 0xb2afb8, roughness: 0.98, metalness: 0.0, envMapIntensity: 0.06 });
-      const rugHemF = new THREE.Mesh(new THREE.BoxGeometry(4.56, 0.010, 0.020), rugEdgeMat);
-      rugHemF.position.set(0.45, 0.019, 0.36 + 1.275);
+      const rugEdgeMat = new THREE.MeshStandardMaterial({ color: 0xaba59d, roughness: 1.0, metalness: 0.0, envMapIntensity: 0.0 });
+      const rugHemF = new THREE.Mesh(new THREE.BoxGeometry(4.56, 0.014, 0.026), rugEdgeMat);
+      rugHemF.position.set(0.45, 0.021, 0.36 + 1.275);
       const rugHemB = rugHemF.clone(); rugHemB.position.z = 0.36 - 1.275;
-      const rugHemL = new THREE.Mesh(new THREE.BoxGeometry(0.020, 0.010, 2.56), rugEdgeMat);
-      rugHemL.position.set(0.45 - 2.275, 0.019, 0.36);
+      const rugHemL = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.014, 2.56), rugEdgeMat);
+      rugHemL.position.set(0.45 - 2.275, 0.021, 0.36);
       const rugHemR = rugHemL.clone(); rugHemR.position.x = 0.45 + 2.275;
       lgGrp.add(rugHemF, rugHemB, rugHemL, rugHemR);
       const rugBorderAo = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
       rugBorderAo.rotation.x = -Math.PI / 2;
       rugBorderAo.position.set(0.45, 0.016, 0.36);
-      rugBorderAo.scale.set(4.66, 2.66, 1);
-      // Tight grounded contact AO hugging furniture footprints (strictly above rug top y=0.024!)
+      rugBorderAo.scale.set(4.78, 2.78, 1);
+      // Tight grounded double-layered contact AO hugging furniture footprints (strictly above rug top y=0.028!)
       const sofaAo = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
       sofaAo.rotation.x = -Math.PI / 2;
-      sofaAo.position.set(0, 0.025, 0.04);
-      sofaAo.scale.set(2.26, 1.06, 1);
+      sofaAo.position.set(0, 0.029, 0.04);
+      sofaAo.scale.set(2.34, 1.12, 1);
+      const sofaAoCore = new THREE.Mesh(SHARED_GEOS.plane, new THREE.MeshBasicMaterial({ color: 0x161218, transparent: true, opacity: 0.36, depthWrite: false }));
+      sofaAoCore.rotation.x = -Math.PI / 2;
+      sofaAoCore.position.set(0, 0.0295, 0.04);
+      sofaAoCore.scale.set(2.04, 0.80, 1);
       const plAo = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
       plAo.rotation.x = -Math.PI / 2;
-      plAo.position.set(1.88, 0.025, -0.35);
-      plAo.scale.set(0.74, 0.74, 1);
-      lgGrp.add(rugBorderAo, rugMesh, sofaAo, plAo);
+      plAo.position.set(1.88, 0.029, -0.35);
+      plAo.scale.set(0.84, 0.84, 1);
+      const plAoCore = new THREE.Mesh(new THREE.CircleGeometry(0.28, 24), new THREE.MeshBasicMaterial({ color: 0x161218, transparent: true, opacity: 0.38, depthWrite: false }));
+      plAoCore.rotation.x = -Math.PI / 2;
+      plAoCore.position.set(1.88, 0.0295, -0.35);
+      lgGrp.add(rugBorderAo, rugMesh, sofaAo, sofaAoCore, plAo, plAoCore);
       for (const [tlx, tlz] of [[-0.53, 0.72], [0.53, 0.72], [-0.53, 1.28], [0.53, 1.28]]) {
         const fAo = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
         fAo.rotation.x = -Math.PI / 2;
-        fAo.position.set(tlx, 0.025, tlz);
-        fAo.scale.set(0.20, 0.20, 1);
+        fAo.position.set(tlx, 0.029, tlz);
+        fAo.scale.set(0.22, 0.22, 1);
         lgGrp.add(fAo);
       }
       // Tapered gunmetal sofa legs
@@ -10667,17 +10749,17 @@ function buildChunkGroup(chunkData) {
         pvPos.setY(vi, pvPos.getY(vi) * (1.0 - 0.08 * px * px));
       }
       pillowGeo.computeVertexNormals();
-      for (const [px0, pz0, pYaw, pTilt] of [[-0.68, -0.04, 0.38, 0.22], [0.66, -0.03, -0.22, -0.10]]) {
+      for (const [px0, pz0, pRotX, pYaw, pTilt] of [[-0.68, -0.02, -0.36, 0.44, 0.25], [0.64, -0.05, -0.24, -0.34, -0.14]]) {
         const pil = new THREE.Mesh(pillowGeo, mutedPillowMat);
-        pil.rotation.set(-0.30, pYaw, pTilt);
-        pil.position.set(px0, 0.59, pz0);
+        pil.rotation.set(pRotX, pYaw, pTilt);
+        pil.position.set(px0, 0.585, pz0);
         pil.castShadow = true;
         lgGrp.add(pil);
       }
       // Sleek architectural coffee table: faint green-tinted tempered glass top + lower smoked-glass shelf + corner standoffs + cross-stretchers!
       const smokedGlassMat = new THREE.MeshPhysicalMaterial({
-        color: 0x264448, roughness: 0.016, metalness: 0.40, reflectivity: 1.0, clearcoat: 1.0, clearcoatRoughness: 0.014,
-        transparent: true, opacity: 0.46, envMapIntensity: 6.0,
+        color: 0x264448, roughness: 0.014, metalness: 0.42, reflectivity: 1.0, clearcoat: 1.0, clearcoatRoughness: 0.012,
+        transparent: true, opacity: 0.48, envMapIntensity: 7.5,
       });
       const tTop = new THREE.Mesh(getSharedBoxGeo(1.12, 0.028, 0.62, 1.0), smokedGlassMat);
       tTop.position.set(0, 0.365, 1.0);
@@ -10765,13 +10847,13 @@ function buildChunkGroup(chunkData) {
       const pebbleC = document.createElement("canvas");
       pebbleC.width = 128; pebbleC.height = 128;
       const pbCtx = pebbleC.getContext("2d");
-      // Clean uniform smooth dark-grey architectural river pebbles (zero harsh speckles or black blob!)
-      pbCtx.fillStyle = "#3a3c42"; pbCtx.fillRect(0, 0, 128, 128);
+      // Clean smooth light-charcoal architectural river pebbles (zero black crush!)
+      pbCtx.fillStyle = "#52555c"; pbCtx.fillRect(0, 0, 128, 128);
       for (let i = 0; i < 190; i++) {
         const px = (i * 37) % 128;
         const py = (i * 61) % 128;
         const r = 5 + (i % 6);
-        const shade = 64 + (i % 24);
+        const shade = 92 + (i % 34);
         pbCtx.fillStyle = `rgb(${shade}, ${shade + 1}, ${shade + 3})`;
         pbCtx.beginPath(); pbCtx.ellipse(px, py, r, r * 0.72, i * 0.8, 0, Math.PI * 2); pbCtx.fill();
       }
@@ -11667,7 +11749,8 @@ function buildChunkGroup(chunkData) {
       wkGrp.add(ao, belt);
       const steelCladMat = new THREE.MeshStandardMaterial({ color: 0xcad0d8, roughness: 0.24, metalness: 0.86, envMapIntensity: 1.9 });
       const darkSteelNewelMat = new THREE.MeshStandardMaterial({ color: 0xbac2cc, roughness: 0.26, metalness: 0.86, envMapIntensity: 2.0 });
-      const ledStripMat = new THREE.MeshBasicMaterial({ color: 0x8be4f8 });
+      const ledStripMat = new THREE.MeshBasicMaterial({ color: 0xaef0ff });
+      const ledFloorBounceMat = new THREE.MeshBasicMaterial({ color: 0x3ed2f6, transparent: true, opacity: 0.06, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
       const combC = document.createElement("canvas");
       combC.width = 256; combC.height = 128;
       const cCtx = combC.getContext("2d");
@@ -11682,8 +11765,8 @@ function buildChunkGroup(chunkData) {
       for (const sxB of [24, 96, 160, 232]) { cCtx.beginPath(); cCtx.arc(sxB, 30, 4, 0, Math.PI * 2); cCtx.fill(); }
       const combTex = new THREE.CanvasTexture(combC);
       combTex.colorSpace = THREE.SRGBColorSpace;
-      const combMat = new THREE.MeshStandardMaterial({ map: combTex, color: 0xeaf0f6, emissive: 0x6c7584, emissiveIntensity: 0.42, roughness: 0.46, metalness: 0.22, envMapIntensity: 0.9 });
-      const rubberRailMat = new THREE.MeshStandardMaterial({ color: 0x2e323c, roughness: 0.26, metalness: 0.18, envMapIntensity: 1.8 });
+      const combMat = new THREE.MeshStandardMaterial({ map: combTex, color: 0xffffff, emissive: 0x909aa8, emissiveIntensity: 0.56, roughness: 0.42, metalness: 0.24, envMapIntensity: 1.0 });
+      const rubberRailMat = new THREE.MeshStandardMaterial({ color: 0x262a34, roughness: 0.28, metalness: 0.16, envMapIntensity: 1.55 });
       const clearBalustradeMat = new THREE.MeshPhysicalMaterial({
         color: 0xdbe6ec, roughness: 0.04, metalness: 0.18, reflectivity: 1.0, clearcoat: 1.0, clearcoatRoughness: 0.04,
         transparent: true, opacity: 0.24, envMapIntensity: 2.8, depthWrite: false, side: THREE.DoubleSide,
@@ -11718,9 +11801,18 @@ function buildChunkGroup(chunkData) {
         glass.position.set(sx, 0.59, 0);
         const guideRail = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.022, length + 1.36), steelCladMat);
         guideRail.position.set(sx, 0.946, 0);
-        const handrail = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.072, length + 1.36), rubberRailMat);
+        const handrail = new THREE.Mesh(new THREE.BoxGeometry(0.092, 0.076, length + 1.36), rubberRailMat);
         handrail.position.set(sx, 0.975, 0);
-        wkGrp.add(skirt, baseTrim, outerLed, brushGuard, ledSafety, shoe, glass, guideRail, handrail);
+        // Tight contact shadow skirt directly beneath stainless steel outer fascia + subtle cyan LED floor bounce!
+        const skirtAo = new THREE.Mesh(SHARED_GEOS.plane, new THREE.MeshBasicMaterial({ color: 0x12141a, transparent: true, opacity: 0.34, depthWrite: false }));
+        skirtAo.rotation.x = -Math.PI / 2;
+        skirtAo.position.set(sx + side * 0.06, 0.016, 0);
+        skirtAo.scale.set(0.32, length + 2.05, 1);
+        const ledBounce = new THREE.Mesh(SHARED_GEOS.plane, ledFloorBounceMat);
+        ledBounce.rotation.x = -Math.PI / 2;
+        ledBounce.position.set(sx + side * 0.24, 0.017, 0);
+        ledBounce.scale.set(0.32, length + 1.25, 1);
+        wkGrp.add(skirt, baseTrim, outerLed, brushGuard, ledSafety, shoe, glass, guideRail, handrail, skirtAo, ledBounce);
         // Ultra-thin frosted silicone module joints + exterior brushed stainless panel seams on fascia!
         const panelCount = Math.max(2, Math.floor(length / 2.0));
         for (let pi = 1; pi < panelCount; pi++) {
@@ -11737,11 +11829,16 @@ function buildChunkGroup(chunkData) {
           nGrp.position.set(sx, 0.0, end * (length * 0.5 + 0.40));
           nGrp.rotation.y = end > 0 ? -Math.PI / 2 : Math.PI / 2;
           const nBody = new THREE.Mesh(newelGeo, darkSteelNewelMat);
-          const nRubber = new THREE.Mesh(new THREE.TorusGeometry(0.495, 0.036, 16, 36, Math.PI), rubberRailMat);
+          // Wider rounded matte-satin rubber 180-deg return wrapping boldly past steel newel bevel (clearly visible from EVERY angle!)
+          const nRubber = new THREE.Mesh(new THREE.TorusGeometry(0.495, 0.052, 16, 40, Math.PI), rubberRailMat);
           nRubber.rotation.z = -Math.PI / 2;
+          nRubber.scale.set(1.0, 1.0, 0.92);
           nRubber.position.set(0.28, 0.48, 0);
-          const inlet = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.12, 0.19), rubberRailMat);
-          inlet.position.set(0.28, 0.055, 0);
+          const inlet = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.22), s.rimMat);
+          inlet.position.set(0.28, 0.06, 0);
+          const inletBoot = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.10, 0.16), rubberRailMat);
+          inletBoot.position.set(0.28, 0.055, 0);
+          nGrp.add(inletBoot);
           const eStopBezel = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.034, 0.016, 16), s.rimMat);
           eStopBezel.rotation.z = Math.PI / 2;
           eStopBezel.position.set(0.744, 0.48, 0);
@@ -11758,13 +11855,16 @@ function buildChunkGroup(chunkData) {
           wkGrp.add(nGrp);
         }
       }
-      // Extended 1.15m bright hairline machined stainless comb landing deck plates at BOTH ends!
+      // Extended 1.15m bright hairline machined stainless comb landing deck plates + tapered threshold ramps at BOTH ends!
       for (const end of [-1, 1]) {
-        const plate = new THREE.Mesh(new THREE.BoxGeometry(width + 0.16, 0.040, 1.14), combMat);
+        const plate = new THREE.Mesh(new THREE.BoxGeometry(width + 0.18, 0.040, 1.14), combMat);
         plate.position.set(0, 0.038, end * (length * 0.5 + 0.57));
         plate.receiveShadow = false;
         if (end < 0) plate.rotation.y = Math.PI;
-        wkGrp.add(plate);
+        const ramp = new THREE.Mesh(new THREE.BoxGeometry(width + 0.24, 0.022, 0.22), steelCladMat);
+        ramp.position.set(0, 0.024, end * (length * 0.5 + 1.22));
+        ramp.rotation.x = end > 0 ? 0.14 : -0.14;
+        wkGrp.add(plate, ramp);
       }
       // Soft far-landing fill light eliminating mezzanine shadow trough across end comb plate & belt
       const wkLandLight = new THREE.PointLight(0xfff2e0, 2.2, 6.2, 2);
@@ -11791,9 +11891,9 @@ function buildChunkGroup(chunkData) {
         const twillC = document.createElement("canvas");
         twillC.width = 64; twillC.height = 64;
         const twCtx = twillC.getContext("2d");
-        twCtx.fillStyle = "#1e2a4a"; twCtx.fillRect(0, 0, 64, 64);
+        twCtx.fillStyle = "#26355c"; twCtx.fillRect(0, 0, 64, 64);
         for (let ty = -64; ty < 128; ty += 4) {
-          twCtx.strokeStyle = ty % 8 === 0 ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.08)";
+          twCtx.strokeStyle = ty % 8 === 0 ? "rgba(255,255,255,0.09)" : "rgba(0,0,0,0.09)";
           twCtx.lineWidth = 1.5;
           twCtx.beginPath(); twCtx.moveTo(0, ty); twCtx.lineTo(64, ty + 64); twCtx.stroke();
         }
@@ -11804,12 +11904,14 @@ function buildChunkGroup(chunkData) {
         const spkC = document.createElement("canvas");
         spkC.width = 64; spkC.height = 64;
         const spCtx = spkC.getContext("2d");
-        // Subtle light brushed-silver micro-perforated acoustic grille (ZERO giant black cyclops/mouth dot!)
-        spCtx.fillStyle = "#b8bcc4"; spCtx.fillRect(0, 0, 64, 64);
-        spCtx.fillStyle = "#5c6270";
-        for (let gy = 8; gy < 60; gy += 6) for (let gx = 8; gx < 60; gx += 6) {
-          spCtx.beginPath(); spCtx.arc(gx, gy, 1.3, 0, Math.PI * 2); spCtx.fill();
+        // Precision anodized titanium concentric-ring acoustic grille (unmistakable speaker even at medium distance!)
+        spCtx.fillStyle = "#8892a2"; spCtx.fillRect(0, 0, 64, 64);
+        spCtx.strokeStyle = "#1c202a"; spCtx.lineWidth = 3.2;
+        for (const rSp of [10, 18, 26]) {
+          spCtx.beginPath(); spCtx.arc(32, 32, rSp, 0, Math.PI * 2); spCtx.stroke();
         }
+        spCtx.fillStyle = "#1c202a";
+        spCtx.beginPath(); spCtx.arc(32, 32, 4.2, 0, Math.PI * 2); spCtx.fill();
         const spkTex = new THREE.CanvasTexture(spkC);
         spkTex.colorSpace = THREE.SRGBColorSpace;
         const suitPhysMat = new THREE.MeshPhysicalMaterial({
@@ -11817,10 +11919,10 @@ function buildChunkGroup(chunkData) {
           sheen: 0.52, sheenColor: new THREE.Color(0x4f6392), sheenRoughness: 0.62,
         });
         const shellPhysMat = new THREE.MeshPhysicalMaterial({
-          color: 0xf4f3f7, roughness: 0.16, metalness: 0.04, clearcoat: 0.92, clearcoatRoughness: 0.12, envMapIntensity: 1.45,
+          color: 0xf7f6fa, roughness: 0.13, metalness: 0.04, clearcoat: 1.0, clearcoatRoughness: 0.08, envMapIntensity: 1.85,
         });
         const spkMeshPhysMat = new THREE.MeshStandardMaterial({
-          map: spkTex, color: 0xffffff, emissive: 0x262930, emissiveIntensity: 0.25, roughness: 0.85, metalness: 0.05,
+          map: spkTex, color: 0xffffff, roughness: 0.42, metalness: 0.48, envMapIntensity: 1.2,
         });
         model.traverse((obj) => {
           if (obj.isMesh) {
@@ -11960,10 +12062,10 @@ function buildChunkGroup(chunkData) {
       mAo.scale.set(1.78, 0.86, 1);
       const bodyMat = new THREE.MeshStandardMaterial({ color: 0x484f5e, roughness: 0.34, metalness: 0.50, envMapIntensity: 1.85 });
       const darkAnodizedMat = new THREE.MeshStandardMaterial({ color: 0x2e333e, roughness: 0.40, metalness: 0.45, envMapIntensity: 1.5 });
-      // Pure crisp physical protective glass — thin low-opacity sheen so OLED blacks stay razor deep!
+      // Crisp glossy protective glass pane (real Fresnel reflection of lobby sunset window & ceiling neon over deep OLED!)
       const glassCoverMat = new THREE.MeshPhysicalMaterial({
-        color: 0xe6f2fa, roughness: 0.015, metalness: 0.14, reflectivity: 1.0, clearcoat: 1.0, clearcoatRoughness: 0.01,
-        transparent: true, opacity: 0.10, envMapIntensity: 4.0, depthWrite: false,
+        color: 0xeaf4fc, roughness: 0.012, metalness: 0.22, reflectivity: 1.0, clearcoat: 1.0, clearcoatRoughness: 0.008,
+        transparent: true, opacity: 0.16, envMapIntensity: 6.5, depthWrite: false,
       });
       const kioskSheenC = document.createElement("canvas");
       kioskSheenC.width = 256; kioskSheenC.height = 384;
@@ -11974,8 +12076,8 @@ function buildChunkGroup(chunkData) {
       ksCtx.translate(128, 192);
       ksCtx.rotate(-0.42);
       const rg1 = ksCtx.createLinearGradient(0, -240, 0, 240);
-      rg1.addColorStop(0.0, "rgba(255, 246, 236, 0.24)");
-      rg1.addColorStop(0.28, "rgba(240, 244, 255, 0.16)");
+      rg1.addColorStop(0.0, "rgba(255, 246, 236, 0.34)");
+      rg1.addColorStop(0.28, "rgba(240, 244, 255, 0.22)");
       rg1.addColorStop(0.32, "rgba(255, 255, 255, 0.0)");
       rg1.addColorStop(0.36, "rgba(235, 242, 255, 0.10)");
       rg1.addColorStop(0.46, "rgba(255, 255, 255, 0.0)");
@@ -12051,11 +12153,11 @@ function buildChunkGroup(chunkData) {
         const louverBack = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.128, 0.008), new THREE.MeshBasicMaterial({ color: 0x0b0e14 }));
         louverBack.position.set(0, 0.275, szF * 0.050);
         mkGrp.add(louverBack);
-        const slatMat = new THREE.MeshStandardMaterial({ color: 0x626a7a, roughness: 0.34, metalness: 0.56, envMapIntensity: 1.5 });
+        const slatMat = new THREE.MeshStandardMaterial({ color: 0x8a92a2, roughness: 0.28, metalness: 0.68, envMapIntensity: 1.8 });
         for (let lv = 0; lv < 7; lv++) {
-          const slat = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.009, 0.018), slatMat);
-          slat.position.set(0, 0.222 + lv * 0.017, szF * 0.057);
-          slat.rotation.x = szF * 0.35;
+          const slat = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.011, 0.028), slatMat);
+          slat.position.set(0, 0.222 + lv * 0.017, szF * 0.060);
+          slat.rotation.x = szF * 0.42;
           mkGrp.add(slat);
         }
         if (szF < 0) { scr.rotation.y = Math.PI; cover.rotation.y = Math.PI; }
@@ -14156,8 +14258,8 @@ function buildL3999RosatinUpperSpace() {
     [12.0, s.l3999NeonCoreWarm, s.l3999GlowWarm],
     [28.0, s.l3999NeonCoreMagenta, s.l3999GlowPurple],
   ]) {
-    b.add(getSharedPipeGeometry(0.085, 11.4, 10), nCol, { x: nx0, y: 6.95, z: 3.4, rz: Math.PI / 2 });
-    b.add(getSharedPipeGeometry(0.18, 11.4, 10), nGlow, { x: nx0, y: 6.95, z: 3.4, rz: Math.PI / 2 });
+    b.add(getSharedPipeGeometry(0.085, 10.8, 10), nCol, { x: nx0, y: 6.95, z: 3.4, rz: Math.PI / 2 });
+    b.add(getSharedPipeGeometry(0.18, 10.8, 10), nGlow, { x: nx0, y: 6.95, z: 3.4, rz: Math.PI / 2 });
     for (const rOff of [-4.6, 0.0, 4.6]) {
       b.add(getSharedPipeGeometry(0.020, 0.65, 6), s.rimMat, { x: nx0 + rOff, y: 7.28, z: 3.4 });
     }

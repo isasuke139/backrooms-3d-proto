@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.14.0",
+  version: "v0.15.0",
   updatedAt: "2026-12-26",
-  summary: "Level 399 Batch 2 改善（08_revolving_door 合格 86/100：ガラス・レール開口分割／EXITライトボックス大型化／マット刷新、07フルハイト裏扉＆ダークバーガンディ幕板調光、09二列U字キュー、10四面ホワイトコファー＆曲線ネオン、11織物ラグ・クッション・2段テーブル、12OLED #03050a マップ＆ガラス反射＆タッチタブ＆アンカーボルト、13遠端踊り場採光改善、14顔レス・両耳スピーカー版 Arcade Attendant GLB 刷新）",
+  summary: "Level 399 Batch 2 新規5件合格・累計12/22 PASS（07チケットブース 89 / 12案内キオスク 88 / 09スタンション 86 / 13動く歩道 86 / 11ラウンジソファ・ヤシ鉢 85）、10曲線ネオン天井（4辺完全面一マイター・吸音Tバー・ホットスポット除去）＆14 Arcade Attendant GLB v5（連続ロフト・手首密着・同心円スピーカー・肘曲げ）反映",
 });
 
 export const LEVELS = Object.freeze({
