@@ -418,6 +418,14 @@ class ChunkInstanceBatcher {
     for (const bucket of this.buckets.values()) {
       const count = bucket.matrices.length;
       if (count === 0) continue;
+      if (count === 1) {
+        const mesh = new THREE.Mesh(bucket.geo, bucket.mat);
+        mesh.castShadow = Boolean(bucket.castShadow);
+        mesh.receiveShadow = Boolean(bucket.receiveShadow);
+        mesh.applyMatrix4(bucket.matrices[0]);
+        group.add(mesh);
+        continue;
+      }
       const inst = new THREE.InstancedMesh(bucket.geo, bucket.mat, count);
       inst.castShadow = Boolean(bucket.castShadow);
       inst.receiveShadow = Boolean(bucket.receiveShadow);
@@ -3817,9 +3825,10 @@ scene.add(ambientLight);
 const hemiLight = new THREE.HemisphereLight(0xfff2cc, 0x3b321b, 0.28);
 scene.add(hemiLight);
 
-// Low sunset directional backlight (active only in Level 3999)
+// Low sunset directional backlight (active only in Level 3999 / Level 37)
 const sunsetDirLight = new THREE.DirectionalLight(0xff9b42, 0);
 sunsetDirLight.castShadow = false;
+sunsetDirLight.shadow.autoUpdate = false;
 sunsetDirLight.shadow.mapSize.set(2048, 2048);
 sunsetDirLight.shadow.bias = -0.0003;
 sunsetDirLight.shadow.camera.left = -28;
@@ -4422,11 +4431,21 @@ function loadL3999Glbs() {
           buildChunkGroup(cData);
         }
       }
-      renderer.shadowMap.needsUpdate = true;
+      invalidateStaticShadows();
     }
     return l3999GlbCache;
   });
   return l3999GlbLoadPromise;
+}
+const l3999SharedGlbMatCache = new Map();
+function getSharedGlbMat(key, factory) {
+  let mat = l3999SharedGlbMatCache.get(key);
+  if (!mat) {
+    mat = factory();
+    mat.userData = { ...(mat.userData || {}), sharedMat: true };
+    l3999SharedGlbMatCache.set(key, mat);
+  }
+  return mat;
 }
 function cloneL3999Sedan(carMat, s, isSuv = false) {
   const src = isSuv && l3999GlbCache.suv ? l3999GlbCache.suv : l3999GlbCache.sedan;
@@ -4439,7 +4458,7 @@ function cloneL3999Sedan(carMat, s, isSuv = false) {
       obj.castShadow = true;
       obj.receiveShadow = true;
     } else if (mn === "SedanGlass") {
-      obj.material = new THREE.MeshPhysicalMaterial({
+      obj.material = getSharedGlbMat("sedan_glass", () => new THREE.MeshPhysicalMaterial({
         color: 0x3f546e,
         metalness: 0.50,
         roughness: 0.025,
@@ -4448,27 +4467,28 @@ function cloneL3999Sedan(carMat, s, isSuv = false) {
         transparent: true,
         opacity: 0.90,
         envMapIntensity: 4.5,
-      });
+      }));
       obj.castShadow = false;
     } else if (mn === "SedanTrim") {
-      obj.material = new THREE.MeshStandardMaterial({
+      obj.material = getSharedGlbMat("sedan_trim", () => new THREE.MeshStandardMaterial({
         color: 0x14161c,
         metalness: 0.36,
         roughness: 0.28,
         envMapIntensity: 1.4,
-      });
+      }));
       obj.castShadow = true;
       obj.receiveShadow = true;
     } else if (mn === "SedanInterior") {
-      obj.material = new THREE.MeshStandardMaterial({ color: 0x34373f, roughness: 0.86, metalness: 0.0 });
+      obj.material = getSharedGlbMat("sedan_interior", () => new THREE.MeshStandardMaterial({ color: 0x34373f, roughness: 0.86, metalness: 0.0 }));
     } else if (mn === "SedanPlate" && obj.material.map) {
-      obj.material = new THREE.MeshBasicMaterial({ map: obj.material.map });
+      const pMap = obj.material.map;
+      obj.material = getSharedGlbMat(`sedan_plate:${pMap.uuid}`, () => new THREE.MeshBasicMaterial({ map: pMap }));
     } else if (mn === "SedanTailRed") {
-      obj.material = new THREE.MeshStandardMaterial({ color: 0xb81a28, emissive: 0xd92434, emissiveIntensity: 0.85, roughness: 0.12 });
+      obj.material = getSharedGlbMat("sedan_tail_red", () => new THREE.MeshStandardMaterial({ color: 0xb81a28, emissive: 0xd92434, emissiveIntensity: 0.85, roughness: 0.12 }));
     } else if (mn === "SedanHeadlight") {
       obj.material = s.l3999CarHeadlightMat;
     } else if (mn === "SedanHeadlightGlass") {
-      obj.material = new THREE.MeshPhysicalMaterial({
+      obj.material = getSharedGlbMat("sedan_headlight_glass", () => new THREE.MeshPhysicalMaterial({
         color: 0xe6effa,
         roughness: 0.025,
         metalness: 0.22,
@@ -4477,16 +4497,16 @@ function cloneL3999Sedan(carMat, s, isSuv = false) {
         transparent: true,
         opacity: 0.44,
         envMapIntensity: 4.0,
-      });
+      }));
     } else if (mn === "SedanRotor") {
-      obj.material = new THREE.MeshStandardMaterial({ color: 0x8e95a0, metalness: 0.85, roughness: 0.30, envMapIntensity: 1.9 });
+      obj.material = getSharedGlbMat("sedan_rotor", () => new THREE.MeshStandardMaterial({ color: 0x8e95a0, metalness: 0.85, roughness: 0.30, envMapIntensity: 1.9 }));
     } else if (mn === "SedanTailAmber") {
-      obj.material = new THREE.MeshStandardMaterial({ color: 0xc97b28, emissive: 0xd98020, emissiveIntensity: 0.45, roughness: 0.18 });
+      obj.material = getSharedGlbMat("sedan_tail_amber", () => new THREE.MeshStandardMaterial({ color: 0xc97b28, emissive: 0xd98020, emissiveIntensity: 0.45, roughness: 0.18 }));
     } else if (mn === "SedanAlloy") {
-      obj.material = new THREE.MeshStandardMaterial({ color: 0xc8ccd6, metalness: 0.90, roughness: 0.18, envMapIntensity: 2.1 });
+      obj.material = getSharedGlbMat("sedan_alloy", () => new THREE.MeshStandardMaterial({ color: 0xc8ccd6, metalness: 0.90, roughness: 0.18, envMapIntensity: 2.1 }));
       obj.castShadow = true;
     } else if (mn === "SedanTire") {
-      obj.material = new THREE.MeshStandardMaterial({ color: 0x222225, metalness: 0.02, roughness: 0.90 });
+      obj.material = getSharedGlbMat("sedan_tire", () => new THREE.MeshStandardMaterial({ color: 0x222225, metalness: 0.02, roughness: 0.90 }));
       obj.castShadow = true;
       obj.receiveShadow = true;
     } else {
@@ -4503,20 +4523,22 @@ function cloneL3999Tree(variantIdx, s) {
     if (!obj.isMesh || !obj.material) return;
     const mn = obj.material.name || "";
     if (mn === "TreeBark") {
-      obj.material = new THREE.MeshStandardMaterial({
-        map: obj.material.map || null,
-        bumpMap: obj.material.map || null,
+      const bMap = obj.material.map || null;
+      obj.material = getSharedGlbMat(`tree_bark:${bMap?.uuid || "none"}`, () => new THREE.MeshStandardMaterial({
+        map: bMap,
+        bumpMap: bMap,
         bumpScale: 0.035,
-        color: obj.material.map ? 0x8e847a : 0x6c655c,
+        color: bMap ? 0x8e847a : 0x6c655c,
         roughness: 0.96,
         metalness: 0.0,
-      });
+      }));
       obj.castShadow = true;
       obj.receiveShadow = true;
     } else if (mn === "TreeLeaves") {
       // Natural deep forest-sage broadleaf reacting physically to golden sunset directional light (ZERO black shadow clip!)
-      const m = new THREE.MeshStandardMaterial({
-        map: obj.material.map || s.l3999TreeLeafCardMat.map,
+      const lMap = obj.material.map || s.l3999TreeLeafCardMat.map;
+      obj.material = getSharedGlbMat(`tree_leaves:${lMap?.uuid || "none"}`, () => new THREE.MeshStandardMaterial({
+        map: lMap,
         color: 0xc6dcc0,
         emissive: 0x2c4225,
         emissiveIntensity: 0.40,
@@ -4524,8 +4546,7 @@ function cloneL3999Tree(variantIdx, s) {
         metalness: 0.0,
         alphaTest: 0.36,
         side: THREE.DoubleSide,
-      });
-      obj.material = m;
+      }));
       obj.castShadow = true;
       obj.receiveShadow = true;
     }
@@ -4539,14 +4560,14 @@ function cloneL3999TreeGrate() {
     obj.receiveShadow = true;
     const mn = obj.material?.name || "";
     if (mn === "GrateGravel") {
-      obj.material = new THREE.MeshStandardMaterial({ color: 0x4b4844, roughness: 0.96, metalness: 0.0 });
+      obj.material = getSharedGlbMat("grate_gravel", () => new THREE.MeshStandardMaterial({ color: 0x4b4844, roughness: 0.96, metalness: 0.0 }));
     } else {
-      obj.material = new THREE.MeshStandardMaterial({
+      obj.material = getSharedGlbMat("grate_metal", () => new THREE.MeshStandardMaterial({
         color: 0x8e929c,
         roughness: 0.34,
         metalness: 0.78,
         envMapIntensity: 1.95,
-      });
+      }));
     }
   });
   return root;
@@ -4559,25 +4580,27 @@ function cloneL3999Skyline(idx) {
     if (!obj.isMesh || !obj.material) return;
     const mn = obj.material.name || "";
     if (mn === "BldgGlassTex" && obj.material.map) {
-      obj.material = new THREE.MeshStandardMaterial({
-        map: obj.material.map,
+      const gMap = obj.material.map;
+      obj.material = getSharedGlbMat(`bldg_glass:${gMap.uuid}`, () => new THREE.MeshStandardMaterial({
+        map: gMap,
         color: 0xeef2f8,
         metalness: 0.52,
         roughness: 0.14,
         envMapIntensity: 1.75,
-      });
+      }));
     } else if (mn === "BldgStoreTex" && obj.material.map) {
-      obj.material = new THREE.MeshStandardMaterial({
-        map: obj.material.map,
+      const sMap = obj.material.map;
+      obj.material = getSharedGlbMat(`bldg_store:${sMap.uuid}`, () => new THREE.MeshStandardMaterial({
+        map: sMap,
         color: 0xf4f0ec,
         metalness: 0.44,
         roughness: 0.17,
         envMapIntensity: 1.55,
-      });
+      }));
     } else if (mn === "BldgTrim") {
-      obj.material = new THREE.MeshStandardMaterial({ color: 0x5c5e66, metalness: 0.52, roughness: 0.38 });
+      obj.material = getSharedGlbMat("bldg_trim", () => new THREE.MeshStandardMaterial({ color: 0x5c5e66, metalness: 0.52, roughness: 0.38 }));
     } else if (mn === "BldgHVAC") {
-      obj.material = new THREE.MeshStandardMaterial({ color: 0x8e8e94, metalness: 0.30, roughness: 0.62 });
+      obj.material = getSharedGlbMat("bldg_hvac", () => new THREE.MeshStandardMaterial({ color: 0x8e8e94, metalness: 0.30, roughness: 0.62 }));
     }
   });
   return root;
@@ -4588,12 +4611,12 @@ function cloneL3999Streetlamp() {
     if (!obj.isMesh || !obj.material) return;
     const mn = obj.material.name || "";
     if (mn === "LampLED") {
-      obj.material = new THREE.MeshBasicMaterial({ color: 0xfff0ce });
+      obj.material = getSharedGlbMat("lamp_led", () => new THREE.MeshBasicMaterial({ color: 0xfff0ce }));
     } else if (mn === "LampSteel") {
-      obj.material = new THREE.MeshStandardMaterial({ color: 0x9896a4, roughness: 0.24, metalness: 0.84, envMapIntensity: 1.9 });
+      obj.material = getSharedGlbMat("lamp_steel", () => new THREE.MeshStandardMaterial({ color: 0x9896a4, roughness: 0.24, metalness: 0.84, envMapIntensity: 1.9 }));
       obj.castShadow = true;
     } else if (mn === "LampConcrete") {
-      obj.material = new THREE.MeshStandardMaterial({ color: 0x86828b, roughness: 0.84, metalness: 0.04 });
+      obj.material = getSharedGlbMat("lamp_concrete", () => new THREE.MeshStandardMaterial({ color: 0x86828b, roughness: 0.84, metalness: 0.04 }));
       obj.castShadow = true;
       obj.receiveShadow = true;
     } else {
@@ -4709,6 +4732,235 @@ function escapeHtml(str) {
 // ---------------------------------------------------------------------------
 // Chunk Mesh Builder & Strict Disposal (InstancedMesh Batched)
 // ---------------------------------------------------------------------------
+const l37WaterShaderMats = new Set();
+let chunkVersion = 0;
+let lastLightPoolState = { x: NaN, y: NaN, z: NaN, level: "", isolated: null, chunkVer: -1, lightHex: -1, candidates: [] };
+let lastL3999Atmos = { b: NaN, hb: NaN, cloud: NaN, aerial: null };
+let lastProbeState = { x: NaN, z: NaN, feetY: NaN, level: "", chunkVer: -1, nearest: null, nearbyGlitchWall: false };
+let lastFlashPose = { x: NaN, y: NaN, z: NaN, yaw: NaN, pitch: NaN };
+
+function invalidateStaticShadows() {
+  sunsetDirLight.shadow.needsUpdate = true;
+  renderer.shadowMap.needsUpdate = true;
+}
+
+const _mergeInvGroup = new THREE.Matrix4();
+const _mergeRelMat = new THREE.Matrix4();
+const _mergeNormalMat = new THREE.Matrix3();
+const _mergeVec3 = new THREE.Vector3();
+
+function getStaticMergeMaterialKey(mat, castShadow, receiveShadow) {
+  if (!mat || Array.isArray(mat) || mat.isShaderMaterial) return null;
+  if (mat.transparent || mat.opacity !== 1 || mat.blending !== THREE.NormalBlending || !mat.colorWrite) return null;
+  const texList = [
+    mat.map, mat.normalMap, mat.roughnessMap, mat.metalnessMap,
+    mat.bumpMap, mat.emissiveMap, mat.alphaMap, mat.aoMap,
+    mat.clearcoatMap, mat.clearcoatRoughnessMap, mat.clearcoatNormalMap,
+    mat.envMap,
+  ];
+  if (mat.aoMap) return null;
+  for (const t of texList) {
+    if (t && (t.channel || 0) !== 0) return null;
+  }
+  const texKey = texList.map((t) => (t ? t.uuid : "0")).join(",");
+  return [
+    mat.type,
+    mat.color ? mat.color.getHexString() : "-",
+    mat.roughness ?? "-",
+    mat.metalness ?? "-",
+    mat.emissive ? mat.emissive.getHexString() : "-",
+    mat.emissiveIntensity ?? "-",
+    mat.envMapIntensity ?? "-",
+    mat.side ?? 0,
+    mat.shadowSide ?? "null",
+    mat.alphaTest ?? 0,
+    mat.depthWrite ? 1 : 0,
+    mat.depthTest ? 1 : 0,
+    mat.dithering ? 1 : 0,
+    mat.polygonOffset ? `${mat.polygonOffsetFactor}:${mat.polygonOffsetUnits}` : "0",
+    mat.flatShading ? 1 : 0,
+    mat.wireframe ? 1 : 0,
+    mat.vertexColors ? 1 : 0,
+    mat.fog === false ? 0 : 1,
+    mat.toneMapped === false ? 0 : 1,
+    mat.clearcoat ?? "-",
+    mat.clearcoatRoughness ?? "-",
+    mat.reflectivity ?? "-",
+    mat.sheen ?? "-",
+    mat.sheenColor ? mat.sheenColor.getHexString() : "-",
+    mat.sheenRoughness ?? "-",
+    mat.ior ?? "-",
+    mat.transmission ?? "-",
+    mat.thickness ?? "-",
+    mat.attenuationColor ? mat.attenuationColor.getHexString() : "-",
+    mat.attenuationDistance ?? "-",
+    mat.normalScale ? `${mat.normalScale.x},${mat.normalScale.y}` : "-",
+    mat.bumpScale ?? "-",
+    texKey,
+    castShadow ? 1 : 0,
+    receiveShadow ? 1 : 0,
+  ].join("|");
+}
+
+function mergeStaticMeshesInGroup(group) {
+  if (!group) return;
+  const dynamicSet = new Set();
+  for (const arr of [
+    l3999ElevatorDoorMeshes,
+    l3999RoomDoorMeshes,
+    l3999KeyFobMeshes,
+    l3999RosatinWindowMeshes,
+    ventFanRotors,
+    keyPickupMeshes,
+    keyGlintSprites,
+    sparkMeshes,
+    l3999NatatoriumSteamSprites,
+  ]) {
+    if (!arr) continue;
+    for (const o of arr) {
+      if (o) dynamicSet.add(o);
+    }
+  }
+  if (l3999NatPortalDoorMesh) dynamicSet.add(l3999NatPortalDoorMesh);
+  if (l3999NatatoriumShowerStream) dynamicSet.add(l3999NatatoriumShowerStream);
+  for (const tl of l11TrafficLights) {
+    if (tl?.group) dynamicSet.add(tl.group);
+    if (tl?.redOrb) dynamicSet.add(tl.redOrb);
+    if (tl?.yelOrb) dynamicSet.add(tl.yelOrb);
+    if (tl?.grnOrb) dynamicSet.add(tl.grnOrb);
+  }
+
+  group.updateMatrixWorld(true);
+  _mergeInvGroup.copy(group.matrixWorld).invert();
+
+  const buckets = new Map();
+  const isBlockedAncestor = (obj) => {
+    let cur = obj;
+    while (cur && cur !== group) {
+      if (dynamicSet.has(cur) || !cur.visible) return true;
+      cur = cur.parent;
+    }
+    return false;
+  };
+
+  group.traverse((obj) => {
+    if (!obj.isMesh || obj.isInstancedMesh || obj.isSkinnedMesh || !obj.visible) return;
+    if (obj.renderOrder !== 0) return;
+    if (isBlockedAncestor(obj)) return;
+    const ud = obj.userData;
+    if (
+      ud &&
+      (ud.isVentRotor || ud.isKeyPickup || ud.isKeyGlint || ud.isSteamPlume ||
+        ud.isSparkMesh || ud.isTrafficLight || ud.isL37WaterShader ||
+        ud.isRosatinWindow || ud.noBatch || ud.ownMaterial || ud.ownDepthTex ||
+        ud.keySlot !== undefined || ud.roomSlot !== undefined || ud.baseX !== undefined ||
+        ud.mergedStatic)
+    ) {
+      return;
+    }
+    const geo = obj.geometry;
+    if (!geo || !geo.attributes) return;
+    const { position, normal, uv, color, uv1, uv2, tangent, skinIndex, skinWeight } = geo.attributes;
+    if (!position || !normal || !uv) return;
+    if (color || uv1 || uv2 || tangent || skinIndex || skinWeight) return;
+    if (geo.morphAttributes?.position?.length) return;
+    const matKey = getStaticMergeMaterialKey(obj.material, obj.castShadow, obj.receiveShadow);
+    if (!matKey) return;
+    const det = _mergeRelMat.multiplyMatrices(_mergeInvGroup, obj.matrixWorld).determinant();
+    if (!(det > 1e-12)) return;
+    let bucket = buckets.get(matKey);
+    if (!bucket) {
+      bucket = { mat: obj.material, castShadow: Boolean(obj.castShadow), receiveShadow: Boolean(obj.receiveShadow), items: [] };
+      buckets.set(matKey, bucket);
+    }
+    bucket.items.push({ obj, relMat: _mergeRelMat.clone() });
+  });
+
+  const removedGeos = new Set();
+  const mergedMeshes = [];
+  for (const bucket of buckets.values()) {
+    if (bucket.items.length < 2) continue;
+    let totalVerts = 0;
+    let totalIdx = 0;
+    for (const { obj } of bucket.items) {
+      const g = obj.geometry;
+      totalVerts += g.attributes.position.count;
+      totalIdx += g.index ? g.index.count : g.attributes.position.count;
+    }
+    if (totalVerts === 0 || totalIdx === 0) continue;
+    const posOut = new Float32Array(totalVerts * 3);
+    const nrmOut = new Float32Array(totalVerts * 3);
+    const uvOut = new Float32Array(totalVerts * 2);
+    const idxOut = totalVerts > 65534 ? new Uint32Array(totalIdx) : new Uint16Array(totalIdx);
+
+    let vOff = 0;
+    let iOff = 0;
+    for (const { obj, relMat } of bucket.items) {
+      const g = obj.geometry;
+      const pos = g.attributes.position;
+      const nrm = g.attributes.normal;
+      const uv = g.attributes.uv;
+      const cnt = pos.count;
+      _mergeNormalMat.getNormalMatrix(relMat);
+      for (let i = 0; i < cnt; i += 1) {
+        _mergeVec3.set(pos.getX(i), pos.getY(i), pos.getZ(i)).applyMatrix4(relMat);
+        const o3 = (vOff + i) * 3;
+        posOut[o3] = _mergeVec3.x;
+        posOut[o3 + 1] = _mergeVec3.y;
+        posOut[o3 + 2] = _mergeVec3.z;
+        _mergeVec3.set(nrm.getX(i), nrm.getY(i), nrm.getZ(i)).applyMatrix3(_mergeNormalMat).normalize();
+        nrmOut[o3] = _mergeVec3.x;
+        nrmOut[o3 + 1] = _mergeVec3.y;
+        nrmOut[o3 + 2] = _mergeVec3.z;
+        const o2 = (vOff + i) * 2;
+        uvOut[o2] = uv.getX(i);
+        uvOut[o2 + 1] = uv.getY(i);
+      }
+      if (g.index) {
+        const ix = g.index;
+        for (let i = 0; i < ix.count; i += 1) {
+          idxOut[iOff + i] = ix.getX(i) + vOff;
+        }
+        iOff += ix.count;
+      } else {
+        for (let i = 0; i < cnt; i += 1) {
+          idxOut[iOff + i] = vOff + i;
+        }
+        iOff += cnt;
+      }
+      vOff += cnt;
+      removedGeos.add(g);
+      if (obj.parent) obj.parent.remove(obj);
+    }
+    const mergedGeo = new THREE.BufferGeometry();
+    mergedGeo.setAttribute("position", new THREE.BufferAttribute(posOut, 3));
+    mergedGeo.setAttribute("normal", new THREE.BufferAttribute(nrmOut, 3));
+    mergedGeo.setAttribute("uv", new THREE.BufferAttribute(uvOut, 2));
+    mergedGeo.setIndex(new THREE.BufferAttribute(idxOut, 1));
+    mergedGeo.computeBoundingBox();
+    mergedGeo.computeBoundingSphere();
+    const merged = new THREE.Mesh(mergedGeo, bucket.mat);
+    merged.castShadow = bucket.castShadow;
+    merged.receiveShadow = bucket.receiveShadow;
+    merged.userData = { mergedStatic: true };
+    mergedMeshes.push(merged);
+  }
+  for (const m of mergedMeshes) group.add(m);
+  if (removedGeos.size > 0) {
+    const stillUsedGeos = new Set();
+    group.traverse((obj) => {
+      if ((obj.isMesh || obj.isInstancedMesh) && obj.geometry) {
+        stillUsedGeos.add(obj.geometry);
+      }
+    });
+    for (const g of removedGeos) {
+      if (!g.userData?.sharedGeo && !stillUsedGeos.has(g)) {
+        g.dispose();
+      }
+    }
+  }
+}
+
 function disposeChunkGroup(group) {
   group.traverse((obj) => {
     if (obj.isInstancedMesh) {
@@ -4719,6 +4971,9 @@ function disposeChunkGroup(group) {
     }
     if (obj.isMesh && obj.userData?.ownMaterial && obj.material) {
       obj.material.dispose();
+    }
+    if (obj.userData?.isL37WaterShader && obj.material) {
+      l37WaterShaderMats.delete(obj.material);
     }
     if (obj.userData?.ownDepthTex) {
       obj.userData.ownDepthTex.dispose();
@@ -8343,6 +8598,7 @@ function buildChunkGroup(chunkData) {
       wMesh.rotation.x = -Math.PI / 2;
       wMesh.scale.set(prop.w || 24.0, prop.d || 24.0, 1);
       wMesh.userData = { ownMaterial: true, ownDepthTex: depthTex, isL37WaterShader: true };
+      l37WaterShaderMats.add(waterShaderMat);
       group.add(wMesh);
     } else if (prop.kind === "L37_CURVED_WALL") {
       const span = Math.abs((prop.endAng ?? Math.PI * 0.5) - (prop.startAng ?? 0));
@@ -15997,10 +16253,11 @@ function buildChunkGroup(chunkData) {
   }
 
   batch.flushTo(group);
+  mergeStaticMeshesInGroup(group);
   scene.add(group);
   chunkMeshes.set(chunkData.key, group);
   if (chunkData.levelId === "level_3999" || chunkData.levelId === "level_37") {
-    renderer.shadowMap.needsUpdate = true;
+    invalidateStaticShadows();
   }
 }
 
@@ -16010,8 +16267,12 @@ const chunkManager = new ChunkManager({
   loadRadius: 1,
   unloadRadius: 2,
   enableNonEuclidean: ENABLE_L0_NON_EUCLIDEAN_SHIFT,
-  onChunkLoad: (chunkData) => buildChunkGroup(chunkData),
+  onChunkLoad: (chunkData) => {
+    chunkVersion += 1;
+    buildChunkGroup(chunkData);
+  },
   onChunkUnload: (chunkData) => {
+    chunkVersion += 1;
     const group = chunkMeshes.get(chunkData.key);
     if (group) {
       disposeChunkGroup(group);
@@ -16019,6 +16280,7 @@ const chunkManager = new ChunkManager({
     }
   },
   onChunkReload: (chunkData) => {
+    chunkVersion += 1;
     const oldGroup = chunkMeshes.get(chunkData.key);
     if (oldGroup) {
       disposeChunkGroup(oldGroup);
@@ -16130,7 +16392,7 @@ function applyLevelEnvironment(levelId) {
     sunsetDirLight.target.position.set(12, 0, 12);
     sunsetDirLight.intensity = 3.25;
     sunsetDirLight.castShadow = true;
-    renderer.shadowMap.needsUpdate = true;
+    invalidateStaticShadows();
   } else if (levelId === "level_4") {
     // Gentle cool overcast light entering from the south rain windows across repeating rooms
     sunsetDirLight.color.setHex(0xcbdad9);
@@ -16145,11 +16407,12 @@ function applyLevelEnvironment(levelId) {
     sunsetDirLight.target.position.set(10, 0, 12);
     sunsetDirLight.intensity = 2.65;
     sunsetDirLight.castShadow = true;
-    renderer.shadowMap.needsUpdate = true;
+    invalidateStaticShadows();
   } else {
     sunsetDirLight.intensity = 0;
     sunsetDirLight.castShadow = false;
   }
+  lastL3999Atmos.b = NaN;
 
   ui.hudBadge.textContent = levelData.survivalClass.code;
   ui.hudBadge.style.borderColor = levelData.survivalClass.colorHex;
@@ -16253,6 +16516,12 @@ function switchLevel(targetLevelId, spawnPos = { x: 1.5, z: 1.5 }, reason = "", 
   state.l3999HotelFloor = 1;
   state.l3999VendingCooldownUntil = 0;
   if (state.l3999NatatoriumRooms) state.l3999NatatoriumRooms.clear();
+  l37WaterShaderMats.clear();
+  chunkVersion += 1;
+  lastLightPoolState.chunkVer = -1;
+  lastL3999Atmos.b = NaN;
+  lastProbeState.chunkVer = -1;
+  lastFlashPose.x = NaN;
   if (ui.natatoriumCharge) ui.natatoriumCharge.classList.add("hidden");
   if (ui.l3999Modal) ui.l3999Modal.classList.add("hidden");
   chunkManager.reset(targetLevelId, state.worldSeed, resetOpts);
@@ -16288,6 +16557,9 @@ function switchLevel(targetLevelId, spawnPos = { x: 1.5, z: 1.5 }, reason = "", 
     refreshL3999RosatinWindows();
     refreshL3999RoomDoors();
     updateL3999CubeEnv();
+  }
+  if (state.flashlightOn) {
+    renderer.shadowMap.needsUpdate = true;
   }
   if (reason) {
     addLog(`>>> ${reason}`);
@@ -17259,6 +17531,7 @@ function buildL3999RosatinUpperSpace() {
   }
 
   b.flushTo(grp);
+  mergeStaticMeshesInGroup(grp);
   scene.add(grp);
   l3999RosatinUpperGroup = grp;
 }
@@ -17901,6 +18174,7 @@ function buildL3999NatatoriumSpace() {
   batch.add(getSharedBoxGeo(0.55, 0.36, 1.1, 1.2), s.l3999NatDeckMat, { x: -5.2, y: 0.18, z: -5.5 });
 
   batch.flushTo(grp);
+  mergeStaticMeshesInGroup(grp);
   // Split lateral cove lights + soft underwater azure fill (eliminates central floor magenta specular hotspot under right lounge chair!)
   const plL = new THREE.PointLight(0xe438ff, 2.8, 26, 1.45);
   plL.position.set(-6.0, 5.8, -14.5);
@@ -18331,8 +18605,11 @@ window.addEventListener("keydown", (ev) => {
     state.flashlightOn = !state.flashlightOn;
     flashlight.visible = state.flashlightOn;
     flashlight.castShadow = state.flashlightOn;
-    renderer.shadowMap.autoUpdate = state.flashlightOn;
-    if (state.flashlightOn) renderer.shadowMap.needsUpdate = true;
+    renderer.shadowMap.autoUpdate = false;
+    if (state.flashlightOn) {
+      renderer.shadowMap.needsUpdate = true;
+      lastFlashPose.x = NaN;
+    }
     audio.playFlashlightClick(state.flashlightOn);
     updateHudTelemetry();
   } else if (code === "KeyE") {
@@ -18444,25 +18721,47 @@ function updatePointLightPool(elapsedSec, currentLightHex, levelData) {
   const isolatedOnly = state.blackoutActive || (state.currentLevelId === "level_3999" && state.player.z >= L3999_NAT_ANCHOR_Z);
   if (isolatedOnly && state.currentLevelId !== "level_1") {
     for (const pt of pointLightPool) pt.intensity = 0;
+    lastLightPoolState.isolated = isolatedOnly;
     return;
   }
 
-  const { cx: pcx, cz: pcz } = chunkManager.worldToChunk(state.player.x, state.player.z);
-  const candidates = [];
-  for (let dz = -1; dz <= 1; dz += 1) {
-    for (let dx = -1; dx <= 1; dx += 1) {
-      const chunk = chunkManager.chunks.get(`${state.currentLevelId}:${pcx + dx}:${pcz + dz}`);
-      if (!chunk) continue;
-      for (const lt of chunk.lights) {
-        if (isolatedOnly && !lt.subZone) continue;
-        const ddx = lt.x - state.player.x;
-        const ddz = lt.z - state.player.z;
-        const ddy = lt.y - 1.5 - state.player.feetY;
-        candidates.push({ lt, distSq: ddx * ddx + ddz * ddz + ddy * ddy * 4.0 });
+  const lp = lastLightPoolState;
+  const needRescan =
+    lp.chunkVer !== chunkVersion ||
+    lp.level !== state.currentLevelId ||
+    lp.isolated !== isolatedOnly ||
+    lp.lightHex !== currentLightHex ||
+    Math.abs(state.player.x - lp.x) > 0.25 ||
+    Math.abs(state.player.z - lp.z) > 0.25 ||
+    Math.abs(state.player.feetY - lp.y) > 0.25;
+
+  if (needRescan) {
+    const { cx: pcx, cz: pcz } = chunkManager.worldToChunk(state.player.x, state.player.z);
+    const candidates = lp.candidates;
+    candidates.length = 0;
+    for (let dz = -1; dz <= 1; dz += 1) {
+      for (let dx = -1; dx <= 1; dx += 1) {
+        const chunk = chunkManager.chunks.get(`${state.currentLevelId}:${pcx + dx}:${pcz + dz}`);
+        if (!chunk) continue;
+        for (const lt of chunk.lights) {
+          if (isolatedOnly && !lt.subZone) continue;
+          const ddx = lt.x - state.player.x;
+          const ddz = lt.z - state.player.z;
+          const ddy = lt.y - 1.5 - state.player.feetY;
+          candidates.push({ lt, distSq: ddx * ddx + ddz * ddz + ddy * ddy * 4.0 });
+        }
       }
     }
+    candidates.sort((a, b) => a.distSq - b.distSq);
+    lp.x = state.player.x;
+    lp.y = state.player.feetY;
+    lp.z = state.player.z;
+    lp.level = state.currentLevelId;
+    lp.isolated = isolatedOnly;
+    lp.chunkVer = chunkVersion;
+    lp.lightHex = currentLightHex;
   }
-  candidates.sort((a, b) => a.distSq - b.distSq);
+  const candidates = lp.candidates;
 
   const range =
     state.currentLevelId === "the_hub"
@@ -18806,7 +19105,11 @@ function updateAtmosphere(dt, elapsedSec) {
     state.l3999FogBlend += (portalRatio - state.l3999FogBlend) * Math.min(1, dt * 6.0);
     const b = state.l3999FogBlend;
     const hb = state.l3999HotelBlend;
-    if (!window.__brAerialClear && (Math.abs(b) > 0.001 || Math.abs(hb) > 0.001 || inCloudAltitude > 0.001)) {
+    const aerialNow = Boolean(window.__brAerialClear);
+    const atmosChanged =
+      lastL3999Atmos.aerial !== aerialNow ||
+      !(Math.abs(b - lastL3999Atmos.b) < 1e-4 && Math.abs(hb - lastL3999Atmos.hb) < 1e-4 && Math.abs(inCloudAltitude - lastL3999Atmos.cloud) < 1e-4);
+    if (!aerialNow && atmosChanged && (Math.abs(b) > 0.001 || Math.abs(hb) > 0.001 || inCloudAltitude > 0.001)) {
       const rMix = (0x1e * (1 - hb) + 0x52 * hb) * (1 - b) + 0x1e * b;
       const gMix = (0x14 * (1 - hb) + 0x22 * hb) * (1 - b) + 0x07 * b;
       const bMix = (0x32 * (1 - hb) + 0x48 * hb) * (1 - b) + 0x38 * b;
@@ -18826,6 +19129,13 @@ function updateAtmosphere(dt, elapsedSec) {
       scene.environmentIntensity = (0.82 * (1 - hb * 0.48) * (1 - b * 0.72)) * (1 - inCloudAltitude) + 0.52 * inCloudAltitude;
       ambientLight.intensity = 0.12 + hb * 0.08 + b * 0.02 + inCloudAltitude * 0.08;
       sunsetDirLight.intensity = 2.6 * (1 - b * 0.96) * (1 - hb * 0.68);
+      lastL3999Atmos.b = b;
+      lastL3999Atmos.hb = hb;
+      lastL3999Atmos.cloud = inCloudAltitude;
+      lastL3999Atmos.aerial = aerialNow;
+    } else if (aerialNow !== lastL3999Atmos.aerial) {
+      lastL3999Atmos.aerial = aerialNow;
+      lastL3999Atmos.b = NaN;
     }
     if (l3999NatatoriumWaterMat?.uniforms?.uTime) {
       l3999NatatoriumWaterMat.uniforms.uTime.value = elapsedSec;
@@ -18867,12 +19177,8 @@ function updateAtmosphere(dt, elapsedSec) {
     s.l37CausticsTexB.offset.y = (elapsedSec * 0.024) % 1;
   }
   if (state.currentLevelId === "level_37") {
-    for (const grp of chunkMeshes.values()) {
-      grp.traverse((obj) => {
-        if (obj.userData?.isL37WaterShader && obj.material?.uniforms?.uTime) {
-          obj.material.uniforms.uTime.value = elapsedSec;
-        }
-      });
+    for (const wMat of l37WaterShaderMats) {
+      if (wMat.uniforms?.uTime) wMat.uniforms.uTime.value = elapsedSec;
     }
     // Underwater jade fog, abyss darkening, vignette & dampened acoustics when eyes drop below waterline inside deep pit/basin
     const eyeY = state.player.feetY + state.player.eyeHeight;
@@ -19508,14 +19814,47 @@ function animate(now) {
       camera.rotation.y = state.player.yaw;
       camera.rotation.x = state.player.pitch;
 
-      const nearest = chunkManager.findNearestInteractable(state.player.x, state.player.z, 3.0, state.player.feetY);
-      const colProbe = chunkManager.resolveCollision(state.player.x, state.player.z, PLAYER_RADIUS, state.player.feetY);
+      if (state.flashlightOn) {
+        if (
+          !(
+            Math.abs(camera.position.x - lastFlashPose.x) <= 0.01 &&
+            Math.abs(camera.position.y - lastFlashPose.y) <= 0.01 &&
+            Math.abs(camera.position.z - lastFlashPose.z) <= 0.01 &&
+            Math.abs(state.player.yaw - lastFlashPose.yaw) <= 0.01 &&
+            Math.abs(state.player.pitch - lastFlashPose.pitch) <= 0.01
+          )
+        ) {
+          renderer.shadowMap.needsUpdate = true;
+          lastFlashPose.x = camera.position.x;
+          lastFlashPose.y = camera.position.y;
+          lastFlashPose.z = camera.position.z;
+          lastFlashPose.yaw = state.player.yaw;
+          lastFlashPose.pitch = state.player.pitch;
+        }
+      }
+      if (
+        lastProbeState.chunkVer !== chunkVersion ||
+        lastProbeState.level !== state.currentLevelId ||
+        Math.abs(state.player.x - lastProbeState.x) > 0.01 ||
+        Math.abs(state.player.z - lastProbeState.z) > 0.01 ||
+        Math.abs(state.player.feetY - lastProbeState.feetY) > 0.01
+      ) {
+        lastProbeState.nearest = chunkManager.findNearestInteractable(state.player.x, state.player.z, 3.0, state.player.feetY);
+        const colProbe = chunkManager.resolveCollision(state.player.x, state.player.z, PLAYER_RADIUS, state.player.feetY);
+        lastProbeState.nearbyGlitchWall = Boolean(colProbe.nearbyGlitchWall);
+        lastProbeState.x = state.player.x;
+        lastProbeState.z = state.player.z;
+        lastProbeState.feetY = state.player.feetY;
+        lastProbeState.level = state.currentLevelId;
+        lastProbeState.chunkVer = chunkVersion;
+      }
+      const nearest = lastProbeState.nearest;
       if (nearest) {
         ui.hudPrompt.textContent = nearest.label;
       } else if (state.player.swimming) {
         const subD = Math.max(0, L37_WATER_SURFACE_Y - state.player.feetY);
         ui.hudPrompt.textContent = `[深淵縦穴 / 水中] 深度 ${subD.toFixed(1)}m | Space 浮上 | C・Ctrl 潜降 | WASD 遊泳`;
-      } else if (colProbe.nearbyGlitchWall) {
+      } else if (lastProbeState.nearbyGlitchWall) {
         ui.hudPrompt.textContent = "空間の不安定境界を検知 — [N] キーでノークリップ";
       } else if (state.pointerLocked) {
         ui.hudPrompt.textContent =
@@ -19571,7 +19910,7 @@ window.__brDebug = {
       ov.style.display = "none";
     }
     switchLevel(levelId);
-    renderer.shadowMap.needsUpdate = true;
+    invalidateStaticShadows();
   },
   setPose(x, feetY, z, yaw = 0, pitch = 0, doRender = false) {
     state.player.x = x;

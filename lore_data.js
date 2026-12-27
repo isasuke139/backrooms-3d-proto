@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.16.0",
+  version: "v0.16.1",
   updatedAt: "2026-12-27",
-  summary: "Level 399 全22オブジェクトグループ厳格QA合格達成（22/22 PASS・総合85点以上＆全5軸16点以上）：14〜22バッチ（Arcade Attendant 88 / アーケード筐体 87 / クレーン＆ライド 86 / PC個室 85 / フードコート 85 / 自販機＆ゴミ箱 91 / Rosatin鍵ボード 85 / Rosatin客室ドア 85 / Natatoriumプール＆スライダー＆ジャグジー 85）反映",
+  summary: "完全無劣化パフォーマンス最適化（画質・ピクセル一致検証済み）：GLB共有マテリアルキャッシュ・静的メッシュ統合(mergeStaticMeshesInGroup)・InstancedMesh単体Mesh化・静的太陽光シャドウ分離(autoUpdate=false)・ライトプール/当たり判定/水シェーダー/霧更新キャッシュ（Level 399 draw calls 4,363→1,190 / uniqueMats 6,077→892 / geoms 2,310→1,131）",
 });
 
 export const LEVELS = Object.freeze({
