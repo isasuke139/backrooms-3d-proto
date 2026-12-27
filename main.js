@@ -3862,6 +3862,65 @@ const pointLightPool = Array.from({ length: POINT_LIGHT_POOL_SIZE }, () => {
   scene.add(pt);
   return pt;
 });
+// Fixed 6-slot local accent PointLight pool for Level 3999 (boothLight / wkLandLight / rdLight)
+const L3999_ACCENT_POOL_SIZE = 6;
+const l3999AccentLightPool = Array.from({ length: L3999_ACCENT_POOL_SIZE }, () => {
+  const pt = new THREE.PointLight(0xffffff, 0, 6.2, 2);
+  scene.add(pt);
+  return pt;
+});
+let l3999AccentLights = [];
+let l3999Rosatin2FLights = [];
+let lastAccentPoolState = { x: NaN, y: NaN, z: NaN, chunkVer: -1, inNat: null };
+function updateL3999AccentLightPool() {
+  const inNat = state.currentLevelId === "level_3999" && state.player.z >= L3999_NAT_ANCHOR_Z;
+  if (state.currentLevelId !== "level_3999" || inNat) {
+    if (lastAccentPoolState.inNat !== inNat || lastAccentPoolState.chunkVer !== chunkVersion) {
+      for (const pt of l3999AccentLightPool) pt.intensity = 0;
+      lastAccentPoolState.inNat = inNat;
+      lastAccentPoolState.chunkVer = chunkVersion;
+    }
+    return;
+  }
+  const ap = lastAccentPoolState;
+  if (
+    ap.chunkVer === chunkVersion &&
+    ap.inNat === inNat &&
+    Math.abs(state.player.x - ap.x) <= 0.25 &&
+    Math.abs(state.player.z - ap.z) <= 0.25 &&
+    Math.abs(state.player.feetY - ap.y) <= 0.25
+  ) {
+    return;
+  }
+  ap.x = state.player.x;
+  ap.y = state.player.feetY;
+  ap.z = state.player.z;
+  ap.chunkVer = chunkVersion;
+  ap.inNat = inNat;
+  const near = [];
+  for (const a of l3999AccentLights) {
+    const dx = a.x - state.player.x;
+    const dy = a.y - state.player.feetY;
+    const dz = a.z - state.player.z;
+    const dSq = dx * dx + dy * dy + dz * dz;
+    const maxR = a.distance + 32.0;
+    if (dSq <= maxR * maxR) near.push({ a, dSq });
+  }
+  near.sort((u, v) => u.dSq - v.dSq);
+  for (let i = 0; i < L3999_ACCENT_POOL_SIZE; i += 1) {
+    const pt = l3999AccentLightPool[i];
+    if (i >= near.length) {
+      pt.intensity = 0;
+      continue;
+    }
+    const { a } = near[i];
+    pt.position.set(a.x, a.y, a.z);
+    pt.color.setHex(a.color);
+    pt.intensity = a.intensity;
+    pt.distance = a.distance;
+    pt.decay = a.decay;
+  }
+}
 
 // Distant Smiler eyes & grin (active ONLY when entitiesEnabled === true)
 const smilerGlowTex = createGlowSpriteTexture("#ffffff");
@@ -4428,6 +4487,8 @@ function loadL3999Glbs() {
             disposeChunkGroup(oldGrp);
             chunkMeshes.delete(key);
           }
+          l3999AccentLights = l3999AccentLights.filter((a) => a.key !== key);
+          lastAccentPoolState.chunkVer = -1;
           buildChunkGroup(cData);
         }
       }
@@ -5113,6 +5174,10 @@ function buildChunkGroup(chunkData) {
   const levelData = getLevelData(chunkData.levelId);
   const mats = materialCache.getMaterials(chunkData.levelId);
   const s = mats.shared;
+  if (chunkData.levelId === "level_3999" && l3999AccentLights.length > 0) {
+    l3999AccentLights = l3999AccentLights.filter((a) => a.key !== chunkData.key);
+    lastAccentPoolState.chunkVer = -1;
+  }
   const group = new THREE.Group();
   group.name = chunkData.key;
   group.userData = { cx: chunkData.cx, cz: chunkData.cz };
@@ -5509,6 +5574,7 @@ function buildChunkGroup(chunkData) {
       }
     }
     pBatch.flushTo(group);
+    mergeStaticMeshesInGroup(group);
     scene.add(group);
     chunkMeshes.set(chunkData.key, group);
     return group;
@@ -10450,9 +10516,17 @@ function buildChunkGroup(chunkData) {
       );
       litSoffit.scale.set(ex - 0.12, 1.0, ez - 0.12);
       litSoffit.position.y = 2.442;
-      const boothLight = new THREE.PointLight(0xffebd0, 3.8, 6.2, 2);
-      boothLight.position.set(0, 1.88, -0.10);
-      tbGrp.add(litSoffit, boothLight);
+      l3999AccentLights.push({
+        key: chunkData.key,
+        x: prop.x + Math.sin(rot) * -0.10,
+        y: 1.88,
+        z: prop.z + Math.cos(rot) * -0.10,
+        color: 0xffebd0,
+        intensity: 3.8,
+        distance: 6.2,
+        decay: 2,
+      });
+      tbGrp.add(litSoffit);
       for (const [dx0, dz0] of [[-0.82, -0.22], [0.0, -0.34], [0.82, -0.22], [-0.55, 0.24], [0.0, 0.30], [0.55, 0.24]]) {
         const ring = new THREE.Mesh(new THREE.RingGeometry(0.042, 0.068, 20), s.rimMat);
         ring.rotation.x = Math.PI / 2;
@@ -13863,10 +13937,19 @@ function buildChunkGroup(chunkData) {
         ramp.rotation.x = end > 0 ? 0.14 : -0.14;
         wkGrp.add(plate, ramp);
       }
-      // Soft far-landing fill light eliminating mezzanine shadow trough across end comb plate & belt
-      const wkLandLight = new THREE.PointLight(0xfff2e0, 2.2, 6.2, 2);
-      wkLandLight.position.set(0, 1.85, -length * 0.5 + 0.4);
-      wkGrp.add(wkLandLight);
+      // Soft far-landing fill light pooled via l3999AccentLightPool (zero extra shader light slots!)
+      const wkRotY = wkGrp.rotation.y;
+      const wkLz = -length * 0.5 + 0.4;
+      l3999AccentLights.push({
+        key: chunkData.key,
+        x: prop.x + Math.sin(wkRotY) * wkLz,
+        y: 1.85,
+        z: prop.z + Math.cos(wkRotY) * wkLz,
+        color: 0xfff2e0,
+        intensity: 2.2,
+        distance: 6.2,
+        decay: 2,
+      });
       group.add(wkGrp);
     } else if (prop.kind === "L3999_ARCADE_ATTENDANT") {
       // Canonical Level 399 Arcade Attendant (~1.524m / 5ft): Blender 4.0 Subsurf humanoid GLB + tight dual-shoe AO!
@@ -15981,10 +16064,17 @@ function buildChunkGroup(chunkData) {
           vSeam.rotation.y = sa;
           doorGroup.add(vSeam);
         }
-        // 4 subtle recessed warm interior canopy downlight discs with aluminum baffle rings + balanced interior PointLight!
-        const rdLight = new THREE.PointLight(0xffeed4, 1.55, 4.0, 2);
-        rdLight.position.set(0, doorH - 0.16, 0);
-        doorGroup.add(rdLight);
+        // 4 subtle recessed warm interior canopy downlight discs with aluminum baffle rings + pooled interior accent light!
+        l3999AccentLights.push({
+          key: chunkData.key,
+          x: item.x,
+          y: (item.context?.baseY || 0) + doorH - 0.16,
+          z: item.z,
+          color: 0xffeed4,
+          intensity: 1.55,
+          distance: 4.0,
+          decay: 2,
+        });
         const dlLensMat = new THREE.MeshBasicMaterial({ color: 0xeadbc4 });
         for (let dl = 0; dl < 4; dl++) {
           const da = (dl * Math.PI) / 2 + Math.PI * 0.25;
@@ -16273,6 +16363,8 @@ const chunkManager = new ChunkManager({
   },
   onChunkUnload: (chunkData) => {
     chunkVersion += 1;
+    l3999AccentLights = l3999AccentLights.filter((a) => a.key !== chunkData.key);
+    lastAccentPoolState.chunkVer = -1;
     const group = chunkMeshes.get(chunkData.key);
     if (group) {
       disposeChunkGroup(group);
@@ -16281,6 +16373,8 @@ const chunkManager = new ChunkManager({
   },
   onChunkReload: (chunkData) => {
     chunkVersion += 1;
+    l3999AccentLights = l3999AccentLights.filter((a) => a.key !== chunkData.key);
+    lastAccentPoolState.chunkVer = -1;
     const oldGroup = chunkMeshes.get(chunkData.key);
     if (oldGroup) {
       disposeChunkGroup(oldGroup);
@@ -16485,6 +16579,10 @@ function switchLevel(targetLevelId, spawnPos = { x: 1.5, z: 1.5 }, reason = "", 
   l3999ElevatorDoorAnim = 0;
   l3999NatatoriumShowerStream = null;
   l3999NatatoriumWaterMat = null;
+  l3999AccentLights = [];
+  l3999Rosatin2FLights = [];
+  lastAccentPoolState.chunkVer = -1;
+  for (const pt of l3999AccentLightPool) pt.intensity = 0;
   if (l3999NatatoriumGroup) {
     scene.remove(l3999NatatoriumGroup);
     disposeChunkGroup(l3999NatatoriumGroup);
@@ -16873,6 +16971,7 @@ function refreshL3999MallElevation() {
       b.add(SHARED_GEOS.box, s.neonColors[0], { x: ex + (rot > 0 ? 0.64 : -0.64), y: uY + 2.66, z: 36.0, ry: rot, sx: 1.4, sy: 0.26, sz: 0.08 });
     }
     b.flushTo(grp);
+    mergeStaticMeshesInGroup(grp);
     scene.add(grp);
     l3999MallUpperGroup = grp;
   }
@@ -17127,6 +17226,13 @@ function populateRosatinCanonCeilingAndCove(batch, grp, s, rm, cx, cz, yCeil, yB
   westCyan.position.set(cx - 3.6, yCeil - 1.9, cz - 1.0);
   const midRose = new THREE.PointLight(0xff84dc, 2.0, 18, 1.5);
   midRose.position.set(cx - 0.8, yCeil - 2.2, cz - 0.4);
+  if (yBase >= 10.0) {
+    const show2F = state.player.z < L3999_NAT_ANCHOR_Z;
+    eastPink.visible = show2F;
+    westCyan.visible = show2F;
+    midRose.visible = show2F;
+    l3999Rosatin2FLights.push(eastPink, westCyan, midRose);
+  }
   grp.add(eastPink, westCyan, midRose);
 }
 
@@ -17137,6 +17243,7 @@ function buildL3999RosatinUpperSpace() {
     l3999RosatinUpperGroup = null;
     l3999CloudSeaSubGroup = null;
   }
+  l3999Rosatin2FLights = [];
   const mats = materialCache.getMaterials("level_3999");
   const s = mats.shared;
   const grp = new THREE.Group();
@@ -17521,6 +17628,8 @@ function buildL3999RosatinUpperSpace() {
   // Subtle directional cool-blue sky bounce light near 2F cloud-sea windows (breaks lower-half flat pastel!)
   const skyBounce2F = new THREE.PointLight(0xc2dcff, 2.4, 18, 1.45);
   skyBounce2F.position.set(cx - 3.0, skyY + 2.2, 32.2);
+  skyBounce2F.visible = state.player.z < L3999_NAT_ANCHOR_Z;
+  l3999Rosatin2FLights.push(skyBounce2F);
   grp.add(skyBounce2F);
   // Subtle clean pale-lilac room perimeter baseboard trim
   for (const [bx, bz, bw, bd] of [
@@ -18274,6 +18383,7 @@ function buildL3999NatatoriumSpace() {
     hLight.position.set(0, h - 2.6, pzC);
     hGrp.add(hLight);
     hb.flushTo(hGrp);
+    mergeStaticMeshesInGroup(hGrp);
     return hGrp;
   };
   l3999NatatoriumData = {
@@ -19140,6 +19250,11 @@ function updateAtmosphere(dt, elapsedSec) {
     if (l3999NatatoriumWaterMat?.uniforms?.uTime) {
       l3999NatatoriumWaterMat.uniforms.uTime.value = elapsedSec;
     }
+    const showRos2F = state.player.z < L3999_NAT_ANCHOR_Z;
+    for (const rl of l3999Rosatin2FLights) {
+      if (rl.visible !== showRos2F) rl.visible = showRos2F;
+    }
+    updateL3999AccentLightPool();
     if (l3999ElevatorDoorAnim > 0) {
       l3999ElevatorDoorAnim = Math.max(0, l3999ElevatorDoorAnim - dt);
       const slide = Math.sin(Math.min(1, l3999ElevatorDoorAnim / 1.3) * Math.PI) * 0.58;

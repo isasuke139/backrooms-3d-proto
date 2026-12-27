@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.16.1",
+  version: "v0.16.2",
   updatedAt: "2026-12-27",
-  summary: "完全無劣化パフォーマンス最適化（画質・ピクセル一致検証済み）：GLB共有マテリアルキャッシュ・静的メッシュ統合(mergeStaticMeshesInGroup)・InstancedMesh単体Mesh化・静的太陽光シャドウ分離(autoUpdate=false)・ライトプール/当たり判定/水シェーダー/霧更新キャッシュ（Level 399 draw calls 4,363→1,190 / uniqueMats 6,077→892 / geoms 2,310→1,131）",
+  summary: "Level 399 駐車場10チャンク＆上層部＆追加プールホールの静的メッシュ統合漏れ修正＋局所アクセントライト6スロットプール化＋Natatorium進入時Rosatin 2FライトOFF（shadowCasters 4,937→747 / objects 16,177→4,318 / mats 6,077→787 / progs 124→98 / 画質完全維持）",
 });
 
 export const LEVELS = Object.freeze({
