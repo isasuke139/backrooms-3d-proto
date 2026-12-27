@@ -4990,15 +4990,16 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
           context: { kind: "VENDING_SNACK" },
         });
 
-        props.push({ kind: "L3999_ARCADE_ATTENDANT", x: nx + 4.3, z: nz + 12.2, rotY: Math.PI / 2, role: "food" });
-        propColliders.push({ kind: "L3999_ATTENDANT", minX: nx + 3.95, maxX: nx + 4.65, minZ: nz + 11.85, maxZ: nz + 12.55, height: 1.55 });
+        // Food-serving Arcade Attendant positioned cleanly INSIDE the concession stand in the open serving bay BETWEEN registers!
+        props.push({ kind: "L3999_ARCADE_ATTENDANT", x: nx + 1.24, z: nz + 10.6, rotY: Math.PI / 2, role: "food" });
+        propColliders.push({ kind: "L3999_ATTENDANT", minX: nx + 0.92, maxX: nx + 1.56, minZ: nz + 10.25, maxZ: nz + 10.95, height: 1.55 });
         interactables.push({
           id: "l3999_attendant_food",
           type: "PROP_INTERACT",
           triggerType: "LORE_HINT",
           label: "Arcade Attendant [フードコート担当] (Eキー)",
-          x: nx + 4.3,
-          z: nz + 12.2,
+          x: nx + 2.6,
+          z: nz + 10.6,
           lx: 1,
           lz: 4,
           context: {
@@ -5024,7 +5025,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
 
         props.push({ kind: "L3999_LOBBY_TILE", x: nx + 12.0, z: nz + 12.0, w: 24.0, d: 24.0 });
         props.push({ kind: "L3999_SUNBEAM", x: nx + 12.0, z: nz + 4.6, rotY: 0.14 });
-        props.push({ kind: "L3999_ARCADE_CARPET", x: nx + 13.0, z: nz + 13.4, w: 18.4, d: 14.8 });
+        props.push({ kind: "L3999_ARCADE_CARPET", x: nx + 14.0, z: nz + 13.4, w: 20.4, d: 14.8 });
 
         // Moving walkway heading west into Grand Lobby (shifted south to z=7.8 to clear pillar at (5.6, 5.6)!)
         props.push({ kind: "L3999_MOVING_WALKWAY", x: nx + 5.4, z: nz + 7.8, w: 9.0, d: 2.2, dirX: -1, dirZ: 0 });
@@ -5051,11 +5052,11 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         props.push({ kind: "L3999_CLAW_MACHINE", x: nx + 20.7, z: nz + 16.0, rotY: Math.PI });
         propColliders.push({ kind: "L3999_CLAW_MACHINE", minX: nx + 20.1, maxX: nx + 21.3, minZ: nz + 15.4, maxZ: nz + 16.6, height: 2.2 });
 
-        // 2000s retro PC booth cubicles (CRT monitors, dividers, cool cyan glow) along east wall
+        // 2000s retro PC booth cubicles (CRT monitors, dividers, cool cyan glow) along east wall — flush 1.52m pitch (zero double-wall gap!)
         for (let pi = 0; pi < 3; pi += 1) {
-          const pcZ = nz + 9.6 + pi * 2.1;
+          const pcZ = nz + 9.6 + pi * 1.52;
           props.push({ kind: "L3999_PC_BOOTH", x: nx + 22.0, z: pcZ, rotY: -Math.PI / 2 });
-          propColliders.push({ kind: "L3999_PC_BOOTH", minX: nx + 21.3, maxX: nx + 22.8, minZ: pcZ - 0.85, maxZ: pcZ + 0.85, height: 1.88 });
+          propColliders.push({ kind: "L3999_PC_BOOTH", minX: nx + 21.3, maxX: nx + 22.8, minZ: pcZ - 0.76, maxZ: pcZ + 0.76, height: 1.88 });
         }
 
         // One lone rusted arcade cabinet in the quiet SW corner (canonical Level 399.1 exit rumor!)
@@ -5161,23 +5162,25 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         props.push({ kind: "L3999_ROSATIN_WINDOW", x: nx + 5.0, z: nz + 12.0, rotY: Math.PI / 2, w: 6.0 });
         props.push({ kind: "L3999_ROSATIN_WINDOW", x: nx + 19.0, z: nz + 12.0, rotY: -Math.PI / 2, w: 6.0 });
 
-        // Rosatin White Key Board + Reception Counter
+        // Rosatin White Key Board (canon: reception desks are REPLACED with a white board holding all room keys!)
         props.push({ kind: "L3999_ROSATIN_BOARD", x: nx + 12.0, z: nz + 15.2, rotY: 0, dynamicKeys: true });
-        propColliders.push({ kind: "L3999_ROSATIN_DESK", minX: nx + 10.1, maxX: nx + 13.9, minZ: nz + 14.8, maxZ: nz + 15.6, height: 1.15 });
+        propColliders.push({ kind: "L3999_ROSATIN_DESK", minX: nx + 10.2, maxX: nx + 13.8, minZ: nz + 15.12, maxZ: nz + 15.78, height: 2.65 });
+        // Structural white square pillar matching File:The_promised_Land.png (clear of key board & elevator sightlines)
+        propColliders.push({ kind: "L3999_ROSATIN_PILLAR", minX: nx + 15.9, maxX: nx + 16.5, minZ: nz + 10.3, maxZ: nz + 10.9, height: h3999 });
         interactables.push({
           id: "l3999_rosatin_board",
           type: "PROP_INTERACT",
           triggerType: "LORE_HINT",
           label: "Rosatin Hotel 白い鍵ボード [鍵取得・返却] (Eキー)",
           x: nx + 12.0,
-          z: nz + 14.2,
+          z: nz + 14.35,
           lx: 3,
           lz: 4,
           context: { kind: "ROSATIN_KEY_BOARD" },
         });
 
-        // Rosatin Lobby Sofa + exact table & palm colliders (shifted west so desk & key board stay completely unobstructed!)
-        addLoungeWithColliders(7.6, 10.4, Math.PI / 2);
+        // Rosatin Lobby Sofa + exact table & palm colliders (shifted south so palm stays completely clear of CAFE kiosk!)
+        addLoungeWithColliders(7.6, 11.4, Math.PI / 2);
 
         // Rosatin Elevator (1F .. 399F) facing SOUTH (rotY: 0) into lobby!
         props.push({ kind: "L3999_ELEVATOR", x: nx + 16.8, z: nz + 6.0, rotY: 0, scope: "hotel" });
@@ -5267,13 +5270,11 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
           });
         }
 
-        // Minimalist canonical furnishings flush against real outer room walls (x=5.18 / x=18.82)
+        // Minimalist unoccupied guest rooms (canon: unknown/empty concrete walls + self-cleaning carpet until customized!)
         props.push({ kind: "L3999_ROOM_MINIMAL", x: nx + 5.4, z: nz + 17.6, rotY: Math.PI / 2 });
-        propColliders.push({ kind: "L3999_ROOM_MINIMAL", minX: nx + 5.16, maxX: nx + 5.64, minZ: nz + 17.08, maxZ: nz + 18.12, height: 1.15 });
         props.push({ kind: "L3999_ROOM_MINIMAL", x: nx + 18.6, z: nz + 17.6, rotY: -Math.PI / 2 });
-        propColliders.push({ kind: "L3999_ROOM_MINIMAL", minX: nx + 18.36, maxX: nx + 18.84, minZ: nz + 17.08, maxZ: nz + 18.12, height: 1.15 });
-
-        // File:The_promised_Land.png alternating glowing pink & cyan ceiling panels snapped cleanly to 1.2m ceiling grid
+        // Canonical acoustic T-bar drop-ceiling & alternating pink/cyan diffusers are built inside L3999_ROSATIN_TOWER_SHELL.
+        // Retain light metadata for tests/lighting queries (main.js skips legacy protruding 3D box mesh for rosatin_hotel).
         const panelCoords = [
           [7.2, 7.2], [12.0, 7.2], [16.8, 7.2],
           [7.2, 12.0], [12.0, 12.0], [16.8, 12.0],

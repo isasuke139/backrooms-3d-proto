@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.15.0",
-  updatedAt: "2026-12-26",
-  summary: "Level 399 Batch 2 新規5件合格・累計12/22 PASS（07チケットブース 89 / 12案内キオスク 88 / 09スタンション 86 / 13動く歩道 86 / 11ラウンジソファ・ヤシ鉢 85）、10曲線ネオン天井（4辺完全面一マイター・吸音Tバー・ホットスポット除去）＆14 Arcade Attendant GLB v5（連続ロフト・手首密着・同心円スピーカー・肘曲げ）反映",
+  version: "v0.16.0",
+  updatedAt: "2026-12-27",
+  summary: "Level 399 全22オブジェクトグループ厳格QA合格達成（22/22 PASS・総合85点以上＆全5軸16点以上）：14〜22バッチ（Arcade Attendant 88 / アーケード筐体 87 / クレーン＆ライド 86 / PC個室 85 / フードコート 85 / 自販機＆ゴミ箱 91 / Rosatin鍵ボード 85 / Rosatin客室ドア 85 / Natatoriumプール＆スライダー＆ジャグジー 85）反映",
 });
 
 export const LEVELS = Object.freeze({

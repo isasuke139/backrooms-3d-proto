@@ -487,8 +487,8 @@ function createDetailTexture(kind, repeatX = 1, repeatY = 1) {
       }
     }
   } else if (kind === "arcade_carpet") {
-    // Official File:Arcade2-scaled.jpg — woven navy/royal/slate blue patchwork carpet tiles
-    const tones = ["#14244d", "#1a3066", "#214084", "#0f1c3d", "#2a4c94", "#1b336b"];
+    // Official File:Arcade2-scaled.jpg — lifted woven royal/navy/slate blue patchwork carpet tiles (prevents black crush under cabinets!)
+    const tones = ["#21386e", "#2a4686", "#3154a2", "#1b2e5e", "#3b61b2", "#26407e"];
     const step = 32;
     for (let gy = 0; gy < 256; gy += step) {
       for (let gx = 0; gx < 256; gx += step) {
@@ -496,38 +496,44 @@ function createDetailTexture(kind, repeatX = 1, repeatY = 1) {
         ctx.fillStyle = tones[ti];
         ctx.fillRect(gx, gy, step, step);
         const grad = ctx.createLinearGradient(gx, gy, gx + step, gy + step);
-        grad.addColorStop(0, "rgba(110, 155, 255, 0.12)");
+        grad.addColorStop(0, "rgba(130, 178, 255, 0.16)");
         grad.addColorStop(0.5, "rgba(0, 0, 0, 0.0)");
-        grad.addColorStop(1, "rgba(6, 12, 32, 0.24)");
+        grad.addColorStop(1, "rgba(8, 16, 40, 0.22)");
         ctx.fillStyle = grad;
         ctx.fillRect(gx, gy, step, step);
-        ctx.strokeStyle = "rgba(8, 14, 34, 0.35)";
+        ctx.strokeStyle = "rgba(12, 22, 52, 0.34)";
         ctx.strokeRect(gx + 0.5, gy + 0.5, step - 1, step - 1);
       }
     }
     for (let y = 0; y < 256; y += 2) {
-      ctx.fillStyle = y % 4 === 0 ? "rgba(255,255,255,0.035)" : "rgba(0,0,0,0.06)";
+      ctx.fillStyle = y % 4 === 0 ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.06)";
       ctx.fillRect(0, y, 256, 1);
     }
   } else if (kind === "foodcourt_color_tile") {
-    // Official File:Level 3999.png — bright white/cream grid accented with purple, mint & charcoal square tiles
-    ctx.fillStyle = "#524a58";
+    // Official File:Level 3999.png — serene upscale neutral marble grid with rare muted stone accents
+    ctx.fillStyle = "#b8b5be";
     ctx.fillRect(0, 0, 256, 256);
     const step = 32;
-    const palette = ["#e9e4ec", "#e4dfe8", "#efeaf2", "#d9d3df", "#6c488f", "#7f5aa3", "#8ac3bf", "#453e4e"];
+    const palette = ["#eeecef", "#e7e5ea", "#f2f0f3", "#e1dee6", "#b6abc2", "#c2d2d0", "#b8b4c0"];
     for (let gy = 0; gy < 256; gy += step) {
       for (let gx = 0; gx < 256; gx += step) {
         const ix = gx / step;
         const iy = gy / step;
-        const hVal = (ix * 17 + iy * 31 + ix * iy * 7) % 23;
+        const hVal = (ix * 17 + iy * 31 + ix * iy * 7) % 29;
         let col = palette[hVal % 4];
-        if (hVal === 5 || hVal === 12 || hVal === 19) col = palette[4];
-        else if (hVal === 8 || hVal === 16) col = palette[5];
-        else if (hVal === 3 || hVal === 14) col = palette[6];
-        else if (hVal === 10 || hVal === 21) col = palette[7];
+        if (hVal === 5) col = palette[4];
+        else if (hVal === 14) col = palette[5];
+        else if (hVal === 22) col = palette[6];
         ctx.fillStyle = col;
         ctx.fillRect(gx + 1.5, gy + 1.5, step - 3, step - 3);
-        ctx.fillStyle = "rgba(255,255,255,0.16)";
+        // Subtle architectural marble veining streaks (low contrast, spotless & sterile)
+        ctx.strokeStyle = "rgba(130,126,142,0.12)";
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        ctx.moveTo(gx + 3, gy + ((ix * 11 + iy * 7) % 18) + 5);
+        ctx.bezierCurveTo(gx + 12, gy + ((ix * 5 + iy * 13) % 20) + 4, gx + 20, gy + ((ix * 13 + iy * 3) % 20) + 4, gx + step - 3, gy + ((ix * 7 + iy * 17) % 18) + 5);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(255,255,255,0.32)";
         ctx.fillRect(gx + 1.5, gy + 1.5, step - 3, 2);
       }
     }
@@ -583,27 +589,43 @@ function createDetailTexture(kind, repeatX = 1, repeatY = 1) {
     ctx.fillRect(13, 0, 6, 512);
     ctx.fillRect(493, 0, 6, 512);
   } else if (kind === "pink_cloud_sea") {
-    // Solid rose-pink cloud sea with Cloud Trees under vivid blue sky ("The Plane of Clouds" outside Rosatin Hotel 2F+)
-    const sky = ctx.createLinearGradient(0, 0, 0, 256);
-    sky.addColorStop(0.0, "#4ea8ff");
-    sky.addColorStop(0.46, "#9dd4ff");
-    sky.addColorStop(0.56, "#ffc8e6");
-    sky.addColorStop(0.76, "#ff90cb");
-    sky.addColorStop(1.0, "#ee68b2");
+    // Canon Level_399__78795.md "The Plane of Clouds": vivid bright blue sky + overlapping volumetric fluffy pink clouds (ZERO horizontal stripes!)
+    c.width = 512; c.height = 512;
+    const sky = ctx.createLinearGradient(0, 0, 0, 512);
+    sky.addColorStop(0.0, "#2486ff");
+    sky.addColorStop(0.38, "#6abaff");
+    sky.addColorStop(0.56, "#a6d2f8");
+    sky.addColorStop(0.70, "#ffc2e4");
+    sky.addColorStop(0.84, "#ff94cc");
+    sky.addColorStop(1.0, "#e86cb0");
     ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 20; i += 1) {
-      const cx = (i * 53) % 256;
-      const cy = 132 + ((i * 19) % 78);
-      const r = 24 + (i % 4) * 12;
-      const cg = ctx.createRadialGradient(cx, cy - 4, 2, cx, cy, r);
-      cg.addColorStop(0, "rgba(255, 236, 248, 0.96)");
-      cg.addColorStop(0.65, "rgba(255, 160, 212, 0.93)");
-      cg.addColorStop(1, "rgba(238, 104, 178, 0.0)");
+    ctx.fillRect(0, 0, 512, 512);
+    // Volumetric fluffy multi-lobe pink-white cumulus clouds breaking up the horizon organically!
+    let cs = 5117;
+    const crnd = () => { cs = (cs * 1664525 + 1013904223) >>> 0; return (cs & 0xffff) / 65536; };
+    for (let i = 0; i < 42; i += 1) {
+      const cx = (i * 37 + crnd() * 28) % 512;
+      const cy = 205 + crnd() * 145;
+      const rw = 34 + crnd() * 54;
+      const rh = 18 + crnd() * 32;
+      // Soft rose underside + luminous cotton-pink crown
+      const cg = ctx.createRadialGradient(cx, cy - rh * 0.35, 3, cx, cy, rw);
+      cg.addColorStop(0.0, "rgba(255,244,250,0.92)");
+      cg.addColorStop(0.52, "rgba(255,176,220,0.78)");
+      cg.addColorStop(1.0, "rgba(235,122,188,0.0)");
       ctx.fillStyle = cg;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx, cy, rw, rh, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    for (let i = 0; i < 36; i += 1) {
+      const cx = (i * 43 + crnd() * 22) % 512;
+      const cy = 325 + crnd() * 140;
+      const r = 46 + crnd() * 44;
+      const cg = ctx.createRadialGradient(cx, cy - 10, 6, cx, cy, r);
+      cg.addColorStop(0.0, "rgba(255,226,244,0.92)");
+      cg.addColorStop(0.60, "rgba(255,148,206,0.88)");
+      cg.addColorStop(1.0, "rgba(228,100,172,0.0)");
+      ctx.fillStyle = cg;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
     }
     // Clean pastel sky-to-cloud horizon ("The Plane of Clouds" outside Rosatin Hotel 2F+) — 3D Cloud Trees live in scene!
     for (let i = 0; i < 24; i += 1) {
@@ -620,33 +642,31 @@ function createDetailTexture(kind, repeatX = 1, repeatY = 1) {
       ctx.fill();
     }
   } else if (kind === "void_starfield") {
-    // High-res deep black-violet Void dotted with crisp tiny pinpoint stars seen through Neon Natatorium windows
-    c.width = 512;
-    c.height = 512;
-    const vg = ctx.createLinearGradient(0, 0, 0, 512);
-    vg.addColorStop(0.0, "#04010a");
-    vg.addColorStop(0.45, "#0d041d");
-    vg.addColorStop(1.0, "#190730");
+    // Crisp high-res 1024x1024 deep pitch-black Void dotted with razor-sharp pinpoint stars (zero blurry bokeh blobs!)
+    c.width = 1024;
+    c.height = 1024;
+    const vg = ctx.createLinearGradient(0, 0, 0, 1024);
+    vg.addColorStop(0.0, "#020106");
+    vg.addColorStop(0.50, "#070212");
+    vg.addColorStop(1.0, "#100422");
     ctx.fillStyle = vg;
-    ctx.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 7; i += 1) {
-      const nx = (i * 89 + 47) % 512;
-      const ny = 60 + ((i * 73) % 360);
-      const ng = ctx.createRadialGradient(nx, ny, 6, nx, ny, 118);
-      ng.addColorStop(0, i % 2 === 0 ? "rgba(182, 66, 255, 0.14)" : "rgba(76, 172, 255, 0.09)");
+    ctx.fillRect(0, 0, 1024, 1024);
+    for (let i = 0; i < 6; i += 1) {
+      const nx = (i * 179 + 97) % 1024;
+      const ny = 120 + ((i * 151) % 720);
+      const ng = ctx.createRadialGradient(nx, ny, 12, nx, ny, 240);
+      ng.addColorStop(0, i % 2 === 0 ? "rgba(162, 54, 240, 0.08)" : "rgba(62, 152, 240, 0.05)");
       ng.addColorStop(1, "rgba(0, 0, 0, 0.0)");
       ctx.fillStyle = ng;
-      ctx.fillRect(0, 0, 512, 512);
+      ctx.fillRect(0, 0, 1024, 1024);
     }
-    for (let i = 0; i < 420; i += 1) {
-      const sx = (i * 197 + (i % 11) * 37) % 512;
-      const sy = (i * 131 + (i % 7) * 53) % 512;
-      const r = i % 29 === 0 ? 1.55 : i % 9 === 0 ? 1.05 : 0.6;
-      const alpha = i % 29 === 0 ? 0.96 : i % 9 === 0 ? 0.82 : 0.52;
-      ctx.fillStyle = i % 13 === 0 ? `rgba(255, 200, 250, ${alpha})` : i % 11 === 0 ? `rgba(170, 238, 255, ${alpha})` : `rgba(255,255,255,${alpha})`;
-      ctx.beginPath();
-      ctx.arc(sx, sy, r, 0, Math.PI * 2);
-      ctx.fill();
+    for (let i = 0; i < 900; i += 1) {
+      const sx = (i * 397 + (i % 13) * 73) % 1024;
+      const sy = (i * 263 + (i % 11) * 107) % 1024;
+      const sz = i % 41 === 0 ? 1.8 : i % 13 === 0 ? 1.2 : 0.85;
+      const alpha = i % 41 === 0 ? 0.95 : i % 13 === 0 ? 0.72 : 0.42;
+      ctx.fillStyle = i % 17 === 0 ? `rgba(255, 204, 248, ${alpha})` : i % 11 === 0 ? `rgba(176, 236, 255, ${alpha})` : `rgba(255,255,255,${alpha})`;
+      ctx.fillRect(sx, sy, sz, sz);
     }
   } else if (kind === "car_wheel_spoke") {
     // Crisp 5-spoke metallic alloy wheel rim face (eliminates flat grey circular coin!)
@@ -920,15 +940,15 @@ function createDetailTexture(kind, repeatX = 1, repeatY = 1) {
       ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(256, p); ctx.stroke();
     }
   } else if (kind === "nat_cove_glow") {
-    // Seamless single-plane rectangular cove wash (zero overlapping corner seams!)
+    // Rich saturated magenta-violet indirect cove wash matching File:Level_6999
     c.width = 256;
     c.height = 256;
     ctx.clearRect(0, 0, 256, 256);
-    const rg = ctx.createRadialGradient(128, 128, 20, 128, 128, 168);
-    rg.addColorStop(0.0, "rgba(232, 138, 255, 0.08)");
-    rg.addColorStop(0.55, "rgba(218, 108, 255, 0.28)");
-    rg.addColorStop(0.78, "rgba(255, 168, 248, 0.42)");
-    rg.addColorStop(1.0, "rgba(196, 92, 232, 0.0)");
+    const rg = ctx.createRadialGradient(128, 128, 16, 128, 128, 164);
+    rg.addColorStop(0.0, "rgba(210, 56, 255, 0.22)");
+    rg.addColorStop(0.48, "rgba(232, 48, 255, 0.48)");
+    rg.addColorStop(0.76, "rgba(255, 92, 245, 0.68)");
+    rg.addColorStop(1.0, "rgba(168, 32, 224, 0.0)");
     ctx.fillStyle = rg;
     ctx.fillRect(0, 0, 256, 256);
   } else if (kind === "natatorium_wall_tile") {
@@ -986,17 +1006,25 @@ function createDetailTexture(kind, repeatX = 1, repeatY = 1) {
     ctx.fillRect(0, 0, 256, 256);
     ctx.fillStyle = ac2;
     ctx.beginPath();
-    ctx.arc(128, 118, 48, 0, Math.PI * 2);
+    ctx.arc(128, 114, 48, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "rgba(8, 6, 16, 0.78)";
-    ctx.fillRect(0, 128, 256, 20);
+    // Crisp layered retro horizon gradient + city silhouette (replaces ugly black rectangle slicing sun!)
+    ctx.fillStyle = ac1;
+    for (let sy = 126; sy < 156; sy += 9) ctx.fillRect(72, sy, 112, 3);
+    const hzG = ctx.createLinearGradient(0, 152, 0, 256);
+    hzG.addColorStop(0.0, "#1d1030"); hzG.addColorStop(1.0, "#0a0714");
+    ctx.fillStyle = hzG; ctx.fillRect(0, 152, 256, 104);
+    ctx.strokeStyle = ac1; ctx.lineWidth = 1.5;
+    for (let gx = -3; gx <= 3; gx++) { ctx.beginPath(); ctx.moveTo(128, 152); ctx.lineTo(128 + gx * 64, 256); ctx.stroke(); }
+    for (let gy = 162; gy < 200; gy += 12) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(256, gy); ctx.stroke(); }
+    ctx.fillStyle = "#0a0714"; ctx.fillRect(0, 192, 256, 64);
     ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 20px sans-serif";
+    ctx.font = "900 22px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(title, 128, 212);
+    ctx.fillText(title, 128, 218);
     ctx.fillStyle = ac2;
-    ctx.font = "bold 11px sans-serif";
-    ctx.fillText(sub, 128, 232);
+    ctx.font = "700 12px sans-serif";
+    ctx.fillText(sub, 128, 238);
     ctx.strokeStyle = "rgba(255,255,255,0.28)";
     ctx.lineWidth = 4;
     ctx.strokeRect(8, 8, 240, 240);
@@ -1123,18 +1151,33 @@ function createDetailTexture(kind, repeatX = 1, repeatY = 1) {
       }
     }
   } else if (kind === "rosatin_carpet") {
-    // Official File:The_promised_Land.png clean pale rose-grey hotel carpet
-    ctx.fillStyle = "#ddd6e0";
-    ctx.fillRect(0, 0, 256, 256);
-    for (let y = 0; y < 256; y += 64) {
-      for (let x = 0; x < 256; x += 64) {
-        ctx.fillStyle = (x + y) % 128 === 0 ? "rgba(255,255,255,0.08)" : "rgba(180,150,190,0.08)";
-        ctx.fillRect(x, y, 64, 64);
+    // Official File:The_promised_Land.png / Level_399__78795.md crisp 512px woven commercial broadloom pile (ZERO checkerboard!)
+    c.width = 512;
+    c.height = 512;
+    ctx.fillStyle = "#d5d1d9";
+    ctx.fillRect(0, 0, 512, 512);
+    let sd = 9103;
+    const rr = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return (sd & 0xffff) / 65536; };
+    for (let y = 0; y < 512; y += 2) {
+      const band = Math.sin((y / 512) * Math.PI * 12) * 2.5;
+      for (let x = 0; x < 512; x += 2) {
+        const weft = ((x + y) & 2) === 0 ? 5.0 : -4.0;
+        const d = (rr() - 0.5) * 18 + band + weft;
+        const r = Math.min(255, Math.max(0, Math.round(213 + d)));
+        const g = Math.min(255, Math.max(0, Math.round(209 + d * 0.96)));
+        const b = Math.min(255, Math.max(0, Math.round(217 + d)));
+        ctx.fillStyle = `rgb(${r},${g},${b})`;
+        ctx.fillRect(x, y, 2, 2);
       }
     }
-    for (let i = 0; i < 600; i += 1) {
-      ctx.fillStyle = i % 2 === 0 ? "rgba(255,245,255,0.12)" : "rgba(95,78,108,0.08)";
-      ctx.fillRect((i * 47) % 256, (i * 83) % 256, 2, 2);
+    ctx.strokeStyle = "rgba(138,118,148,0.12)";
+    ctx.lineWidth = 1;
+    for (let x = 0; x < 512; x += 4) {
+      ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, 512); ctx.stroke();
+    }
+    ctx.strokeStyle = "rgba(255,250,255,0.14)";
+    for (let y = 0; y < 512; y += 6) {
+      ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(512, y + 0.5); ctx.stroke();
     }
   } else if (kind === "mall_map_sign") {
     // Ultra-crisp 1024x1280 commercial architectural floorplan wayfinding map (canon: Neon Natatorium strictly excluded — unmapped!)
@@ -2494,15 +2537,21 @@ class LevelMaterialCache {
 
       const l3999NatDeckMat = new THREE.MeshStandardMaterial({
         map: createDetailTexture("nat_deck_porcelain", 1, 1),
-        color: 0xffffff,
-        roughness: 0.26,
+        color: 0xf4f0f8,
+        roughness: 0.34,
         metalness: 0.04,
-        envMapIntensity: 1.25,
+        envMapIntensity: 1.05,
+      });
+      const l3999NatCeilMat = new THREE.MeshStandardMaterial({
+        color: 0xccb8de,
+        roughness: 0.90,
+        metalness: 0.0,
+        envMapIntensity: 0.25,
       });
       const l3999NatCoveWashMat = new THREE.MeshBasicMaterial({
         map: createDetailTexture("nat_cove_glow", 1, 1),
         transparent: true,
-        opacity: 0.85,
+        opacity: 0.95,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
         side: THREE.DoubleSide,
@@ -2660,6 +2709,7 @@ class LevelMaterialCache {
         engawaWoodMat,
         l3999PoolTileMat,
         l3999NatDeckMat,
+        l3999NatCeilMat,
         l3999NatCoveWashMat,
         corrugatedWallMat: new THREE.MeshStandardMaterial({
           map: corrugatedTex,
@@ -3107,7 +3157,7 @@ class LevelMaterialCache {
         l3999CrtBeigeMat: new THREE.MeshStandardMaterial({ color: 0xd6d0c4, roughness: 0.62, metalness: 0.05 }),
         l3999PillowMat: new THREE.MeshStandardMaterial({ color: 0xcbc4cd, roughness: 0.9, metalness: 0.02 }),
         l3999SlideWhiteMat: new THREE.MeshPhysicalMaterial({ color: 0xeae8ee, roughness: 0.14, metalness: 0.04, clearcoat: 0.88, clearcoatRoughness: 0.1, envMapIntensity: 1.4 }),
-        l3999NightMirrorGlassMat: new THREE.MeshPhysicalMaterial({ color: 0x0b0814, roughness: 0.04, metalness: 0.28, reflectivity: 1.0, clearcoat: 1.0, clearcoatRoughness: 0.04, transparent: true, opacity: 0.84, envMapIntensity: 2.2, depthWrite: false, side: THREE.DoubleSide }),
+        l3999NightMirrorGlassMat: new THREE.MeshPhysicalMaterial({ color: 0x05030b, roughness: 0.08, metalness: 0.12, reflectivity: 0.35, clearcoat: 0.65, clearcoatRoughness: 0.08, transparent: true, opacity: 0.28, envMapIntensity: 0.25, depthWrite: false, side: THREE.DoubleSide }),
         l3999SandAlphaMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("sand_patch_alpha", 1, 1), transparent: true, depthWrite: false, roughness: 0.96, metalness: 0.0 }),
         l3999MegacolonyMat: (() => {
           const mt = createDetailTexture("megacolony_flag", 1, 1);
@@ -3117,15 +3167,20 @@ class LevelMaterialCache {
         l3999ChessBoardMat: new THREE.MeshStandardMaterial({ map: createDetailTexture("chess_board", 1, 1), roughness: 0.38, metalness: 0.04 }),
         l3999SandMat: new THREE.MeshStandardMaterial({ color: 0xdcc79c, roughness: 0.96, metalness: 0.0 }),
         l3999RosatinRoomLightMat: new THREE.MeshBasicMaterial({ color: 0xff70d9 }),
-        l3999RosatinCarpetMat: new THREE.MeshStandardMaterial({
-          map: createDetailTexture("rosatin_carpet", 1, 1),
-          color: 0xffffff,
-          roughness: 0.88,
-          metalness: 0.02,
-          polygonOffset: true,
-          polygonOffsetFactor: -1,
-          polygonOffsetUnits: -1,
-        }),
+        l3999RosatinCarpetMat: (() => {
+          const ct = createDetailTexture("rosatin_carpet", 1, 1);
+          ct.anisotropy = 8;
+          return new THREE.MeshStandardMaterial({
+            map: ct,
+            color: 0xffffff,
+            roughness: 0.94,
+            metalness: 0.0,
+            envMapIntensity: 0.16,
+            polygonOffset: true,
+            polygonOffsetFactor: -1,
+            polygonOffsetUnits: -1,
+          });
+        })(),
         l3999MoviePosterMats: [
           new THREE.MeshBasicMaterial({ map: createDetailTexture("movie_poster_0", 1, 1) }),
           new THREE.MeshBasicMaterial({ map: createDetailTexture("movie_poster_1", 1, 1) }),
@@ -3145,14 +3200,11 @@ class LevelMaterialCache {
         }),
         l3999CarpetMat: new THREE.MeshStandardMaterial({
           map: createDetailTexture("arcade_carpet", 1, 1),
-          color: 0xffffff,
-          emissive: 0x0b1230,
-          emissiveIntensity: 0.18,
-          roughness: 0.9,
-          normalScale: new THREE.Vector2(0.9, 0.9),
-          polygonOffset: true,
-          polygonOffsetFactor: -1,
-          polygonOffsetUnits: -1,
+          color: 0xcad6ec,
+          emissive: 0x12244c,
+          emissiveIntensity: 0.48,
+          roughness: 0.92,
+          normalScale: new THREE.Vector2(0.85, 0.85),
         }),
         l3999RosatinMat: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "ROSATIN HOTEL 399F", "#140b29", "#72f5ff") }),
         l3999KitchenSignMat: new THREE.MeshBasicMaterial({ map: createSignTexture("TEXT", "KITCHEN", "#24140a", "#ffdf88") }),
@@ -3318,20 +3370,41 @@ class LevelMaterialCache {
         l3999AttendantBodyMat: new THREE.MeshStandardMaterial({ color: 0xf4f2f7, roughness: 0.22, metalness: 0.08 }),
         l3999AttendantUniformMat: new THREE.MeshStandardMaterial({ color: 0x24345c, roughness: 0.55, metalness: 0.12 }),
         l3999RosatinClearGlassMat: new THREE.MeshStandardMaterial({
-          color: 0xdaf2ff,
+          color: 0xe6f4ff,
+          emissive: 0x422040,
+          emissiveIntensity: 0.08,
           roughness: 0.06,
-          metalness: 0.12,
+          metalness: 0.18,
           transparent: true,
           opacity: 0.18,
+          envMapIntensity: 0.55,
           depthWrite: false,
           side: THREE.DoubleSide,
         }),
-        l3999RosatinWallMat: new THREE.MeshStandardMaterial({
-          color: 0xe6e2ec,
-          roughness: 0.68,
-          metalness: 0.04,
-          envMapIntensity: 0.72,
-        }),
+        l3999RosatinWallMat: (() => {
+          // Spotless architectural precast concrete finish (ultra-fine tonal micro-grain — ZERO dirt, ZERO flat plastic!)
+          const wc = document.createElement("canvas"); wc.width = 512; wc.height = 512;
+          const wx = wc.getContext("2d");
+          wx.fillStyle = "#ece9ef"; wx.fillRect(0, 0, 512, 512);
+          let ws = 7109;
+          const wr = () => { ws = (ws * 1664525 + 1013904223) >>> 0; return (ws & 0xffff) / 65536; };
+          for (let y = 0; y < 512; y += 2) {
+            for (let x = 0; x < 512; x += 2) {
+              const d = Math.round((wr() - 0.5) * 6);
+              wx.fillStyle = `rgb(${238 + d},${235 + d},${241 + d})`;
+              wx.fillRect(x, y, 2, 2);
+            }
+          }
+          const wt = new THREE.CanvasTexture(wc); wt.colorSpace = THREE.SRGBColorSpace;
+          wt.wrapS = THREE.RepeatWrapping; wt.wrapT = THREE.RepeatWrapping; wt.repeat.set(2, 2); wt.anisotropy = 8;
+          return new THREE.MeshStandardMaterial({
+            map: wt,
+            color: 0xffffff,
+            roughness: 0.84,
+            metalness: 0.0,
+            envMapIntensity: 0.24,
+          });
+        })(),
         l3999CarMats: [
           new THREE.MeshPhysicalMaterial({ color: 0x9aa4b2, emissive: 0x0d0f14, emissiveIntensity: 0.06, roughness: 0.16, metalness: 0.64, clearcoat: 1.0, clearcoatRoughness: 0.04, envMapIntensity: 2.65 }),
           new THREE.MeshPhysicalMaterial({ color: 0x2b3950, emissive: 0x080c14, emissiveIntensity: 0.08, roughness: 0.16, metalness: 0.64, clearcoat: 1.0, clearcoatRoughness: 0.04, envMapIntensity: 2.65 }),
@@ -3749,12 +3822,12 @@ const sunsetDirLight = new THREE.DirectionalLight(0xff9b42, 0);
 sunsetDirLight.castShadow = false;
 sunsetDirLight.shadow.mapSize.set(2048, 2048);
 sunsetDirLight.shadow.bias = -0.0003;
-sunsetDirLight.shadow.camera.left = -26;
-sunsetDirLight.shadow.camera.right = 26;
-sunsetDirLight.shadow.camera.top = 26;
-sunsetDirLight.shadow.camera.bottom = -26;
+sunsetDirLight.shadow.camera.left = -28;
+sunsetDirLight.shadow.camera.right = 28;
+sunsetDirLight.shadow.camera.top = 34;
+sunsetDirLight.shadow.camera.bottom = -28;
 sunsetDirLight.shadow.camera.near = 1;
-sunsetDirLight.shadow.camera.far = 65;
+sunsetDirLight.shadow.camera.far = 85;
 sunsetDirLight.position.set(14, 7.2, -22);
 sunsetDirLight.target.position.set(12, 0, 10);
 scene.add(sunsetDirLight, sunsetDirLight.target);
@@ -5802,7 +5875,7 @@ function buildChunkGroup(chunkData) {
       });
       if (rMinY === 0) {
         const isEwR = width >= depth;
-        batch.add(SHARED_GEOS.box, s.l4BaseboardMat, {
+        batch.add(SHARED_GEOS.box, getL3999RosatinCanonMats(s).baseboardMat, {
           x: cx,
           y: 0.06,
           z: cz,
@@ -6274,8 +6347,11 @@ function buildChunkGroup(chunkData) {
     });
     if (chunkData.levelId === "level_3999" && (w.minY || 0) === 0 && (w.wallStyle === "solid" || w.wallStyle === "rosatin_wall")) {
       const isEw3999 = width >= depth;
+      const isRosW = w.wallStyle === "rosatin_wall";
+      const baseM = isRosW ? getL3999RosatinCanonMats(s).baseboardMat : s.l4BaseboardMat;
+      const capM = isRosW ? getL3999RosatinCanonMats(s).whiteMullionMat : s.rimMat;
       // Architectural mall baseboard + brushed metal cap + pilasters every 4.0m + chair rail + cornice
-      batch.add(SHARED_GEOS.box, s.l4BaseboardMat, {
+      batch.add(SHARED_GEOS.box, baseM, {
         x: cx,
         y: 0.08,
         z: cz,
@@ -6283,7 +6359,7 @@ function buildChunkGroup(chunkData) {
         sy: 0.16,
         sz: isEw3999 ? depth + 0.04 : depth,
       });
-      batch.add(SHARED_GEOS.box, s.rimMat, {
+      batch.add(SHARED_GEOS.box, capM, {
         x: cx,
         y: 0.165,
         z: cz,
@@ -9864,13 +9940,13 @@ function buildChunkGroup(chunkData) {
       washUnder.position.set(sofX, h - 0.896, sofZ + 0.08);
       group.add(washFront, washCeilEdge, washUnder);
 
-      // Bright bounce-lit white drywall bulkhead pocket framing the curved neon bay (bright architectural white sides, ZERO hard black gap!)
-      const cofferWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf4f2f8, emissive: 0xa49cb0, emissiveIntensity: 0.56, roughness: 0.80, metalness: 0.02 });
+      // Bright bounce-lit white drywall bulkhead pocket & bright satin trim (ZERO dark charcoal bottom band!)
+      const cofferWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf6f4fa, emissive: 0xb0a8bc, emissiveIntensity: 0.62, roughness: 0.78, metalness: 0.02 });
       const cofGridC = document.createElement("canvas");
       cofGridC.width = 256; cofGridC.height = 256;
       const cgCtx = cofGridC.getContext("2d");
-      cgCtx.fillStyle = "#e8e4ec"; cgCtx.fillRect(0, 0, 256, 256);
-      cgCtx.strokeStyle = "#b8b4be"; cgCtx.lineWidth = 4;
+      cgCtx.fillStyle = "#cecbd6"; cgCtx.fillRect(0, 0, 256, 256);
+      cgCtx.strokeStyle = "#9894a2"; cgCtx.lineWidth = 4;
       for (let g = 0; g <= 256; g += 64) {
         cgCtx.beginPath(); cgCtx.moveTo(g, 0); cgCtx.lineTo(g, 256); cgCtx.stroke();
         cgCtx.beginPath(); cgCtx.moveTo(0, g); cgCtx.lineTo(256, g); cgCtx.stroke();
@@ -9880,9 +9956,9 @@ function buildChunkGroup(chunkData) {
       cofGridTex.wrapS = THREE.RepeatWrapping; cofGridTex.wrapT = THREE.RepeatWrapping;
       // BoxGeo(12.16, 0.05, 3.06, 1.0) already tiles UV per meter -> repeat(0.45, 0.45) yields clean ~55cm acoustic T-bar tiles!
       cofGridTex.repeat.set(0.45, 0.45);
-      const cofferInsetMat = new THREE.MeshStandardMaterial({ map: cofGridTex, color: 0xffffff, emissive: 0x7b7388, emissiveIntensity: 0.34, roughness: 0.88, metalness: 0.04 });
-      const cofferTrimMat = new THREE.MeshStandardMaterial({ color: 0xd0d4de, emissive: 0x4b505a, emissiveIntensity: 0.28, roughness: 0.34, metalness: 0.70 });
-      const cofferStandoffMat = new THREE.MeshStandardMaterial({ color: 0xd8dce4, emissive: 0x4a4c54, emissiveIntensity: 0.28, roughness: 0.38, metalness: 0.42 });
+      const cofferInsetMat = new THREE.MeshStandardMaterial({ map: cofGridTex, color: 0xeeecf4, emissive: 0x625d6d, emissiveIntensity: 0.28, roughness: 0.90, metalness: 0.05 });
+      const cofferTrimMat = new THREE.MeshStandardMaterial({ color: 0xe6e4ec, emissive: 0x90889c, emissiveIntensity: 0.42, roughness: 0.42, metalness: 0.18 });
+      const cofferStandoffMat = new THREE.MeshStandardMaterial({ color: 0xd8dce4, emissive: 0x4a4c54, emissiveIntensity: 0.24, roughness: 0.36, metalness: 0.48 });
       // Clean stepped white cap hiding dark top seam over purple linear beam
       batch.add(getSharedBoxGeo(72.0, 0.08, 0.24, 1.0), cofferWhiteMat, { x: sofX, y: h - 0.04, z: sofZ + 0.76 });
       batch.add(getSharedBoxGeo(11.8, 0.56, 0.34, 1.0), cofferWhiteMat, { x: prop.x, y: h - 0.28, z: 5.12 });
@@ -9900,14 +9976,67 @@ function buildChunkGroup(chunkData) {
       batch.add(getSharedBoxGeo(12.62, 0.56, 0.38, 1.0), cofferWhiteMat, { x: prop.x, y: h - 0.28, z: 6.78 });
       batch.add(getSharedBoxGeo(12.66, 0.038, 0.42, 1.0), cofferTrimMat, { x: prop.x, y: h - 0.565, z: 6.78 });
       batch.add(getSharedBoxGeo(11.86, 0.04, 0.14, 1.0), cofferTrimMat, { x: prop.x, y: h - 0.055, z: 9.52 });
+      // Crisp recessed shadow-gap reveal trim + soft ceiling contact AO around outer soffit perimeter + horizontal fascia reveal groove
+      const shadowGapMat = new THREE.MeshStandardMaterial({ color: 0x3a3742, roughness: 0.72, metalness: 0.22 });
+      const ceilAoMat = new THREE.MeshBasicMaterial({ color: 0x16141d, transparent: true, opacity: 0.14, depthWrite: false, side: THREE.DoubleSide });
+      for (const [ax, az, sx, sz] of [
+        [0, 9.98, 13.4, 0.34], [0, 6.54, 13.4, 0.34],
+        [-6.36, 8.26, 0.34, 3.8], [6.36, 8.26, 0.34, 3.8],
+      ]) {
+        const cao = new THREE.Mesh(SHARED_GEOS.plane, ceilAoMat);
+        cao.rotation.x = Math.PI / 2; cao.position.set(prop.x + ax, h - 0.008, az); cao.scale.set(sx, sz, 1);
+        group.add(cao);
+      }
+      batch.add(getSharedBoxGeo(12.70, 0.024, 0.028, 1.0), shadowGapMat, { x: prop.x, y: h - 0.012, z: 9.935 });
+      batch.add(getSharedBoxGeo(12.70, 0.024, 0.028, 1.0), shadowGapMat, { x: prop.x, y: h - 0.012, z: 6.585 });
+      // Subtle horizontal reveal shadow groove splitting the wide outer white fascia
+      batch.add(getSharedBoxGeo(12.66, 0.018, 0.020, 1.0), shadowGapMat, { x: prop.x, y: h - 0.36, z: 9.932 });
+      batch.add(getSharedBoxGeo(12.66, 0.018, 0.020, 1.0), shadowGapMat, { x: prop.x, y: h - 0.36, z: 6.588 });
       for (const sideX of [-6.12, 6.12]) {
         batch.add(getSharedBoxGeo(0.38, 0.56, 2.58, 1.0), cofferWhiteMat, { x: prop.x + sideX, y: h - 0.28, z: 8.26 });
         batch.add(getSharedBoxGeo(0.42, 0.038, 2.58, 1.0), cofferTrimMat, { x: prop.x + sideX, y: h - 0.565, z: 8.26 });
+        batch.add(getSharedBoxGeo(0.028, 0.024, 3.38, 1.0), shadowGapMat, { x: prop.x + sideX + (sideX > 0 ? 0.205 : -0.205), y: h - 0.012, z: 8.26 });
       }
+      // TRUE 3D recessed downlight fixtures (soft radial frosted lens + deep dark baffle + brushed trim ring + clean silver sprinkler escutcheons!)
+      const dlLensC = document.createElement("canvas"); dlLensC.width = 64; dlLensC.height = 64;
+      const dlCtx = dlLensC.getContext("2d");
+      const dlGrad = dlCtx.createRadialGradient(32, 32, 4, 32, 32, 32);
+      dlGrad.addColorStop(0.0, "#fff9ec"); dlGrad.addColorStop(0.65, "#f0dfc0"); dlGrad.addColorStop(1.0, "#70665a");
+      dlCtx.fillStyle = dlGrad; dlCtx.fillRect(0, 0, 64, 64);
+      const soffitDlTrim = new THREE.MeshStandardMaterial({ color: 0xe6e8ee, roughness: 0.30, metalness: 0.42 });
+      const soffitDlBaffle = new THREE.MeshStandardMaterial({ color: 0x2a2d36, roughness: 0.85, metalness: 0.14 });
+      const soffitDlLens = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(dlLensC) });
+      const spkEscutcheon = new THREE.MeshStandardMaterial({ color: 0xd8dce4, roughness: 0.26, metalness: 0.74 });
+      for (const dlX of [-4.2, -1.4, 1.4, 4.2]) {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.018, 10, 24), soffitDlTrim);
+        ring.rotation.x = Math.PI / 2; ring.position.set(prop.x + dlX, h - 0.584, 9.74);
+        const baffle = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.062, 0.022, 20), soffitDlBaffle);
+        baffle.position.set(prop.x + dlX, h - 0.578, 9.74);
+        const lens = new THREE.Mesh(new THREE.CircleGeometry(0.056, 20), soffitDlLens);
+        lens.rotation.x = Math.PI / 2; lens.position.set(prop.x + dlX, h - 0.588, 9.74);
+        group.add(ring, baffle, lens);
+        // Clean flat satin-silver sprinkler escutcheon disc on far rim (ZERO stray pixel-speck dot!)
+        const esc = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.048, 0.008, 16), spkEscutcheon);
+        esc.position.set(prop.x + dlX, h - 0.584, 6.78);
+        group.add(esc);
+      }
+      // Inner pocket color-bounce wash strips (yellow toward outer north/south wall, cyan toward inner wall)
+      const makeWallBounceMat = (rgbaTop, rgbaBot) => {
+        const bc = document.createElement("canvas"); bc.width = 64; bc.height = 64;
+        const bx = bc.getContext("2d");
+        const bg = bx.createLinearGradient(0, 0, 0, 64);
+        bg.addColorStop(0.0, rgbaBot); bg.addColorStop(0.42, rgbaTop); bg.addColorStop(1.0, rgbaBot);
+        bx.fillStyle = bg; bx.fillRect(0, 0, 64, 64);
+        return new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bc), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+      };
+      const yBounce = new THREE.Mesh(SHARED_GEOS.plane, makeWallBounceMat("rgba(255,208,64,0.28)", "rgba(255,190,32,0.0)"));
+      yBounce.position.set(prop.x, h - 0.30, 9.54); yBounce.scale.set(11.6, 0.48, 1);
+      const cBounce = new THREE.Mesh(SHARED_GEOS.plane, makeWallBounceMat("rgba(24,224,255,0.24)", "rgba(0,196,245,0.0)"));
+      cBounce.position.set(prop.x, h - 0.30, 6.98); cBounce.scale.set(11.6, 0.48, 1);
+      group.add(yBounce, cBounce);
       const arcY = h - 0.36;
       const arcR_out = 13.8;
       const arcR_in = 13.34;
-      const halfAng = 0.42;
       const circleCz = sofZ - 10.65;
       const makeRibbonWashMat = (rgbaPeak, rgbaMid) => {
         const wc = document.createElement("canvas");
@@ -9924,8 +10053,8 @@ function buildChunkGroup(chunkData) {
         wx.globalCompositeOperation = "destination-in";
         const hg = wx.createLinearGradient(0, 0, 128, 0);
         hg.addColorStop(0.0, "rgba(0,0,0,0)");
-        hg.addColorStop(0.10, "rgba(0,0,0,1)");
-        hg.addColorStop(0.90, "rgba(0,0,0,1)");
+        hg.addColorStop(0.06, "rgba(0,0,0,1)");
+        hg.addColorStop(0.94, "rgba(0,0,0,1)");
         hg.addColorStop(1.0, "rgba(0,0,0,0)");
         wx.fillStyle = hg;
         wx.fillRect(0, 0, 128, 64);
@@ -9934,18 +10063,19 @@ function buildChunkGroup(chunkData) {
           transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
         });
       };
-      const warmCeilWash = makeRibbonWashMat("rgba(255, 198, 48, 0.36)", "rgba(255, 174, 24, 0.16)");
-      const cyanCeilWash = makeRibbonWashMat("rgba(10, 220, 255, 0.34)", "rgba(0, 188, 240, 0.15)");
-      for (const [rad, coreMat, glowMat, washMat, washHalfW] of [
-        [arcR_out, new THREE.MeshBasicMaterial({ color: 0xffbc18 }), s.l3999GlowWarm, warmCeilWash, 1.12],
-        [arcR_in, new THREE.MeshBasicMaterial({ color: 0x10d8ff }), s.l3999GlowCyan, cyanCeilWash, 1.02],
+      const warmCeilWash = makeRibbonWashMat("rgba(255, 212, 78, 0.44)", "rgba(255, 190, 48, 0.22)");
+      const cyanCeilWash = makeRibbonWashMat("rgba(32, 224, 255, 0.42)", "rgba(18, 198, 248, 0.20)");
+      const bootMat = new THREE.MeshStandardMaterial({ color: 0x3b3e48, roughness: 0.62, metalness: 0.22 });
+      // Keep both arcs strictly INSIDE the ±5.93m soffit pocket with clean silicone electrode end-boots & vertical feed risers (ZERO wall clipping!)
+      for (const [rad, halfAng, hotCoreMat, tubeMat, glowMat, washMat, washHalfW] of [
+        [arcR_out, 0.418, new THREE.MeshBasicMaterial({ color: 0xfff5c4 }), new THREE.MeshBasicMaterial({ color: 0xffc824 }), s.l3999GlowWarm, warmCeilWash, 1.72],
+        [arcR_in, 0.433, new THREE.MeshBasicMaterial({ color: 0xd0f7ff }), new THREE.MeshBasicMaterial({ color: 0x16d8f8 }), s.l3999GlowCyan, cyanCeilWash, 1.62],
       ]) {
         const curvePts = [];
         const curveSamples = 32;
         for (let i = 0; i <= curveSamples; i++) {
           const t = i / curveSamples;
           const ang = -halfAng + halfAng * 2 * t;
-          // Pure constant-elevation smooth circular arc anchored cleanly by end ceiling risers (zero kinked S-bends!)
           curvePts.push(new THREE.Vector3(
             prop.x + Math.sin(ang) * rad,
             arcY,
@@ -9953,9 +10083,10 @@ function buildChunkGroup(chunkData) {
           ));
         }
         const curve = new THREE.CatmullRomCurve3(curvePts);
-        const coreMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 72, 0.020, 10, false), coreMat);
-        const haloMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 72, 0.064, 10, false), glowMat);
-        group.add(coreMesh, haloMesh);
+        const hotCore = new THREE.Mesh(new THREE.TubeGeometry(curve, 72, 0.011, 8, false), hotCoreMat);
+        const coreMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 72, 0.023, 10, false), tubeMat);
+        const haloMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 72, 0.074, 10, false), glowMat);
+        group.add(hotCore, coreMesh, haloMesh);
         // Continuous curved ribbon wash directly along the neon arc on smooth recessed coffer liner (ZERO discrete circular spots!)
         const ribSegs = 48;
         const rPositions = [];
@@ -9993,13 +10124,17 @@ function buildChunkGroup(chunkData) {
             x: pt.x, y: pt.y, z: pt.z, rz: Math.PI / 2,
           });
           if (frac === 0.0 || frac === 1.0) {
-            // Vertical riser grommet collar cleanly anchoring tube end UP into ceiling (ZERO isolated corner block!)
-            batch.add(getSharedPipeGeometry(0.036, 0.07, 12), s.l3999MullionMat, {
-              x: pt.x, y: pt.y + 0.02, z: pt.z,
-            });
-            batch.add(getSharedPipeGeometry(0.046, 0.024, 12), cofferStandoffMat, {
-              x: pt.x, y: pt.y, z: pt.z, rz: Math.PI / 2,
-            });
+            // Thickened silicone electrode boot sleeve + brushed collar + vertical conduit feed riser + ceiling flange!
+            const endAng = frac === 0.0 ? -halfAng : halfAng;
+            const boot = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.11, 14), bootMat);
+            boot.rotation.z = Math.PI / 2; boot.rotation.y = -endAng;
+            boot.position.set(pt.x, pt.y, pt.z);
+            const riserH = Math.max(0.08, (h - 0.04) - pt.y);
+            const riser = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, riserH, 12), s.l3999MullionMat);
+            riser.position.set(pt.x, pt.y + riserH * 0.5, pt.z);
+            const flange = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.072, 0.022, 16), cofferStandoffMat);
+            flange.position.set(pt.x, h - 0.056, pt.z);
+            group.add(boot, riser, flange);
           }
           batch.add(getSharedPipeGeometry(frac === 0.0 || frac === 1.0 ? 0.068 : 0.042, 0.022, 14), cofferStandoffMat, {
             x: pt.x, y: h - 0.056, z: pt.z,
@@ -10419,108 +10554,245 @@ function buildChunkGroup(chunkData) {
         z: prop.z,
         receiveShadow: true,
       });
-      for (const ez of [-cd * 0.49, cd * 0.49]) {
-        batch.add(SHARED_GEOS.box, s.neonColors[1], {
+      for (const ez of [-cd * 0.495, cd * 0.495]) {
+        batch.add(SHARED_GEOS.box, s.rimMat, {
           x: prop.x,
-          y: 0.028,
+          y: 0.025,
           z: prop.z + ez,
-          sx: cw,
+          sx: cw + 0.08,
           sy: 0.014,
-          sz: 0.06,
+          sz: 0.075,
+        });
+      }
+      for (const ex of [-cw * 0.495, cw * 0.495]) {
+        batch.add(SHARED_GEOS.box, s.rimMat, {
+          x: prop.x + ex,
+          y: 0.025,
+          z: prop.z,
+          sx: 0.075,
+          sy: 0.014,
+          sz: cd + 0.08,
         });
       }
     } else if (prop.kind === "L3999_ROSATIN_BOARD") {
-      // Reception counter + grounded twin posts + rear-mounted glowing Rosatin Hotel key board with lit room key fobs
+      // CANONICAL Rosatin Hotel freestanding White Room-Key Board (ZERO reception desk — exact Level_399__78795.md canon!)
+      // "reception desks are replaced with a white board holding all the keys to every room. The keys come with a glowing keychain attached, with the room number etched on it."
       const rot = prop.rotY || 0;
-      const cosR = Math.cos(rot);
-      const sinR = Math.sin(rot);
-      batch.add(getSharedBoxGeo(3.6, 1.08, 0.72, 1.5), s.l3999MallMarbleMat, {
-        x: prop.x,
-        y: 0.54,
-        z: prop.z,
-        ry: rot,
-        castShadow: true,
-      });
-      // Canonical brass service bell resting on the Rosatin reception counter
-      batch.add(getSharedPipeGeometry(0.085, 0.05, 14), s.brassMat, {
-        x: prop.x + cosR * 1.15 - sinR * 0.14,
-        y: 1.105,
-        z: prop.z - sinR * 1.15 - cosR * 0.14,
-      });
-      batch.add(getSharedPipeGeometry(0.018, 0.04, 8), s.brassMat, {
-        x: prop.x + cosR * 1.15 - sinR * 0.14,
-        y: 1.14,
-        z: prop.z - sinR * 1.15 - cosR * 0.14,
-      });
-      batch.add(SHARED_GEOS.box, s.neonColors[0], {
-        x: prop.x - sinR * 0.37,
-        y: 1.09,
-        z: prop.z - cosR * 0.37,
-        ry: rot,
-        sx: 3.62,
-        sy: 0.05,
-        sz: 0.04,
-      });
-      const backX = prop.x + sinR * 0.32;
-      const backZ = prop.z + cosR * 0.32;
-      for (const pxOff of [-1.05, 1.05]) {
-        batch.add(getSharedPipeGeometry(0.032, 1.72, 8), s.rimMat, {
-          x: backX + cosR * pxOff,
-          y: 1.94,
-          z: backZ - sinR * pxOff,
-        });
+      const rg = new THREE.Group(); rg.position.set(prop.x, 0, prop.z); rg.rotation.y = rot;
+      const backZ = 0.24;
+      const silverTrimMat = new THREE.MeshStandardMaterial({ color: 0xd6dce8, roughness: 0.20, metalness: 0.88, envMapIntensity: 2.1 });
+      const recessGrooveMat = new THREE.MeshStandardMaterial({ color: 0x8e94a4, roughness: 0.42, metalness: 0.55, envMapIntensity: 1.0 });
+      const rmBoard = getL3999RosatinCanonMats(s);
+      const plinthMat = new THREE.MeshStandardMaterial({ color: 0x6c7280, roughness: 0.42, metalness: 0.48, envMapIntensity: 0.95 });
+      const boardShellMat = new THREE.MeshPhysicalMaterial({ color: 0xf8f6fb, roughness: 0.42, metalness: 0.02, clearcoat: 0.14, clearcoatRoughness: 0.42, envMapIntensity: 0.55 });
+      // Crisp tight contact AO strictly beneath plinth + darker front floor crease
+      const rAo = new THREE.Mesh(SHARED_GEOS.plane, rmBoard.rosatinAoMat);
+      rAo.rotation.x = -Math.PI / 2; rAo.position.set(0, 0.022, backZ + 0.06); rAo.scale.set(3.96, 0.90, 1);
+      const rAoFront = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
+      rAoFront.rotation.x = -Math.PI / 2; rAoFront.position.set(0, 0.023, backZ - 0.18); rAoFront.scale.set(3.74, 0.24, 1);
+      rg.add(rAoFront);
+      // Human-scale boutique Corian freestanding key kiosk (3.12m tall avoids background cove tangent!)
+      const kioskH = 3.12;
+      // Continuous weighted plinth + crisp anodized trim + subtle pink carpet bounce strip
+      const plinth = new THREE.Mesh(new THREE.BoxGeometry(3.62, 0.18, 0.58), plinthMat); plinth.position.set(0, 0.09, backZ + 0.12);
+      const plinthTrim = new THREE.Mesh(new THREE.BoxGeometry(3.66, 0.024, 0.60), silverTrimMat); plinthTrim.position.set(0, 0.186, backZ + 0.12);
+      const baseApron = new THREE.Mesh(new THREE.BoxGeometry(3.56, 0.54, 0.44), boardShellMat); baseApron.position.set(0, 0.46, backZ + 0.14); baseApron.castShadow = false; baseApron.receiveShadow = true;
+      const baseLed = new THREE.Mesh(new THREE.BoxGeometry(3.52, 0.020, 0.022), new THREE.MeshBasicMaterial({ color: 0xff5ad0 })); baseLed.position.set(0, 0.176, backZ - 0.09);
+      const underBounceC = document.createElement("canvas"); underBounceC.width = 128; underBounceC.height = 64;
+      const ubx = underBounceC.getContext("2d");
+      const ubg = ubx.createLinearGradient(0, 0, 0, 64);
+      ubg.addColorStop(0.0, "#ff54c855"); ubg.addColorStop(1.0, "#ff54c800");
+      ubx.fillStyle = ubg; ubx.fillRect(0, 0, 128, 64);
+      const ubTex = new THREE.CanvasTexture(underBounceC); ubTex.colorSpace = THREE.SRGBColorSpace;
+      const underBounce = new THREE.Mesh(SHARED_GEOS.plane, new THREE.MeshBasicMaterial({ map: ubTex, transparent: true, blending: THREE.NormalBlending, depthWrite: false }));
+      underBounce.rotation.x = -Math.PI / 2; underBounce.position.set(0, 0.025, backZ - 0.34); underBounce.scale.set(3.75, 0.68, 1);
+      rg.add(plinthTrim, underBounce);
+      // Proportionate boutique Corian kiosk frame capped cleanly with chamfered silver crown (front face strictly at backZ - 0.03)
+      const mono = new THREE.Mesh(new THREE.BoxGeometry(3.52, kioskH, 0.44), boardShellMat);
+      mono.position.set(0, kioskH * 0.5, backZ + 0.19); mono.castShadow = false; mono.receiveShadow = true;
+      const crownCap = new THREE.Mesh(new THREE.BoxGeometry(3.70, 0.10, 0.54), silverTrimMat);
+      crownCap.position.set(0, kioskH + 0.05, backZ + 0.17);
+      const crownGlow = new THREE.Mesh(new THREE.BoxGeometry(3.46, 0.024, 0.028), new THREE.MeshBasicMaterial({ color: 0xff54c4 }));
+      crownGlow.position.set(0, kioskH - 0.018, backZ - 0.035);
+      for (const sideS of [-1, 1]) {
+        const trimRail = new THREE.Mesh(new THREE.BoxGeometry(0.078, kioskH + 0.08, 0.48), silverTrimMat);
+        trimRail.position.set(sideS * 1.77, kioskH * 0.5, backZ + 0.17);
+        const ledRail = new THREE.Mesh(new THREE.BoxGeometry(0.018, kioskH - 0.22, 0.020), new THREE.MeshBasicMaterial({ color: sideS < 0 ? 0x5ae8ff : 0xff4ec2 }));
+        ledRail.position.set(sideS * 1.73, kioskH * 0.5 + 0.02, backZ - 0.036);
+        rg.add(trimRail, ledRail);
       }
-      batch.add(SHARED_GEOS.box, s.l3999RosatinMat, { x: backX, y: 2.38, z: backZ, ry: rot, sx: 2.3, sy: 0.88, sz: 0.08 });
-      // White hotel key board framed in dark aluminum with brass hook pegs & actual key+fob silhouettes
-      batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: backX, y: 1.62, z: backZ, ry: rot, sx: 2.32, sy: 0.64, sz: 0.05 });
-      batch.add(SHARED_GEOS.box, s.l4WhitePillarMat, { x: backX - sinR * 0.015, y: 1.62, z: backZ - cosR * 0.015, ry: rot, sx: 2.2, sy: 0.54, sz: 0.05 });
+      // Sculpted satin-brushed anodized horizontal fascia slats over dark recessed shadow backing!
+      const darkBackMat = new THREE.MeshStandardMaterial({ color: 0x2a2e38, roughness: 0.72, metalness: 0.25 });
+      const slatMetalMat = new THREE.MeshStandardMaterial({ color: 0xe6e8f0, roughness: 0.30, metalness: 0.32, envMapIntensity: 0.85 });
+      const apronBack = new THREE.Mesh(new THREE.BoxGeometry(3.52, 0.52, 0.024), darkBackMat);
+      apronBack.position.set(0, 0.45, backZ - 0.072);
+      rg.add(apronBack);
+      for (const sySlat of [0.26, 0.39, 0.52, 0.65]) {
+        const slat = new THREE.Mesh(new THREE.BoxGeometry(3.48, 0.105, 0.034), slatMetalMat);
+        slat.position.set(0, sySlat, backZ - 0.095);
+        const slatRim = new THREE.Mesh(new THREE.BoxGeometry(3.50, 0.010, 0.036), silverTrimMat);
+        slatRim.position.set(0, sySlat + 0.052, backZ - 0.096);
+        rg.add(slat, slatRim);
+      }
+      for (let rr = 0; rr < 4; rr++) {
+        const ryRail = 1.44 + (0.5 - (68 + rr * 124 + 48) / 512) * 1.38;
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(3.12, 0.014, 0.056), silverTrimMat);
+        rail.position.set(0, ryRail, backZ - 0.076);
+        rg.add(rail);
+      }
+      // Solid crown header panel closing void between topBar and crownCap!
+      const topBar = new THREE.Mesh(new THREE.BoxGeometry(3.58, 0.055, 0.38), silverTrimMat); topBar.position.set(0, kioskH - 0.08, backZ + 0.12);
+      const topLed = new THREE.Mesh(new THREE.BoxGeometry(3.48, 0.022, 0.022), new THREE.MeshBasicMaterial({ color: 0xff4ec2 })); topLed.position.set(0, kioskH - 0.13, backZ - 0.034);
+      const hdrBackPlate = new THREE.Mesh(new THREE.BoxGeometry(3.56, 0.34, 0.42), boardShellMat); hdrBackPlate.position.set(0, kioskH - 0.12, backZ + 0.17);
+      rg.add(crownCap, crownGlow, hdrBackPlate);
+      // High-res backlit header sign with refined boutique hotel subtitle
+      if (!s._l3999RosatinHdrTexV3) {
+        const hc = document.createElement("canvas"); hc.width = 1024; hc.height = 192;
+        const hx = hc.getContext("2d");
+        const hg = hx.createLinearGradient(0, 0, 1024, 192);
+        hg.addColorStop(0.0, "#151220"); hg.addColorStop(0.5, "#231630"); hg.addColorStop(1.0, "#151220");
+        hx.fillStyle = hg; hx.fillRect(0, 0, 1024, 192);
+        hx.strokeStyle = "#f876d4"; hx.lineWidth = 6; hx.strokeRect(10, 10, 1004, 172);
+        hx.fillStyle = "#ffffff"; hx.font = "800 76px sans-serif"; hx.textAlign = "center"; hx.textBaseline = "middle";
+        hx.fillText("ROSATIN HOTEL", 512, 80);
+        hx.fillStyle = "#8ceaff"; hx.font = "600 28px sans-serif";
+        hx.fillText("GUEST ROOM KEYS", 512, 146);
+        s._l3999RosatinHdrTexV3 = new THREE.CanvasTexture(hc); s._l3999RosatinHdrTexV3.colorSpace = THREE.SRGBColorSpace; s._l3999RosatinHdrTexV3.anisotropy = 16;
+      }
+      // 3D recessed lightbox bezel around header sign (ZERO flat decal look, ZERO Z-fighting!)
+      const hdrFrame = new THREE.Mesh(new THREE.BoxGeometry(3.16, 0.54, 0.064), silverTrimMat); hdrFrame.position.set(0, 2.52, backZ - 0.020);
+      // Subtle satin acrylic cover reflection on backlit header sign (low-glare — ZERO blinding hotspot!)
+      const hdrFaceMat = new THREE.MeshPhysicalMaterial({ map: s._l3999RosatinHdrTexV3, emissive: 0xffffff, emissiveMap: s._l3999RosatinHdrTexV3, emissiveIntensity: 0.94, roughness: 0.52, metalness: 0.04, clearcoat: 0.16, clearcoatRoughness: 0.38, envMapIntensity: 0.28 });
+      const hdrFace = new THREE.Mesh(new THREE.PlaneGeometry(3.04, 0.46), hdrFaceMat); hdrFace.position.set(0, 2.52, backZ - 0.060); hdrFace.rotation.y = Math.PI;
+      for (const [bx, by, bw, bh] of [[0, 2.77, 3.16, 0.036], [0, 2.27, 3.16, 0.036], [-1.562, 2.52, 0.036, 0.54], [1.562, 2.52, 0.036, 0.54]]) {
+        const lip = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.032), silverTrimMat);
+        lip.position.set(bx, by, backZ - 0.068);
+        rg.add(lip);
+      }
+      // Ultra-crisp 2048x1024 bright white enamel key board with subtle recessed cubby rims
+      if (!s._l3999KeyBoardTexV5) {
+        const kc = document.createElement("canvas"); kc.width = 2048; kc.height = 1024;
+        const kx = kc.getContext("2d");
+        kx.fillStyle = "#fbfafc"; kx.fillRect(0, 0, 2048, 1024);
+        kx.strokeStyle = "#b8b0c4"; kx.lineWidth = 10; kx.strokeRect(5, 5, 2038, 1014);
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < 6; c++) {
+            const cx = 1024 + (c - 2.5) * 316.0;
+            const cy = 136 + r * 248;
+            // Subtle inner bevel shadow along top/left edge of recessed cubby
+            kx.fillStyle = "#f2eff6"; kx.fillRect(cx - 134, cy - 104, 268, 212);
+            kx.fillStyle = "rgba(50,38,68,0.12)"; kx.fillRect(cx - 134, cy - 104, 268, 10);
+            kx.fillStyle = "rgba(50,38,68,0.08)"; kx.fillRect(cx - 134, cy - 104, 8, 212);
+            kx.strokeStyle = "#bdb4ca"; kx.lineWidth = 4; kx.strokeRect(cx - 134, cy - 104, 268, 212);
+            // Soft peg socket ring + tiny drop shadow
+            kx.fillStyle = "rgba(28,18,40,0.16)"; kx.beginPath(); kx.ellipse(cx, cy + 12, 13, 8, 0, 0, Math.PI * 2); kx.fill();
+            kx.fillStyle = "#161220"; kx.font = "900 58px sans-serif"; kx.textAlign = "center";
+            kx.fillText(`399${r + 1}${c + 1}`, cx, cy - 48);
+            kx.fillStyle = "#7e8494"; kx.beginPath(); kx.arc(cx, cy - 4, 12, 0, Math.PI * 2); kx.fill();
+            kx.fillStyle = "#d8dce6"; kx.beginPath(); kx.arc(cx - 2, cy - 6, 5, 0, Math.PI * 2); kx.fill();
+          }
+        }
+        s._l3999KeyBoardTexV5 = new THREE.CanvasTexture(kc); s._l3999KeyBoardTexV5.colorSpace = THREE.SRGBColorSpace; s._l3999KeyBoardTexV5.anisotropy = 16;
+      }
+      const kbFrame = new THREE.Mesh(new THREE.BoxGeometry(3.22, 1.48, 0.058), silverTrimMat); kbFrame.position.set(0, 1.44, backZ - 0.018);
+      // Pure matte-satin white Corian board placed 15mm cleanly IN FRONT of kbFrame + deep 3D shadow-box perimeter frame!
+      const kbBack = new THREE.Mesh(new THREE.PlaneGeometry(3.10, 1.38), new THREE.MeshStandardMaterial({ map: s._l3999KeyBoardTexV5, color: 0xffffff, emissive: 0x241826, emissiveIntensity: 0.10, roughness: 0.80, metalness: 0.0, envMapIntensity: 0.12 }));
+      kbBack.position.set(0, 1.44, backZ - 0.062); kbBack.rotation.y = Math.PI;
+      for (const [bx, by, bw, bh] of [[0, 2.15, 3.22, 0.052], [0, 0.73, 3.22, 0.052], [-1.584, 1.44, 0.052, 1.48], [1.584, 1.44, 0.052, 1.48]]) {
+        const kbLip = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.056), silverTrimMat);
+        kbLip.position.set(bx, by, backZ - 0.088);
+        rg.add(kbLip);
+      }
+      rg.add(rAo, plinth, baseApron, baseLed, mono, topBar, topLed, hdrFrame, hdrFace, kbFrame, kbBack);
+      group.add(rg);
+      const cosR = Math.cos(rot), sinR = Math.sin(rot);
+      const backX = prop.x + sinR * backZ;
+      const backZW = prop.z + cosR * backZ;
       if (prop.dynamicKeys) {
+        if (!s._l3999KeyGlowMatsV3) {
+          const mkGlow = (hex) => {
+            const c = document.createElement("canvas"); c.width = 64; c.height = 64;
+            const g = c.getContext("2d");
+            const gr = g.createRadialGradient(32, 32, 2, 32, 32, 28);
+            gr.addColorStop(0.0, hex + "94"); gr.addColorStop(0.45, hex + "38"); gr.addColorStop(1.0, hex + "00");
+            g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+            const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+            return new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.72, blending: THREE.NormalBlending, depthWrite: false });
+          };
+          s._l3999KeyGlowMatsV3 = [mkGlow("#ff38c4"), mkGlow("#28e6ff")];
+        }
         const slots = ["01", "02", "03", "04", "05", "06"];
-        slots.forEach((slot, col) => {
-          const kx = (col - 2.5) * 0.34;
-          const fobMat = s.neonColors[col % 2];
-          // Brass hook pegs mounted permanently on the board (2 rows per key slot)
-          for (let row = 0; row < 2; row += 1) {
-            const ky = 1.48 + row * 0.24;
-            batch.add(getSharedPipeGeometry(0.012, 0.06, 6), s.brassMat, {
-              x: backX + cosR * kx - sinR * 0.05,
-              y: ky + 0.06,
-              z: backZ - sinR * kx - cosR * 0.05,
+        // Exact alignment across 6x4 white Corian board (3.10m x 1.38m centered at y=1.44!)
+        for (let row = 0; row < 4; row += 1) {
+          const kyHook = 1.44 + (0.5 - (68 + row * 124 - 2) / 512) * 1.38;
+          for (let col = 0; col < 6; col += 1) {
+            const slot = slots[col];
+            const kx = ((512 + (col - 2.5) * 158.0) / 1024 - 0.5) * 3.10;
+            const isOdd = col % 2 === 0; // col 0 = 399x1 (odd -> magenta!), col 1 = 399x2 (even -> cyan!)
+            const glowMat = isOdd ? s._l3999KeyGlowMatsV3[0] : s._l3999KeyGlowMatsV3[1];
+            // Prominent physical brushed-silver J-hook peg + bright upturned tip highlight (clear even in empty column 3!)
+            batch.add(getSharedPipeGeometry(0.010, 0.132, 10), silverTrimMat, {
+              x: backX - cosR * kx - sinR * 0.118,
+              y: kyHook,
+              z: backZW + sinR * kx - cosR * 0.118,
               rx: Math.PI / 2,
               ry: rot,
             });
-            // Actual hanging key silhouette: glowing fob tag + brass ring + metal key blade
+            batch.add(getSharedPipeGeometry(0.008, 0.026, 8), silverTrimMat, {
+              x: backX - cosR * kx - sinR * 0.180,
+              y: kyHook + 0.012,
+              z: backZW + sinR * kx - cosR * 0.180,
+              rx: 0,
+              ry: rot,
+            });
             const keyGrp = new THREE.Group();
-            keyGrp.position.set(backX + cosR * kx - sinR * 0.065, ky, backZ - sinR * kx - cosR * 0.065);
+            keyGrp.position.set(backX - cosR * kx - sinR * 0.166, kyHook - 0.068, backZW + sinR * kx - cosR * 0.166);
             keyGrp.rotation.y = rot;
-            const ring = new THREE.Mesh(new THREE.TorusGeometry(0.02, 0.004, 6, 12), s.brassMat);
-            ring.position.set(0, 0.04, 0);
-            const tag = new THREE.Mesh(SHARED_GEOS.box, fobMat);
-            tag.scale.set(0.068, 0.095, 0.018);
-            tag.position.set(-0.016, -0.025, 0);
-            const blade = new THREE.Mesh(SHARED_GEOS.box, s.brassMat);
-            blade.scale.set(0.014, 0.075, 0.008);
-            blade.position.set(0.024, -0.015, 0);
-            keyGrp.add(ring, tag, blade);
+            // Subtle organic hanging tilt variation per key so rows don't look robotically cloned!
+            keyGrp.rotation.z = (((row * 7 + col * 13) % 9) - 4) * 0.016;
+            // Crisp tight cast drop shadow ellipse directly behind suspended fob on white enamel board!
+            const fobSh = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
+            fobSh.position.set(0.018, -0.028, 0.100); fobSh.rotation.y = Math.PI; fobSh.scale.set(0.11, 0.16, 1);
+            // Restrained clean translucent acrylic bounce halo (ZERO chalky airbrushed smudge!)
+            const halo = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.24), glowMat);
+            halo.position.set(0, -0.006, 0.098); halo.rotation.y = Math.PI;
+            // Split-ring + thick glowing 3D acrylic fob (crisp etched room number!)
+            const ring = new THREE.Mesh(new THREE.TorusGeometry(0.019, 0.0048, 8, 14), silverTrimMat);
+            ring.position.set(0, 0.062, 0);
+            if (!s._l3999FobTexCacheV3) s._l3999FobTexCacheV3 = {};
+            const fobKey = `399${row + 1}${col + 1}`;
+            if (!s._l3999FobTexCacheV3[fobKey]) {
+              const fc = document.createElement("canvas"); fc.width = 128; fc.height = 192;
+              const fx = fc.getContext("2d");
+              fx.fillStyle = isOdd ? "#ff38c2" : "#22e4ff"; fx.fillRect(0, 0, 128, 192);
+              fx.strokeStyle = "#ffffff"; fx.lineWidth = 8; fx.strokeRect(5, 5, 118, 182);
+              fx.fillStyle = "rgba(255,255,255,0.42)"; fx.fillRect(14, 14, 100, 42);
+              fx.fillStyle = "#ffffff"; fx.font = "900 34px sans-serif"; fx.textAlign = "center"; fx.textBaseline = "middle";
+              fx.shadowColor = "rgba(20,0,30,0.8)"; fx.shadowBlur = 4;
+              fx.fillText(fobKey, 64, 116);
+              const ft = new THREE.CanvasTexture(fc); ft.colorSpace = THREE.SRGBColorSpace; ft.anisotropy = 8;
+              s._l3999FobTexCacheV3[fobKey] = new THREE.MeshStandardMaterial({
+                map: ft,
+                emissive: new THREE.Color(isOdd ? 0xff42c8 : 0x26e6ff),
+                emissiveMap: ft,
+                emissiveIntensity: 1.18,
+                roughness: 0.14,
+                metalness: 0.06,
+              });
+            }
+            const fobSideMat = new THREE.MeshStandardMaterial({ color: isOdd ? 0xe032ad : 0x1ebcd8, emissive: isOdd ? 0xa01878 : 0x0e7c96, emissiveIntensity: 0.72, roughness: 0.18, metalness: 0.08 });
+            const tag = new THREE.Mesh(new THREE.BoxGeometry(0.086, 0.128, 0.036), [fobSideMat, fobSideMat, fobSideMat, fobSideMat, s._l3999FobTexCacheV3[fobKey], s._l3999FobTexCacheV3[fobKey]]);
+            tag.position.set(0, -0.006, 0);
+            const fobRim = new THREE.Mesh(new THREE.BoxGeometry(0.078, 0.014, 0.036), silverTrimMat);
+            fobRim.position.set(0, 0.052, 0);
+            const bladeBow = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.020, 0.008, 12), silverTrimMat);
+            bladeBow.rotation.x = Math.PI / 2; bladeBow.position.set(0, 0.022, -0.020);
+            const blade = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.072, 0.008), silverTrimMat);
+            blade.position.set(0, -0.026, -0.020);
+            keyGrp.add(fobSh, halo, ring, tag, fobRim, bladeBow, blade);
             keyGrp.userData = { keySlot: slot };
             group.add(keyGrp);
             l3999KeyFobMeshes.push(keyGrp);
-          }
-        });
-      } else {
-        for (let row = 0; row < 2; row += 1) {
-          for (let col = 0; col < 6; col += 1) {
-            const kx = (col - 2.5) * 0.32;
-            const ky = 1.48 + row * 0.26;
-            batch.add(SHARED_GEOS.box, s.neonColors[(row + col) % 2], {
-              x: backX + cosR * kx - sinR * 0.04,
-              y: ky,
-              z: backZ - sinR * kx - cosR * 0.04,
-              ry: rot,
-              sx: 0.06,
-              sy: 0.11,
-              sz: 0.03,
-            });
           }
         }
       }
@@ -10539,63 +10811,366 @@ function buildChunkGroup(chunkData) {
       batch.add(getSharedBoxGeo(0.76, h, 0.76, 1.5), s.l3999MallMarbleMat, { x: prop.x, y: h * 0.5, z: prop.z });
       batch.add(SHARED_GEOS.box, s.neonColors[1], { x: prop.x, y: 2.4, z: prop.z, sx: 0.82, sy: 0.1, sz: 0.82 });
     } else if (prop.kind === "L3999_ARCADE_CAB") {
+      // Sculpted classic upright arcade cabinet (ExtrudeGeometry angled side profile, graphic backlit marquee, geometric side vinyl, recessed CRT w/ glass sheen, speaker grille, P1/P2 buttons, IC card reader & coin door!)
       const rot = prop.rotY || 0;
-      const cosR = Math.cos(rot);
-      const sinR = Math.sin(rot);
-      const cMat = s.neonColors[(prop.colorIdx || 0) % s.neonColors.length];
-      batch.add(getSharedBoxGeo(0.72, 1.88, 0.7, 1.5), s.arcadeCabinetMat, {
-        x: prop.x,
-        y: 0.94,
-        z: prop.z,
-        ry: rot,
-        castShadow: true,
-      });
-      // Control deck ledge + coin door + joysticks/buttons + illuminated CRT screen + top marquee box
-      batch.add(getSharedBoxGeo(0.72, 0.14, 0.26, 1.0), s.arcadeCabinetMat, {
-        x: prop.x + 0.42 * sinR,
-        y: 0.96,
-        z: prop.z + 0.42 * cosR,
-        ry: rot,
-      });
-      for (const jOff of [-0.18, 0.18]) {
-        batch.add(getSharedPipeGeometry(0.012, 0.08, 6), s.rimMat, {
-          x: prop.x + jOff * cosR + 0.44 * sinR,
-          y: 1.07,
-          z: prop.z - jOff * sinR + 0.44 * cosR,
-        });
-        batch.add(getSharedPipeGeometry(0.025, 0.03, 8), cMat, {
-          x: prop.x + jOff * cosR + 0.44 * sinR,
-          y: 1.11,
-          z: prop.z - jOff * sinR + 0.44 * cosR,
-        });
+      const ag = new THREE.Group();
+      ag.position.set(prop.x, 0, prop.z);
+      ag.rotation.y = rot;
+      const ci = (prop.colorIdx || 0) % 4;
+      const titleIdx = Math.abs(Math.round((prop.x || 0) * 1.7 + (prop.z || 0) * 2.3) + (prop.colorIdx || 0)) % 8;
+      const accentHexes = ["#38d8f0", "#f04e88", "#f5c43a", "#7c6cf8"];
+      const titles = ["NEON RUNNER", "STAR DRIFT", "CYBER BLOCKS", "PIXEL ZONE", "COSMO RALLY", "HYPER PONG", "VOID KNIGHT", "PULSE BEAT"];
+      const accHex = [0x38d8f0, 0xf04e88, 0xf5c43a, 0x7c6cf8][ci];
+      const accStr = accentHexes[ci];
+      const tMoldMat = new THREE.MeshStandardMaterial({ color: accHex, roughness: 0.22, metalness: 0.28, envMapIntensity: 1.9 });
+      // Satin-gloss lifted charcoal laminate (catches sunset curtain-wall & ceiling neon reflections instead of black void!)
+      const cabBodyMat = new THREE.MeshPhysicalMaterial({ color: 0x364050, roughness: 0.18, metalness: 0.26, clearcoat: 0.92, clearcoatRoughness: 0.12, envMapIntensity: 4.2 });
+      const cabAo = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
+      cabAo.rotation.x = -Math.PI / 2; cabAo.position.set(0, 0.032, 0.08); cabAo.scale.set(1.76, 1.88, 1);
+      const cabAo2 = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
+      cabAo2.rotation.x = -Math.PI / 2; cabAo2.position.set(0, 0.033, 0.02); cabAo2.scale.set(1.20, 1.20, 1);
+      const cabAo3 = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
+      cabAo3.rotation.x = -Math.PI / 2; cabAo3.position.set(0, 0.034, 0.0); cabAo3.scale.set(0.96, 0.94, 1);
+      // Hue-pure trapezoidal marquee/screen light spill projected cleanly onto carpet (ZERO blue-white additive circle!)
+      const spillC = document.createElement("canvas"); spillC.width = 128; spillC.height = 128;
+      const spX = spillC.getContext("2d");
+      spX.save();
+      spX.beginPath(); spX.moveTo(32, 8); spX.lineTo(96, 8); spX.lineTo(124, 120); spX.lineTo(4, 120); spX.closePath(); spX.clip();
+      const spG = spX.createLinearGradient(0, 8, 0, 120);
+      spG.addColorStop(0.0, accStr + "92"); spG.addColorStop(0.45, accStr + "40"); spG.addColorStop(1.0, accStr + "00");
+      spX.fillStyle = spG; spX.fillRect(0, 0, 128, 128);
+      spX.restore();
+      const spillMesh = new THREE.Mesh(
+        SHARED_GEOS.plane,
+        new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(spillC), transparent: true, opacity: 0.72, blending: THREE.NormalBlending, depthWrite: false })
+      );
+      spillMesh.rotation.x = -Math.PI / 2; spillMesh.position.set(0, 0.036, 0.78); spillMesh.scale.set(1.18, 1.05, 1);
+      ag.add(cabAo, cabAo2, cabAo3, spillMesh);
+      // Classic angled arcade cabinet side profile extruded cleanly across width 0.72m!
+      const pShape = new THREE.Shape();
+      pShape.moveTo(-0.34, 0.0);
+      pShape.lineTo(0.30, 0.0);
+      pShape.lineTo(0.30, 0.09);
+      pShape.lineTo(0.34, 0.09);
+      pShape.lineTo(0.34, 0.84);
+      pShape.lineTo(0.56, 0.90);
+      pShape.lineTo(0.56, 1.00);
+      pShape.lineTo(0.36, 1.04);
+      pShape.lineTo(0.24, 1.56);
+      pShape.lineTo(0.42, 1.66);
+      pShape.lineTo(0.42, 1.90);
+      pShape.lineTo(-0.34, 1.90);
+      pShape.closePath();
+      const cabGeo = new THREE.ExtrudeGeometry(pShape, { depth: 0.70, bevelEnabled: true, bevelThickness: 0.014, bevelSize: 0.014, bevelSegments: 3 });
+      cabGeo.rotateY(-Math.PI / 2);
+      cabGeo.translate(0.35, 0, 0);
+      const cabMesh = new THREE.Mesh(cabGeo, cabBodyMat);
+      cabMesh.castShadow = true; cabMesh.receiveShadow = true;
+      ag.add(cabMesh);
+      // Brushed stainless kickplate & subtle dark plinth trim band along bottom perimeter
+      const kickPlate = new THREE.Mesh(new THREE.BoxGeometry(0.70, 0.082, 0.014), s.rimMat);
+      kickPlate.position.set(0, 0.044, 0.314);
+      const plinthBand = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.044, 0.66), s.l3999BaffleDarkMat);
+      plinthBand.position.set(0, 0.026, -0.02);
+      ag.add(kickPlate, plinthBand);
+      // Continuous seamless half-round TubeGeometry T-molding tracing ENTIRE front edge (flush with beveled side panel!)
+      const tmPts = [
+        [0.352, 0.09], [0.352, 0.84], [0.562, 0.90], [0.562, 1.00],
+        [0.368, 1.04], [0.252, 1.56], [0.428, 1.66], [0.428, 1.905], [-0.34, 1.905],
+      ];
+      // High-density commercial retro-arcade printed vinyl side art wrap matched EXACTLY to body charcoal (zero sticker border!)
+      const sideC = document.createElement("canvas"); sideC.width = 384; sideC.height = 512;
+      const sx2 = sideC.getContext("2d");
+      const bgDeep = ["#141b26", "#231420", "#221d12", "#17142a"][ci];
+      const bgMid = ["#1a3e54", "#521d38", "#544012", "#312660"][ci];
+      const sgSide = sx2.createLinearGradient(0, 0, 384, 512);
+      sgSide.addColorStop(0.0, "#1c222d"); sgSide.addColorStop(0.45, bgMid); sgSide.addColorStop(1.0, "#1c222d");
+      sx2.fillStyle = sgSide; sx2.fillRect(0, 0, 384, 512);
+      // Dynamic diagonal commercial racing stripes & subtle starfield dots
+      sx2.fillStyle = "rgba(255,255,255,0.22)";
+      for (let i = 0; i < 28; i++) sx2.fillRect((i * 73) % 384, (i * 41) % 240, 2, 2);
+      sx2.fillStyle = accStr; sx2.globalAlpha = 0.78;
+      sx2.beginPath(); sx2.moveTo(0, 320); sx2.lineTo(384, 130); sx2.lineTo(384, 178); sx2.lineTo(0, 368); sx2.closePath(); sx2.fill();
+      sx2.fillStyle = "#ffffff"; sx2.globalAlpha = 0.65;
+      sx2.beginPath(); sx2.moveTo(0, 376); sx2.lineTo(384, 186); sx2.lineTo(384, 200); sx2.lineTo(0, 390); sx2.closePath(); sx2.fill();
+      sx2.fillStyle = "#ffe680"; sx2.globalAlpha = 0.55;
+      sx2.beginPath(); sx2.moveTo(0, 290); sx2.lineTo(384, 100); sx2.lineTo(384, 114); sx2.lineTo(0, 304); sx2.closePath(); sx2.fill();
+      sx2.globalAlpha = 1.0;
+      if (ci === 0) {
+        const sunG = sx2.createLinearGradient(0, 110, 0, 270); sunG.addColorStop(0, "#fff0a0"); sunG.addColorStop(1, accStr);
+        sx2.fillStyle = sunG; sx2.beginPath(); sx2.arc(212, 188, 76, 0, Math.PI * 2); sx2.fill();
+        sx2.fillStyle = bgMid;
+        for (let sy = 194; sy < 262; sy += 16) sx2.fillRect(128, sy, 168, 7);
+      } else if (ci === 1) {
+        sx2.strokeStyle = "#ffffff"; sx2.lineWidth = 8;
+        sx2.beginPath(); sx2.moveTo(42, 412); sx2.lineTo(192, 152); sx2.lineTo(342, 412); sx2.stroke();
+        sx2.strokeStyle = accStr; sx2.lineWidth = 4;
+        for (let gy = 280; gy < 412; gy += 28) { sx2.beginPath(); sx2.moveTo(70, gy); sx2.lineTo(314, gy); sx2.stroke(); }
+        sx2.fillStyle = "#ffec9a"; sx2.beginPath(); sx2.arc(192, 134, 40, 0, Math.PI * 2); sx2.fill();
+      } else if (ci === 2) {
+        const blockCols = ["#ffe68a", accStr, "#ff785a", "#68e8ff"];
+        for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+          sx2.fillStyle = blockCols[(r * 2 + c) % 4]; sx2.fillRect(88 + c * 74, 108 + r * 74, 62, 62);
+          sx2.strokeStyle = "#ffffff"; sx2.lineWidth = 3; sx2.strokeRect(88 + c * 74, 108 + r * 74, 62, 62);
+        }
+      } else {
+        const pxCols = [accStr, "#38d8f0", "#f04e88", "#4ae088"];
+        for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
+          if ((r + c) % 2 === 0) { sx2.fillStyle = pxCols[(r + c * 2) % 4]; sx2.fillRect(62 + c * 54, 96 + r * 54, 44, 44); }
+        }
       }
-      batch.add(SHARED_GEOS.box, s.rimMat, {
-        x: prop.x + 0.36 * sinR,
-        y: 0.48,
-        z: prop.z + 0.36 * cosR,
-        ry: rot,
-        sx: 0.34,
-        sy: 0.44,
-        sz: 0.03,
-      });
-      batch.add(SHARED_GEOS.box, s.arcadeScreenMats[(prop.screenIdx || 0) % s.arcadeScreenMats.length], {
-        x: prop.x + 0.36 * sinR,
-        y: 1.32,
-        z: prop.z + 0.36 * cosR,
-        ry: rot,
-        sx: 0.56,
-        sy: 0.48,
-        sz: 0.05,
-      });
-      batch.add(SHARED_GEOS.box, cMat, {
-        x: prop.x + 0.36 * sinR,
-        y: 1.78,
-        z: prop.z + 0.36 * cosR,
-        ry: rot,
-        sx: 0.64,
-        sy: 0.18,
-        sz: 0.06,
-      });
+      // Full-bleed commercial vinyl side graphic (no pasted sticker rectangle outline!)
+      sx2.lineWidth = 8; sx2.strokeStyle = "#0a0e18"; sx2.font = "900 42px sans-serif"; sx2.textAlign = "center";
+      sx2.strokeText(titles[ci], 192, 462);
+      sx2.fillStyle = "#ffffff"; sx2.fillText(titles[ci], 192, 462);
+      const sideTex = new THREE.CanvasTexture(sideC); sideTex.colorSpace = THREE.SRGBColorSpace;
+      const sideArtMat = new THREE.MeshPhysicalMaterial({ map: sideTex, roughness: 0.22, metalness: 0.14, clearcoat: 0.72, clearcoatRoughness: 0.16, envMapIntensity: 2.2 });
+      for (const sxM of [-0.365, 0.365]) {
+        const art = new THREE.Mesh(new THREE.PlaneGeometry(0.60, 0.98), sideArtMat);
+        art.position.set(sxM, 1.30, -0.02); art.rotation.y = sxM > 0 ? Math.PI / 2 : -Math.PI / 2;
+        const tmCurve = new THREE.CatmullRomCurve3(tmPts.map(([z, y]) => new THREE.Vector3(sxM, y, z)), false, "catmullrom", 0.08);
+        const tmTube = new THREE.Mesh(new THREE.TubeGeometry(tmCurve, 44, 0.011, 8, false), tMoldMat);
+        ag.add(art, tmTube);
+      }
+      // Realistic recessed dark-gunmetal dual-slot coin door (rivets, hinges, lock, compact reject lenses & return pockets!)
+      const coinMetalMat = new THREE.MeshStandardMaterial({ color: 0x525d72, roughness: 0.24, metalness: 0.82, envMapIntensity: 2.2 });
+      const coinFrame = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.46, 0.020), coinMetalMat);
+      coinFrame.position.set(0, 0.46, 0.348);
+      const coinDoor = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.42, 0.026), s.l3999BaffleDarkMat);
+      coinDoor.position.set(0, 0.46, 0.354);
+      const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.42, 8), coinMetalMat);
+      hinge.position.set(-0.174, 0.46, 0.365);
+      const keyLock = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.018, 12), s.rimMat);
+      keyLock.rotation.x = Math.PI / 2; keyLock.position.set(0.12, 0.46, 0.371);
+      for (const [rx, ry] of [[-0.17, 0.27], [0.17, 0.27], [-0.17, 0.65], [0.17, 0.65]]) {
+        const riv = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.010, 8), s.rimMat);
+        riv.rotation.x = Math.PI / 2; riv.position.set(rx, ry, 0.366);
+        ag.add(riv);
+      }
+      const coinBtnMat = new THREE.MeshStandardMaterial({ color: 0xe66830, emissive: 0xcc4418, emissiveIntensity: 0.72, roughness: 0.25 });
+      for (const bxC of [-0.068, 0.058]) {
+        const slotBezel = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.052, 0.012), s.rimMat);
+        slotBezel.position.set(bxC, 0.54, 0.368);
+        const slot = new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.036, 0.016), coinBtnMat);
+        slot.position.set(bxC, 0.54, 0.372);
+        const flapRec = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.050, 0.014), new THREE.MeshBasicMaterial({ color: 0x0b0d12 }));
+        flapRec.position.set(bxC, 0.35, 0.369);
+        const flapRim = new THREE.Mesh(new THREE.BoxGeometry(0.076, 0.058, 0.010), s.rimMat);
+        flapRim.position.set(bxC, 0.35, 0.366);
+        ag.add(slotBezel, slot, flapRim, flapRec);
+      }
+      const icReader = new THREE.Mesh(new THREE.BoxGeometry(0.078, 0.13, 0.028), s.l3999BaffleDarkMat);
+      icReader.position.set(0.24, 0.72, 0.358);
+      const icLed = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.015, 0.012), new THREE.MeshBasicMaterial({ color: 0x3ef0a8 }));
+      icLed.position.set(0.24, 0.76, 0.374);
+      ag.add(coinFrame, coinDoor, hinge, keyLock, icReader, icLed);
+      // Sloped control deck w/ clean subtle acrylic overlay graphic + dust-washer joysticks + glossy P1/P2 buttons!
+      const deckYAt = (z) => 1.012 + (0.56 - z) * 0.20;
+      const deckC = document.createElement("canvas"); deckC.width = 256; deckC.height = 96;
+      const dx = deckC.getContext("2d");
+      dx.fillStyle = "#222834"; dx.fillRect(0, 0, 256, 96);
+      dx.strokeStyle = accStr; dx.lineWidth = 3; dx.strokeRect(4, 4, 248, 88);
+      dx.strokeStyle = "rgba(255,255,255,0.16)"; dx.lineWidth = 2;
+      dx.beginPath(); dx.moveTo(128, 12); dx.lineTo(128, 84); dx.stroke();
+      const deckTex = new THREE.CanvasTexture(deckC); deckTex.colorSpace = THREE.SRGBColorSpace;
+      const deckTrim = new THREE.Mesh(new THREE.BoxGeometry(0.73, 0.018, 0.020), tMoldMat);
+      deckTrim.position.set(0, 0.94, 0.570);
+      const deckPlate = new THREE.Mesh(new THREE.BoxGeometry(0.70, 0.010, 0.205), new THREE.MeshStandardMaterial({ map: deckTex, roughness: 0.24, metalness: 0.18, envMapIntensity: 1.8 }));
+      deckPlate.position.set(0, deckYAt(0.46) + 0.002, 0.46); deckPlate.rotation.x = 0.197;
+      ag.add(deckTrim, deckPlate);
+      const btnCols = [0xf5d042, 0xf04e88, 0x38d8f0, 0x4ae088, 0xf07838, 0xffffff];
+      for (const [pIdx, jOff] of [-0.225, 0.075].entries()) {
+        const jz = 0.455;
+        const jTopY = deckYAt(jz) + 0.008;
+        const washer = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.031, 0.010, 14), s.l3999BaffleDarkMat);
+        washer.position.set(jOff, jTopY, jz); washer.rotation.x = 0.197;
+        const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.076, 8), s.rimMat);
+        stick.position.set(jOff, jTopY + 0.038, jz);
+        const ball = new THREE.Mesh(new THREE.SphereGeometry(0.025, 14, 12), tMoldMat);
+        ball.position.set(jOff, jTopY + 0.080, jz);
+        const szStart = 0.39;
+        const pBtn = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.016, 0.014, 12), new THREE.MeshBasicMaterial({ color: pIdx === 0 ? 0xffffff : 0xffe07a }));
+        pBtn.position.set(jOff + 0.015, deckYAt(szStart) + 0.012, szStart); pBtn.rotation.x = 0.197;
+        // Printed mini instruction card sticker (control diagram + 1P/2P label, zero blank white strip!)
+        if (!s._l3999InstCardTex) {
+          const ic = document.createElement("canvas"); ic.width = 128; ic.height = 44;
+          const ix = ic.getContext("2d");
+          ix.fillStyle = "#1c2434"; ix.fillRect(0, 0, 128, 44);
+          ix.strokeStyle = "#8ce0ff"; ix.lineWidth = 2; ix.strokeRect(2, 2, 124, 40);
+          ix.fillStyle = "#ffe688"; ix.beginPath(); ix.arc(24, 22, 8, 0, Math.PI * 2); ix.fill();
+          ix.fillStyle = "#5ee0ff"; ix.beginPath(); ix.arc(48, 22, 4, 0, Math.PI * 2); ix.fill();
+          ix.fillStyle = "#ff5c92"; ix.beginPath(); ix.arc(60, 22, 4, 0, Math.PI * 2); ix.fill();
+          ix.fillStyle = "#ffffff"; ix.font = "bold 12px sans-serif"; ix.fillText("START / PLAY", 72, 26);
+          s._l3999InstCardTex = new THREE.CanvasTexture(ic); s._l3999InstCardTex.colorSpace = THREE.SRGBColorSpace;
+        }
+        const card = new THREE.Mesh(new THREE.PlaneGeometry(0.094, 0.032), new THREE.MeshBasicMaterial({ map: s._l3999InstCardTex }));
+        card.position.set(jOff + 0.095, deckYAt(0.535) + 0.010, 0.535); card.rotation.x = -Math.PI / 2 + 0.197;
+        ag.add(washer, stick, ball, pBtn, card);
+        for (let bi = 0; bi < 6; bi++) {
+          const bCol = bi % 3;
+          const bRow = Math.floor(bi / 3);
+          const bz = 0.425 + bRow * 0.044;
+          const bx = jOff + 0.082 + bCol * 0.042;
+          const bRim = new THREE.Mesh(new THREE.CylinderGeometry(0.0165, 0.018, 0.010, 12), s.l3999BaffleDarkMat);
+          bRim.position.set(bx, deckYAt(bz) + 0.009, bz); bRim.rotation.x = 0.197;
+          const btn = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.0135, 0.0145, 0.014, 12),
+            new THREE.MeshStandardMaterial({ color: btnCols[(bi + ci) % btnCols.length], emissive: btnCols[(bi + ci) % btnCols.length], emissiveIntensity: 0.42, roughness: 0.16, metalness: 0.08 })
+          );
+          btn.position.set(bx, deckYAt(bz) + 0.014, bz); btn.rotation.x = 0.197;
+          ag.add(bRim, btn);
+        }
+      }
+      // Slanted CRT bezel + unique 4th PIXEL ZONE screen + glossy reflective cover glass + marquee bounce glow onto deck!
+      const crtBezel = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.50, 0.04), s.l3999BaffleDarkMat);
+      crtBezel.position.set(0, 1.30, 0.302); crtBezel.rotation.x = -0.22;
+      // Distinct high-detail retro attract-screen art for ALL 4 arcade titles (zero placeholder squares/ovals!)
+      if (!s._l3999RichArcadeScreens) {
+        const mkScr = (drawFn) => {
+          const pc = document.createElement("canvas"); pc.width = 320; pc.height = 240;
+          drawFn(pc.getContext("2d"), 320, 240);
+          const pt = new THREE.CanvasTexture(pc); pt.colorSpace = THREE.SRGBColorSpace; pt.anisotropy = 4;
+          return new THREE.MeshBasicMaterial({ map: pt });
+        };
+        s._l3999RichArcadeScreens = [
+          // 0: NEON RUNNER (cyber horizon highway + wireframe mountains + HUD + glowing car tail-lights)
+          mkScr((x, w, h) => {
+            const sk = x.createLinearGradient(0, 0, 0, 128); sk.addColorStop(0, "#0b1430"); sk.addColorStop(1, "#2a1b54");
+            x.fillStyle = sk; x.fillRect(0, 0, w, 128);
+            const sun = x.createLinearGradient(0, 48, 0, 124); sun.addColorStop(0, "#fff298"); sun.addColorStop(1, "#ff4890");
+            x.fillStyle = sun; x.beginPath(); x.arc(160, 108, 42, Math.PI, 0); x.fill();
+            x.fillStyle = "#080e20"; x.fillRect(0, 124, w, h - 124);
+            x.strokeStyle = "#38d8f0"; x.lineWidth = 2;
+            for (let i = -5; i <= 5; i++) { x.beginPath(); x.moveTo(160, 124); x.lineTo(160 + i * 74, h); x.stroke(); }
+            for (let y = 134; y < h; y += Math.max(6, (y - 122) * 0.25)) { x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); }
+            x.fillStyle = "#16203a"; x.beginPath(); x.moveTo(126, 186); x.lineTo(194, 186); x.lineTo(182, 166); x.lineTo(138, 166); x.closePath(); x.fill();
+            x.fillStyle = "#ff4c88"; x.fillRect(132, 176, 16, 6); x.fillRect(172, 176, 16, 6);
+            x.fillStyle = "#aef6ff"; x.font = "bold 14px monospace"; x.fillText("1P 094520", 12, 20); x.fillText("SPD 284", 240, 20);
+            x.fillStyle = "#ffe680"; x.font = "bold 15px monospace"; x.textAlign = "center"; x.fillText("PRESS START", 160, 224); x.textAlign = "left";
+          }),
+          // 1: STAR DRIFT (deep starfield, asteroid belt, player starfighter, enemy wave & plasma fire!)
+          mkScr((x, w, h) => {
+            x.fillStyle = "#0e081c"; x.fillRect(0, 0, w, h);
+            for (let i = 0; i < 60; i++) { x.fillStyle = i % 5 === 0 ? "#8cf0ff" : "#ffffff"; x.fillRect((i * 83) % w, (i * 59) % h, i % 9 === 0 ? 3 : 2, i % 9 === 0 ? 3 : 2); }
+            const neb = x.createRadialGradient(230, 86, 10, 230, 86, 95); neb.addColorStop(0, "rgba(240,78,136,0.55)"); neb.addColorStop(1, "rgba(0,0,0,0)");
+            x.fillStyle = neb; x.fillRect(0, 0, w, h);
+            for (let i = 0; i < 4; i++) { x.fillStyle = "#f04e88"; x.fillRect(58 + i * 58, 52 + (i % 2) * 18, 28, 16); x.fillStyle = "#ffec9a"; x.fillRect(66 + i * 58, 58 + (i % 2) * 18, 12, 5); }
+            x.fillStyle = "#38d8f0"; x.fillRect(158, 104, 4, 34); x.fillRect(158, 148, 4, 24);
+            x.fillStyle = "#e6edf8"; x.beginPath(); x.moveTo(160, 174); x.lineTo(184, 206); x.lineTo(160, 198); x.lineTo(136, 206); x.closePath(); x.fill();
+            x.fillStyle = "#ffd65c"; x.font = "bold 14px monospace"; x.fillText("WAVE 04  HI 182400", 12, 20);
+          }),
+          // 2: CYBER BLOCKS (clean lit tetromino well, next-piece box & high score panel)
+          mkScr((x, w, h) => {
+            x.fillStyle = "#161420"; x.fillRect(0, 0, w, h);
+            x.fillStyle = "#0a0a12"; x.fillRect(88, 26, 144, 196);
+            x.strokeStyle = "#f5c43a"; x.lineWidth = 3; x.strokeRect(88, 26, 144, 196);
+            const cols = ["#f5c43a", "#38d8f0", "#f04e88", "#4ae088", "#7c6cf8", "#ff785a"];
+            for (let r = 0; r < 6; r++) for (let c = 0; c < 8; c++) {
+              if (r < 2 && (c === 3 || c === 4)) continue;
+              x.fillStyle = cols[(r * 3 + c) % cols.length]; x.fillRect(92 + c * 17, 118 + r * 17, 15, 15);
+              x.fillStyle = "rgba(255,255,255,0.32)"; x.fillRect(92 + c * 17, 118 + r * 17, 15, 4);
+            }
+            x.fillStyle = "#38d8f0"; x.fillRect(143, 56, 15, 15); x.fillRect(160, 56, 15, 15); x.fillRect(177, 56, 15, 15); x.fillRect(160, 73, 15, 15);
+            x.fillStyle = "#ffe68a"; x.font = "bold 13px monospace"; x.fillText("SCORE", 16, 44); x.fillText("072600", 14, 64); x.fillText("NEXT", 252, 44);
+          }),
+          // 3: PIXEL ZONE (multi-color breakout grid + paddle + energy ball + glowing score HUD)
+          mkScr((x, w, h) => {
+            x.fillStyle = "#100c22"; x.fillRect(0, 0, w, h);
+            const cols = ["#7c6cf8", "#38d8f0", "#f04e88", "#f5c43a", "#4ae088"];
+            for (let r = 0; r < 6; r++) for (let c = 0; c < 11; c++) {
+              if ((r * 7 + c * 3) % 5 === 0) continue;
+              x.fillStyle = cols[(r + c) % cols.length]; x.fillRect(18 + c * 26, 36 + r * 16, 22, 12);
+              x.fillStyle = "rgba(255,255,255,0.35)"; x.fillRect(18 + c * 26, 36 + r * 16, 22, 3);
+            }
+            x.fillStyle = "#eef6ff"; x.fillRect(128, 206, 64, 10);
+            x.fillStyle = "#ffe68a"; x.beginPath(); x.arc(174, 162, 6, 0, Math.PI * 2); x.fill();
+            x.font = "bold 14px monospace"; x.fillStyle = "#d8d0ff"; x.fillText("PIXEL ZONE  048200", 16, 20);
+          }),
+        ];
+      }
+      const scrMat = s._l3999RichArcadeScreens[ci % s._l3999RichArcadeScreens.length];
+      const crtScr = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.40), scrMat);
+      crtScr.position.set(0, 1.305, 0.326); crtScr.rotation.x = -0.22;
+      // Layered diagonal glass reflection + crisp faint horizontal CRT scanlines (kills flat sticker look!)
+      if (!s._l3999CrtSheenTex) {
+        const sc = document.createElement("canvas"); sc.width = 256; sc.height = 192;
+        const sx = sc.getContext("2d");
+        sx.clearRect(0, 0, 256, 192);
+        // Crisp visible horizontal CRT scanlines
+        sx.fillStyle = "rgba(0,0,0,0.34)";
+        for (let y = 0; y < 192; y += 3) sx.fillRect(0, y, 256, 1);
+        // Clear diagonal curved glass reflection band
+        const rg = sx.createLinearGradient(0, 0, 220, 180);
+        rg.addColorStop(0.0, "rgba(255,255,255,0.42)");
+        rg.addColorStop(0.28, "rgba(255,255,255,0.12)");
+        rg.addColorStop(0.55, "rgba(255,255,255,0.0)");
+        rg.addColorStop(0.76, "rgba(200,235,255,0.18)");
+        rg.addColorStop(1.0, "rgba(255,255,255,0.0)");
+        sx.fillStyle = rg; sx.fillRect(0, 0, 256, 192);
+        // Subtle corner bezel inner vignette
+        const vg = sx.createRadialGradient(128, 96, 62, 128, 96, 162);
+        vg.addColorStop(0.0, "rgba(0,0,0,0)"); vg.addColorStop(1.0, "rgba(0,0,0,0.42)");
+        sx.fillStyle = vg; sx.fillRect(0, 0, 256, 192);
+        s._l3999CrtSheenTex = new THREE.CanvasTexture(sc); s._l3999CrtSheenTex.colorSpace = THREE.SRGBColorSpace;
+      }
+      const crtGlass = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.58, 0.42),
+        new THREE.MeshPhysicalMaterial({ map: s._l3999CrtSheenTex, color: 0xffffff, roughness: 0.02, metalness: 0.25, clearcoat: 1.0, transparent: true, opacity: 0.72, envMapIntensity: 4.5, depthWrite: false })
+      );
+      crtGlass.position.set(0, 1.305, 0.332); crtGlass.rotation.x = -0.22;
+      if (!s._l3999HardGlassSheenTex) {
+        const hsC = document.createElement("canvas"); hsC.width = 256; hsC.height = 256;
+        const hx = hsC.getContext("2d");
+        hx.clearRect(0, 0, 256, 256);
+        hx.save(); hx.translate(128, 128); hx.rotate(-0.42);
+        const hg = hx.createLinearGradient(0, -190, 0, 190);
+        hg.addColorStop(0.0, "rgba(255,250,242,0.40)"); hg.addColorStop(0.24, "rgba(225,244,255,0.22)");
+        hg.addColorStop(0.28, "rgba(255,255,255,0.0)"); hg.addColorStop(0.35, "rgba(225,242,255,0.14)");
+        hg.addColorStop(0.45, "rgba(255,255,255,0.0)"); hg.addColorStop(1.0, "rgba(255,255,255,0.0)");
+        hx.fillStyle = hg; hx.fillRect(-240, -240, 480, 480); hx.restore();
+        s._l3999HardGlassSheenTex = new THREE.CanvasTexture(hsC); s._l3999HardGlassSheenTex.colorSpace = THREE.SRGBColorSpace;
+      }
+      const crtSheen15 = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.56, 0.40),
+        new THREE.MeshBasicMaterial({ map: s._l3999HardGlassSheenTex, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      crtSheen15.position.set(0, 1.305, 0.335); crtSheen15.rotation.x = -0.22;
+      const mqGlowStrip = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.08), new THREE.MeshBasicMaterial({ color: accHex, transparent: true, opacity: 0.62, blending: THREE.AdditiveBlending, depthWrite: false }));
+      mqGlowStrip.position.set(0, 1.655, 0.39); mqGlowStrip.rotation.x = Math.PI / 2;
+      const deckBounce = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.16), new THREE.MeshBasicMaterial({ color: accHex, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false }));
+      deckBounce.position.set(0, deckYAt(0.45) + 0.009, 0.45); deckBounce.rotation.x = -Math.PI / 2 + 0.197;
+      ag.add(crtSheen15, mqGlowStrip, deckBounce);
+      for (let sp = -2; sp <= 2; sp++) {
+        const spSlot = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.010, 0.014), s.l3999BaffleDarkMat);
+        spSlot.position.set(0, 1.60 + sp * 0.018, 0.35);
+        ag.add(spSlot);
+      }
+      // Backlit graphic marquee canvas header (deep jewel-tone gradient -> ZERO whiteout clipping around crisp white title!)
+      const mqDeep = ["#0e5470", "#7c1a48", "#74520c", "#3a2d88"][ci];
+      const mqC = document.createElement("canvas"); mqC.width = 512; mqC.height = 128;
+      const mqX = mqC.getContext("2d");
+      const mg = mqX.createRadialGradient(256, 64, 24, 256, 64, 270);
+      mg.addColorStop(0.0, mqDeep); mg.addColorStop(0.72, "#151624"); mg.addColorStop(1.0, "#0a0b12");
+      mqX.fillStyle = mg; mqX.fillRect(0, 0, 512, 128);
+      // Soft internal fluorescent diffuser strip glow + top/bottom retainer shadows
+      const tub = mqX.createLinearGradient(0, 0, 0, 128);
+      tub.addColorStop(0.0, "rgba(0,0,0,0.34)"); tub.addColorStop(0.22, "rgba(0,0,0,0.0)");
+      tub.addColorStop(0.5, "rgba(255,255,255,0.16)"); tub.addColorStop(0.78, "rgba(0,0,0,0.0)"); tub.addColorStop(1.0, "rgba(0,0,0,0.36)");
+      mqX.fillStyle = tub; mqX.fillRect(0, 0, 512, 128);
+      mqX.strokeStyle = accStr; mqX.lineWidth = 6; mqX.strokeRect(8, 8, 496, 112);
+      mqX.strokeStyle = "rgba(255,255,255,0.65)"; mqX.lineWidth = 2; mqX.strokeRect(16, 16, 480, 96);
+      mqX.fillStyle = "#ffffff"; mqX.font = "900 44px sans-serif"; mqX.textAlign = "center";
+      mqX.shadowColor = accStr; mqX.shadowBlur = 10;
+      mqX.fillText(titles[ci], 256, 80);
+      mqX.shadowBlur = 0;
+      const mqTex = new THREE.CanvasTexture(mqC); mqTex.colorSpace = THREE.SRGBColorSpace;
+      const marqFace = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 0.21), new THREE.MeshBasicMaterial({ map: mqTex }));
+      marqFace.position.set(0, 1.78, 0.442);
+      const marqTopBar = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.020, 0.024), s.rimMat);
+      marqTopBar.position.set(0, 1.89, 0.438);
+      const marqBotBar = marqTopBar.clone(); marqBotBar.position.y = 1.67;
+      ag.add(crtBezel, crtScr, crtGlass, marqFace, marqTopBar, marqBotBar);
+      group.add(ag);
     } else if (prop.kind === "L3999_LOUNGE_SET") {
       // Built inside a clean local THREE.Group so Euler rotation NEVER twists armrests/legs!
       const rot = prop.rotY || 0;
@@ -11104,162 +11679,677 @@ function buildChunkGroup(chunkData) {
         sz: 0.72,
       });
     } else if (prop.kind === "L3999_RIDE_ARCADE") {
-      const rot = prop.rotY || 0;
-      const cosR = Math.cos(rot);
-      const sinR = Math.sin(rot);
-      batch.add(SHARED_GEOS.box, s.arcadeCabinetMat, {
-        x: prop.x,
-        y: 0.1,
-        z: prop.z,
-        ry: rot,
-        sx: 1.7,
-        sy: 0.2,
-        sz: 2.3,
-      });
-      for (const sxOff of [-0.42, 0.42]) {
-        batch.add(SHARED_GEOS.box, s.l3999CubicleFabricMat, {
-          x: prop.x + sxOff * cosR + 0.55 * sinR,
-          y: 0.45,
-          z: prop.z - sxOff * sinR + 0.55 * cosR,
-          ry: rot,
-          sx: 0.6,
-          sy: 0.22,
-          sz: 0.62,
+      // Upgraded twin racing arcade simulator (Arcade2-scaled.jpg inspired): beveled anti-slip skirt deck with recessed cyan LED diffuser,
+      // ExtrudeGeometry sculpted crimson racing bucket seats with harness slits & charcoal leather inserts, detailed steering console,
+      // gunmetal display cabinet with seam lines & rear louvers, high-res highway HUD race screen, and layered backlit TURBO CIRCUIT marquee!
+      if (!s._l3999RideMats) {
+        const makeTex = (w, h, draw, rx = 1, ry = 1) => {
+          const c = document.createElement("canvas"); c.width = w; c.height = h;
+          draw(c.getContext("2d"), w, h);
+          const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+          if (rx !== 1 || ry !== 1) { t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); }
+          return t;
+        };
+        const treadTex = makeTex(256, 256, (ctx, w, h) => {
+          ctx.fillStyle = "#3a404e"; ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = "#485062"; ctx.lineWidth = 2;
+          for (let y = 0; y < h; y += 32) {
+            for (let x = 0; x < w; x += 32) {
+              ctx.fillStyle = ((x / 32 + y / 32) % 2 === 0) ? "#4a5264" : "#323845";
+              ctx.fillRect(x + 6, y + 12, 20, 6);
+              ctx.fillRect(x + 12, y + 6, 6, 20);
+            }
+          }
+          ctx.strokeStyle = "#2b303b"; ctx.strokeRect(0, 0, w, h);
+        }, 4, 5);
+        const raceScrTex = makeTex(768, 480, (ctx, w, h) => {
+          // High-resolution layered dusk-to-night city highway racing simulator screen
+          const sky = ctx.createLinearGradient(0, 0, 0, h * 0.56);
+          sky.addColorStop(0.0, "#080c20"); sky.addColorStop(0.32, "#201442"); sky.addColorStop(0.68, "#8c2f5c"); sky.addColorStop(1.0, "#f5aa5c");
+          ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h * 0.56);
+          // Atmospheric horizon clouds + glowing low sunset disc
+          ctx.fillStyle = "rgba(255,190,145,0.18)";
+          for (const [cx, cy, rw, rh] of [[140, 128, 120, 14], [580, 118, 150, 16], [380, 96, 110, 12], [230, 162, 160, 10], [520, 156, 140, 10]]) {
+            ctx.beginPath(); ctx.ellipse(cx, cy, rw, rh, 0, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.fillStyle = "#ffea9e"; ctx.beginPath(); ctx.arc(w * 0.5, h * 0.44, 56, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "rgba(255,180,100,0.28)"; ctx.beginPath(); ctx.arc(w * 0.5, h * 0.44, 96, 0, Math.PI * 2); ctx.fill();
+          // Layered distant mountain silhouette
+          ctx.fillStyle = "#22183a";
+          ctx.beginPath(); ctx.moveTo(0, h * 0.56); ctx.lineTo(95, h * 0.43); ctx.lineTo(205, h * 0.52); ctx.lineTo(310, h * 0.46); ctx.lineTo(445, h * 0.51); ctx.lineTo(565, h * 0.41); ctx.lineTo(680, h * 0.49); ctx.lineTo(w, h * 0.44); ctx.lineTo(w, h * 0.56); ctx.closePath(); ctx.fill();
+          // Dense skyscraper towers with warm/cyan window clusters & red rooftop beacons
+          const bldgs = [[0, 178, 48], [46, 122, 42], [86, 184, 52], [136, 148, 44], [178, 206, 38], [552, 198, 42], [592, 118, 52], [642, 168, 46], [686, 134, 44], [728, 190, 44]];
+          for (const [bx, by, bw] of bldgs) {
+            ctx.fillStyle = "#121026"; ctx.fillRect(bx, by, bw, h * 0.56 - by);
+            ctx.fillStyle = "#ff4258"; ctx.beginPath(); ctx.arc(bx + bw * 0.5, by - 4, 2.5, 0, Math.PI * 2); ctx.fill();
+            for (let wy = by + 10; wy < h * 0.54; wy += 12) for (let wx = bx + 6; wx < bx + bw - 8; wx += 10) {
+              if ((wx * 7 + wy * 13) % 4 !== 0) {
+                ctx.fillStyle = (wx + wy) % 3 === 0 ? "rgba(110,232,255,0.72)" : "rgba(255,220,130,0.68)";
+                ctx.fillRect(wx, wy, 5, 6);
+              }
+            }
+          }
+          // Ground + glossy wet asphalt highway reflecting sunset & taillights
+          const gr = ctx.createLinearGradient(0, h * 0.56, 0, h);
+          gr.addColorStop(0.0, "#182438"); gr.addColorStop(1.0, "#0b101b");
+          ctx.fillStyle = gr; ctx.fillRect(0, h * 0.56, w, h * 0.44);
+          const rd = ctx.createLinearGradient(0, h * 0.56, 0, h);
+          rd.addColorStop(0.0, "#42445a"); rd.addColorStop(0.45, "#282e40"); rd.addColorStop(1.0, "#151a26");
+          ctx.fillStyle = rd;
+          ctx.beginPath(); ctx.moveTo(w * 0.44, h * 0.56); ctx.lineTo(w * 0.56, h * 0.56); ctx.lineTo(w * 0.94, h); ctx.lineTo(w * 0.06, h); ctx.closePath(); ctx.fill();
+          // Sunset specular streak reflected down wet asphalt center
+          const sr = ctx.createLinearGradient(0, h * 0.56, 0, h * 0.88);
+          sr.addColorStop(0.0, "rgba(255,200,120,0.44)"); sr.addColorStop(1.0, "rgba(255,140,80,0.0)");
+          ctx.fillStyle = sr;
+          ctx.beginPath(); ctx.moveTo(w * 0.46, h * 0.56); ctx.lineTo(w * 0.54, h * 0.56); ctx.lineTo(w * 0.62, h * 0.88); ctx.lineTo(w * 0.38, h * 0.88); ctx.closePath(); ctx.fill();
+          // Alternating rumble curbs + lane dashes + receding glowing highway streetlamps!
+          for (let i = 0; i < 12; i++) {
+            const t0 = i / 12, t1 = (i + 1) / 12;
+            const y0 = h * 0.56 + (h * 0.44) * t0 * t0, y1 = h * 0.56 + (h * 0.44) * t1 * t1;
+            const lx0 = w * (0.44 - 0.38 * t0 * t0), lx1 = w * (0.44 - 0.38 * t1 * t1);
+            const rx0 = w * (0.56 + 0.38 * t0 * t0), rx1 = w * (0.56 + 0.38 * t1 * t1);
+            ctx.fillStyle = i % 2 === 0 ? "#e6485a" : "#edf2f8";
+            ctx.beginPath(); ctx.moveTo(lx0 - 6 - 18 * t0, y0); ctx.lineTo(lx0, y0); ctx.lineTo(lx1, y1); ctx.lineTo(lx1 - 6 - 18 * t1, y1); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(rx0, y0); ctx.lineTo(rx0 + 6 + 18 * t0, y0); ctx.lineTo(rx1 + 6 + 18 * t1, y1); ctx.lineTo(rx1, y1); ctx.fill();
+            if (i % 2 === 0) {
+              ctx.fillStyle = "rgba(244,248,255,0.88)";
+              ctx.fillRect(w * 0.5 - (2 + 6 * t0), y0 + 2, 4 + 12 * t0, Math.max(4, (y1 - y0) * 0.58));
+            }
+            if (i % 3 === 1) {
+              const ph = 18 + 90 * t0;
+              ctx.fillStyle = "#48546a"; ctx.fillRect(lx0 - 18 * t0 - 8, y0 - ph, 3 + 4 * t0, ph); ctx.fillRect(rx0 + 18 * t0 + 5, y0 - ph, 3 + 4 * t0, ph);
+              ctx.fillStyle = "rgba(255,232,168,0.88)";
+              ctx.beginPath(); ctx.arc(lx0 - 18 * t0 - 2, y0 - ph, 4 + 6 * t0, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(rx0 + 18 * t0 + 2, y0 - ph, 4 + 6 * t0, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+          // Overhead checkered start gantry
+          ctx.fillStyle = "#c8d0dc"; ctx.fillRect(246, 202, 12, 76); ctx.fillRect(510, 202, 12, 76);
+          ctx.fillStyle = "#161d2e"; ctx.fillRect(240, 192, 288, 22);
+          for (let ci = 0; ci < 16; ci++) { ctx.fillStyle = ci % 2 === 0 ? "#ffffff" : "#222a3a"; ctx.fillRect(246 + ci * 17.2, 196, 17.2, 14); }
+          // Opponent & sculpted player sports car w/ rear wing, dual exhaust, soft red taillight glow trails on wet asphalt
+          ctx.fillStyle = "#3ad8f5"; ctx.beginPath(); ctx.roundRect(w * 0.42, h * 0.62, 52, 26, 6); ctx.fill();
+          ctx.fillStyle = "#ff4060"; ctx.fillRect(w * 0.425, h * 0.64, 12, 6); ctx.fillRect(w * 0.464, h * 0.64, 12, 6);
+          ctx.fillStyle = "rgba(0,0,0,0.62)"; ctx.beginPath(); ctx.ellipse(w * 0.5, h * 0.93, 98, 16, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "rgba(255,46,76,0.28)";
+          ctx.beginPath(); ctx.ellipse(w * 0.39, h * 0.94, 28, 10, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(w * 0.61, h * 0.94, 28, 10, 0, 0, Math.PI * 2); ctx.fill();
+          const cg = ctx.createLinearGradient(w * 0.38, h * 0.74, w * 0.38, h * 0.92);
+          cg.addColorStop(0.0, "#f24a62"); cg.addColorStop(0.55, "#ae2034"); cg.addColorStop(1.0, "#2c0a12");
+          ctx.fillStyle = cg; ctx.beginPath(); ctx.roundRect(w * 0.385, h * 0.75, 176, 78, 18); ctx.fill();
+          ctx.fillStyle = "#181e2c"; ctx.fillRect(w * 0.37, h * 0.735, 198, 11); // Rear carbon wing
+          ctx.fillStyle = "#141c2c"; ctx.beginPath(); ctx.roundRect(w * 0.415, h * 0.768, 130, 26, 7); ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255,0.34)"; ctx.fillRect(w * 0.43, h * 0.775, 84, 4);
+          ctx.fillStyle = "#ffea88"; ctx.fillRect(w * 0.40, h * 0.835, 32, 12); ctx.fillRect(w * 0.568, h * 0.835, 32, 12);
+          ctx.fillStyle = "#ff2e4c"; ctx.fillRect(w * 0.398, h * 0.865, 36, 7); ctx.fillRect(w * 0.566, h * 0.865, 36, 7);
+          // Crisp commercial racing HUD
+          ctx.fillStyle = "rgba(10,14,26,0.82)"; ctx.fillRect(20, 18, 206, 62); ctx.fillRect(w - 208, 18, 188, 62);
+          ctx.strokeStyle = "#48e6ff"; ctx.lineWidth = 3; ctx.strokeRect(20, 18, 206, 62); ctx.strokeRect(w - 208, 18, 188, 62);
+          ctx.fillStyle = "#ffffff"; ctx.font = "900 28px sans-serif"; ctx.fillText("POS 1st", 38, 59); ctx.fillText("LAP 2/3", w - 190, 59);
+          ctx.fillStyle = "rgba(10,14,26,0.78)"; ctx.beginPath(); ctx.arc(w - 86, h - 78, 62, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#48e6ff"; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(w - 86, h - 78, 52, Math.PI * 0.8, Math.PI * 2.05); ctx.stroke();
+          ctx.strokeStyle = "#ff4e6a"; ctx.beginPath(); ctx.arc(w - 86, h - 78, 52, Math.PI * 1.95, Math.PI * 2.2); ctx.stroke();
+          ctx.fillStyle = "#ffd866"; ctx.font = "900 32px sans-serif"; ctx.textAlign = "center"; ctx.fillText("248", w - 86, h - 70);
+          ctx.font = "700 14px sans-serif"; ctx.fillStyle = "#9ad8f0"; ctx.fillText("KM/H", w - 86, h - 48);
+          ctx.strokeStyle = "rgba(140,220,255,0.78)"; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.roundRect(34, h - 108, 72, 78, 16); ctx.stroke();
+          ctx.fillStyle = "#ffea68"; ctx.beginPath(); ctx.arc(34, h - 78, 6, 0, Math.PI * 2); ctx.fill();
+          ctx.textAlign = "left";
         });
-        batch.add(SHARED_GEOS.box, s.l3999CubicleFabricMat, {
-          x: prop.x + sxOff * cosR + 0.85 * sinR,
-          y: 0.82,
-          z: prop.z - sxOff * sinR + 0.85 * cosR,
-          rx: 0.15,
-          ry: rot,
-          sx: 0.56,
-          sy: 0.68,
-          sz: 0.14,
+        const backPanelTex = makeTex(512, 512, (ctx, w, h) => {
+          ctx.fillStyle = "#313847"; ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = "#1e232e"; ctx.lineWidth = 4;
+          ctx.strokeRect(18, 18, w - 36, h - 36);
+          ctx.beginPath(); ctx.moveTo(w * 0.5, 18); ctx.lineTo(w * 0.5, h - 18); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(18, h * 0.56); ctx.lineTo(w - 18, h * 0.56); ctx.stroke();
+          // Ventilation louvers
+          for (let ly = 320; ly < 462; ly += 14) {
+            ctx.fillStyle = "#181d26"; ctx.fillRect(58, ly, 160, 6); ctx.fillRect(294, ly, 160, 6);
+            ctx.fillStyle = "#485164"; ctx.fillRect(58, ly + 6, 160, 2); ctx.fillRect(294, ly + 6, 160, 2);
+          }
+          // Twin circular speaker vents
+          for (const sx of [138, 374]) {
+            ctx.strokeStyle = "#4b556b"; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(sx, 148, 56, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = "#1a1f29";
+            for (let r = 12; r <= 44; r += 11) {
+              for (let a = 0; a < 12; a++) {
+                const ang = (a / 12) * Math.PI * 2;
+                ctx.beginPath(); ctx.arc(sx + Math.cos(ang) * r, 148 + Math.sin(ang) * r, 2.5, 0, Math.PI * 2); ctx.fill();
+              }
+            }
+          }
+          // Subtle metallic fasteners
+          ctx.fillStyle = "#7a849a";
+          for (const [bx, by] of [[32, 32], [w - 32, 32], [32, h - 32], [w - 32, h - 32], [w * 0.5 - 16, h * 0.56 - 16], [w * 0.5 + 16, h * 0.56 - 16]]) {
+            ctx.beginPath(); ctx.arc(bx, by, 4, 0, Math.PI * 2); ctx.fill();
+          }
         });
-        // Steering/blaster turret mount in front of each seat
-        batch.add(getSharedPipeGeometry(0.03, 0.36, 6), s.rimMat, {
-          x: prop.x + sxOff * cosR - 0.12 * sinR,
-          y: 0.68,
-          z: prop.z - sxOff * sinR - 0.12 * cosR,
+        const marqTex = makeTex(512, 128, (ctx, w, h) => {
+          const g = ctx.createLinearGradient(0, 0, w, 0);
+          g.addColorStop(0.0, "#122248"); g.addColorStop(0.5, "#6b2358"); g.addColorStop(1.0, "#122248");
+          ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+          const rg = ctx.createRadialGradient(256, 64, 18, 256, 64, 240);
+          rg.addColorStop(0.0, "rgba(72,230,255,0.42)"); rg.addColorStop(1.0, "rgba(72,230,255,0.0)");
+          ctx.fillStyle = rg; ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = "#5eeeff"; ctx.lineWidth = 5; ctx.strokeRect(8, 8, w - 16, h - 16);
+          ctx.fillStyle = "#fff8e8"; ctx.font = "900 46px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText("TURBO CIRCUIT", 256, 68);
         });
-        batch.add(SHARED_GEOS.box, s.fanBodyMat, {
-          x: prop.x + sxOff * cosR - 0.12 * sinR,
-          y: 0.88,
-          z: prop.z - sxOff * sinR - 0.12 * cosR,
-          ry: rot,
-          sx: 0.22,
-          sy: 0.12,
-          sz: 0.26,
-        });
+        // Sculpted racing bucket seat side silhouette (ExtrudeGeometry! Front thigh lip at -X -> local -Z after rotateY(PI/2)+PI)
+        const seatShape = new THREE.Shape();
+        seatShape.moveTo(-0.30, 0.00);
+        seatShape.lineTo(0.16, 0.00);
+        seatShape.lineTo(0.22, 0.07);
+        seatShape.lineTo(0.23, 0.19);
+        seatShape.lineTo(0.25, 0.42);
+        seatShape.lineTo(0.30, 0.72);
+        seatShape.lineTo(0.32, 0.90);
+        seatShape.quadraticCurveTo(0.32, 0.98, 0.22, 0.98);
+        seatShape.lineTo(0.14, 0.97);
+        seatShape.quadraticCurveTo(0.10, 0.90, 0.11, 0.76);
+        seatShape.lineTo(0.06, 0.44);
+        seatShape.lineTo(0.02, 0.17);
+        seatShape.lineTo(-0.26, 0.15);
+        seatShape.quadraticCurveTo(-0.35, 0.15, -0.35, 0.08);
+        seatShape.quadraticCurveTo(-0.35, 0.02, -0.30, 0.00);
+        seatShape.closePath();
+        const seatGeo = new THREE.ExtrudeGeometry(seatShape, { depth: 0.44, bevelEnabled: true, bevelThickness: 0.028, bevelSize: 0.026, bevelSegments: 7, curveSegments: 24 });
+        seatGeo.rotateY(Math.PI / 2);
+        seatGeo.translate(-0.22, 0, 0);
+        s._l3999RideMats = {
+          tread: new THREE.MeshStandardMaterial({ map: treadTex, roughness: 0.76, metalness: 0.18 }),
+          shell: new THREE.MeshStandardMaterial({ color: 0x3b4456, roughness: 0.30, metalness: 0.46, envMapIntensity: 1.95 }),
+          backPanel: new THREE.MeshStandardMaterial({ map: backPanelTex, roughness: 0.34, metalness: 0.44, envMapIntensity: 1.7 }),
+          seatRed: new THREE.MeshPhysicalMaterial({ color: 0xaa2a3c, roughness: 0.22, metalness: 0.08, clearcoat: 0.80, clearcoatRoughness: 0.14, envMapIntensity: 2.1 }),
+          seatPad: new THREE.MeshStandardMaterial({ color: 0x262b36, roughness: 0.78, metalness: 0.04 }),
+          alum: new THREE.MeshStandardMaterial({ color: 0xc2c9d4, roughness: 0.24, metalness: 0.80, envMapIntensity: 1.8 }),
+          ledDiff: new THREE.MeshBasicMaterial({ color: 0x8ef2ff }),
+          ledGroove: new THREE.MeshStandardMaterial({ color: 0x1e2430, roughness: 0.45, metalness: 0.4 }),
+          scr: new THREE.MeshBasicMaterial({ map: raceScrTex }),
+          marq: new THREE.MeshBasicMaterial({ map: marqTex }),
+          seatGeo,
+        };
       }
-      batch.add(SHARED_GEOS.box, s.arcadeCabinetMat, {
-        x: prop.x - 0.68 * sinR,
-        y: 1.15,
-        z: prop.z - 0.68 * cosR,
-        ry: rot,
-        sx: 1.6,
-        sy: 1.9,
-        sz: 0.66,
-      });
-      // Screen cleanly offset in front of cabinet hood (zero Z-fighting/clip)
-      batch.add(SHARED_GEOS.box, s.arcadeScreenMats[1], {
-        x: prop.x - 0.32 * sinR,
-        y: 1.32,
-        z: prop.z - 0.32 * cosR,
-        ry: rot,
-        sx: 1.32,
-        sy: 0.88,
-        sz: 0.05,
-      });
-      batch.add(SHARED_GEOS.box, s.neonColors[0], {
-        x: prop.x - 0.34 * sinR,
-        y: 1.98,
-        z: prop.z - 0.34 * cosR,
-        ry: rot,
-        sx: 1.48,
-        sy: 0.14,
-        sz: 0.08,
-      });
+      const rm = s._l3999RideMats;
+      const rot = prop.rotY || 0;
+      const rg = new THREE.Group();
+      rg.position.set(prop.x, 0, prop.z);
+      rg.rotation.y = rot;
+      const rAo = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
+      rAo.rotation.x = -Math.PI / 2; rAo.position.set(0, 0.032, 0); rAo.scale.set(2.48, 3.08, 1);
+      // Beveled skirt deck platform + recessed milky cyan LED diffuser channel + anti-slip tread plate top
+      const deckSkirt = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.14, 2.38), rm.shell);
+      deckSkirt.position.set(0, 0.085, 0); deckSkirt.castShadow = true; deckSkirt.receiveShadow = true;
+      const deckTread = new THREE.Mesh(new THREE.BoxGeometry(1.70, 0.032, 2.30), rm.tread);
+      deckTread.position.set(0, 0.168, 0); deckTread.receiveShadow = true;
+      const deckAlumRim = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.028, 2.42), rm.alum);
+      deckAlumRim.position.set(0, 0.155, 0);
+      const ledRecess = new THREE.Mesh(new THREE.BoxGeometry(1.80, 0.038, 2.40), rm.ledGroove);
+      ledRecess.position.set(0, 0.042, 0);
+      const ledF = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.018, 0.018), rm.ledDiff);
+      ledF.position.set(0, 0.042, 1.202);
+      rg.add(rAo, deckSkirt, deckTread, deckAlumRim, ledRecess, ledF);
+      for (const sxS of [-0.902, 0.902]) {
+        const ledS = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.018, 2.36), rm.ledDiff);
+        ledS.position.set(sxS, 0.042, 0); rg.add(ledS);
+      }
+      // Sculpted twin racing bucket seats + bolster cushions + harness trim + sliders + pedals + steering wheels
+      for (const sxOff of [-0.43, 0.43]) {
+        const sAo = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
+        sAo.rotation.x = -Math.PI / 2; sAo.position.set(sxOff, 0.186, 0.56); sAo.scale.set(0.68, 0.72, 1);
+        const pedBase = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.04, 0.48), rm.shell);
+        pedBase.position.set(sxOff, 0.20, 0.56);
+        const pedBox = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.14, 0.42), rm.shell);
+        pedBox.position.set(sxOff, 0.29, 0.56);
+        const sliderL = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.028, 0.46), rm.alum);
+        sliderL.position.set(sxOff - 0.14, 0.365, 0.56);
+        const sliderR = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.028, 0.46), rm.alum);
+        sliderR.position.set(sxOff + 0.14, 0.365, 0.56);
+        const bucket = new THREE.Mesh(rm.seatGeo, rm.seatRed);
+        bucket.position.set(sxOff, 0.37, 0.62); bucket.rotation.y = Math.PI; bucket.castShadow = true;
+        // Center charcoal cushion + contoured backrest insert + through-shell harness pass-through bezels + rear spine ribs
+        const cush = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.055, 0.36), rm.seatPad);
+        cush.position.set(sxOff, 0.545, 0.47);
+        const backPad = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.50, 0.058), rm.seatPad);
+        backPad.position.set(sxOff, 0.86, 0.695); backPad.rotation.x = 0.17;
+        const headPad = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.17, 0.054), rm.seatPad);
+        headPad.position.set(sxOff, 1.24, 0.76); headPad.rotation.x = 0.10;
+        for (const hx of [-0.095, 0.095]) {
+          const slit = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.052, 0.255), rm.alum);
+          slit.position.set(sxOff + hx, 1.11, 0.825); slit.rotation.x = 0.14;
+          const slitHole = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.026, 0.268), rm.ledGroove);
+          slitHole.position.set(sxOff + hx, 1.11, 0.825); slitHole.rotation.x = 0.14;
+          rg.add(slit, slitHole);
+        }
+        // Sculpted rear vertical fiberglass spine ribs visible cleanly from behind
+        for (const rxRib of [-0.11, 0.0, 0.11]) {
+          const rib = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.66, 0.036), rm.shell);
+          rib.position.set(sxOff + rxRib, 0.86, 0.905); rib.rotation.x = 0.15;
+          rg.add(rib);
+        }
+        // Molded curved armrest rails on seat sides
+        for (const bSide of [-0.255, 0.255]) {
+          const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.030, 0.34, 10), rm.seatPad);
+          arm.rotation.x = Math.PI / 2; arm.position.set(sxOff + bSide, 0.67, 0.50);
+          rg.add(arm);
+        }
+        // Steering console upper cowl + recessed dark footwell cavity (metal pedals clearly visible!) + wheel
+        const dashCowl = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.30, 0.34), rm.shell);
+        dashCowl.position.set(sxOff, 0.68, -0.18); dashCowl.rotation.x = -0.24;
+        const dashTrim = new THREE.Mesh(new THREE.BoxGeometry(0.63, 0.022, 0.030), rm.alum);
+        dashTrim.position.set(sxOff, 0.54, -0.02);
+        const footWell = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.36, 0.22), rm.ledGroove);
+        footWell.position.set(sxOff, 0.36, -0.28);
+        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.044, 0.18, 12), rm.alum);
+        col.rotation.x = Math.PI / 2 - 0.32; col.position.set(sxOff, 0.78, -0.02);
+        const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.022, 14, 28), rm.seatPad);
+        wheel.rotation.x = -0.32; wheel.position.set(sxOff, 0.82, 0.06);
+        // 3 sculpted aluminum steering wheel spokes connecting hub -> rim!
+        for (const spAng of [Math.PI * 0.5, Math.PI * 1.18, Math.PI * 1.82]) {
+          const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.13, 0.016), rm.alum);
+          spoke.position.set(sxOff + Math.cos(spAng) * 0.068, 0.82 + Math.sin(spAng) * 0.065, 0.06 - Math.sin(spAng) * 0.021);
+          spoke.rotation.x = -0.32; spoke.rotation.z = spAng - Math.PI * 0.5;
+          rg.add(spoke);
+        }
+        // Mini backlit tachometer/speedometer cluster bezel behind steering wheel (real dial markings!)
+        if (!s._l3999GaugeFaceTex) {
+          const gc = document.createElement("canvas"); gc.width = 256; gc.height = 64;
+          const gx = gc.getContext("2d");
+          gx.fillStyle = "#0e1a28"; gx.fillRect(0, 0, 256, 64);
+          for (const cx of [64, 192]) {
+            gx.strokeStyle = "#4ae4ff"; gx.lineWidth = 3; gx.beginPath(); gx.arc(cx, 38, 22, Math.PI, Math.PI * 2); gx.stroke();
+            gx.strokeStyle = "#ff5068"; gx.beginPath(); gx.arc(cx, 38, 22, Math.PI * 1.75, Math.PI * 2); gx.stroke();
+            gx.strokeStyle = "#ffe680"; gx.lineWidth = 2; gx.beginPath(); gx.moveTo(cx, 38); gx.lineTo(cx + 12, 24); gx.stroke();
+          }
+          gx.fillStyle = "#ffd866"; gx.font = "900 22px sans-serif"; gx.textAlign = "center"; gx.fillText("248", 128, 38);
+          gx.fillStyle = "#8ce0ff"; gx.font = "bold 10px sans-serif"; gx.fillText("KM/H", 128, 54);
+          s._l3999GaugeFaceTex = new THREE.CanvasTexture(gc); s._l3999GaugeFaceTex.colorSpace = THREE.SRGBColorSpace;
+        }
+        const gaugeRim = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.075, 0.03), rm.alum);
+        gaugeRim.position.set(sxOff, 0.855, -0.10); gaugeRim.rotation.x = -0.24;
+        const gaugeFace = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 0.055), new THREE.MeshBasicMaterial({ map: s._l3999GaugeFaceTex }));
+        gaugeFace.position.set(sxOff, 0.855, -0.084); gaugeFace.rotation.x = -0.24;
+        rg.add(gaugeRim, gaugeFace);
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.046, 0.026, 12), rm.seatRed);
+        hub.rotation.x = Math.PI / 2 - 0.32; hub.position.set(sxOff, 0.82, 0.06);
+        const pedalBox = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.24, 0.14), rm.shell);
+        pedalBox.position.set(sxOff, 0.28, -0.32); pedalBox.rotation.x = -0.20;
+        rg.add(pedalBox);
+        // Dark recessed footwell housing framing the twin angled pedals cleanly
+        const footWellBox = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.24, 0.04), rm.ledGroove);
+        footWellBox.position.set(sxOff, 0.28, -0.34); rg.add(footWellBox);
+        for (const pxF of [-0.11, 0.09]) {
+          const pArm = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.16, 0.024), rm.alum);
+          pArm.position.set(sxOff + pxF, 0.36, -0.22); pArm.rotation.x = -0.32;
+          const pedal = new THREE.Mesh(new THREE.BoxGeometry(0.088, 0.14, 0.020), rm.alum);
+          pedal.position.set(sxOff + pxF, 0.29, -0.15); pedal.rotation.x = -0.52;
+          const pRib = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.016, 0.024), rm.ledGroove);
+          pRib.position.set(sxOff + pxF, 0.31, -0.156); pRib.rotation.x = -0.52;
+          rg.add(pArm, pedal, pRib);
+        }
+        rg.add(sAo, pedBase, pedBox, sliderL, sliderR, bucket, cush, backPad, headPad, dashCowl, dashTrim, footWell, col, wheel, hub);
+      }
+      // Center IC card reader / coin pedestal + dual gated sequential shifters (1 per seat!)
+      const coinPed = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.62, 0.30), rm.shell);
+      coinPed.position.set(0, 0.49, -0.06);
+      const coinPedTop = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.03, 0.32), rm.alum);
+      coinPedTop.position.set(0, 0.805, -0.06);
+      for (const shX of [-0.14, 0.14]) {
+        const shiftPlate = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.014, 0.11), rm.ledGroove);
+        shiftPlate.position.set(shX, 0.824, -0.05);
+        const shiftBoot = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.038, 0.050, 10), rm.ledGroove);
+        shiftBoot.position.set(shX, 0.848, -0.05);
+        const shiftRod = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.10, 8), rm.alum);
+        shiftRod.position.set(shX, 0.91, -0.04); shiftRod.rotation.x = 0.18;
+        const shiftKnob = new THREE.Mesh(new THREE.SphereGeometry(0.025, 14, 12), rm.seatRed);
+        shiftKnob.position.set(shX, 0.96, -0.03);
+        rg.add(shiftPlate, shiftBoot, shiftRod, shiftKnob);
+      }
+      const tapLed = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.06, 0.016), rm.ledDiff);
+      tapLed.position.set(0, 0.70, 0.094);
+      rg.add(coinPed, coinPedTop, tapLed);
+      // Gunmetal display hood cabinet + aluminum corner posts + louvers + screen reflective cover glass + marquee
+      const hood = new THREE.Mesh(new THREE.BoxGeometry(1.64, 1.94, 0.68), [rm.shell, rm.shell, rm.shell, rm.shell, rm.shell, rm.backPanel]);
+      hood.position.set(0, 1.15, -0.68); hood.castShadow = true;
+      for (const [cxP, czP] of [[-0.81, -0.35], [0.81, -0.35], [-0.81, -1.01], [0.81, -1.01]]) {
+        const trimP = new THREE.Mesh(new THREE.BoxGeometry(0.048, 1.98, 0.048), rm.alum);
+        trimP.position.set(cxP, 1.15, czP); rg.add(trimP);
+      }
+      for (const sxB of [-0.826, 0.826]) {
+        // Crisp racing livery diagonal panel graphics on outer sides of TURBO CIRCUIT cabinet!
+        if (!s._l3999RideSideLiveryMat) {
+          const rc = document.createElement("canvas"); rc.width = 256; rc.height = 512;
+          const rx = rc.getContext("2d");
+          rx.fillStyle = "#262c38"; rx.fillRect(0, 0, 256, 512);
+          rx.fillStyle = "#c82e3c";
+          rx.beginPath(); rx.moveTo(0, 320); rx.lineTo(256, 120); rx.lineTo(256, 200); rx.lineTo(0, 400); rx.closePath(); rx.fill();
+          rx.fillStyle = "#48dcff";
+          rx.beginPath(); rx.moveTo(0, 412); rx.lineTo(256, 212); rx.lineTo(256, 236); rx.lineTo(0, 436); rx.closePath(); rx.fill();
+          rx.fillStyle = "#ffffff"; rx.font = "900 44px sans-serif"; rx.textAlign = "center"; rx.fillText("01", 128, 86);
+          rx.font = "800 22px sans-serif"; rx.fillText("TURBO", 128, 122);
+          const rt = new THREE.CanvasTexture(rc); rt.colorSpace = THREE.SRGBColorSpace; rt.anisotropy = 4;
+          s._l3999RideSideLiveryMat = new THREE.MeshPhysicalMaterial({ map: rt, roughness: 0.26, clearcoat: 0.72 });
+        }
+        const sideLiv = new THREE.Mesh(new THREE.PlaneGeometry(0.60, 1.80), s._l3999RideSideLiveryMat);
+        sideLiv.position.set(sxB, 1.15, -0.68); sideLiv.rotation.y = sxB > 0 ? Math.PI / 2 : -Math.PI / 2;
+        rg.add(sideLiv);
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.012, 1.48, 0.08), rm.seatRed);
+        stripe.position.set(sxB, 1.12, -0.58);
+        const stripeC = new THREE.Mesh(new THREE.BoxGeometry(0.012, 1.48, 0.03), rm.ledDiff);
+        stripeC.position.set(sxB, 1.12, -0.50);
+        for (let lv = 0; lv < 5; lv++) {
+          const louverBack = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.048, 0.25), new THREE.MeshBasicMaterial({ color: 0x0b0e14 }));
+          louverBack.position.set(sxB, 0.56 + lv * 0.075, -0.78);
+          const louverFin = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.020, 0.24), rm.shell);
+          louverFin.position.set(sxB, 0.57 + lv * 0.075, -0.78); louverFin.rotation.z = sxB > 0 ? -0.32 : 0.32;
+          rg.add(louverBack, louverFin);
+        }
+        rg.add(stripe, stripeC);
+      }
+      const scrBezel = new THREE.Mesh(new THREE.BoxGeometry(1.48, 1.02, 0.045), rm.ledGroove);
+      scrBezel.position.set(0, 1.32, -0.33);
+      const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.36, 0.90), rm.scr);
+      scr.position.set(0, 1.32, -0.304);
+      const scrGlass = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.38, 0.92),
+        new THREE.MeshPhysicalMaterial({ map: s._l3999CrtSheenTex || null, color: 0xffffff, roughness: 0.02, metalness: 0.28, clearcoat: 1.0, transparent: true, opacity: s._l3999CrtSheenTex ? 0.62 : 0.22, envMapIntensity: 5.5, depthWrite: false })
+      );
+      scrGlass.position.set(0, 1.32, -0.298);
+      if (!s._l3999HardGlassSheenTex) {
+        const hsC = document.createElement("canvas"); hsC.width = 256; hsC.height = 256;
+        const hx = hsC.getContext("2d");
+        hx.clearRect(0, 0, 256, 256);
+        hx.save(); hx.translate(128, 128); hx.rotate(-0.42);
+        const hg = hx.createLinearGradient(0, -190, 0, 190);
+        hg.addColorStop(0.0, "rgba(255,250,242,0.40)"); hg.addColorStop(0.24, "rgba(225,244,255,0.22)");
+        hg.addColorStop(0.28, "rgba(255,255,255,0.0)"); hg.addColorStop(0.35, "rgba(225,242,255,0.14)");
+        hg.addColorStop(0.45, "rgba(255,255,255,0.0)"); hg.addColorStop(1.0, "rgba(255,255,255,0.0)");
+        hx.fillStyle = hg; hx.fillRect(-240, -240, 480, 480); hx.restore();
+        s._l3999HardGlassSheenTex = new THREE.CanvasTexture(hsC); s._l3999HardGlassSheenTex.colorSpace = THREE.SRGBColorSpace;
+      }
+      const scrSheen = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.36, 0.90),
+        new THREE.MeshBasicMaterial({ map: s._l3999HardGlassSheenTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      scrSheen.position.set(0, 1.32, -0.295);
+      rg.add(scrGlass, scrSheen);
+      const marqBox = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.32, 0.16), rm.alum);
+      marqBox.position.set(0, 1.98, -0.34);
+      const marqInner = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.27, 0.18), rm.ledGroove);
+      marqInner.position.set(0, 1.98, -0.34);
+      const marqFace = new THREE.Mesh(new THREE.PlaneGeometry(1.48, 0.24), rm.marq);
+      marqFace.position.set(0, 1.98, -0.248);
+      rg.add(hood, scrBezel, scr, marqBox, marqInner, marqFace);
+      group.add(rg);
     } else if (prop.kind === "L3999_CLAW_MACHINE") {
-      // Framed claw machine: base deck, 4 aluminum corner posts, grounded prizes, overhead gantry & claw arm, coin panel
+      // Upgraded yellow commercial claw machine (Arcade2-scaled.jpg TOY CHEST): glossy enamel yellow w/ rounded aluminum corner posts,
+      // backlit radial marquee lightbox, translucent hinged prize chute flap (zero black crush!), riveted coin door w/ IC reader,
+      // bright vertical LED corner bars, overhead white diffuser panel, and cute multi-part sculpted plushies (bears, bunnies, chicks + capsules)!
+      if (!s._l3999ClawMats) {
+        const makeTex = (w, h, draw) => {
+          const c = document.createElement("canvas"); c.width = w; c.height = h;
+          draw(c.getContext("2d"), w, h);
+          const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+          return t;
+        };
+        const mqTex = makeTex(512, 128, (ctx, w, h) => {
+          const bg = ctx.createRadialGradient(256, 64, 18, 256, 64, 280);
+          bg.addColorStop(0.0, "#2c68b8"); bg.addColorStop(0.65, "#153264"); bg.addColorStop(1.0, "#0d1f42");
+          ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = "#ffd95c"; ctx.lineWidth = 7; ctx.strokeRect(8, 8, w - 16, h - 16);
+          ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.strokeRect(16, 16, w - 32, h - 32);
+          ctx.fillStyle = "#ffd95c";
+          for (const sx of [52, w - 52]) {
+            ctx.beginPath(); ctx.arc(sx, 64, 12, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#fff8dc"; ctx.beginPath(); ctx.arc(sx, 64, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#ffd95c";
+          }
+          ctx.fillStyle = "#fffaf0"; ctx.font = "900 54px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText("TOY CHEST", 256, 67);
+        });
+        const coinTex = makeTex(256, 320, (ctx, w, h) => {
+          ctx.fillStyle = "#2b303c"; ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = "#6c768a"; ctx.lineWidth = 8; ctx.strokeRect(6, 6, w - 12, h - 12);
+          // 4 corner silver rivets
+          ctx.fillStyle = "#b0bac8";
+          for (const [rx, ry] of [[22, 22], [w - 22, 22], [22, h - 22], [w - 22, h - 22]]) {
+            ctx.beginPath(); ctx.arc(rx, ry, 6, 0, Math.PI * 2); ctx.fill();
+          }
+          // Dual coin slots & glowing orange reject buttons
+          for (const bx of [58, 146]) {
+            ctx.fillStyle = "#161920"; ctx.fillRect(bx, 58, 52, 74);
+            ctx.fillStyle = "#ff8a3a"; ctx.fillRect(bx + 10, 72, 32, 44);
+            ctx.fillStyle = "#7c8698"; ctx.fillRect(bx - 4, 168, 60, 44);
+            ctx.fillStyle = "#12151c"; ctx.fillRect(bx + 4, 180, 44, 24);
+          }
+          // IC card reader label at bottom
+          ctx.fillStyle = "#192130"; ctx.fillRect(42, 238, 172, 54);
+          ctx.strokeStyle = "#48e6ff"; ctx.lineWidth = 3; ctx.strokeRect(42, 238, 172, 54);
+          ctx.fillStyle = "#d8f6ff"; ctx.font = "bold 18px sans-serif"; ctx.textAlign = "center"; ctx.fillText("TAP / COIN", 128, 272);
+        });
+        const flapTex = makeTex(256, 256, (ctx, w, h) => {
+          ctx.fillStyle = "rgba(210,224,240,0.42)"; ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = "rgba(255,255,255,0.6)"; ctx.lineWidth = 6; ctx.strokeRect(8, 8, w - 16, h - 16);
+          ctx.fillStyle = "rgba(255,255,255,0.72)"; ctx.font = "900 38px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText("PUSH", 128, 140);
+        });
+        s._l3999ClawMats = {
+          yPaint: new THREE.MeshPhysicalMaterial({ color: 0xe6ad30, roughness: 0.26, metalness: 0.14, clearcoat: 0.52, clearcoatRoughness: 0.22, envMapIntensity: 1.5 }),
+          alum: new THREE.MeshStandardMaterial({ color: 0xcbd2dc, roughness: 0.22, metalness: 0.84, envMapIntensity: 1.9 }),
+          darkTrim: new THREE.MeshStandardMaterial({ color: 0x2f3542, roughness: 0.44, metalness: 0.35 }),
+          chuteWell: new THREE.MeshStandardMaterial({ color: 0x3b4456, roughness: 0.62, metalness: 0.18 }),
+          chuteFlap: new THREE.MeshPhysicalMaterial({ map: flapTex, transparent: true, opacity: 0.68, roughness: 0.12, metalness: 0.08, clearcoat: 0.9, depthWrite: false }),
+          // Clean diagonal reflection sheen texture for tempered acrylic display glass!
+          glass: (() => {
+            const gc = document.createElement("canvas"); gc.width = 128; gc.height = 128;
+            const gx = gc.getContext("2d");
+            const gg = gx.createLinearGradient(0, 0, 128, 128);
+            gg.addColorStop(0.0, "rgba(255,255,255,0.44)");
+            gg.addColorStop(0.20, "rgba(220,244,255,0.18)");
+            gg.addColorStop(0.45, "rgba(255,255,255,0.03)");
+            gg.addColorStop(0.70, "rgba(215,240,255,0.22)");
+            gg.addColorStop(1.0, "rgba(255,255,255,0.04)");
+            gx.fillStyle = gg; gx.fillRect(0, 0, 128, 128);
+            const gt = new THREE.CanvasTexture(gc); gt.colorSpace = THREE.SRGBColorSpace;
+            return new THREE.MeshPhysicalMaterial({ map: gt, color: 0xe6f4ff, roughness: 0.02, metalness: 0.28, clearcoat: 1.0, transparent: true, opacity: 0.34, envMapIntensity: 4.6, depthWrite: false });
+          })(),
+          ledWhite: new THREE.MeshBasicMaterial({ color: 0x868e9a }),
+          marq: new THREE.MeshBasicMaterial({ map: mqTex }),
+          marqAlt: new THREE.MeshBasicMaterial({
+            map: makeTex(512, 128, (ctx, w, h) => {
+              const bg = ctx.createRadialGradient(256, 64, 18, 256, 64, 280);
+              bg.addColorStop(0.0, "#7c2e78"); bg.addColorStop(0.65, "#361858"); bg.addColorStop(1.0, "#1c0e34");
+              ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+              ctx.strokeStyle = "#6ce8ff"; ctx.lineWidth = 7; ctx.strokeRect(8, 8, w - 16, h - 16);
+              ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.strokeRect(16, 16, w - 32, h - 32);
+              ctx.fillStyle = "#ffffff"; ctx.font = "900 54px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+              ctx.fillText("PRIZE ZONE", 256, 67);
+            }),
+          }),
+          coin: new THREE.MeshStandardMaterial({ map: coinTex, roughness: 0.36, metalness: 0.56, envMapIntensity: 1.5 }),
+          cream: new THREE.MeshStandardMaterial({ color: 0xf0e9dc, roughness: 0.96, metalness: 0.0 }),
+          noseDark: new THREE.MeshStandardMaterial({ color: 0x242024, roughness: 0.45, metalness: 0.05 }),
+          beak: new THREE.MeshStandardMaterial({ color: 0xe8a448, roughness: 0.62, metalness: 0.02 }),
+        };
+      }
+      const cm = s._l3999ClawMats;
       const rot = prop.rotY || 0;
-      const cosR = Math.cos(rot);
-      const sinR = Math.sin(rot);
-      batch.add(getSharedBoxGeo(1.05, 0.9, 1.05, 1.0), s.l3999ClawYellowMat, {
-        x: prop.x,
-        y: 0.45,
-        z: prop.z,
-        ry: rot,
-      });
-      for (const [cx, cz] of [[-0.49, -0.49], [0.49, -0.49], [-0.49, 0.49], [0.49, 0.49]]) {
-        batch.add(SHARED_GEOS.box, s.rimMat, {
-          x: prop.x + cx * cosR + cz * sinR,
-          y: 1.42,
-          z: prop.z - cx * sinR + cz * cosR,
-          ry: rot,
-          sx: 0.06,
-          sy: 1.08,
-          sz: 0.06,
-        });
+      const cg = new THREE.Group();
+      cg.position.set(prop.x, 0, prop.z);
+      cg.rotation.y = rot;
+      const cVariant = Math.abs(Math.round((prop.x || 0) * 10 + (prop.z || 0) * 7)) % 2;
+      const cAo = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
+      cAo.rotation.x = -Math.PI / 2; cAo.position.set(0, 0.032, 0.04); cAo.scale.set(1.86, 1.90, 1);
+      const cAo2 = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
+      cAo2.rotation.x = -Math.PI / 2; cAo2.position.set(0, 0.033, 0.02); cAo2.scale.set(1.42, 1.44, 1);
+      const kick = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.08, 0.98), cm.darkTrim); kick.position.set(0, 0.04, 0);
+      const base = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.82, 1.06), cVariant === 0 ? cm.yPaint : new THREE.MeshPhysicalMaterial({ color: 0x5d9ec8, roughness: 0.24, metalness: 0.16, clearcoat: 0.58, clearcoatRoughness: 0.20, envMapIntensity: 1.65 }));
+      base.position.set(0, 0.49, 0); base.castShadow = true; base.receiveShadow = true;
+      const trimBand = new THREE.Mesh(new THREE.BoxGeometry(1.10, 0.046, 1.10), cm.alum); trimBand.position.set(0, 0.90, 0);
+      const baseBotTrim = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.026, 1.08), cm.alum); baseBotTrim.position.set(0, 0.092, 0);
+      // Clean factory side/front pinstripe decorative trim molding & panel reveal seam (zero wear/dirt!)
+      const sideAccentMat = new THREE.MeshStandardMaterial({ color: cVariant === 0 ? 0xf7e19c : 0xaad8f5, roughness: 0.28, metalness: 0.16 });
+      const midBand = new THREE.Mesh(new THREE.BoxGeometry(1.072, 0.026, 1.072), sideAccentMat); midBand.position.set(0, 0.72, 0);
+      const seamBand = new THREE.Mesh(new THREE.BoxGeometry(1.068, 0.008, 1.068), cm.darkTrim); seamBand.position.set(0, 0.695, 0);
+      cg.add(cAo, cAo2, kick, base, trimBand, baseBotTrim, midBand, seamBand);
+      // Crisp spotless printed vinyl arcade decal panels on TOY CHEST lower base sides (zero flat solid plastic!)
+      if (!s._l3999ClawDecalTexs) {
+        const mkDec = (bg, acc, t1) => {
+          const c = document.createElement("canvas"); c.width = 256; c.height = 192;
+          const x = c.getContext("2d");
+          x.fillStyle = bg; x.fillRect(0, 0, 256, 192);
+          x.fillStyle = acc;
+          x.beginPath(); x.moveTo(0, 148); x.lineTo(256, 52); x.lineTo(256, 86); x.lineTo(0, 182); x.closePath(); x.fill();
+          x.fillStyle = "rgba(255,255,255,0.45)";
+          x.beginPath(); x.moveTo(0, 118); x.lineTo(256, 22); x.lineTo(256, 36); x.lineTo(0, 132); x.closePath(); x.fill();
+          x.strokeStyle = "#ffffff"; x.lineWidth = 4; x.strokeRect(8, 8, 240, 176);
+          x.fillStyle = "#ffffff"; x.font = "900 28px sans-serif"; x.textAlign = "center"; x.fillText(t1, 128, 102);
+          x.font = "700 16px sans-serif"; x.fillText("PRIZE ARCADE", 128, 132);
+          const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+          return new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.24, clearcoat: 0.65 });
+        };
+        s._l3999ClawDecalTexs = [mkDec("#d89f28", "#ffea88", "WIN A PLUSH!"), mkDec("#4a8ec0", "#8ce4ff", "WIN A PLUSH!")];
       }
-      batch.add(SHARED_GEOS.box, s.l3999GlassDoorMat, {
-        x: prop.x,
-        y: 1.42,
-        z: prop.z,
-        ry: rot,
-        sx: 0.96,
-        sy: 1.02,
-        sz: 0.96,
-      });
-      batch.add(SHARED_GEOS.box, s.l3999ClawYellowMat, {
-        x: prop.x,
-        y: 2.08,
-        z: prop.z,
-        ry: rot,
-        sx: 1.08,
-        sy: 0.28,
-        sz: 1.08,
-      });
-      // Control ledge & glowing joystick on front (+Z local)
-      batch.add(SHARED_GEOS.box, s.rimMat, {
-        x: prop.x + 0.56 * sinR,
-        y: 0.86,
-        z: prop.z + 0.56 * cosR,
-        ry: rot,
-        sx: 0.86,
-        sy: 0.10,
-        sz: 0.16,
-      });
-      // Overhead crane gantry rail, dropped cable & 3-prong claw gripper
-      batch.add(SHARED_GEOS.box, s.rimMat, { x: prop.x, y: 1.88, z: prop.z, ry: rot, sx: 0.88, sy: 0.04, sz: 0.06 });
-      batch.add(getSharedPipeGeometry(0.012, 0.36, 6), s.rimMat, { x: prop.x + 0.12 * cosR, y: 1.70, z: prop.z - 0.12 * sinR });
-      batch.add(getSharedPipeGeometry(0.045, 0.05, 8), s.rimMat, { x: prop.x + 0.12 * cosR, y: 1.52, z: prop.z - 0.12 * sinR });
+      for (const sdX of [-0.533, 0.533]) {
+        const sDec = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.52), s._l3999ClawDecalTexs[cVariant]);
+        sDec.position.set(sdX, 0.40, 0); sDec.rotation.y = sdX > 0 ? Math.PI / 2 : -Math.PI / 2;
+        cg.add(sDec);
+      }
+      // 4 rounded brushed-aluminum corner posts (full cabinet height!) + bright interior LED strip tubes
+      for (const [px, pz] of [[-0.505, -0.505], [0.505, -0.505], [-0.505, 0.505], [0.505, 0.505]]) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.072, 1.08, 0.072), cm.alum); post.position.set(px, 1.44, pz);
+        const cornerCap = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.84, 10), cm.alum); cornerCap.position.set(px, 0.49, pz);
+        const led = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.98, 0.024), cm.ledWhite); led.position.set(px * 0.89, 1.44, pz * 0.89);
+        cg.add(post, cornerCap, led);
+      }
+      // Glass enclosure + crisp diagonal AdditiveBlending acrylic sheen overlays + recessed overhead white diffuser tray
+      const glassBox = new THREE.Mesh(new THREE.BoxGeometry(0.98, 1.04, 0.98), cm.glass); glassBox.position.set(0, 1.44, 0);
+      if (!s._l3999HardGlassSheenTex) {
+        const hsC = document.createElement("canvas"); hsC.width = 256; hsC.height = 256;
+        const hx = hsC.getContext("2d");
+        hx.clearRect(0, 0, 256, 256);
+        hx.save(); hx.translate(128, 128); hx.rotate(-0.42);
+        const hg = hx.createLinearGradient(0, -190, 0, 190);
+        hg.addColorStop(0.0, "rgba(255,250,242,0.40)"); hg.addColorStop(0.24, "rgba(225,244,255,0.22)");
+        hg.addColorStop(0.28, "rgba(255,255,255,0.0)"); hg.addColorStop(0.35, "rgba(225,242,255,0.14)");
+        hg.addColorStop(0.45, "rgba(255,255,255,0.0)"); hg.addColorStop(1.0, "rgba(255,255,255,0.0)");
+        hx.fillStyle = hg; hx.fillRect(-240, -240, 480, 480); hx.restore();
+        s._l3999HardGlassSheenTex = new THREE.CanvasTexture(hsC); s._l3999HardGlassSheenTex.colorSpace = THREE.SRGBColorSpace;
+      }
+      const cSheenMat = new THREE.MeshBasicMaterial({ map: s._l3999HardGlassSheenTex, transparent: true, opacity: 0.86, blending: THREE.AdditiveBlending, depthWrite: false });
+      const cSheenF = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.98), cSheenMat); cSheenF.position.set(0, 1.44, 0.494);
+      const cSheenR = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.98), cSheenMat); cSheenR.rotation.y = Math.PI / 2; cSheenR.position.set(0.494, 1.44, 0);
+      const cSheenL = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.98), cSheenMat); cSheenL.rotation.y = -Math.PI / 2; cSheenL.position.set(-0.494, 1.44, 0);
+      cg.add(cSheenF, cSheenR, cSheenL);
+      const diffTray = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.86), cm.ledWhite);
+      diffTray.rotation.x = Math.PI / 2; diffTray.position.set(0, 1.945, 0);
+      // Layered canopy + beveled marquee lightbox (distinct title & colorway per machine!)
+      const canopyMat = cVariant === 0 ? cm.yPaint : new THREE.MeshPhysicalMaterial({ color: 0x5d9ec8, roughness: 0.24, metalness: 0.16, clearcoat: 0.58, clearcoatRoughness: 0.20, envMapIntensity: 1.65 });
+      const canopy = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.28, 1.12), canopyMat); canopy.position.set(0, 2.10, 0); canopy.castShadow = true;
+      const canTrim = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.028, 1.14), cm.alum); canTrim.position.set(0, 1.97, 0);
+      const marqRim = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.23, 0.04), cm.alum); marqRim.position.set(0, 2.10, 0.556);
+      const marqFace = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.19), cVariant === 0 ? cm.marq : cm.marqAlt); marqFace.position.set(0, 2.10, 0.578);
+      cg.add(glassBox, diffTray, canopy, canTrim, marqRim, marqFace);
+      // Control deck + dust washer joystick + cyan/white buttons + LED credit readout
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.11, 0.22), cm.alum); deck.position.set(0, 0.86, 0.60);
+      const deckTop = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.014, 0.18), cm.darkTrim); deckTop.position.set(0, 0.918, 0.60);
+      const washer = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.030, 0.010, 14), cm.noseDark); washer.position.set(-0.20, 0.928, 0.62);
+      const jStick = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, 0.085, 8), cm.alum); jStick.position.set(-0.20, 0.968, 0.62);
+      const jBall = new THREE.Mesh(new THREE.SphereGeometry(0.027, 14, 10), new THREE.MeshPhysicalMaterial({ color: 0xe84862, roughness: 0.2, clearcoat: 0.8 })); jBall.position.set(-0.20, 1.015, 0.62);
+      const dBtn = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 0.026, 14), new THREE.MeshBasicMaterial({ color: 0x48e6ff })); dBtn.position.set(0.16, 0.935, 0.62);
+      const sBtn = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.024, 0.022, 12), new THREE.MeshBasicMaterial({ color: 0xffffff })); sBtn.position.set(0.28, 0.932, 0.62);
+      // Recessed prize chute with translucent hinged PUSH flap (zero flat black rectangle!)
+      const chuteOuter = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.42, 0.055), cm.alum); chuteOuter.position.set(-0.22, 0.37, 0.532);
+      const chuteBack = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.34, 0.04), cm.chuteWell); chuteBack.position.set(-0.22, 0.37, 0.538);
+      const chuteFloor = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.03, 0.14), cm.alum); chuteFloor.position.set(-0.22, 0.215, 0.52);
+      const chuteFlap = new THREE.Mesh(new THREE.PlaneGeometry(0.31, 0.26), cm.chuteFlap); chuteFlap.position.set(-0.22, 0.40, 0.562); chuteFlap.rotation.x = 0.06;
+      // Riveted coin door + glowing coin slots + IC card tap plate
+      const coinDoor = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.38, 0.036), cm.coin); coinDoor.position.set(0.26, 0.50, 0.532);
+      const coinRim = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.40, 0.026), cm.alum); coinRim.position.set(0.26, 0.50, 0.526);
+      // Grounded 3D acrylic prize drop-chute enclosure seated flush on deck (y=0.91 -> 1.19) with 4 aluminum corner posts!
+      const dropWall = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.28, 0.30), new THREE.MeshPhysicalMaterial({ color: 0xd0e4f6, roughness: 0.10, clearcoat: 1.0, transparent: true, opacity: 0.44, depthWrite: false }));
+      dropWall.position.set(-0.30, 1.05, 0.30);
+      const dropRim = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.020, 0.32), cm.alum);
+      dropRim.position.set(-0.30, 1.19, 0.30);
+      const dropWell = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.020, 0.26), cm.noseDark);
+      dropWell.position.set(-0.30, 0.922, 0.30);
+      for (const [dpx, dpz] of [[-0.145, -0.145], [0.145, -0.145], [-0.145, 0.145], [0.145, 0.145]]) {
+        const dp = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.28, 0.018), cm.alum);
+        dp.position.set(-0.30 + dpx, 1.05, 0.30 + dpz);
+        cg.add(dp);
+      }
+      cg.add(deck, deckTop, washer, jStick, jBall, dBtn, sBtn, chuteOuter, chuteBack, chuteFloor, chuteFlap, coinRim, coinDoor, dropWall, dropRim, dropWell);
+      // Thick high-contrast brushed-chrome X/Y gantry + cable + unmistakable 3-prong gripper claw!
+      const clawX = cVariant === 0 ? 0.14 : -0.10;
+      const clawZ = cVariant === 0 ? 0.04 : -0.10;
+      const clawDrop = cVariant === 0 ? 0.42 : 0.48;
+      const railX = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.040, 0.052), cm.alum); railX.position.set(0, 1.86, 0);
+      const railZ = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.040, 0.92), cm.alum); railZ.position.set(clawX, 1.86, 0);
+      const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, clawDrop, 10), cm.darkTrim); cable.position.set(clawX, 1.86 - clawDrop * 0.5, clawZ);
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.042, 0.075, 14), cm.darkTrim); hub.position.set(clawX, 1.86 - clawDrop - 0.025, clawZ);
+      const hubCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.022, 14), cm.alum); hubCollar.position.set(clawX, 1.86 - clawDrop - 0.012, clawZ);
+      cg.add(railX, railZ, cable, hub, hubCollar);
       for (let gi = 0; gi < 3; gi++) {
-        const ga = (gi / 3) * Math.PI * 2;
-        batch.add(SHARED_GEOS.box, s.rimMat, {
-          x: prop.x + 0.12 * cosR + Math.cos(ga) * 0.065,
-          y: 1.44,
-          z: prop.z - 0.12 * sinR + Math.sin(ga) * 0.065,
-          ry: -ga,
-          rz: 0.42,
-          sx: 0.018,
-          sy: 0.16,
-          sz: 0.018,
-        });
+        const ga = (gi / 3) * Math.PI * 2 + (cVariant * 0.5);
+        const prong = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.18, 0.020), cm.alum);
+        prong.position.set(clawX + Math.cos(ga) * 0.068, 1.86 - clawDrop - 0.105, clawZ + Math.sin(ga) * 0.068); prong.rotation.set(0, -ga, 0.44);
+        cg.add(prong);
       }
-      // Prizes resting strictly flush on base top (y=0.90)
-      for (let pi = 0; pi < 3; pi++) {
-        const pxOff = (pi - 1) * 0.24;
-        batch.add(SHARED_GEOS.box, s.neonColors[pi % s.neonColors.length], {
-          x: prop.x + pxOff * cosR,
-          y: 1.01,
-          z: prop.z - pxOff * sinR,
-          ry: rot + pi * 0.5,
-          sx: 0.22,
-          sy: 0.22,
-          sz: 0.22,
-        });
-      }
+      // Sculpted multi-part plushies (Bear, Bunny, Chick) with distinct variant order & rotations (ZERO twin clones!)
+      const plushCols = cVariant === 0
+        ? [0xdba0b2, 0x9ac4d8, 0xe2cc94, 0xb8a0d2, 0x9cc8b2, 0xd8b298]
+        : [0x9ac4d8, 0xd8b298, 0xb8a0d2, 0xe2cc94, 0xdba0b2, 0x9cc8b2];
+      const plushDefs = cVariant === 0 ? [
+        [0.14, 0.99, -0.18, 0.3, 0], [0.32, 0.99, -0.12, -0.5, 1], [0.22, 0.99, 0.14, 0.1, 2],
+        [-0.04, 0.99, -0.24, -0.2, 1], [-0.26, 0.99, -0.18, 0.6, 0], [0.26, 0.99, 0.30, -0.8, 0],
+        [0.02, 0.99, 0.06, 0.4, 2], [0.16, 1.11, -0.05, -0.3, 0], [-0.12, 1.11, -0.12, 0.2, 1],
+        [0.30, 1.12, 0.09, -0.6, 2],
+      ] : [
+        [0.24, 0.99, -0.20, -0.4, 2], [0.04, 0.99, -0.18, 0.5, 0], [0.30, 0.99, 0.08, -0.2, 1],
+        [-0.22, 0.99, -0.20, 0.3, 2], [0.14, 0.99, 0.26, 0.7, 1], [-0.02, 0.99, 0.14, -0.6, 0],
+        [0.30, 0.99, 0.28, 0.2, 0], [0.10, 1.11, -0.08, 0.4, 1], [-0.10, 1.11, -0.02, -0.5, 2],
+        [0.24, 1.12, -0.02, 0.3, 0],
+      ];
+      plushDefs.forEach(([plx, ply, plz, ryP, kindP], pi) => {
+        const pm = new THREE.MeshStandardMaterial({ color: plushCols[pi % plushCols.length], roughness: 0.98, metalness: 0.0 });
+        const pg = new THREE.Group(); pg.position.set(plx, ply, plz); pg.rotation.y = ryP;
+        const body = new THREE.Mesh(new THREE.SphereGeometry(0.088, 12, 10), pm); body.scale.set(1.0, 0.92, 0.92);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 10), pm); head.position.set(0, 0.105, 0.012);
+        const bowCol = new THREE.MeshStandardMaterial({ color: pi % 2 === 0 ? 0xf2dce2 : 0xdce8f4, roughness: 0.85 });
+        const collar = new THREE.Mesh(new THREE.TorusGeometry(0.044, 0.008, 6, 14), bowCol);
+        collar.rotation.x = Math.PI / 2; collar.position.set(0, 0.056, 0.014);
+        pg.add(collar);
+        // Stubby arms & legs
+        for (const sxA of [-0.075, 0.075]) {
+          const arm = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 6), pm); arm.position.set(sxA, 0.03, 0.04); arm.scale.set(0.85, 0.75, 1.3);
+          const leg = new THREE.Mesh(new THREE.SphereGeometry(0.034, 8, 6), pm); leg.position.set(sxA * 0.72, -0.05, 0.05); leg.scale.set(0.9, 0.7, 1.25);
+          pg.add(arm, leg);
+        }
+        // Tiny button eyes
+        for (const ex of [-0.024, 0.024]) {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.008, 6, 6), cm.noseDark); eye.position.set(ex, 0.115, 0.072); pg.add(eye);
+        }
+        if (kindP === 0) {
+          // Teddy bear ears + cream snout + nose
+          for (const ex of [-0.046, 0.046]) { const ear = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 6), pm); ear.position.set(ex, 0.162, 0.005); pg.add(ear); }
+          const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 6), cm.cream); muzzle.scale.set(1.15, 0.85, 0.9); muzzle.position.set(0, 0.095, 0.070);
+          const nose = new THREE.Mesh(new THREE.SphereGeometry(0.009, 6, 6), cm.noseDark); nose.position.set(0, 0.102, 0.090);
+          pg.add(muzzle, nose);
+        } else if (kindP === 1) {
+          // Bunny long floppy ears + cream belly
+          for (const ex of [-0.032, 0.032]) { const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.019, 0.095, 8), pm); ear.position.set(ex, 0.195, 0.0); ear.rotation.z = ex > 0 ? -0.18 : 0.18; pg.add(ear); }
+          const belly = new THREE.Mesh(new THREE.SphereGeometry(0.056, 8, 6), cm.cream); belly.position.set(0, 0.0, 0.052); belly.scale.set(0.85, 0.85, 0.65); pg.add(belly);
+        } else {
+          // Round chick/penguin with cream belly + orange beak
+          const belly = new THREE.Mesh(new THREE.SphereGeometry(0.058, 8, 6), cm.cream); belly.position.set(0, 0.0, 0.054); belly.scale.set(0.88, 0.92, 0.62);
+          const bk = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.032, 6), cm.beak); bk.rotation.x = Math.PI / 2; bk.position.set(0, 0.100, 0.082);
+          pg.add(belly, bk);
+        }
+        pg.add(body, head);
+        cg.add(pg);
+      });
+      group.add(cg);
     } else if (prop.kind === "L3999_KITCHEN_COUNTER") {
       // Grounded Arcade2-scaled.jpg KITCHEN counter with twin steel columns connecting counter -> soffit bulkhead (zero floating parts!)
       const rot = prop.rotY || 0;
@@ -11337,15 +12427,48 @@ function buildChunkGroup(chunkData) {
         sy: 0.72,
         sz: 0.1,
       });
-      // Back-wall warm backlit menu board mounted between the structural posts
-      batch.add(SHARED_GEOS.box, s.l3999NeonCoreWarm, {
-        x: prop.x - 0.41 * sinR,
+      // Back-wall crisp printed backlit KITCHEN menu board mounted between structural posts (zero blank yellow rectangle!)
+      if (!s._l3999KitchenMenuMat) {
+        const mc = document.createElement("canvas"); mc.width = 768; mc.height = 192;
+        const mx = mc.getContext("2d");
+        const mg = mx.createLinearGradient(0, 0, 768, 192);
+        mg.addColorStop(0.0, "#121826"); mg.addColorStop(0.5, "#1b2436"); mg.addColorStop(1.0, "#121826");
+        mx.fillStyle = mg; mx.fillRect(0, 0, 768, 192);
+        mx.strokeStyle = "#e6c478"; mx.lineWidth = 6; mx.strokeRect(8, 8, 752, 176);
+        const cols = [
+          ["BURGERS", [["CLASSIC", "$7.50"], ["CHEESE", "$8.25"], ["DOUBLE", "$9.75"]]],
+          ["SIDES", [["FRIES", "$3.75"], ["RINGS", "$4.50"], ["PRETZEL", "$4.25"]]],
+          ["DRINKS", [["SODA (L)", "$2.75"], ["SHAKE", "$4.50"], ["WATER", "$2.00"]]],
+        ];
+        cols.forEach(([hdr, rows], ci) => {
+          const x0 = 36 + ci * 246;
+          mx.fillStyle = "#ffe08c"; mx.font = "800 26px sans-serif"; mx.textAlign = "left"; mx.fillText(hdr, x0, 48);
+          mx.fillStyle = "#485468"; mx.fillRect(x0, 56, 206, 2);
+          rows.forEach(([nm, pr], ri) => {
+            const yy = 92 + ri * 32;
+            mx.fillStyle = "#eef4fc"; mx.font = "600 21px sans-serif"; mx.textAlign = "left"; mx.fillText(nm, x0, yy);
+            mx.fillStyle = "#ffd684"; mx.font = "700 21px monospace"; mx.textAlign = "right"; mx.fillText(pr, x0 + 206, yy);
+          });
+        });
+        const mt = new THREE.CanvasTexture(mc); mt.colorSpace = THREE.SRGBColorSpace; mt.anisotropy = 8;
+        s._l3999KitchenMenuMat = new THREE.MeshBasicMaterial({ map: mt });
+      }
+      batch.add(SHARED_GEOS.box, s.l3999BaffleDarkMat, {
+        x: prop.x - 0.42 * sinR,
         y: 2.38,
-        z: prop.z - 0.41 * cosR,
+        z: prop.z - 0.42 * cosR,
         ry: rot,
-        sx: kw * 0.72,
+        sx: kw * 0.74,
+        sy: 0.62,
+        sz: 0.05,
+      });
+      batch.add(SHARED_GEOS.plane, s._l3999KitchenMenuMat, {
+        x: prop.x - 0.39 * sinR,
+        y: 2.38,
+        z: prop.z - 0.39 * cosR,
+        ry: rot,
+        sx: kw * 0.70,
         sy: 0.56,
-        sz: 0.06,
       });
     } else if (prop.kind === "L3999_PINK_PAPER") {
       // Iconic Level 399 crumpled pastel-pink task list sheet (real vertex creases + curled corners + fine task lines!)
@@ -11394,34 +12517,168 @@ function buildChunkGroup(chunkData) {
       ppMesh.rotation.y = 0.28;
       group.add(ppMesh);
     } else if (prop.kind === "L3999_FOOD_TABLE") {
-      // Wooden food court cafe table with 2 opposite chairs (Fandom lore + File:Level 3999.png)
-      const rot = prop.rotY || 0;
-      batch.add(getSharedPipeGeometry(0.28, 0.04, 14), s.fanBodyMat, { x: prop.x, y: 0.02, z: prop.z });
-      batch.add(getSharedPipeGeometry(0.05, 0.7, 10), s.fanBodyMat, { x: prop.x, y: 0.37, z: prop.z });
-      batch.add(getSharedBoxGeo(1.06, 0.06, 0.96, 1.2), s.l3999BenchWoodMat, { x: prop.x, y: 0.74, z: prop.z, ry: rot, castShadow: true });
-      for (const czOff of [-0.62, 0.62]) {
-        const sgn = czOff < 0 ? -1 : 1;
-        const cosR = Math.cos(rot);
-        const sinR = Math.sin(rot);
-        const chx = prop.x + czOff * sinR;
-        const chz = prop.z + czOff * cosR;
-        batch.add(getSharedPipeGeometry(0.03, 0.42, 8), s.fanBodyMat, { x: chx, y: 0.21, z: chz });
-        batch.add(SHARED_GEOS.box, s.l3999BenchWoodMat, { x: chx, y: 0.44, z: chz, ry: rot, sx: 0.44, sy: 0.04, sz: 0.42 });
-        batch.add(SHARED_GEOS.box, s.l3999BenchWoodMat, {
-          x: chx + sgn * 0.19 * sinR,
-          y: 0.68,
-          z: chz + sgn * 0.19 * cosR,
-          ry: rot,
-          sx: 0.44,
-          sy: 0.44,
-          sz: 0.04,
-        });
+      // Upgraded modern mall cafe table & sculpted plywood shell chairs: seamless light-oak grain texture, edge trim, weighted pedestal disc & grounded glides!
+      if (!s._l3999FoodOakMats) {
+        const wc = document.createElement("canvas"); wc.width = 512; wc.height = 512;
+        const wx = wc.getContext("2d");
+        wx.fillStyle = "#d6ba96"; wx.fillRect(0, 0, 512, 512);
+        for (let y = 0; y < 512; y += 2) {
+          const wave = Math.sin(y * 0.055) * 7 + Math.sin(y * 0.17) * 4;
+          const v = Math.round(((y * 7) % 17) - 8 + wave * 0.8);
+          wx.fillStyle = `rgb(${214 + v},${186 + v},${150 + Math.round(v * 0.72)})`;
+          wx.fillRect(0, y, 512, 2);
+        }
+        // Subtle architectural butcher-block plank seams + natural wood grain streaks
+        for (let py = 0; py < 512; py += 64) {
+          wx.fillStyle = "rgba(128,96,64,0.20)"; wx.fillRect(0, py, 512, 2);
+        }
+        for (let k = 0; k < 36; k++) {
+          const ky = (k * 29) % 512;
+          wx.strokeStyle = "rgba(122,88,54,0.22)"; wx.lineWidth = 2;
+          wx.beginPath(); wx.moveTo(0, ky);
+          for (let x = 0; x <= 512; x += 32) wx.lineTo(x, ky + Math.sin(x * 0.015 + k) * 4.5);
+          wx.stroke();
+        }
+        const oakTex = new THREE.CanvasTexture(wc); oakTex.colorSpace = THREE.SRGBColorSpace; oakTex.anisotropy = 8;
+        oakTex.wrapS = THREE.RepeatWrapping; oakTex.wrapT = THREE.RepeatWrapping;
+        s._l3999FoodOakMats = {
+          oak: new THREE.MeshStandardMaterial({ map: oakTex, color: 0xffffff, roughness: 0.72, metalness: 0.02 }),
+          steel: new THREE.MeshStandardMaterial({ color: 0xbac2ce, roughness: 0.28, metalness: 0.72, envMapIntensity: 1.5 }),
+          baseDark: new THREE.MeshStandardMaterial({ color: 0x3b414e, roughness: 0.48, metalness: 0.45 }),
+          glide: new THREE.MeshStandardMaterial({ color: 0x22262e, roughness: 0.85, metalness: 0.05 }),
+        };
       }
-    } else if (prop.kind === "L3999_RECYCLE_BIN") {
-      // Unbranded blue cinema recycling bin matching File:Level 3999.png foreground silhouette
+      const fm = s._l3999FoodOakMats;
       const rot = prop.rotY || 0;
-      batch.add(getSharedBoxGeo(0.62, 0.96, 0.56, 1.0), s.l3999AttendantUniformMat, { x: prop.x, y: 0.48, z: prop.z, ry: rot, castShadow: true });
-      batch.add(SHARED_GEOS.box, s.neonColors[0], { x: prop.x, y: 0.98, z: prop.z, ry: rot, sx: 0.64, sy: 0.06, sz: 0.58 });
+      const ftg = new THREE.Group();
+      ftg.position.set(prop.x, 0, prop.z); ftg.rotation.y = rot;
+      const tAo = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
+      tAo.rotation.x = -Math.PI / 2; tAo.position.set(0, 0.019, 0); tAo.scale.set(0.74, 0.74, 1);
+      const tAoCore = new THREE.Mesh(SHARED_GEOS.plane, new THREE.MeshBasicMaterial({ color: 0x0c0f16, transparent: true, opacity: 0.42, depthWrite: false }));
+      tAoCore.rotation.x = -Math.PI / 2; tAoCore.position.set(0, 0.020, 0); tAoCore.scale.set(0.62, 0.62, 1);
+      const tBase = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.30, 0.036, 26), fm.baseDark); tBase.position.set(0, 0.018, 0);
+      const tBaseRim = new THREE.Mesh(new THREE.TorusGeometry(0.295, 0.008, 8, 28), fm.steel); tBaseRim.rotation.x = Math.PI / 2; tBaseRim.position.set(0, 0.010, 0);
+      const tPole = new THREE.Mesh(new THREE.CylinderGeometry(0.040, 0.046, 0.70, 18), fm.steel); tPole.position.set(0, 0.38, 0);
+      const tCollar = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.024, 0.32), fm.baseDark); tCollar.position.set(0, 0.71, 0);
+      // Beveled rounded-corner butcher-block cafe tabletop (zero razor-sharp CG box!)
+      const ttS = new THREE.Shape();
+      const thw = 0.51, thd = 0.45, tr = 0.045;
+      ttS.moveTo(-thw + tr, -thd); ttS.lineTo(thw - tr, -thd); ttS.quadraticCurveTo(thw, -thd, thw, -thd + tr);
+      ttS.lineTo(thw, thd - tr); ttS.quadraticCurveTo(thw, thd, thw - tr, thd);
+      ttS.lineTo(-thw + tr, thd); ttS.quadraticCurveTo(-thw, thd, -thw, thd - tr);
+      ttS.lineTo(-thw, -thd + tr); ttS.quadraticCurveTo(-thw, -thd, -thw + tr, -thd);
+      const tTopGeo = new THREE.ExtrudeGeometry(ttS, { depth: 0.028, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 3 });
+      tTopGeo.rotateX(Math.PI / 2); tTopGeo.translate(0, 0.014, 0);
+      const tTop = new THREE.Mesh(tTopGeo, fm.oak); tTop.position.set(0, 0.742, 0); tTop.castShadow = true; tTop.receiveShadow = true;
+      const tEdge = new THREE.Mesh(new THREE.BoxGeometry(1.066, 0.022, 0.946), fm.baseDark); tEdge.position.set(0, 0.735, 0);
+      ftg.add(tAo, tAoCore, tBase, tBaseRim, tPole, tCollar, tTop, tEdge);
+      // 2 modern contoured plywood-shell cafe chairs w/ steel frame crossbars & rubber glides
+      for (const czOff of [-0.66, 0.66]) {
+        const sgn = czOff < 0 ? -1 : 1;
+        const ch = new THREE.Group(); ch.position.set(0, 0, czOff);
+        const cAo = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
+        cAo.rotation.x = -Math.PI / 2; cAo.position.set(0, 0.019, 0); cAo.scale.set(0.46, 0.46, 1);
+        ch.add(cAo);
+        for (const [lx, lz] of [[-0.17, -0.16], [0.17, -0.16], [-0.17, 0.16], [0.17, 0.16]]) {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.011, 0.43, 10), fm.steel);
+          leg.position.set(lx, 0.225, lz);
+          leg.rotation.z = lx > 0 ? -0.05 : 0.05; leg.rotation.x = lz > 0 ? 0.05 : -0.05;
+          const glide = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.019, 0.016, 10), fm.glide);
+          glide.position.set(lx * 1.04, 0.008, lz * 1.04);
+          const gAo = new THREE.Mesh(SHARED_GEOS.plane, new THREE.MeshBasicMaterial({ color: 0x0b0e14, transparent: true, opacity: 0.46, depthWrite: false }));
+          gAo.rotation.x = -Math.PI / 2; gAo.position.set(lx * 1.04, 0.020, lz * 1.04); gAo.scale.set(0.085, 0.085, 1);
+          ch.add(leg, glide, gAo);
+        }
+        const xBrace = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.016, 0.016), fm.baseDark); xBrace.position.set(0, 0.41, 0);
+        const seatS = new THREE.Shape();
+        seatS.moveTo(-0.17, -0.17); seatS.lineTo(0.17, -0.17); seatS.quadraticCurveTo(0.21, -0.17, 0.21, -0.13);
+        seatS.lineTo(0.21, 0.13); seatS.quadraticCurveTo(0.21, 0.17, 0.17, 0.17);
+        seatS.lineTo(-0.17, 0.17); seatS.quadraticCurveTo(-0.21, 0.17, -0.21, 0.13);
+        seatS.lineTo(-0.21, -0.13); seatS.quadraticCurveTo(-0.21, -0.17, -0.17, -0.17);
+        const seatGeo = new THREE.ExtrudeGeometry(seatS, { depth: 0.020, bevelEnabled: true, bevelThickness: 0.005, bevelSize: 0.005, bevelSegments: 2 });
+        seatGeo.rotateX(Math.PI / 2); seatGeo.translate(0, 0.010, 0);
+        const seat = new THREE.Mesh(seatGeo, fm.oak); seat.position.set(0, 0.44, 0); seat.castShadow = true;
+        const backS = new THREE.Shape();
+        backS.moveTo(-0.16, -0.12); backS.lineTo(0.16, -0.12); backS.quadraticCurveTo(0.20, -0.12, 0.20, -0.08);
+        backS.lineTo(0.20, 0.09); backS.quadraticCurveTo(0.20, 0.135, 0.15, 0.135);
+        backS.lineTo(-0.15, 0.135); backS.quadraticCurveTo(-0.20, 0.135, -0.20, 0.09);
+        backS.lineTo(-0.20, -0.08); backS.quadraticCurveTo(-0.20, -0.12, -0.16, -0.12);
+        const backGeo = new THREE.ExtrudeGeometry(backS, { depth: 0.018, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 2 });
+        backGeo.translate(0, 0, -0.009);
+        const back = new THREE.Mesh(backGeo, fm.oak); back.position.set(0, 0.69, sgn * 0.185); back.rotation.x = sgn * 0.14;
+        for (const bx of [-0.14, 0.14]) {
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.28, 8), fm.steel);
+          post.position.set(bx, 0.56, sgn * 0.17); post.rotation.x = sgn * 0.12; ch.add(post);
+        }
+        ch.add(xBrace, seat, back); ftg.add(ch);
+      }
+      group.add(ftg);
+    } else if (prop.kind === "L3999_RECYCLE_BIN") {
+      // Upgraded commercial mall stainless-steel & slate recycling station: curved ExtrudeGeometry hood, recessed pill slot, high-res signage icon plate & corner trim beads!
+      if (!s._l3999BinMats) {
+        const bc = document.createElement("canvas"); bc.width = 1024; bc.height = 768;
+        const bx = bc.getContext("2d");
+        bx.fillStyle = "#1d6e96"; bx.fillRect(0, 0, 1024, 768);
+        bx.strokeStyle = "#b8ecff"; bx.lineWidth = 20; bx.strokeRect(28, 28, 968, 712);
+        bx.strokeStyle = "#ffffff"; bx.lineWidth = 32; bx.lineCap = "round"; bx.lineJoin = "round";
+        // Crisp geometric recycling triangle arrows (2x resolution!)
+        bx.beginPath(); bx.moveTo(512, 140); bx.lineTo(656, 384); bx.lineTo(368, 384); bx.closePath(); bx.stroke();
+        bx.fillStyle = "#1d6e96"; bx.fillRect(472, 352, 80, 64); bx.fillRect(568, 216, 72, 72); bx.fillRect(384, 216, 72, 72);
+        bx.fillStyle = "#ffffff"; bx.font = "900 116px sans-serif"; bx.textAlign = "center";
+        bx.fillText("RECYCLING", 512, 556);
+        bx.font = "800 68px sans-serif"; bx.fillStyle = "#eefaff"; bx.fillText("CANS / BOTTLES", 512, 664);
+        const bt = new THREE.CanvasTexture(bc); bt.colorSpace = THREE.SRGBColorSpace; bt.anisotropy = 8;
+        const hs = new THREE.Shape();
+        hs.moveTo(-0.27, 0.0); hs.lineTo(0.27, 0.0); hs.lineTo(0.27, 0.16);
+        hs.quadraticCurveTo(0.24, 0.27, 0.10, 0.28); hs.lineTo(-0.18, 0.28);
+        hs.quadraticCurveTo(-0.27, 0.27, -0.27, 0.18); hs.closePath();
+        const hoodGeo = new THREE.ExtrudeGeometry(hs, { depth: 0.58, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 3 });
+        hoodGeo.rotateY(Math.PI / 2); hoodGeo.translate(-0.29, 0, 0);
+        s._l3999BinMats = {
+          body: new THREE.MeshStandardMaterial({ color: 0x456082, roughness: 0.30, metalness: 0.38, envMapIntensity: 1.85 }),
+          steel: new THREE.MeshStandardMaterial({ color: 0xd0d8e2, roughness: 0.17, metalness: 0.90, envMapIntensity: 2.5 }),
+          dark: new THREE.MeshStandardMaterial({ color: 0x20252f, roughness: 0.56, metalness: 0.25 }),
+          chuteIn: new THREE.MeshStandardMaterial({ color: 0x282f3c, roughness: 0.48, metalness: 0.46 }),
+          sign: new THREE.MeshStandardMaterial({ map: bt, roughness: 0.24, metalness: 0.12 }),
+          hoodGeo,
+        };
+      }
+      const bm = s._l3999BinMats;
+      const rot = prop.rotY || 0;
+      const bg = new THREE.Group(); bg.position.set(prop.x, 0, prop.z); bg.rotation.y = rot;
+        const bAo = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
+      bAo.rotation.x = -Math.PI / 2; bAo.position.set(0, 0.019, 0); bAo.scale.set(1.08, 1.00, 1);
+      const bAo2 = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
+      bAo2.rotation.x = -Math.PI / 2; bAo2.position.set(0, 0.020, 0.02); bAo2.scale.set(0.86, 0.84, 1);
+      // Soft radial grounding shadow matching sunset window light (zero hard-edged rectangle!)
+      const bDirSh = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
+      bDirSh.rotation.x = -Math.PI / 2; bDirSh.position.set(-0.08, 0.018, 0.34); bDirSh.scale.set(0.90, 1.32, 1);
+      const plinth = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.055, 0.50), bm.dark); plinth.position.y = 0.028; plinth.castShadow = true;
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.72, 0.54), bm.body); body.position.y = 0.415; body.castShadow = true; body.receiveShadow = true;
+      for (const [cxB, czB] of [[-0.298, -0.268], [0.298, -0.268], [-0.298, 0.268], [0.298, 0.268]]) {
+        const bead = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.725, 8), bm.steel); bead.position.set(cxB, 0.415, czB); bg.add(bead);
+      }
+      // Crisp 4-sided recessed service-door reveal seam enclosing sign, handle & circular lock cylinder
+      const doorTop = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.012, 0.010), bm.dark); doorTop.position.set(0, 0.725, 0.270);
+      const doorBot = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.012, 0.010), bm.dark); doorBot.position.set(0, 0.095, 0.270);
+      const doorL = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.64, 0.010), bm.dark); doorL.position.set(-0.255, 0.41, 0.270);
+      const doorR = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.64, 0.010), bm.dark); doorR.position.set(0.255, 0.41, 0.270);
+      const signPlate = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.27), bm.sign); signPlate.position.set(0, 0.54, 0.285);
+      const signRim = new THREE.Mesh(new THREE.BoxGeometry(0.39, 0.30, 0.024), bm.steel); signRim.position.set(0, 0.54, 0.271);
+      const hood = new THREE.Mesh(bm.hoodGeo, bm.steel); hood.position.set(0, 0.775, 0); hood.castShadow = true;
+      // Real recessed throw-in chute tunnel pushed proud of steel hood face (z=0.27) so opening is genuinely visible!
+      const slotTop = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.022, 0.068), bm.steel); slotTop.position.set(0, 0.964, 0.286);
+      const slotBot = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.022, 0.068), bm.steel); slotBot.position.set(0, 0.846, 0.286);
+      const slotL = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.140, 0.068), bm.steel); slotL.position.set(-0.18, 0.905, 0.286);
+      const slotR = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.140, 0.068), bm.steel); slotR.position.set(0.18, 0.905, 0.286);
+      const chuteTunnel = new THREE.Mesh(new THREE.BoxGeometry(0.340, 0.098, 0.036), new THREE.MeshBasicMaterial({ color: 0x07090e })); chuteTunnel.position.set(0, 0.905, 0.274);
+      const chuteBaffle = new THREE.Mesh(new THREE.BoxGeometry(0.326, 0.036, 0.012), new THREE.MeshStandardMaterial({ color: 0xbac4d0, roughness: 0.24, metalness: 0.85, envMapIntensity: 2.0 })); chuteBaffle.position.set(0, 0.880, 0.292); chuteBaffle.rotation.x = -0.52;
+      const chuteLip = new THREE.Mesh(new THREE.BoxGeometry(0.348, 0.018, 0.066), bm.steel); chuteLip.position.set(0, 0.854, 0.308); chuteLip.rotation.x = 0.20;
+      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.016, 0.022), bm.steel); handle.position.set(0.185, 0.34, 0.280);
+      const lockCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.016, 12), bm.steel); lockCyl.rotation.x = Math.PI / 2; lockCyl.position.set(0.185, 0.275, 0.276);
+      const lockKey = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.014, 0.008), bm.dark); lockKey.position.set(0.185, 0.275, 0.284);
+      bg.add(bAo, bAo2, bDirSh, plinth, body, doorTop, doorBot, doorL, doorR, signRim, signPlate, hood, slotTop, slotBot, slotL, slotR, chuteTunnel, chuteBaffle, chuteLip, handle, lockCyl, lockKey);
+      group.add(bg);
     } else if (prop.kind === "L3999_RUSTED_CAB") {
       // Lone un-regenerating rusted arcade cabinet hinting at Level 399.1 exit rumor (detailed bezel, coin door, buttons!)
       const rot = prop.rotY || 0;
@@ -11504,9 +12761,20 @@ function buildChunkGroup(chunkData) {
       });
     } else if (prop.kind === "L3999_RED_EXIT_SIGN") {
       const rot = prop.rotY || 0;
-      batch.add(SHARED_GEOS.box, s.fanBodyMat, { x: prop.x, y: 3.45, z: prop.z, ry: rot, sx: 0.98, sy: 0.38, sz: 0.09 });
-      batch.add(SHARED_GEOS.box, s.l3999ExitSignMat, { x: prop.x, y: 3.45, z: prop.z, ry: rot, sx: 0.88, sy: 0.3, sz: 0.12 });
-      batch.add(SHARED_GEOS.box, s.l3999GlowRed, { x: prop.x, y: 3.45, z: prop.z + 0.08, ry: rot, sx: 1.25, sy: 0.56, sz: 0.03 });
+      const cosE = Math.cos(rot), sinE = Math.sin(rot);
+      // Anchored tightly beneath the 4.45m drop ceiling & cove valance (matches File:The_promised_Land.png)
+      batch.add(SHARED_GEOS.box, s._l3999RosatinCanonMats?.whiteMullionMat || s.l4WhitePillarMat, { x: prop.x, y: 3.68, z: prop.z, ry: rot, sx: 0.96, sy: 0.36, sz: 0.09 });
+      batch.add(SHARED_GEOS.box, s.l3999ExitSignMat, { x: prop.x, y: 3.68, z: prop.z, ry: rot, sx: 0.88, sy: 0.3, sz: 0.12 });
+      if (!s._l3999ExitHaloMat) {
+        const ec = document.createElement("canvas"); ec.width = 128; ec.height = 64;
+        const ex = ec.getContext("2d");
+        const eg = ex.createRadialGradient(64, 32, 8, 64, 32, 54);
+        eg.addColorStop(0.0, "#ff486899"); eg.addColorStop(0.48, "#ff486833"); eg.addColorStop(1.0, "#ff486800");
+        ex.fillStyle = eg; ex.fillRect(0, 0, 128, 64);
+        const et = new THREE.CanvasTexture(ec); et.colorSpace = THREE.SRGBColorSpace;
+        s._l3999ExitHaloMat = new THREE.MeshBasicMaterial({ map: et, transparent: true, blending: THREE.NormalBlending, depthWrite: false, side: THREE.DoubleSide });
+      }
+      batch.add(SHARED_GEOS.plane, s._l3999ExitHaloMat, { x: prop.x + sinE * 0.075, y: 3.68, z: prop.z + cosE * 0.075, ry: rot, sx: 1.55, sy: 0.72 });
     } else if (prop.kind === "L3999_MEZZANINE") {
       // Upper-floor mezzanine balcony slab + glass balustrade + neon edge strip giving real 49F atrium scale
       const mw = prop.w || 22.0;
@@ -11536,14 +12804,45 @@ function buildChunkGroup(chunkData) {
         }
       }
     } else if (prop.kind === "L3999_HOTEL_KIOSK") {
-      // Grab-and-go self-kiosk café (touchscreen panel + recessed drop-down counter chute)
+      // Sleek sterile Rosatin grab-and-go café kiosk (backlit CAFE sign, framed touchscreen, stainless pickup niche, plinth & AO)
       const rot = prop.rotY || 0;
-      const cosR = Math.cos(rot);
-      const sinR = Math.sin(rot);
-      batch.add(getSharedBoxGeo(1.8, 2.25, 1.1, 1.2), s.l4WhitePillarMat, { x: prop.x, y: 1.125, z: prop.z, ry: rot });
-      batch.add(SHARED_GEOS.box, s.l3999MagentaCoveMat, { x: prop.x + 0.56 * sinR, y: 2.02, z: prop.z + 0.56 * cosR, ry: rot, sx: 1.5, sy: 0.14, sz: 0.06 });
-      batch.add(SHARED_GEOS.box, s.arcadeScreenMats[2], { x: prop.x - 0.35 * cosR + 0.57 * sinR, y: 1.38, z: prop.z + 0.35 * sinR + 0.57 * cosR, ry: rot, sx: 0.42, sy: 0.56, sz: 0.04 });
-      batch.add(SHARED_GEOS.box, s.tireMat, { x: prop.x + 0.32 * cosR + 0.56 * sinR, y: 1.1, z: prop.z - 0.32 * sinR + 0.56 * cosR, ry: rot, sx: 0.6, sy: 0.52, sz: 0.1 });
+      const rmK = getL3999RosatinCanonMats(s);
+      const kg = new THREE.Group(); kg.position.set(prop.x, 0, prop.z); kg.rotation.y = rot;
+      const kAo = new THREE.Mesh(SHARED_GEOS.plane, rmK.rosatinAoMat);
+      kAo.rotation.x = -Math.PI / 2; kAo.position.set(0, 0.022, 0.04); kAo.scale.set(2.38, 1.62, 1);
+      const kickMat = new THREE.MeshStandardMaterial({ color: 0x3b3544, roughness: 0.48, metalness: 0.32 });
+      const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.12, 1.02), kickMat); plinth.position.set(0, 0.06, 0);
+      const body = new THREE.Mesh(new THREE.BoxGeometry(1.80, 2.08, 1.06), rmK.whiteMullionMat); body.position.set(0, 1.16, 0); body.castShadow = true; body.receiveShadow = true;
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.08, 1.16), s.rimMat); cap.position.set(0, 2.24, 0.02);
+      for (const sxK of [-0.90, 0.90]) {
+        const pil = new THREE.Mesh(new THREE.BoxGeometry(0.048, 2.12, 1.09), s.rimMat);
+        pil.position.set(sxK, 1.16, 0);
+        kg.add(pil);
+      }
+      const trimBand = new THREE.Mesh(new THREE.BoxGeometry(1.84, 0.026, 1.09), s.rimMat); trimBand.position.set(0, 0.72, 0); kg.add(trimBand);
+      const coveStripK = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.018, 0.022), rmK.coveLedMat); coveStripK.position.set(0, 2.19, 0.54); kg.add(coveStripK);
+      if (!s._l3999KioskHdrMat) {
+        const kc = document.createElement("canvas"); kc.width = 512; kc.height = 96;
+        const kx = kc.getContext("2d");
+        kx.fillStyle = "#1c1828"; kx.fillRect(0, 0, 512, 96);
+        kx.strokeStyle = "#f27ed6"; kx.lineWidth = 4; kx.strokeRect(6, 6, 500, 84);
+        kx.fillStyle = "#ffffff"; kx.font = "800 38px sans-serif"; kx.textAlign = "center"; kx.textBaseline = "middle";
+        kx.fillText("CAFE  •  GRAB & GO", 256, 50);
+        const kt = new THREE.CanvasTexture(kc); kt.colorSpace = THREE.SRGBColorSpace; kt.anisotropy = 8;
+        s._l3999KioskHdrMat = new THREE.MeshBasicMaterial({ map: kt });
+      }
+      const hdrFrame = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.28, 0.04), s.rimMat); hdrFrame.position.set(0, 1.98, 0.54);
+      const hdrFace = new THREE.Mesh(new THREE.PlaneGeometry(1.48, 0.24), s._l3999KioskHdrMat); hdrFace.position.set(0, 1.98, 0.562);
+      const scrBezel = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.64, 0.05), rmK.baseboardMat); scrBezel.position.set(-0.38, 1.32, 0.54);
+      const scrFace = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.56), s.arcadeScreenMats[2]); scrFace.position.set(-0.38, 1.32, 0.568);
+      const nicheMat = new THREE.MeshStandardMaterial({ color: 0x3b3544, roughness: 0.42, metalness: 0.35 });
+      const chuteFrame = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.56, 0.05), s.rimMat); chuteFrame.position.set(0.34, 1.12, 0.54);
+      const chuteBack = new THREE.Mesh(new THREE.PlaneGeometry(0.60, 0.46), nicheMat); chuteBack.position.set(0.34, 1.12, 0.568);
+      const chuteLed = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.020, 0.03), rmK.potLightMat); chuteLed.position.set(0.34, 1.34, 0.57);
+      const chuteLip = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.048, 0.28), s.rimMat); chuteLip.position.set(0.34, 0.86, 0.66);
+      const chuteDrop = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.14, 0.12), new THREE.MeshStandardMaterial({ color: 0xc2c8d2, roughness: 0.28, metalness: 0.72 })); chuteDrop.position.set(0.34, 1.28, 0.57);
+      kg.add(kAo, plinth, body, cap, hdrFrame, hdrFace, scrBezel, scrFace, chuteFrame, chuteBack, chuteLed, chuteLip, chuteDrop);
+      group.add(kg);
     } else if (prop.kind === "L3999_CHESS_TABLE") {
       batch.add(getSharedPipeGeometry(0.24, 0.04, 14), s.fanBodyMat, { x: prop.x, y: 0.02, z: prop.z });
       batch.add(getSharedPipeGeometry(0.045, 0.7, 10), s.fanBodyMat, { x: prop.x, y: 0.37, z: prop.z });
@@ -11553,19 +12852,12 @@ function buildChunkGroup(chunkData) {
       batch.add(getSharedPipeGeometry(0.022, 0.11, 8), s.l4WhitePillarMat, { x: prop.x - 0.08, y: 0.825, z: prop.z + 0.06 });
       batch.add(getSharedPipeGeometry(0.028, 0.03, 8), s.tireMat, { x: prop.x + 0.1, y: 0.79, z: prop.z - 0.08 });
     } else if (prop.kind === "L3999_ROOM_MINIMAL") {
-      // Canonical minimalist Rosatin guest room accents (white stand, blank dark TV, subtle geometric wall frame)
+      // Canon-faithful unoccupied Rosatin guest room: sterile empty concrete walls & self-cleaning carpet
+      // (optional instant customization spawns lights/furnishings; unoccupied rooms remain minimal per Level_399__78795.md!)
       const rot = prop.rotY || 0;
-      const cosR = Math.cos(rot);
-      const sinR = Math.sin(rot);
-      batch.add(getSharedBoxGeo(1.0, 0.48, 0.42, 1.0), s.l4WhitePillarMat, { x: prop.x, y: 0.24, z: prop.z, ry: rot });
-      // Pedestal neck + framed dark-glass screen grounding TV cleanly on wood-trimmed stand top (y=0.48) + framed pastel art!
-      batch.add(getSharedBoxGeo(0.96, 0.06, 0.38, 1.0), s.l3999BenchWoodMat, { x: prop.x, y: 0.49, z: prop.z, ry: rot });
-      batch.add(getSharedBoxGeo(0.32, 0.04, 0.22, 1.0), s.fanBodyMat, { x: prop.x, y: 0.54, z: prop.z, ry: rot });
-      batch.add(getSharedBoxGeo(0.12, 0.1, 0.08, 1.0), s.fanBodyMat, { x: prop.x, y: 0.61, z: prop.z, ry: rot });
-      batch.add(SHARED_GEOS.box, s.fanBodyMat, { x: prop.x, y: 0.88, z: prop.z, ry: rot, sx: 0.84, sy: 0.52, sz: 0.05 });
-      batch.add(SHARED_GEOS.box, s.windshieldMat, { x: prop.x, y: 0.88, z: prop.z, ry: rot, sx: 0.76, sy: 0.44, sz: 0.062 });
-      batch.add(SHARED_GEOS.box, s.l3999RosatinRoomLightMat, { x: prop.x - 0.18 * sinR, y: 1.65, z: prop.z - 0.18 * cosR, ry: rot, sx: 0.72, sy: 0.56, sz: 0.04 });
-      batch.add(SHARED_GEOS.box, s.l3999PastelArtMat, { x: prop.x - 0.15 * sinR, y: 1.65, z: prop.z - 0.15 * cosR, ry: rot, sx: 0.6, sy: 0.44, sz: 0.045 });
+      const roomLight = new THREE.Mesh(new THREE.BoxGeometry(1.10, 0.04, 0.24), new THREE.MeshBasicMaterial({ color: 0xffd0f2 }));
+      roomLight.position.set(prop.x, 3.85, prop.z); roomLight.rotation.y = rot;
+      group.add(roomLight);
     } else if (prop.kind === "L3999_FLOOR_TRIM") {
       // Brushed stainless steel expansion/transition strip separating adjacent floor materials cleanly
       batch.add(SHARED_GEOS.box, s.rimMat, {
@@ -11607,70 +12899,281 @@ function buildChunkGroup(chunkData) {
         batch.add(SHARED_GEOS.box, s.rimMat, { x: prop.x, y: 0.014, z: zEdge, sx: cw, sy: 0.012, sz: 0.065 });
       }
     } else if (prop.kind === "L3999_FOOD_STALLS") {
+      // Upgraded modern cinema concession stand: ZERO pole piercing DRINKS text!, 2-tier stepped fascia with aluminum reveals & neon coves,
+      // illuminated warm interior back wall & stainless kitchen equipment (popcorn warmer, beverage dispenser, display case, 3 POS registers!),
+      // recessed toe-kick, non-crushed louvered walnut front, under-counter LED strip, crisp 4-column ceiling-hung menu board & backlit CANDY/NACHOS lightboxes!
+      if (!s._l3999StallMats) {
+        const makeTex = (w, h, draw, rx = 1, ry = 1) => {
+          const c = document.createElement("canvas"); c.width = w; c.height = h;
+          draw(c.getContext("2d"), w, h);
+          const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+          if (rx !== 1 || ry !== 1) { t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); }
+          return t;
+        };
+        const slatTex = makeTex(256, 256, (ctx, w, h) => {
+          ctx.fillStyle = "#3c3532"; ctx.fillRect(0, 0, w, h);
+          for (let x = 0; x < w; x += 24) {
+            ctx.fillStyle = "#564a44"; ctx.fillRect(x + 2, 0, 16, h);
+            ctx.fillStyle = "#685a52"; ctx.fillRect(x + 2, 0, 4, h);
+            ctx.fillStyle = "#2b2624"; ctx.fillRect(x + 18, 0, 6, h);
+          }
+        }, 6, 1);
+        const menuTex = makeTex(1536, 192, (ctx, w, h) => {
+          ctx.fillStyle = "#1a202c"; ctx.fillRect(0, 0, w, h);
+          const mg = ctx.createLinearGradient(0, 0, 0, h);
+          mg.addColorStop(0.0, "#242c3c"); mg.addColorStop(1.0, "#151a24");
+          ctx.fillStyle = mg; ctx.fillRect(6, 6, w - 12, h - 12);
+          ctx.strokeStyle = "#8a98b0"; ctx.lineWidth = 4; ctx.strokeRect(6, 6, w - 12, h - 12);
+          const cols = [
+            ["POPCORN", "LARGE", "$6.50", "MEDIUM", "$5.00", "BUTTER", "$0.75"],
+            ["NACHOS", "CHEESE", "$5.50", "DELUXE", "$7.00", "PRETZEL", "$4.00"],
+            ["DRINKS", "SODA (L)", "$3.75", "SLUSHEE", "$4.50", "WATER", "$2.50"],
+          ];
+          cols.forEach(([hdr, n1, p1, n2, p2, n3, p3], ci) => {
+            const x0 = 48 + ci * 488;
+            if (ci > 0) { ctx.strokeStyle = "#3a455a"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x0 - 24, 22); ctx.lineTo(x0 - 24, h - 22); ctx.stroke(); }
+            ctx.fillStyle = "#ffd982"; ctx.font = "900 32px sans-serif"; ctx.textAlign = "left"; ctx.fillText(hdr, x0 + 16, 48);
+            ctx.fillStyle = "#52d8ff"; ctx.fillRect(x0 + 16, 58, 424, 2);
+            [[n1, p1, 92], [n2, p2, 128], [n3, p3, 164]].forEach(([nm, pr, yy]) => {
+              ctx.fillStyle = "#edf2f8"; ctx.font = "600 24px sans-serif"; ctx.textAlign = "left"; ctx.fillText(nm, x0 + 16, yy);
+              ctx.fillStyle = "#ffd982"; ctx.textAlign = "right"; ctx.fillText(pr, x0 + 436, yy);
+            });
+          });
+          ctx.textAlign = "left";
+        });
+        const signTex = (lbl, c1, c2, glow) => makeTex(512, 160, (ctx, w, h) => {
+          const g = ctx.createRadialGradient(256, 80, 12, 256, 80, 260);
+          g.addColorStop(0.0, c1); g.addColorStop(1.0, c2);
+          ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = glow; ctx.lineWidth = 6; ctx.strokeRect(8, 8, w - 16, h - 16);
+          ctx.fillStyle = "#ffffff"; ctx.font = "900 62px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(lbl, 256, 84);
+        });
+        const backTileTex = makeTex(256, 256, (ctx, w, h) => {
+          ctx.fillStyle = "#e6e2dc"; ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = "#cbc4ba"; ctx.lineWidth = 2;
+          for (let y = 0; y < h; y += 32) {
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+            const off = ((y / 32) % 2) * 32;
+            for (let x = off; x < w; x += 64) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 32); ctx.stroke(); }
+          }
+        }, 8, 2);
+        s._l3999StallMats = {
+          slat: new THREE.MeshStandardMaterial({ map: slatTex, roughness: 0.62, metalness: 0.06 }),
+          counterTop: new THREE.MeshStandardMaterial({ color: 0xeceae6, roughness: 0.22, metalness: 0.10, envMapIntensity: 1.75 }),
+          toeKick: new THREE.MeshStandardMaterial({ color: 0x30343e, roughness: 0.56, metalness: 0.25 }),
+          alum: new THREE.MeshStandardMaterial({ color: 0xd2d9e2, roughness: 0.20, metalness: 0.86, envMapIntensity: 2.15 }),
+          backWall: new THREE.MeshStandardMaterial({ map: backTileTex, color: 0xffffff, emissive: 0xffe8c0, emissiveIntensity: 0.26, roughness: 0.44, metalness: 0.04 }),
+          fascia: new THREE.MeshStandardMaterial({ color: 0xd8d8df, roughness: 0.52, metalness: 0.14 }),
+          fasciaAccent: new THREE.MeshStandardMaterial({ color: 0x343a48, roughness: 0.44, metalness: 0.32 }),
+          menu: new THREE.MeshBasicMaterial({ map: menuTex }),
+          candy: new THREE.MeshBasicMaterial({ map: signTex("POPCORN", "#4c2252", "#1e1226", "#f09cd8") }),
+          snacks: new THREE.MeshBasicMaterial({ map: signTex("NACHOS", "#1b4b60", "#0e222e", "#76e4ff") }),
+          nachos: new THREE.MeshBasicMaterial({ map: signTex("DRINKS", "#5c3b1a", "#24180c", "#ffd278") }),
+          posScr: new THREE.MeshBasicMaterial({ color: 0x5ec6ea }),
+          downlight: new THREE.MeshBasicMaterial({ color: 0xfff0d2 }),
+          warmGlow: new THREE.MeshBasicMaterial({ color: 0xffd284, transparent: true, opacity: 0.55 }),
+          glass: new THREE.MeshPhysicalMaterial({ color: 0xe8f4ff, roughness: 0.04, clearcoat: 1.0, transparent: true, opacity: 0.34, envMapIntensity: 4.0, depthWrite: false }),
+          redTrim: new THREE.MeshStandardMaterial({ color: 0xb03842, roughness: 0.34, metalness: 0.20 }),
+        };
+      }
+      const stm = s._l3999StallMats;
       const rot = prop.rotY || 0;
-      const cosR = Math.cos(rot);
-      const sinR = Math.sin(rot);
       const sw = prop.w || 13.0;
-      batch.add(getSharedBoxGeo(sw, 1.05, 1.8, 1.8), s.l3999BoothBodyMat, { x: prop.x, y: 0.525, z: prop.z, ry: rot, castShadow: true });
-      batch.add(SHARED_GEOS.box, s.l4WhitePillarMat, { x: prop.x, y: 1.09, z: prop.z, ry: rot, sx: sw + 0.1, sy: 0.08, sz: 1.92 });
-      // Ceiling-anchored soffit bulkhead (zero floating gap below 6.2m ceiling!)
-      const soffitH = Math.max(1.4, h - 2.85);
-      batch.add(getSharedBoxGeo(sw + 0.2, soffitH, 2.0, 2.0), s.l3999SoffitWallMat, { x: prop.x, y: 2.85 + soffitH * 0.5, z: prop.z, ry: rot });
-      for (const sxOff of [-sw * 0.44, 0, sw * 0.44]) {
-        batch.add(getSharedPipeGeometry(0.06, 1.8, 8), s.rimMat, {
-          x: prop.x + sxOff * cosR - 0.6 * sinR,
-          y: 1.98,
-          z: prop.z - sxOff * sinR - 0.6 * cosR,
-        });
+      const fg = new THREE.Group();
+      fg.position.set(prop.x, 0, prop.z); fg.rotation.y = rot;
+      // Ground contact AO
+      const fAo = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
+      fAo.rotation.x = -Math.PI / 2; fAo.position.set(0, 0.018, 0.48); fAo.scale.set(sw + 1.8, 2.6, 1);
+      // Recessed toe-kick + slatted walnut front counter (0.99m ergonomic concession height -> reveals Attendant lapels & badge!)
+      const toeKick = new THREE.Mesh(new THREE.BoxGeometry(sw - 0.10, 0.10, 0.58), stm.toeKick); toeKick.position.set(0, 0.05, 0.46);
+      const frontBase = new THREE.Mesh(new THREE.BoxGeometry(sw, 0.86, 0.68), stm.slat); frontBase.position.set(0, 0.53, 0.48); frontBase.castShadow = true; frontBase.receiveShadow = true;
+      const counterTop = new THREE.Mesh(new THREE.BoxGeometry(sw + 0.12, 0.064, 0.86), stm.counterTop); counterTop.position.set(0, 0.99, 0.49); counterTop.receiveShadow = true;
+      const ledUnder = new THREE.Mesh(new THREE.BoxGeometry(sw - 0.12, 0.022, 0.024), stm.downlight); ledUnder.position.set(0, 0.946, 0.89);
+      fg.add(fAo, toeKick, frontBase, counterTop, ledUnder);
+      // Full-height enclosing alcove side wing walls ("housing incorporated into the walls" per Level 399 canon!)
+      const wingMat = new THREE.MeshStandardMaterial({ color: 0xd4d2d8, roughness: 0.62, metalness: 0.06 });
+      for (const wxSide of [-(sw * 0.5 + 0.16), sw * 0.5 + 0.16]) {
+        const wing = new THREE.Mesh(new THREE.BoxGeometry(0.32, h, 2.22), wingMat);
+        wing.position.set(wxSide, h * 0.5, -0.02); wing.castShadow = true; wing.receiveShadow = true;
+        const wingBb = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.12, 2.26), stm.toeKick);
+        wingBb.position.set(wxSide, 0.06, -0.02);
+        const wingTrim = new THREE.Mesh(new THREE.BoxGeometry(0.34, h, 0.045), stm.alum);
+        wingTrim.position.set(wxSide, h * 0.5, 1.09);
+        fg.add(wing, wingBb, wingTrim);
       }
-      batch.add(SHARED_GEOS.box, s.l3999CandySignMat, {
-        x: prop.x - 3.2 * cosR + 1.12 * sinR,
-        y: 3.65,
-        z: prop.z + 3.2 * sinR + 1.12 * cosR,
-        ry: rot,
-        sx: 3.0,
-        sy: 0.85,
-        sz: 0.14,
-      });
-      batch.add(SHARED_GEOS.box, s.l3999NachosSignMat, {
-        x: prop.x + 3.2 * cosR + 1.12 * sinR,
-        y: 3.65,
-        z: prop.z - 3.2 * sinR + 1.12 * cosR,
-        ry: rot,
-        sx: 3.0,
-        sy: 0.85,
-        sz: 0.14,
-      });
-      batch.add(SHARED_GEOS.box, s.l3999NeonCoreWarm, {
-        x: prop.x - 0.42 * sinR,
-        y: 2.22,
-        z: prop.z - 0.42 * cosR,
-        ry: rot,
-        sx: sw * 0.78,
-        sy: 0.58,
-        sz: 0.06,
-      });
-      // Subtle menu board bars & serving bay divider mullions so food stalls look like a real concession stand
-      for (const mxOff of [-sw * 0.25, 0, sw * 0.25]) {
-        batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, {
-          x: prop.x + mxOff * cosR - 0.42 * sinR,
-          y: 2.22,
-          z: prop.z - mxOff * sinR - 0.42 * cosR,
-          ry: rot,
-          sx: 0.12,
-          sy: 0.64,
-          sz: 0.1,
-        });
+      // Clean tiled interior back wall + compact stainless back prep counter (staff aisle clear from z=-0.52..+0.14!)
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(sw - 0.08, 3.05, 0.14), stm.backWall); backWall.position.set(0, 1.525, -0.98);
+      const backCounter = new THREE.Mesh(new THREE.BoxGeometry(sw - 0.24, 0.92, 0.42), stm.alum); backCounter.position.set(0, 0.46, -0.72);
+      const backTop = new THREE.Mesh(new THREE.BoxGeometry(sw - 0.20, 0.04, 0.46), stm.counterTop); backTop.position.set(0, 0.94, -0.70);
+      // Stall interior stainless equipment: Popcorn warmer, Beverage fountain, stainless pretzel/nacho warmer
+      const popCase = new THREE.Mesh(new THREE.BoxGeometry(1.10, 0.86, 0.38), stm.glass); popCase.position.set(-3.4, 1.40, -0.70);
+      const popTop = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.10, 0.42), stm.alum); popTop.position.set(-3.4, 1.85, -0.70);
+      const popMound = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.28, 0.26), stm.warmGlow); popMound.position.set(-3.4, 1.12, -0.70);
+      const drinkDisp = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.72, 0.36), stm.alum); drinkDisp.position.set(3.2, 1.32, -0.70);
+      const drinkFace = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.44, 0.04), new THREE.MeshStandardMaterial({ color: 0x6e7888, roughness: 0.34, metalness: 0.55 })); drinkFace.position.set(3.2, 1.38, -0.51);
+      const drinkDrip = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.05, 0.16), stm.alum); drinkDrip.position.set(3.2, 1.00, -0.46);
+      const tabCols = [0xc94e52, 0x3f88b8, 0xe0aa3c, 0x4ca66c, 0xb8b8cc, 0x68c4dc];
+      for (let ti = 0; ti < 6; ti++) {
+        const tx = 3.2 - 0.46 + ti * 0.184;
+        const tab = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.09, 0.02), new THREE.MeshBasicMaterial({ color: tabCols[ti] }));
+        tab.position.set(tx, 1.50, -0.486);
+        const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.014, 0.07, 8), stm.alum);
+        nozzle.position.set(tx, 1.39, -0.482);
+        fg.add(tab, nozzle);
       }
-      batch.add(SHARED_GEOS.box, s.l3999MagentaCoveMat, {
-        x: prop.x + 1.02 * sinR,
-        y: 2.86,
-        z: prop.z + 1.02 * cosR,
-        ry: rot,
-        sx: sw + 0.14,
-        sy: 0.08,
-        sz: 0.08,
-      });
+      // Stacked sterile white paper cup dispenser & lid caddy next to DRINKS fountain
+      for (let ci = 0; ci < 3; ci++) {
+        const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.032, 0.28, 12), stm.counterTop);
+        cup.position.set(4.18 + ci * 0.12, 1.10, -0.70);
+        fg.add(cup);
+      }
+      const warmerCase = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.40, 0.36), stm.glass); warmerCase.position.set(0.0, 1.16, -0.70);
+      const warmerFrame = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.045, 0.40), stm.alum); warmerFrame.position.set(0.0, 1.38, -0.70);
+      const warmerTray = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.06, 0.26), stm.warmGlow); warmerTray.position.set(0.0, 1.02, -0.70);
+      fg.add(backWall, backCounter, backTop, popCase, popTop, popMound, drinkDisp, drinkFace, drinkDrip, warmerCase, warmerFrame, warmerTray);
+      // 3 sleek glowing touchscreen POS registers + card readers + clear framed glass sneeze guards on front counter
+      for (const pxPos of [-3.6, 0.2, 3.8]) {
+        const pBase = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.08, 0.22), stm.toeKick); pBase.position.set(pxPos, 1.06, 0.48);
+        const pScr = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 0.03), stm.toeKick); pScr.position.set(pxPos, 1.22, 0.44); pScr.rotation.x = -0.22;
+        const pGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.27, 0.19), stm.posScr); pGlow.position.set(pxPos, 1.22, 0.423); pGlow.rotation.x = -0.22; pGlow.rotation.y = Math.PI;
+        const reader = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.14, 0.06), stm.alum); reader.position.set(pxPos + 0.24, 1.09, 0.56); reader.rotation.x = -0.35;
+        const readerLed = new THREE.Mesh(new THREE.PlaneGeometry(0.075, 0.09), stm.posScr); readerLed.position.set(pxPos + 0.24, 1.10, 0.592); readerLed.rotation.x = -0.35;
+        const sg = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.28, 0.016), stm.glass); sg.position.set(pxPos - 1.2, 1.16, 0.80);
+        const sgTop = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.020, 0.030), stm.alum); sgTop.position.set(pxPos - 1.2, 1.30, 0.80);
+        const sgSheen = new THREE.Mesh(new THREE.PlaneGeometry(1.78, 0.018), new THREE.MeshBasicMaterial({ color: 0xeaf6ff, transparent: true, opacity: 0.70, depthWrite: false }));
+        sgSheen.position.set(pxPos - 1.2, 1.286, 0.812);
+        for (const spX of [-0.88, 0.0, 0.88]) {
+          const sp = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.30, 0.030), stm.alum); sp.position.set(pxPos - 1.2 + spX, 1.15, 0.80);
+          const clamp = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.036, 0.048), stm.alum); clamp.position.set(pxPos - 1.2 + spX, 1.04, 0.80);
+          fg.add(sp, clamp);
+        }
+        fg.add(pBase, pScr, pGlow, reader, readerLed, sg, sgTop, sgSheen);
+      }
+      // Outer-only framing columns with machined aluminum base & ceiling mounting flanges
+      for (const sxOff of [-sw * 0.48, sw * 0.48]) {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 1.88, 14), stm.alum);
+        post.position.set(sxOff, 1.96, 0.62);
+        const flBot = new THREE.Mesh(new THREE.CylinderGeometry(0.118, 0.128, 0.042, 16), stm.alum);
+        flBot.position.set(sxOff, 1.045, 0.62);
+        const flTop = new THREE.Mesh(new THREE.CylinderGeometry(0.124, 0.112, 0.042, 16), stm.alum);
+        flTop.position.set(sxOff, 2.885, 0.62);
+        fg.add(post, flBot, flTop);
+      }
+      // 2-tier stepped modern fascia soffit with vertical panel reveal seams, aluminum cornice trim, warm downlight discs & cyan/magenta neon cove accent!
+      const soffitH = Math.max(1.25, h - 3.05);
+      const upH = soffitH - 0.62;
+      const upY = 3.86 + upH * 0.5;
+      const lowFascia = new THREE.Mesh(new THREE.BoxGeometry(sw + 0.16, 0.96, 1.96), stm.fasciaAccent); lowFascia.position.set(0, 3.38, -0.02);
+      const upFascia = new THREE.Mesh(new THREE.BoxGeometry(sw + 0.24, upH, 2.08), stm.fascia); upFascia.position.set(0, upY, 0.02);
+      const midTrim = new THREE.Mesh(new THREE.BoxGeometry(sw + 0.28, 0.06, 2.12), stm.alum); midTrim.position.set(0, 3.87, 0.02);
+      const topCornice = new THREE.Mesh(new THREE.BoxGeometry(sw + 0.30, 0.08, 2.16), stm.alum); topCornice.position.set(0, 3.86 + upH - 0.04, 0.02);
+      const botTrim = new THREE.Mesh(new THREE.BoxGeometry(sw + 0.22, 0.06, 2.02), stm.alum); botTrim.position.set(0, 2.91, -0.02);
+      const coveM = new THREE.Mesh(new THREE.BoxGeometry(sw + 0.24, 0.045, 0.045), s.l3999MagentaCoveMat); coveM.position.set(0, 2.91, 1.00);
+      const coveC = new THREE.Mesh(new THREE.BoxGeometry(sw + 0.26, 0.036, 0.036), s.l3999NeonCoreCyan); coveC.position.set(0, 3.90, 1.08);
+      const upWash = new THREE.Mesh(new THREE.PlaneGeometry(sw + 0.18, 0.42), new THREE.MeshBasicMaterial({ color: 0xffe8c6, transparent: true, opacity: 0.16, depthWrite: false }));
+      upWash.position.set(0, 4.14, 1.066);
+      fg.add(lowFascia, upFascia, midTrim, topCornice, botTrim, coveM, coveC, upWash);
+      // Vertical architectural pilaster fins dividing upper bulkhead into crisp modern cinema bays
+      for (const vxF of [-sw * 0.33, 0.0, sw * 0.33]) {
+        const vFin = new THREE.Mesh(new THREE.BoxGeometry(0.08, upH + 0.06, 0.085), stm.alum);
+        vFin.position.set(vxF, upY, 1.076);
+        fg.add(vFin);
+      }
+      const midWarmLed = new THREE.Mesh(new THREE.BoxGeometry(sw + 0.20, 0.024, 0.032), stm.downlight);
+      midWarmLed.position.set(0, 3.84, 1.084);
+      fg.add(midWarmLed);
+      // 3D protruding stepped horizontal architectural louver blades + crisp specular chamfer trim + recessed shadow channels!
+      for (let hi = 0; hi < 4; hi++) {
+        const hy = upY - upH * 0.34 + hi * (upH * 0.23);
+        const hRecess = new THREE.Mesh(new THREE.BoxGeometry(sw + 0.26, 0.055, 0.018), stm.toeKick);
+        hRecess.position.set(0, hy - 0.02, 1.060);
+        const hBlade = new THREE.Mesh(new THREE.BoxGeometry(sw + 0.30, 0.045, 0.072), stm.alum);
+        hBlade.position.set(0, hy + 0.01, 1.084);
+        const hLip = new THREE.Mesh(new THREE.BoxGeometry(sw + 0.31, 0.010, 0.020), new THREE.MeshStandardMaterial({ color: 0xe6ecf4, roughness: 0.16, metalness: 0.9 }));
+        hLip.position.set(0, hy - 0.011, 1.116);
+        fg.add(hRecess, hBlade, hLip);
+      }
+      // Warm recessed scalloped wall-wash light pools down the tiled interior back wall under the menu board
+      const bwC = document.createElement("canvas"); bwC.width = 512; bwC.height = 96;
+      const bwx = bwC.getContext("2d");
+      for (const sx of [96, 256, 416]) {
+        const sg = bwx.createRadialGradient(sx, 0, 10, sx, 30, 142);
+        sg.addColorStop(0.0, "rgba(255,240,198,0.88)"); sg.addColorStop(0.55, "rgba(255,226,172,0.40)"); sg.addColorStop(1.0, "rgba(255,226,172,0.0)");
+        bwx.fillStyle = sg; bwx.fillRect(0, 0, 512, 96);
+      }
+      const bwWash = new THREE.Mesh(
+        new THREE.PlaneGeometry(sw - 0.3, 1.9),
+        new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bwC), transparent: true, depthWrite: false })
+      );
+      bwWash.position.set(0, 1.96, -0.895);
+      // Detailed hollow open-front commercial popcorn kettle cabinet (red corner posts + lower base + glass enclosure -> kettle & popcorn visible!)
+      const popRedMat = new THREE.MeshStandardMaterial({ color: 0xa82e36, roughness: 0.24, metalness: 0.28, envMapIntensity: 1.8 });
+      const popBase = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.16, 0.42), popRedMat); popBase.position.set(-3.4, 1.02, -0.72);
+      const popRoof = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.12, 0.44), popRedMat); popRoof.position.set(-3.4, 1.78, -0.72);
+      const popBack = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.64, 0.06), new THREE.MeshStandardMaterial({ color: 0x3b2c20, emissive: 0x5c3812, emissiveIntensity: 0.65, roughness: 0.55 })); popBack.position.set(-3.4, 1.40, -0.90);
+      for (const [ppx, ppz] of [[-3.94, -0.53], [-2.86, -0.53], [-3.94, -0.91], [-2.86, -0.91]]) {
+        const pPost = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.72, 0.065), popRedMat); pPost.position.set(ppx, 1.40, ppz); fg.add(pPost);
+      }
+      const popGlass = new THREE.Mesh(new THREE.PlaneGeometry(1.02, 0.62), new THREE.MeshPhysicalMaterial({ color: 0xfff8e8, roughness: 0.04, metalness: 0.12, clearcoat: 1.0, transparent: true, opacity: 0.20, envMapIntensity: 3.5, depthWrite: false })); popGlass.position.set(-3.4, 1.40, -0.515);
+      const popKettle = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.13, 0.22, 16), stm.alum); popKettle.position.set(-3.4, 1.54, -0.70);
+      const popArm = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.020, 0.24, 8), stm.alum); popArm.position.set(-3.4, 1.68, -0.70);
+      const popCornBed = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.22, 0.30), new THREE.MeshStandardMaterial({ color: 0xf6d478, roughness: 0.85, emissive: 0x6a4810, emissiveIntensity: 0.55 })); popCornBed.position.set(-3.4, 1.25, -0.71);
+      const popTopTrim = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.05, 0.46), stm.alum); popTopTrim.position.set(-3.4, 1.855, -0.72);
+      const passFrame = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.88, 0.08), stm.alum); passFrame.position.set(-1.35, 1.52, -0.89);
+      const passRec = new THREE.Mesh(new THREE.BoxGeometry(2.44, 0.74, 0.09), new THREE.MeshStandardMaterial({ color: 0x2c3240, emissive: 0x3b260c, emissiveIntensity: 0.45, roughness: 0.38, metalness: 0.48 })); passRec.position.set(-1.35, 1.52, -0.892);
+      const passShelfMid = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.032, 0.18), stm.alum); passShelfMid.position.set(-1.35, 1.48, -0.82);
+      const passGlass = new THREE.Mesh(new THREE.PlaneGeometry(2.42, 0.72), new THREE.MeshPhysicalMaterial({ color: 0xfff4dd, roughness: 0.06, clearcoat: 1.0, transparent: true, opacity: 0.18, envMapIntensity: 3.0, depthWrite: false })); passGlass.position.set(-1.35, 1.52, -0.74);
+      const passLight = new THREE.Mesh(new THREE.BoxGeometry(2.36, 0.034, 0.04), stm.downlight); passLight.position.set(-1.35, 1.85, -0.84);
+      // Warm backlit dual-shelf nacho/pretzel heat trays inside display bay
+      for (const tx of [-1.9, -1.35, -0.8]) {
+        const trayLo = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.065, 0.18), new THREE.MeshStandardMaterial({ color: 0xe6b868, emissive: 0x6a4414, emissiveIntensity: 0.55, roughness: 0.45 }));
+        trayLo.position.set(tx, 1.24, -0.80); fg.add(trayLo);
+        const tray = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.065, 0.18), new THREE.MeshStandardMaterial({ color: 0xf2c878, emissive: 0x6a4414, emissiveIntensity: 0.55, roughness: 0.45 }));
+        tray.position.set(tx, 1.54, -0.80); fg.add(tray);
+      }
+      const shelfBack = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.04, 0.24), stm.alum); shelfBack.position.set(2.0, 1.48, -0.82);
+      const kickAo = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
+      kickAo.rotation.x = -Math.PI / 2; kickAo.position.set(0, 0.020, 0.84); kickAo.scale.set(sw + 0.8, 0.56, 1);
+      fg.add(bwWash, popBase, popRoof, popBack, popGlass, popKettle, popArm, popCornBed, popTopTrim, passFrame, passRec, passShelfMid, passGlass, passLight, shelfBack, kickAo);
+      // Warm recessed downlight discs + soft glow strip under the soffit overhang
+      for (let di = -2; di <= 2; di++) {
+        const dlRing = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.018, 8, 18), stm.alum);
+        dlRing.rotation.x = Math.PI / 2; dlRing.position.set(di * 2.4, 2.892, 0.42);
+        const dl = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.020, 14), stm.downlight);
+        dl.position.set(di * 2.4, 2.895, 0.42);
+        const pool = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.9), new THREE.MeshBasicMaterial({ color: 0xffeec8, transparent: true, opacity: 0.18, depthWrite: false }));
+        pool.rotation.x = -Math.PI / 2; pool.position.set(di * 2.4, 1.126, 0.46);
+        fg.add(dlRing, dl, pool);
+      }
+      // Brushed-aluminum vertical architectural louver accents flanking POPCORN & DRINKS lightboxes (zero dead black margins!)
+      for (const sideS of [-1, 1]) {
+        for (let fi = 0; fi < 4; fi++) {
+          const fin = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.82, 0.06), stm.alum);
+          fin.position.set(sideS * (5.38 + fi * 0.26), 3.42, 0.99);
+          fg.add(fin);
+        }
+      }
+      // Thick brushed-aluminum framed backlit CANDY / SNACKS / NACHOS lightboxes (ZERO center gap!)
+      for (const [bx, bw, mat] of [[-3.4, 3.2, stm.candy], [0.0, 2.96, stm.snacks], [3.4, 3.2, stm.nachos]]) {
+        const box = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.96, 0.16), stm.alum); box.position.set(bx, 3.42, 1.02);
+        const face = new THREE.Mesh(new THREE.PlaneGeometry(bw - 0.16, 0.84), mat); face.position.set(bx, 3.42, 1.106);
+        fg.add(box, face);
+      }
+      // Ceiling-suspended backlit 3-column menu board hung HIGH (clear of Attendant head!) via 4 sturdy visible brushed-steel rods
+      const mW = 7.40;
+      const mH = 0.88;
+      const mFrame = new THREE.Mesh(new THREE.BoxGeometry(mW + 0.14, mH + 0.10, 0.10), stm.alum); mFrame.position.set(0, 2.40, -0.44);
+      const mFace = new THREE.Mesh(new THREE.PlaneGeometry(mW, mH), stm.menu); mFace.position.set(0, 2.40, -0.386);
+      for (const rxOff of [-mW * 0.42, -mW * 0.14, mW * 0.14, mW * 0.42]) {
+        const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.34, 10), stm.alum);
+        rod.position.set(rxOff, 2.94, -0.44);
+        const rFlange = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.022, 12), stm.alum);
+        rFlange.position.set(rxOff, 2.885, -0.44);
+        fg.add(rod, rFlange);
+      }
+      fg.add(mFrame, mFace);
+      group.add(fg);
     } else if (prop.kind === "L3999_THEATRE_SIGN") {
       const rot = prop.rotY || 0;
       batch.add(SHARED_GEOS.box, s.arcadeCabinetMat, { x: prop.x, y: 3.7, z: prop.z, ry: rot, sx: 6.4, sy: 1.0, sz: 0.24 });
@@ -11689,44 +13192,282 @@ function buildChunkGroup(chunkData) {
         batch.add(SHARED_GEOS.box, s.l3999MoviePosterMats[i % s.l3999MoviePosterMats.length], { x: px, y: 1.85, z: pz, ry: rot, sx: 1.12, sy: 1.62, sz: 0.17 });
       });
     } else if (prop.kind === "L3999_WOOD_BENCH") {
+      // Upgraded slatted light-oak commercial mall bench on inset satin-gunmetal U-frame legs + contact AO (zero plank + black blocks!)
+      if (!s._l3999FoodOakMats) {
+        const wc = document.createElement("canvas"); wc.width = 512; wc.height = 512;
+        const wx = wc.getContext("2d"); wx.fillStyle = "#c2a27d"; wx.fillRect(0, 0, 512, 512);
+        const oakTex = new THREE.CanvasTexture(wc); oakTex.colorSpace = THREE.SRGBColorSpace;
+        s._l3999FoodOakMats = {
+          oak: new THREE.MeshStandardMaterial({ map: oakTex, color: 0xf4f0ea, roughness: 0.74, metalness: 0.02 }),
+          steel: new THREE.MeshStandardMaterial({ color: 0xbac2ce, roughness: 0.28, metalness: 0.72, envMapIntensity: 1.5 }),
+          baseDark: new THREE.MeshStandardMaterial({ color: 0x3b414e, roughness: 0.48, metalness: 0.45 }),
+          glide: new THREE.MeshStandardMaterial({ color: 0x22262e, roughness: 0.85, metalness: 0.05 }),
+        };
+      }
+      const fm = s._l3999FoodOakMats;
+      const bg = new THREE.Group(); bg.position.set(prop.x, 0, prop.z); bg.rotation.y = prop.rotY || 0;
+      const bAo = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
+      bAo.rotation.x = -Math.PI / 2; bAo.position.set(0, 0.019, 0); bAo.scale.set(2.58, 1.02, 1);
+      const bAo2 = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
+      bAo2.rotation.x = -Math.PI / 2; bAo2.position.set(0, 0.020, 0); bAo2.scale.set(2.15, 0.72, 1);
+      bg.add(bAo, bAo2);
+      for (let si = -2; si <= 2; si++) {
+        const slat = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.052, 0.095), fm.oak);
+        slat.position.set(0, 0.45, si * 0.112); slat.castShadow = true; slat.receiveShadow = true; bg.add(slat);
+      }
+      const spine = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.045, 0.36), fm.baseDark); spine.position.set(0, 0.405, 0); bg.add(spine);
+      for (const lx of [-0.76, 0.76]) {
+        const legBar = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.045, 0.50), fm.baseDark); legBar.position.set(lx, 0.022, 0);
+        const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.045, 0.50), fm.baseDark); topBar.position.set(lx, 0.40, 0);
+        for (const lz of [-0.21, 0.21]) {
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.38, 0.056), fm.steel); post.position.set(lx, 0.21, lz); bg.add(post);
+        }
+        bg.add(legBar, topBar);
+      }
+      group.add(bg);
+    } else if (prop.kind === "L3999_VENDING_AW") {
+      // Upgraded true 3D recessed-cavity Almond Water vending machine: illuminated white display bay on LEFT with 24 physical 3D bottles on 4 shelves,
+      // clear reflective glass pane, dedicated RIGHT payment column (LED display, keypad, bill acceptor, coin slot, IC reader — ZERO overlap with bottles!),
+      // deep recessed pickup bin with translucent PUSH flap, satin steel kickplate & floor contact AO!
+      if (!s._l3999VendMats) {
+        const makeTex = (w, h, draw) => {
+          const c = document.createElement("canvas"); c.width = w; c.height = h;
+          draw(c.getContext("2d"), w, h);
+          const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+          return t;
+        };
+        const hdrTex = makeTex(512, 96, (ctx, w, h) => {
+          const g = ctx.createLinearGradient(0, 0, w, 0);
+          g.addColorStop(0.0, "#10223b"); g.addColorStop(0.5, "#1d4970"); g.addColorStop(1.0, "#10223b");
+          ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = "#88c8e8"; ctx.lineWidth = 3; ctx.strokeRect(6, 6, w - 12, h - 12);
+          ctx.fillStyle = "#eef6fc"; ctx.font = "900 31px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText("1 BOTTLE", 162, 49);
+          ctx.fillText("SNACK", 412, 49);
+          // Crisp single right-pointing arrow (unambiguous: 1 Almond Water -> 1 Frontrooms Snack!)
+          ctx.strokeStyle = "#9ad8f4"; ctx.fillStyle = "#9ad8f4"; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(278, 48); ctx.lineTo(324, 48); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(334, 48); ctx.lineTo(318, 39); ctx.lineTo(318, 57); ctx.closePath(); ctx.fill();
+        });
+        const payTex = makeTex(192, 512, (ctx, w, h) => {
+          ctx.fillStyle = "#1f2633"; ctx.fillRect(0, 0, w, h);
+          // Canon Level 399 exchange display (accepts 1 bottle of Almond Water -> dispenses Frontrooms snacks!)
+          ctx.fillStyle = "#0a1622"; ctx.fillRect(14, 22, w - 28, 62);
+          ctx.strokeStyle = "#48d8ff"; ctx.lineWidth = 3; ctx.strokeRect(14, 22, w - 28, 62);
+          ctx.fillStyle = "#7cf2ff"; ctx.font = "bold 15px monospace"; ctx.textAlign = "center";
+          ctx.fillText("1 BOTTLE =", w * 0.5, 47);
+          ctx.fillStyle = "#ffe28a"; ctx.fillText("1 SNACK", w * 0.5, 71);
+          // 3x4 keypad
+          const keys = ["A", "B", "C", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+          for (let r = 0; r < 4; r++) {
+            for (let c = 0; c < 3; c++) {
+              const kx = 24 + c * 50, ky = 104 + r * 42;
+              ctx.fillStyle = "#3c4658"; ctx.fillRect(kx, ky, 42, 34);
+              ctx.fillStyle = "#eef4fc"; ctx.font = "bold 16px sans-serif"; ctx.fillText(keys[r * 3 + c], kx + 21, ky + 23);
+            }
+          }
+          // Almond Water bottle deposit chute bezel
+          ctx.fillStyle = "#121a26"; ctx.fillRect(18, 286, w - 36, 98);
+          ctx.strokeStyle = "#4ae088"; ctx.lineWidth = 3; ctx.strokeRect(24, 294, w - 48, 36);
+          ctx.fillStyle = "#0a1018"; ctx.beginPath(); ctx.arc(w * 0.5, 312, 13, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#78e8a8"; ctx.font = "bold 12px sans-serif";
+          ctx.fillText("INSERT", w * 0.5, 352);
+          ctx.fillText("ALMOND WATER", w * 0.5, 370);
+          // Status strip + dispense indicator
+          ctx.fillStyle = "#132234"; ctx.fillRect(18, 400, w - 36, 54);
+          ctx.strokeStyle = "#52e4ff"; ctx.lineWidth = 2; ctx.strokeRect(18, 400, w - 36, 54);
+          ctx.fillStyle = "#8cf0ff"; ctx.font = "bold 12px sans-serif";
+          ctx.fillText("FRONTROOMS", w * 0.5, 422);
+          ctx.fillText("EXCHANGE", w * 0.5, 440);
+          // Return indicator
+          ctx.fillStyle = "#12161f"; ctx.fillRect(36, 466, w - 72, 30);
+        });
+        const flapTex = makeTex(256, 96, (ctx, w, h) => {
+          ctx.fillStyle = "rgba(180,200,224,0.34)"; ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = "rgba(255,255,255,0.52)"; ctx.lineWidth = 4; ctx.strokeRect(6, 6, w - 12, h - 12);
+          ctx.fillStyle = "rgba(235,245,255,0.78)"; ctx.font = "bold 24px sans-serif"; ctx.textAlign = "center"; ctx.fillText("PUSH", 128, 56);
+        });
+        const bayGradC = document.createElement("canvas"); bayGradC.width = 128; bayGradC.height = 256;
+        const bgx = bayGradC.getContext("2d");
+        const bgg = bgx.createLinearGradient(0, 0, 0, 256);
+        bgg.addColorStop(0.0, "#414e64"); bgg.addColorStop(0.28, "#313b4e"); bgg.addColorStop(0.72, "#242d3c"); bgg.addColorStop(1.0, "#191f2a");
+        bgx.fillStyle = bgg; bgx.fillRect(0, 0, 128, 256);
+        // Deep distinct drop shadows beneath every shelf inside the recessed bay (zero whiteout!)
+        for (const shY of [58, 122, 184, 236]) {
+          const shg = bgx.createLinearGradient(0, shY, 0, shY + 34);
+          shg.addColorStop(0.0, "rgba(8,12,20,0.78)"); shg.addColorStop(1.0, "rgba(8,12,20,0.0)");
+          bgx.fillStyle = shg; bgx.fillRect(0, shY, 128, 34);
+        }
+        const bayGradTex = new THREE.CanvasTexture(bayGradC); bayGradTex.colorSpace = THREE.SRGBColorSpace;
+        const vendSheenC = document.createElement("canvas"); vendSheenC.width = 256; vendSheenC.height = 384;
+        const vsx = vendSheenC.getContext("2d");
+        vsx.clearRect(0, 0, 256, 384);
+        vsx.save(); vsx.translate(128, 192); vsx.rotate(-0.42);
+        const vg = vsx.createLinearGradient(0, -240, 0, 240);
+        vg.addColorStop(0.0, "rgba(255,250,240,0.44)");
+        vg.addColorStop(0.24, "rgba(232,244,255,0.28)");
+        vg.addColorStop(0.27, "rgba(255,255,255,0.0)");
+        vg.addColorStop(0.32, "rgba(225,242,255,0.16)");
+        vg.addColorStop(0.42, "rgba(255,255,255,0.0)");
+        vg.addColorStop(1.0, "rgba(255,255,255,0.0)");
+        vsx.fillStyle = vg; vsx.fillRect(-260, -260, 520, 520); vsx.restore();
+        const vendSheenTex = new THREE.CanvasTexture(vendSheenC); vendSheenTex.colorSpace = THREE.SRGBColorSpace;
+        s._l3999VendMats = {
+          cab: new THREE.MeshStandardMaterial({ color: 0x3f4e68, roughness: 0.24, metalness: 0.52, envMapIntensity: 2.15 }),
+          alum: new THREE.MeshStandardMaterial({ color: 0xd0d8e4, roughness: 0.18, metalness: 0.86, envMapIntensity: 2.2 }),
+          dark: new THREE.MeshStandardMaterial({ color: 0x222834, roughness: 0.52, metalness: 0.28 }),
+          bayBack: new THREE.MeshBasicMaterial({ map: bayGradTex }),
+          glass: new THREE.MeshPhysicalMaterial({ color: 0xe6f4ff, roughness: 0.015, metalness: 0.25, clearcoat: 1.0, transparent: true, opacity: 0.22, envMapIntensity: 4.5, depthWrite: false }),
+          glassSheen: new THREE.MeshBasicMaterial({ map: vendSheenTex, transparent: true, opacity: 0.56, blending: THREE.AdditiveBlending, depthWrite: false }),
+          hdr: new THREE.MeshBasicMaterial({ map: hdrTex }),
+          pay: new THREE.MeshBasicMaterial({ map: payTex }),
+          flap: new THREE.MeshPhysicalMaterial({ map: flapTex, transparent: true, opacity: 0.72, roughness: 0.14, depthWrite: false }),
+          cap: new THREE.MeshStandardMaterial({ color: 0x98c2e0, roughness: 0.35 }),
+        };
+      }
+      const vm = s._l3999VendMats;
       const rot = prop.rotY || 0;
-      const cosR = Math.cos(rot);
-      const sinR = Math.sin(rot);
-      batch.add(getSharedBoxGeo(2.2, 0.09, 0.56, 1.4), s.l3999BenchWoodMat, { x: prop.x, y: 0.45, z: prop.z, ry: rot, castShadow: true });
-      for (const lx of [-0.78, 0.78]) {
-        batch.add(SHARED_GEOS.box, s.fanBodyMat, {
-          x: prop.x + lx * cosR,
-          y: 0.21,
-          z: prop.z - lx * sinR,
-          ry: rot,
-          sx: 0.08,
-          sy: 0.42,
-          sz: 0.48,
+      const vg = new THREE.Group(); vg.position.set(prop.x, 0, prop.z); vg.rotation.y = rot;
+      const vAo = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
+      vAo.rotation.x = -Math.PI / 2; vAo.position.set(0, 0.019, 0.04); vAo.scale.set(1.66, 1.48, 1);
+      const vAo2 = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
+      vAo2.rotation.x = -Math.PI / 2; vAo2.position.set(0, 0.020, 0.04); vAo2.scale.set(1.26, 1.04, 1);
+      const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.08, 0.80), vm.dark); plinth.position.y = 0.04;
+      // Hollow 3D recessed-cavity cabinet: rear body ends at z=+0.26; surround panels reach z=+0.42 so the display bay is genuinely 16cm deep!
+      const cabRear = new THREE.Mesh(new THREE.BoxGeometry(1.12, 1.94, 0.68), vm.cab); cabRear.position.set(0, 1.05, -0.08); cabRear.castShadow = true; cabRear.receiveShadow = true;
+      const cabSideL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 1.94, 0.16), vm.cab); cabSideL.position.set(-0.505, 1.05, 0.34);
+      const cabSideR = new THREE.Mesh(new THREE.BoxGeometry(0.36, 1.94, 0.16), vm.cab); cabSideR.position.set(0.38, 1.05, 0.34);
+      const cabTop = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.36, 0.16), vm.cab); cabTop.position.set(-0.125, 1.84, 0.34);
+      const cabBot = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.56, 0.16), vm.cab); cabBot.position.set(-0.125, 0.36, 0.34);
+      // Top aluminum header bezel + glowing ALMOND WATER ↔ SNACKS sign
+      const hdrRim = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.22, 0.04), vm.alum); hdrRim.position.set(0, 1.84, 0.422);
+      const hdrFace = new THREE.Mesh(new THREE.PlaneGeometry(0.96, 0.18), vm.hdr); hdrFace.position.set(0, 1.84, 0.444);
+      // True recessed illuminated product display bay (x=-0.45..+0.20, y=0.64..1.66, z=0.26..0.42)
+      const bayTopBar = new THREE.Mesh(new THREE.BoxGeometry(0.73, 0.036, 0.036), vm.alum); bayTopBar.position.set(-0.125, 1.67, 0.422);
+      const bayBotBar = new THREE.Mesh(new THREE.BoxGeometry(0.73, 0.036, 0.036), vm.alum); bayBotBar.position.set(-0.125, 0.63, 0.422);
+      const bayLBar = new THREE.Mesh(new THREE.BoxGeometry(0.036, 1.08, 0.036), vm.alum); bayLBar.position.set(-0.47, 1.15, 0.422);
+      const bayRBar = new THREE.Mesh(new THREE.BoxGeometry(0.036, 1.08, 0.036), vm.alum); bayRBar.position.set(0.22, 1.15, 0.422);
+      const bayBack = new THREE.Mesh(new THREE.PlaneGeometry(0.65, 1.02), vm.bayBack); bayBack.position.set(-0.125, 1.15, 0.265);
+      const baySideL = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 1.02), vm.bayBack); baySideL.rotation.y = Math.PI / 2; baySideL.position.set(-0.448, 1.15, 0.34);
+      const baySideR = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 1.02), vm.bayBack); baySideR.rotation.y = -Math.PI / 2; baySideR.position.set(0.198, 1.15, 0.34);
+      const bayGlass = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 1.02), vm.glass); bayGlass.position.set(-0.125, 1.15, 0.420);
+      const baySheen = new THREE.Mesh(new THREE.PlaneGeometry(0.65, 1.00), vm.glassSheen); baySheen.position.set(-0.125, 1.15, 0.423);
+      const bayLedBar = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.018, 0.028), new THREE.MeshBasicMaterial({ color: 0xaec8dc }));
+      bayLedBar.position.set(-0.125, 1.648, 0.365);
+      // Side ventilation louvers on vending machine cabinet (existing 3D bottle deposit chute is at x=0.39, y=1.165!)
+      for (const sdX of [-0.562, 0.562]) {
+        for (let lv = 0; lv < 6; lv++) {
+          const lvSlot = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.018, 0.34), vm.dark);
+          lvSlot.position.set(sdX, 0.30 + lv * 0.046, -0.10);
+          vg.add(lvSlot);
+        }
+      }
+      vg.add(vAo, vAo2, plinth, cabRear, cabSideL, cabSideR, cabTop, cabBot, hdrRim, hdrFace, bayTopBar, bayBotBar, bayLBar, bayRBar, bayBack, baySideL, baySideR, bayGlass, baySheen, bayLedBar);
+      // 4 aluminum shelves + tiny silver vend coils + printed Frontrooms snack wrappers & Almond Water bottles/cans!
+      if (!s._l3999SnackWrapMats) {
+        const snackDefs = [
+          ["#a82e34", "#f8d458", "CHIPS", "SEA SALT"],
+          ["#c48824", "#fff6e0", "PRETZEL", "TWISTS"],
+          ["#255c92", "#88dcff", "COOKIE", "CRISP"],
+          ["#2f764e", "#e8ffd8", "CRACKER", "HERB"],
+          ["#583882", "#ffd6f8", "WAFER", "BERRY"],
+          ["#b65224", "#fff0c8", "POPCORN", "BUTTER"],
+        ];
+        s._l3999SnackWrapMats = snackDefs.map(([bg, acc, t1, t2]) => {
+          const c = document.createElement("canvas"); c.width = 128; c.height = 192;
+          const x = c.getContext("2d");
+          x.fillStyle = bg; x.fillRect(0, 0, 128, 192);
+          x.fillStyle = "#d8dce4"; x.fillRect(0, 0, 128, 14); x.fillRect(0, 178, 128, 14);
+          x.fillStyle = acc; x.fillRect(8, 36, 112, 66);
+          x.fillStyle = "#141820"; x.font = "900 24px sans-serif"; x.textAlign = "center"; x.fillText(t1, 64, 72);
+          x.fillStyle = "#ffffff"; x.font = "700 18px sans-serif"; x.fillText(t2, 64, 134);
+          const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+          return new THREE.MeshStandardMaterial({ map: t, roughness: 0.34, metalness: 0.16 });
         });
       }
-    } else if (prop.kind === "L3999_VENDING_AW") {
-      const rot = prop.rotY || 0;
-      const cosR = Math.cos(rot);
-      const sinR = Math.sin(rot);
-      batch.add(getSharedBoxGeo(1.06, 2.04, 0.84, 1.5), s.l3999AttendantUniformMat, { x: prop.x, y: 1.02, z: prop.z, ry: rot, castShadow: true });
-      batch.add(SHARED_GEOS.box, s.l3999VendingMat, {
-        x: prop.x + 0.43 * sinR,
-        y: 1.12,
-        z: prop.z + 0.43 * cosR,
-        ry: rot,
-        sx: 0.94,
-        sy: 1.48,
-        sz: 0.05,
-      });
-      batch.add(SHARED_GEOS.box, s.neonColors[0], {
-        x: prop.x + 0.43 * sinR,
-        y: 0.24,
-        z: prop.z + 0.43 * cosR,
-        ry: rot,
-        sx: 0.86,
-        sy: 0.12,
-        sz: 0.06,
-      });
+      const bottleCols = [0x6ea6c4, 0xd4c8ae, 0x7cb0a0, 0xa886b2, 0xc8a46e];
+      for (let row = 0; row < 4; row++) {
+        const sy = 0.68 + row * 0.245;
+        const shelf = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.016, 0.14), vm.alum); shelf.position.set(-0.125, sy, 0.335);
+        const priceStrip = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.020, 0.012), vm.dark); priceStrip.position.set(-0.125, sy - 0.004, 0.402);
+        vg.add(shelf, priceStrip);
+        for (let col = 0; col < 6; col++) {
+          const bx = -0.375 + col * 0.10;
+          // Distinct brushed silver vend coil ring directly in front of every product slot!
+          const coil = new THREE.Mesh(new THREE.TorusGeometry(0.023, 0.0055, 8, 14), vm.alum);
+          coil.position.set(bx, sy + 0.028, 0.394);
+          vg.add(coil);
+          // Micro slot label tag along price rail
+          const tag = new THREE.Mesh(new THREE.PlaneGeometry(0.036, 0.012), new THREE.MeshBasicMaterial({ color: 0xe6f2ff }));
+          tag.position.set(bx, sy - 0.004, 0.409);
+          vg.add(tag);
+          if (row >= 2) {
+            // Printed Frontrooms snacks (alternating tall chip bags & compact cookie/bar boxes)
+            const sMat = s._l3999SnackWrapMats[(row * 3 + col) % s._l3999SnackWrapMats.length];
+            if (col % 2 === 0) {
+              const bag = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.135, 0.036), sMat); bag.position.set(bx, sy + 0.075, 0.345);
+              vg.add(bag);
+            } else {
+              const box = new THREE.Mesh(new THREE.BoxGeometry(0.064, 0.115, 0.048), sMat); box.position.set(bx, sy + 0.065, 0.345);
+              vg.add(box);
+            }
+          } else {
+            // Almond Water bottles & labeled cans
+            const bMat = new THREE.MeshPhysicalMaterial({ color: bottleCols[(row + col) % bottleCols.length], roughness: 0.22, clearcoat: 0.65 });
+            if (row === 1) {
+              const can = new THREE.Mesh(new THREE.CylinderGeometry(0.027, 0.027, 0.115, 12), bMat); can.position.set(bx, sy + 0.065, 0.345);
+              const rimTop = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.027, 0.010, 12), vm.alum); rimTop.position.set(bx, sy + 0.122, 0.345);
+              vg.add(can, rimTop);
+            } else {
+              const body = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.145, 10), bMat); body.position.set(bx, sy + 0.082, 0.345);
+              const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.017, 0.024, 8), vm.cap); cap.position.set(bx, sy + 0.162, 0.345);
+              vg.add(body, cap);
+            }
+          }
+        }
+      }
+      // Dedicated right-side payment column (x=+0.39) + physical 3D recessed bottle-sized Almond Water deposit chute!
+      const payRim = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.72, 0.036), vm.alum); payRim.position.set(0.39, 1.24, 0.422);
+      const payFace = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 0.68), vm.pay); payFace.position.set(0.39, 1.24, 0.442);
+      const chuteRim3d = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.145, 0.034), vm.alum); chuteRim3d.position.set(0.39, 1.165, 0.445);
+      const chuteHole3d = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.105, 0.038), new THREE.MeshBasicMaterial({ color: 0x090c12 })); chuteHole3d.position.set(0.39, 1.165, 0.449);
+      const chuteCradle = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.016, 0.068), vm.alum); chuteCradle.position.set(0.39, 1.112, 0.468);
+      // Circular brushed-chrome bottle-intake collar + subtle green LED ring!
+      const intakeCollar = new THREE.Mesh(new THREE.TorusGeometry(0.044, 0.008, 8, 20), vm.alum); intakeCollar.position.set(0.39, 1.168, 0.470);
+      const intakeLed = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.004, 6, 18), new THREE.MeshBasicMaterial({ color: 0x4ae088 })); intakeLed.position.set(0.39, 1.168, 0.471);
+      vg.add(intakeCollar, intakeLed);
+      // Brushed-chrome front service-door T-handle & key lock cylinder + hairline vertical seam
+      const doorSeamV = new THREE.Mesh(new THREE.BoxGeometry(0.008, 1.84, 0.012), vm.dark); doorSeamV.position.set(0.24, 1.05, 0.422);
+      const tHandle = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.10, 0.022), vm.alum); tHandle.position.set(0.39, 0.72, 0.432);
+      const tLock = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.026, 12), vm.alum); tLock.rotation.x = Math.PI / 2; tLock.position.set(0.39, 0.72, 0.426);
+      vg.add(doorSeamV, tHandle, tLock);
+      // Raised 3D keypad tactile buttons on right panel
+      for (let kr = 0; kr < 4; kr++) for (let kc = 0; kc < 3; kc++) {
+        const kb = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.022, 0.010), vm.alum);
+        kb.position.set(0.342 + kc * 0.048, 1.430 - kr * 0.044, 0.446);
+        vg.add(kb);
+      }
+      // Lower recessed pickup bin + translucent hinged PUSH flap + single seamless full-width stainless lower kickplate
+      const binRim = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.30, 0.045), vm.alum); binRim.position.set(0, 0.34, 0.422);
+      const binWell = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.24, 0.05), vm.dark); binWell.position.set(0, 0.34, 0.424);
+      const binFlap = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.22), vm.flap); binFlap.position.set(0, 0.34, 0.450);
+      const lowKick = new THREE.Mesh(new THREE.BoxGeometry(1.13, 0.11, 0.036), vm.alum); lowKick.position.set(0, 0.125, 0.432);
+      // Clean industrial side panel reveal seam, cooling louvers & 4 adjustable leveling feet!
+      for (const sxV of [-0.562, 0.562]) {
+        const sSeam = new THREE.Mesh(new THREE.BoxGeometry(0.008, 1.88, 0.012), vm.dark); sSeam.position.set(sxV, 1.05, 0.24);
+        vg.add(sSeam);
+        for (let lv = 0; lv < 4; lv++) {
+          const vl = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.018, 0.36), vm.dark);
+          vl.position.set(sxV, 0.24 + lv * 0.045, -0.14);
+          vg.add(vl);
+        }
+      }
+      for (const [fx, fz] of [[-0.44, -0.30], [0.44, -0.30], [-0.44, 0.30], [0.44, 0.30]]) {
+        const vFoot = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.030, 0.024, 10), vm.dark);
+        vFoot.position.set(fx, 0.012, fz); vg.add(vFoot);
+      }
+      vg.add(payRim, payFace, chuteRim3d, chuteHole3d, chuteCradle, binRim, binWell, binFlap, lowKick);
+      group.add(vg);
     } else if (prop.kind === "L3999_MOVING_WALKWAY") {
       // Sculpted commercial travellator: seamless beveled stainless stadium end-newel fairings, transparent silicone glass joints, hairline LED skirt accent & comb deck!
       const ww = prop.w || 2.2;
@@ -11877,52 +13618,70 @@ function buildChunkGroup(chunkData) {
       const attGrp = new THREE.Group();
       attGrp.position.set(prop.x, 0, prop.z);
       attGrp.rotation.y = rot;
-      // Tight subtle contact AO oval directly beneath each leather dress shoe (strictly ABOVE y=0.014 floor!)
+      // Soft elliptical contact AO strictly beneath each leather dress shoe (ZERO dark round disc!)
+      const attShoeAoMat = getL3999RosatinCanonMats(s).rosatinAoMat;
       for (const sx of [-0.076, 0.076]) {
-        const sAo = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
+        const sAo = new THREE.Mesh(SHARED_GEOS.plane, attShoeAoMat);
         sAo.rotation.x = -Math.PI / 2;
         sAo.position.set(sx, 0.017, 0.04);
-        sAo.scale.set(0.22, 0.34, 1);
+        sAo.scale.set(0.24, 0.36, 1);
         attGrp.add(sAo);
       }
       if (l3999GlbCache?.attendant) {
         const model = l3999GlbCache.attendant.clone(true);
-        // Bake crisp procedural wool-serge twill & micro-perforated speaker grille maps (glTF drops Blender procedural Bump nodes!)
-        const twillC = document.createElement("canvas");
-        twillC.width = 64; twillC.height = 64;
+        // Bake crisp 256px wool-serge herringbone twill + bump + precision ceramic-plastic & titanium acoustic speaker grille!
+        const twillC = document.createElement("canvas"); twillC.width = 256; twillC.height = 256;
         const twCtx = twillC.getContext("2d");
-        twCtx.fillStyle = "#26355c"; twCtx.fillRect(0, 0, 64, 64);
-        for (let ty = -64; ty < 128; ty += 4) {
-          twCtx.strokeStyle = ty % 8 === 0 ? "rgba(255,255,255,0.09)" : "rgba(0,0,0,0.09)";
-          twCtx.lineWidth = 1.5;
-          twCtx.beginPath(); twCtx.moveTo(0, ty); twCtx.lineTo(64, ty + 64); twCtx.stroke();
+        const twBumpC = document.createElement("canvas"); twBumpC.width = 256; twBumpC.height = 256;
+        const tbCtx = twBumpC.getContext("2d");
+        twCtx.fillStyle = "#3a5084"; twCtx.fillRect(0, 0, 256, 256);
+        tbCtx.fillStyle = "#808080"; tbCtx.fillRect(0, 0, 256, 256);
+        for (let ty = -256; ty < 512; ty += 6) {
+          const isHi = ty % 12 === 0;
+          twCtx.strokeStyle = isHi ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.14)";
+          twCtx.lineWidth = 2;
+          twCtx.beginPath(); twCtx.moveTo(0, ty); twCtx.lineTo(256, ty + 256); twCtx.stroke();
+          tbCtx.strokeStyle = isHi ? "#c8c8c8" : "#3a3a3a";
+          tbCtx.lineWidth = 2;
+          tbCtx.beginPath(); tbCtx.moveTo(0, ty); tbCtx.lineTo(256, ty + 256); tbCtx.stroke();
         }
-        const twillTex = new THREE.CanvasTexture(twillC);
-        twillTex.colorSpace = THREE.SRGBColorSpace;
-        twillTex.wrapS = THREE.RepeatWrapping; twillTex.wrapT = THREE.RepeatWrapping;
-        twillTex.repeat.set(8, 8);
-        const spkC = document.createElement("canvas");
-        spkC.width = 64; spkC.height = 64;
+        const twillTex = new THREE.CanvasTexture(twillC); twillTex.colorSpace = THREE.SRGBColorSpace;
+        twillTex.wrapS = THREE.RepeatWrapping; twillTex.wrapT = THREE.RepeatWrapping; twillTex.repeat.set(6, 6);
+        const twillBumpTex = new THREE.CanvasTexture(twBumpC);
+        twillBumpTex.wrapS = THREE.RepeatWrapping; twillBumpTex.wrapT = THREE.RepeatWrapping; twillBumpTex.repeat.set(6, 6);
+        const spkC = document.createElement("canvas"); spkC.width = 256; spkC.height = 256;
         const spCtx = spkC.getContext("2d");
-        // Precision anodized titanium concentric-ring acoustic grille (unmistakable speaker even at medium distance!)
-        spCtx.fillStyle = "#8892a2"; spCtx.fillRect(0, 0, 64, 64);
-        spCtx.strokeStyle = "#1c202a"; spCtx.lineWidth = 3.2;
-        for (const rSp of [10, 18, 26]) {
-          spCtx.beginPath(); spCtx.arc(32, 32, rSp, 0, Math.PI * 2); spCtx.stroke();
+        const spBumpC = document.createElement("canvas"); spBumpC.width = 256; spBumpC.height = 256;
+        const sbCtx = spBumpC.getContext("2d");
+        spCtx.fillStyle = "#9aa4b4"; spCtx.fillRect(0, 0, 256, 256);
+        sbCtx.fillStyle = "#b0b0b0"; sbCtx.fillRect(0, 0, 256, 256);
+        spCtx.strokeStyle = "#181c24"; spCtx.lineWidth = 10;
+        sbCtx.strokeStyle = "#202020"; sbCtx.lineWidth = 10;
+        for (const rSp of [36, 66, 96, 120]) {
+          spCtx.beginPath(); spCtx.arc(128, 128, rSp, 0, Math.PI * 2); spCtx.stroke();
+          sbCtx.beginPath(); sbCtx.arc(128, 128, rSp, 0, Math.PI * 2); sbCtx.stroke();
         }
-        spCtx.fillStyle = "#1c202a";
-        spCtx.beginPath(); spCtx.arc(32, 32, 4.2, 0, Math.PI * 2); spCtx.fill();
-        const spkTex = new THREE.CanvasTexture(spkC);
-        spkTex.colorSpace = THREE.SRGBColorSpace;
+        spCtx.fillStyle = "#141820";
+        sbCtx.fillStyle = "#101010";
+        for (let py = 24; py <= 232; py += 16) {
+          for (let px = 24; px <= 232; px += 16) {
+            if ((px - 128) ** 2 + (py - 128) ** 2 < 108 ** 2) {
+              spCtx.beginPath(); spCtx.arc(px, py, 3.2, 0, Math.PI * 2); spCtx.fill();
+              sbCtx.beginPath(); sbCtx.arc(px, py, 3.2, 0, Math.PI * 2); sbCtx.fill();
+            }
+          }
+        }
+        const spkTex = new THREE.CanvasTexture(spkC); spkTex.colorSpace = THREE.SRGBColorSpace;
+        const spkBumpTex = new THREE.CanvasTexture(spBumpC);
         const suitPhysMat = new THREE.MeshPhysicalMaterial({
-          map: twillTex, color: 0xffffff, roughness: 0.84, metalness: 0.02,
-          sheen: 0.52, sheenColor: new THREE.Color(0x4f6392), sheenRoughness: 0.62,
+          map: twillTex, bumpMap: twillBumpTex, bumpScale: 0.008, color: 0xffffff, roughness: 0.86, metalness: 0.02,
+          sheen: 0.82, sheenColor: new THREE.Color(0xffdfba), sheenRoughness: 0.46,
         });
         const shellPhysMat = new THREE.MeshPhysicalMaterial({
-          color: 0xf7f6fa, roughness: 0.13, metalness: 0.04, clearcoat: 1.0, clearcoatRoughness: 0.08, envMapIntensity: 1.85,
+          color: 0xf8f7fb, roughness: 0.14, metalness: 0.04, clearcoat: 1.0, clearcoatRoughness: 0.09, envMapIntensity: 2.1,
         });
         const spkMeshPhysMat = new THREE.MeshStandardMaterial({
-          map: spkTex, color: 0xffffff, roughness: 0.42, metalness: 0.48, envMapIntensity: 1.2,
+          map: spkTex, bumpMap: spkBumpTex, bumpScale: 0.012, color: 0xffffff, roughness: 0.34, metalness: 0.62, envMapIntensity: 1.5,
         });
         model.traverse((obj) => {
           if (obj.isMesh) {
@@ -12166,33 +13925,72 @@ function buildChunkGroup(chunkData) {
       mkGrp.add(mAo, basePlate, toeKick, body, cap);
       group.add(mkGrp);
     } else if (prop.kind === "L3999_ELEVATOR") {
+      // Architectural brushed-steel & slate commercial elevator bay with floor LED readout, brass reveal, call panel & contact AO!
       const rot = prop.rotY || 0;
-      const cosR = Math.cos(rot);
-      const sinR = Math.sin(rot);
-      const accent = prop.scope === "hotel" ? s.l3999MagentaCoveMat : s.neonColors[0];
-      batch.add(getSharedBoxGeo(2.3, 3.1, 1.2, 1.5), s.l4GlassFrameMat, { x: prop.x, y: 1.55, z: prop.z, ry: rot, castShadow: true });
-      // Twin metallic doors (animated open/close on floor change!)
-      for (const [idxD, ox] of [[-0.46], [0.46]].map((v, i) => [i, v[0]])) {
-        const eDoor = new THREE.Mesh(SHARED_GEOS.box, s.rimMat);
-        eDoor.scale.set(0.88, 2.34, 0.05);
-        const bx = prop.x + ox * cosR + 0.61 * sinR;
-        const bz = prop.z - ox * sinR + 0.61 * cosR;
-        eDoor.position.set(bx, 1.2, bz);
+      const isHotel = prop.scope === "hotel";
+      const eg = new THREE.Group(); eg.position.set(prop.x, 0, prop.z); eg.rotation.y = rot;
+      const eAo = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
+      eAo.rotation.x = -Math.PI / 2; eAo.position.set(0, 0.022, 0.14); eAo.scale.set(2.9, 1.9, 1);
+      const surroundMat = new THREE.MeshStandardMaterial({ color: isHotel ? 0xd2c9d6 : 0x3b4250, roughness: isHotel ? 0.34 : 0.36, metalness: isHotel ? 0.22 : 0.36, envMapIntensity: isHotel ? 1.15 : 1.5 });
+      const jambMat = new THREE.MeshStandardMaterial({ color: isHotel ? 0xdbd4de : 0xbcc4d0, roughness: 0.24, metalness: 0.78, envMapIntensity: 1.75 });
+      const doorMat = new THREE.MeshStandardMaterial({ color: isHotel ? 0xe8e2ea : 0xcfd4dc, roughness: isHotel ? 0.16 : 0.24, metalness: isHotel ? 0.88 : 0.72, envMapIntensity: isHotel ? 2.25 : 1.85 });
+      const plinth = new THREE.Mesh(new THREE.BoxGeometry(2.34, 0.08, 1.24), isHotel ? getL3999RosatinCanonMats(s).baseboardMat : s.l3999BaffleDarkMat); plinth.position.set(0, 0.04, 0);
+      // Seamless full-height 4.52m flush hotel elevator shaft embedded solidly into drop ceiling & north wall (zero gap!)
+      const casing = new THREE.Mesh(new THREE.BoxGeometry(2.30, isHotel ? 4.52 : 3.06, 1.18), surroundMat); casing.position.set(0, isHotel ? 2.26 : 1.59, 0); casing.castShadow = true; casing.receiveShadow = true;
+      const trimTop = new THREE.Mesh(new THREE.BoxGeometry(2.34, 0.04, 1.22), jambMat); trimTop.position.set(0, isHotel ? 4.48 : 3.13, 0);
+      // Inner brushed steel doorway frame + floor threshold + center astragal seal
+      const frameL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 2.40, 0.08), jambMat); frameL.position.set(-0.98, 1.20, 0.60);
+      const frameR = new THREE.Mesh(new THREE.BoxGeometry(0.11, 2.40, 0.08), jambMat); frameR.position.set(0.98, 1.20, 0.60);
+      const frameT = new THREE.Mesh(new THREE.BoxGeometry(2.07, 0.12, 0.09), jambMat); frameT.position.set(0, 2.40, 0.60);
+      const sill = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.024, 0.14), jambMat); sill.position.set(0, 0.012, 0.62);
+      const seam = new THREE.Mesh(new THREE.BoxGeometry(0.018, 2.34, 0.06), s.l3999BaffleDarkMat); seam.position.set(0, 1.19, 0.62);
+      // Illuminated LED floor indicator display housing (1F..399F / 1F..49F)
+      if (!s._l3999ElevDispTex) {
+        const makeDisp = (lbl, col) => {
+          const dc = document.createElement("canvas"); dc.width = 256; dc.height = 64;
+          const dx = dc.getContext("2d"); dx.fillStyle = "#0e1118"; dx.fillRect(0, 0, 256, 64);
+          dx.strokeStyle = col; dx.lineWidth = 4; dx.strokeRect(4, 4, 248, 56);
+          dx.fillStyle = col; dx.font = "900 32px monospace"; dx.textAlign = "center"; dx.textBaseline = "middle";
+          dx.fillText(lbl, 128, 34);
+          const t = new THREE.CanvasTexture(dc); t.colorSpace = THREE.SRGBColorSpace; return t;
+        };
+        s._l3999ElevDispTex = {
+          hotel: new THREE.MeshBasicMaterial({ map: makeDisp("▲  1F / 399F", "#f5a0e8") }),
+          mall: new THREE.MeshBasicMaterial({ map: makeDisp("▲  1F / 49F", "#82ecff") }),
+        };
+      }
+      const dispBox = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.28, 0.06), jambMat); dispBox.position.set(0, 2.74, 0.60);
+      const dispFace = new THREE.Mesh(new THREE.PlaneGeometry(1.26, 0.22), isHotel ? s._l3999ElevDispTex.hotel : s._l3999ElevDispTex.mall); dispFace.position.set(0, 2.74, 0.635);
+      // Seamless full-height vertical brushed reveal strips + north-wall return housing (zero gap behind shaft!)
+      if (isHotel) {
+        const rearBridge = new THREE.Mesh(new THREE.BoxGeometry(2.32, 4.52, 0.56), surroundMat);
+        rearBridge.position.set(0, 2.26, -0.78);
+        const shaftRevealL = new THREE.Mesh(new THREE.BoxGeometry(0.022, 1.52, 0.018), jambMat);
+        shaftRevealL.position.set(-0.62, 3.68, 0.594);
+        const shaftRevealR = new THREE.Mesh(new THREE.BoxGeometry(0.022, 1.52, 0.018), jambMat);
+        shaftRevealR.position.set(0.62, 3.68, 0.594);
+        eg.add(rearBridge, shaftRevealL, shaftRevealR);
+      }
+      // Side hall-call button plate (▲ / ▼)
+      const callPlate = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.26, 0.025), jambMat); callPlate.position.set(1.10, 1.18, 0.60);
+      for (const [by, col] of [[1.23, isHotel ? 0xf5a0e8 : 0x82ecff], [1.13, 0xffffff]]) {
+        const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.020, 0.016, 12), new THREE.MeshBasicMaterial({ color: col }));
+        btn.rotation.x = Math.PI / 2; btn.position.set(1.10, by, 0.618); eg.add(btn);
+      }
+      eg.add(eAo, plinth, casing, trimTop, frameL, frameR, frameT, sill, seam, dispBox, dispFace, callPlate);
+      group.add(eg);
+      const cosR = Math.cos(rot), sinR = Math.sin(rot);
+      for (const [idxD, ox] of [[-0.45, 0], [0.45, 1]].map(([v, i]) => [i, v])) {
+        const eDoor = new THREE.Mesh(SHARED_GEOS.box, doorMat);
+        eDoor.scale.set(0.88, 2.34, 0.048);
+        const bx = prop.x + ox * cosR + 0.605 * sinR;
+        const bz = prop.z - ox * sinR + 0.605 * cosR;
+        eDoor.position.set(bx, 1.19, bz);
         eDoor.rotation.y = rot;
         eDoor.userData = { baseX: bx, baseZ: bz, cosR, sinR, sign: idxD === 0 ? -1 : 1 };
         group.add(eDoor);
         l3999ElevatorDoorMeshes.push(eDoor);
       }
-      // Illuminated floor indicator header
-      batch.add(SHARED_GEOS.box, accent, {
-        x: prop.x + 0.62 * sinR,
-        y: 2.66,
-        z: prop.z + 0.62 * cosR,
-        ry: rot,
-        sx: 1.4,
-        sy: 0.26,
-        sz: 0.08,
-      });
     } else if (prop.kind === "L3999_ROSATIN_TOWER_SHELL") {
       const tw = prop.w || 14.0;
       const td = prop.d || 14.0;
@@ -12247,15 +14045,24 @@ function buildChunkGroup(chunkData) {
         sy: 0.92,
         sz: 0.18,
       });
-      // Soft pink interior ceiling cove wash
-      batch.add(SHARED_GEOS.plane, s.l3999GlowPurple, {
-        x: prop.x,
-        y: h - 0.04,
-        z: prop.z,
-        rx: Math.PI / 2,
-        sx: tw - 0.4,
-        sy: td - 0.4,
-      });
+      // CANONICAL The_promised_Land.png ~4.45m commercial drop-ceiling height (right above 4.19m windows & EXIT sign!)
+      const rosCeilH = 4.45;
+      const rm = getL3999RosatinCanonMats(s);
+      populateRosatinCanonCeilingAndCove(batch, group, s, rm, prop.x, prop.z, rosCeilH, 0, tw, td, true);
+      // Crisp recessed dark shadow reveal tying Room 01 & Room 02 walls solidly INTO the 4.45m drop ceiling (kills booth-cap illusion!)
+      const ceilRevealMat = new THREE.MeshStandardMaterial({ color: 0x62445e, roughness: 0.78, metalness: 0.05 });
+      for (const [rwX, rwZ, rwW, rwD] of [
+        [prop.x - 4.81, prop.z + 3.72, 4.06, 0.28], [prop.x + 4.81, prop.z + 3.72, 4.06, 0.28],
+        [prop.x - 2.90, prop.z + 5.33, 0.26, 3.04], [prop.x + 2.90, prop.z + 5.33, 0.26, 3.04],
+      ]) {
+        batch.add(SHARED_GEOS.box, ceilRevealMat, { x: rwX, y: rosCeilH - 0.035, z: rwZ, sx: rwW, sy: 0.07, sz: rwD });
+      }
+      // Framed satin-white architectural casing & transom framing the north EXIT opening into The Final Arcade
+      const northZ = prop.z - td * 0.5;
+      batch.add(SHARED_GEOS.box, rm.whiteMullionMat, { x: prop.x - 2.24, y: 1.60, z: northZ, sx: 0.14, sy: 3.24, sz: 0.44 });
+      batch.add(SHARED_GEOS.box, rm.whiteMullionMat, { x: prop.x + 2.24, y: 1.60, z: northZ, sx: 0.14, sy: 3.24, sz: 0.44 });
+      batch.add(SHARED_GEOS.box, rm.whiteMullionMat, { x: prop.x, y: 3.22, z: northZ, sx: 4.62, sy: 0.14, sz: 0.46 });
+      batch.add(SHARED_GEOS.box, s.rimMat, { x: prop.x, y: 0.015, z: northZ, sx: 4.36, sy: 0.018, sz: 0.40 });
     } else if (prop.kind === "L3999_ROSATIN_NORTH_PORTAL") {
       // Single continuous space: 1F north portal ALWAYS stays open; 2F+ lives physically above at y=L3999_ROSATIN_SKY_Y!
       l3999RosatinNorthPortalMesh = null;
@@ -12290,21 +14097,22 @@ function buildChunkGroup(chunkData) {
       winMesh.userData = { isRosatinWindow: true };
       group.add(winMesh);
       l3999RosatinWindowMeshes.push(winMesh);
-      // Full 4-sided aluminum mullions framing the window cleanly (top header, bottom sill, vertical jambs!)
+      // Full 4-sided crisp satin-white mullions + warm-white recessed soffit pot-lights (File:The_promised_Land.png)
+      const rmWin = getL3999RosatinCanonMats(s);
       for (const frac of [-0.5, -0.17, 0.17, 0.5]) {
         const off = frac * ww;
-        batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, {
+        batch.add(SHARED_GEOS.box, rmWin.whiteMullionMat, {
           x: prop.x + off * Math.cos(rot),
           y: 2.58,
           z: prop.z - off * Math.sin(rot),
           ry: rot,
-          sx: 0.1,
-          sy: 3.3,
+          sx: 0.10,
+          sy: 3.32,
           sz: 0.42,
         });
       }
       for (const hy of [0.96, 4.19]) {
-        batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, {
+        batch.add(SHARED_GEOS.box, rmWin.whiteMullionMat, {
           x: prop.x,
           y: hy,
           z: prop.z,
@@ -12314,98 +14122,815 @@ function buildChunkGroup(chunkData) {
           sz: 0.44,
         });
       }
-    } else if (prop.kind === "L3999_PC_BOOTH") {
-      // Realistic 2000s internet-cafe PC cubicle: fabric grey dividers + aluminum trim, tapered CRT, PC tower, mouse, 5-caster chair
-      const rot = prop.rotY || 0;
-      const cosR = Math.cos(rot);
-      const sinR = Math.sin(rot);
-      const toW = (lx, lz) => [prop.x + lx * cosR + lz * sinR, prop.z - lx * sinR + lz * cosR];
-      for (const lx of [-0.72, 0.72]) {
-        const [wx, wz] = toW(lx, 0);
-        batch.add(getSharedBoxGeo(0.07, 1.84, 1.32, 1.0), s.l3999CubicleFabricMat, { x: wx, y: 0.92, z: wz, ry: rot });
-        batch.add(SHARED_GEOS.box, s.rimMat, { x: wx, y: 1.86, z: wz, ry: rot, sx: 0.09, sy: 0.04, sz: 1.34 });
-      }
-      const [bx, bz] = toW(0, -0.62);
-      batch.add(getSharedBoxGeo(1.52, 1.84, 0.07, 1.0), s.l3999CubicleFabricMat, { x: bx, y: 0.92, z: bz, ry: rot });
-      batch.add(SHARED_GEOS.box, s.rimMat, { x: bx, y: 1.86, z: bz, ry: rot, sx: 1.54, sy: 0.04, sz: 0.09 });
-      const [dx, dz] = toW(0, -0.2);
-      batch.add(getSharedBoxGeo(1.38, 0.05, 0.68, 1.0), s.l4WhitePillarMat, { x: dx, y: 0.74, z: dz, ry: rot });
-      // Beige mini-tower PC case resting on right desk corner + tapered CRT monitor + keyboard + mousepad/mouse
-      const [pcx, pcz] = toW(0.46, -0.28);
-      batch.add(getSharedBoxGeo(0.2, 0.42, 0.44, 1.0), s.l3999CrtBeigeMat, { x: pcx, y: 0.975, z: pcz, ry: rot });
-      batch.add(SHARED_GEOS.box, s.neonColors[0], { x: pcx + 0.22 * sinR, y: 1.12, z: pcz + 0.22 * cosR, ry: rot, sx: 0.025, sy: 0.02, sz: 0.02 });
-      const [mx, mz] = toW(-0.04, -0.28);
-      batch.add(getSharedBoxGeo(0.26, 0.04, 0.22, 1.0), s.l3999CrtBeigeMat, { x: mx, y: 0.785, z: mz, ry: rot }); // monitor base
-      batch.add(getSharedBoxGeo(0.42, 0.36, 0.2, 1.0), s.l3999CrtBeigeMat, { x: mx + 0.08 * sinR, y: 0.985, z: mz + 0.08 * cosR, ry: rot }); // front bezel
-      batch.add(getSharedBoxGeo(0.32, 0.28, 0.22, 1.0), s.l3999CrtBeigeMat, { x: mx - 0.1 * sinR, y: 0.97, z: mz - 0.1 * cosR, ry: rot }); // tapered rear housing
-      batch.add(SHARED_GEOS.box, s.l3999PcScreenMat, { x: mx + 0.185 * sinR, y: 0.985, z: mz + 0.185 * cosR, ry: rot, sx: 0.34, sy: 0.28, sz: 0.02 });
-      const [kx, kz] = toW(-0.06, 0.02);
-      batch.add(SHARED_GEOS.box, s.l3999CrtBeigeMat, { x: kx, y: 0.775, z: kz, ry: rot, sx: 0.44, sy: 0.024, sz: 0.15 });
-      const [msx, msz] = toW(0.28, 0.02);
-      batch.add(SHARED_GEOS.box, s.l3999CubicleFabricMat, { x: msx, y: 0.768, z: msz, ry: rot, sx: 0.2, sy: 0.008, sz: 0.22 }); // mousepad
-      batch.add(SHARED_GEOS.box, s.l3999CrtBeigeMat, { x: msx, y: 0.785, z: msz, ry: rot, sx: 0.06, sy: 0.03, sz: 0.09 }); // mouse
-      // Ergonomic 5-spoke swivel office chair with grounded wheels, spine & tucked armrests
-      const [cx0, cz0] = toW(-0.04, 0.44);
-      for (let sp = 0; sp < 5; sp += 1) {
-        const sa = (sp / 5) * Math.PI * 2;
-        batch.add(SHARED_GEOS.box, s.rimMat, {
-          x: cx0 + Math.cos(sa) * 0.14, y: 0.045, z: cz0 + Math.sin(sa) * 0.14,
-          ry: -sa, sx: 0.26, sy: 0.03, sz: 0.03,
-        });
-        batch.add(getSharedPipeGeometry(0.02, 0.035, 6), s.fanBodyMat, {
-          x: cx0 + Math.cos(sa) * 0.25, y: 0.0175, z: cz0 + Math.sin(sa) * 0.25,
-        });
-      }
-      batch.add(getSharedPipeGeometry(0.028, 0.39, 8), s.rimMat, { x: cx0, y: 0.225, z: cz0 });
-      batch.add(SHARED_GEOS.box, s.l3999CubicleFabricMat, { x: cx0, y: 0.44, z: cz0, ry: rot, sx: 0.46, sy: 0.06, sz: 0.44 });
-      batch.add(SHARED_GEOS.box, s.fanBodyMat, { x: cx0 + 0.19 * sinR, y: 0.52, z: cz0 + 0.19 * cosR, ry: rot, sx: 0.08, sy: 0.16, sz: 0.04 });
-      batch.add(SHARED_GEOS.box, s.l3999CubicleFabricMat, { x: cx0 + 0.19 * sinR, y: 0.68, z: cz0 + 0.19 * cosR, ry: rot, sx: 0.42, sy: 0.44, sz: 0.06 });
-      for (const armX of [-0.21, 0.21]) {
-        const [axW, azW] = toW(-0.04 + armX, 0.44);
-        batch.add(SHARED_GEOS.box, s.fanBodyMat, { x: axW, y: 0.54, z: azW, ry: rot, sx: 0.04, sy: 0.16, sz: 0.04 });
-        batch.add(SHARED_GEOS.box, s.fanBodyMat, { x: axW, y: 0.62, z: azW, ry: rot, sx: 0.06, sy: 0.03, sz: 0.26 });
-      }
-    } else if (prop.kind === "L3999_HOTEL_ROOM_DOOR") {
-      const rot = prop.rotY || 0;
-      const cosR = Math.cos(rot);
-      const sinR = Math.sin(rot);
-      // Hollow 3-piece doorway frame PROUD of 0.24m wall (0.31m deep = ZERO coplanar Z-fighting!)
-      for (const jx of [-0.64, 0.64]) {
-        batch.add(getSharedBoxGeo(0.11, 2.42, 0.31, 1.0), s.l4GlassFrameMat, {
-          x: prop.x + jx * cosR,
-          y: 1.21,
-          z: prop.z - jx * sinR,
-          ry: rot,
-        });
-      }
-      batch.add(getSharedBoxGeo(1.42, 0.14, 0.32, 1.0), s.l4GlassFrameMat, { x: prop.x, y: 2.38, z: prop.z, ry: rot });
-      // Contrasting pearl-silver hotel door leaf with brass handle lever + recessed panel
-      const doorLeaf = new THREE.Mesh(
-        new THREE.BoxGeometry(1.16, 2.28, 0.08),
-        s.l3999RoomDoorMat
-      );
-      const handleLever = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.03, 0.06), s.brassMat);
-      handleLever.position.set(0.42, -0.12, -0.07);
-      const handleBack = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.03, 0.06), s.brassMat);
-      handleBack.position.set(0.42, -0.12, 0.07);
-      const keyPlate = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.18, 0.1), s.brassMat);
-      keyPlate.position.set(0.46, -0.12, 0);
-      doorLeaf.add(handleLever, handleBack, keyPlate);
-      doorLeaf.position.set(prop.x, 1.14, prop.z);
-      doorLeaf.rotation.y = rot;
-      doorLeaf.userData = { roomSlot: prop.roomSlot, baseX: prop.x, baseZ: prop.z, baseRot: rot };
-      group.add(doorLeaf);
-      l3999RoomDoorMeshes.push(doorLeaf);
-      // Readable glowing ROOM 01 / ROOM 02 signage proudly offset outside the wall
-      batch.add(SHARED_GEOS.box, prop.roomSlot === "01" ? s.l3999RoomSign01Mat : s.l3999RoomSign02Mat, {
+      // Subtle horizontal transom bar flush with vertical white mullions (zero floating-bar depth offset!)
+      batch.add(SHARED_GEOS.box, rmWin.whiteMullionMat, {
         x: prop.x,
-        y: 2.66,
+        y: 3.05,
         z: prop.z,
         ry: rot,
-        sx: 0.92,
-        sy: 0.3,
-        sz: 0.32,
+        sx: ww,
+        sy: 0.075,
+        sz: 0.40,
       });
+      // Small warm-white recessed soffit pot-lights tucked above panes
+      for (const fracL of [-0.33, 0.0, 0.33]) {
+        const offL = fracL * ww;
+        batch.add(getSharedPipeGeometry(0.085, 0.025, 14), rmWin.potLightMat, {
+          x: prop.x + offL * Math.cos(rot),
+          y: 4.14,
+          z: prop.z - offL * Math.sin(rot),
+        });
+      }
+    } else if (prop.kind === "L3999_PC_BOOTH") {
+      // Upgraded 2000s internet-cafe PC cubicle: acoustic weave fabric panels, flush continuous aluminum top cap & front posts,
+      // matching side/back baseboards, booth number plate, subtle indirect LED cove, desk modesty panel & cable grommet,
+      // detailed DVD/FDD/USB mini-tower, swivel-stand CRT, dotted-mesh speakers, 104-key keyboard, sculpted mouse,
+      // 5-dual-caster ergonomic chair with tilt mechanism & curved steel backrest spine, plus grounded contact AO.
+      if (!s._l3999PcBoothMats) {
+        const makeTex = (w, h, draw, rx = 1, ry = 1) => {
+          const c = document.createElement("canvas");
+          c.width = w;
+          c.height = h;
+          const ctx = c.getContext("2d");
+          draw(ctx, w, h);
+          const t = new THREE.CanvasTexture(c);
+          t.colorSpace = THREE.SRGBColorSpace;
+          t.anisotropy = 8;
+          if (rx !== 1 || ry !== 1) {
+            t.wrapS = THREE.RepeatWrapping;
+            t.wrapT = THREE.RepeatWrapping;
+            t.repeat.set(rx, ry);
+          }
+          return t;
+        };
+        const fabTex = makeTex(256, 256, (ctx, w, h) => {
+          ctx.fillStyle = "#626a7d";
+          ctx.fillRect(0, 0, w, h);
+          // Fine isotropic commercial acoustic-felt micro-grain (ZERO periodic vertical banding / moiré!)
+          let seed = 1337;
+          const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return (seed & 0xffff) / 65536; };
+          for (let y = 0; y < h; y += 2) {
+            for (let x = 0; x < w; x += 2) {
+              const d = Math.round((rnd() - 0.5) * 10);
+              ctx.fillStyle = `rgb(${98 + d},${106 + d},${125 + d})`;
+              ctx.fillRect(x, y, 2, 2);
+            }
+          }
+        }, 2, 2);
+        const chairFabTex = makeTex(128, 128, (ctx, w, h) => {
+          ctx.fillStyle = "#485268";
+          ctx.fillRect(0, 0, w, h);
+          for (let y = 0; y < h; y += 2) {
+            for (let x = 0; x < w; x += 2) {
+              const d = ((x + y) % 4 === 0) ? 7 : -6;
+              ctx.fillStyle = `rgb(${72 + d},${82 + d},${104 + d})`;
+              ctx.fillRect(x, y, 2, 2);
+            }
+          }
+        }, 2, 2);
+        const pcFrontTex = makeTex(256, 512, (ctx, w, h) => {
+          ctx.fillStyle = "#ddd7ca";
+          ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = "#b8b0a1";
+          ctx.lineWidth = 4;
+          ctx.strokeRect(4, 4, w - 8, h - 8);
+          // 2x 5.25" optical DVD/CD drives
+          for (let bi = 0; bi < 2; bi++) {
+            const by = 24 + bi * 60;
+            ctx.fillStyle = "#e6e0d4";
+            ctx.fillRect(18, by, w - 36, 48);
+            ctx.strokeStyle = "#9d9586";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(18, by, w - 36, 48);
+            ctx.fillStyle = "#cfc8ba";
+            ctx.fillRect(28, by + 10, w - 68, 22);
+            ctx.fillStyle = "#6e6a62";
+            ctx.fillRect(28, by + 20, w - 68, 2);
+            ctx.fillStyle = "#8f897d";
+            ctx.fillRect(w - 50, by + 35, 22, 6);
+            ctx.fillStyle = "#48b068";
+            ctx.fillRect(34, by + 37, 8, 4);
+            if (bi === 0) {
+              ctx.fillStyle = "#5c6270";
+              ctx.font = "bold 10px sans-serif";
+              ctx.fillText("DVD-RW", 48, by + 25);
+            } else {
+              ctx.fillStyle = "#5c6270";
+              ctx.font = "bold 10px sans-serif";
+              ctx.fillText("CD-ROM 52x", 48, by + 25);
+            }
+          }
+          // 3.5" floppy bay
+          ctx.fillStyle = "#dad3c5";
+          ctx.fillRect(32, 152, w - 64, 34);
+          ctx.strokeStyle = "#9d9586";
+          ctx.strokeRect(32, 152, w - 64, 34);
+          ctx.fillStyle = "#3f3d38";
+          ctx.fillRect(46, 165, w - 92, 5);
+          ctx.fillStyle = "#8f897d";
+          ctx.fillRect(w - 60, 174, 16, 6);
+          // Front bevel recess + Power / Reset buttons + LEDs
+          ctx.fillStyle = "#c8c2b6";
+          ctx.fillRect(22, 206, w - 44, 108);
+          ctx.strokeStyle = "#9a9284";
+          ctx.strokeRect(22, 206, w - 44, 108);
+          ctx.fillStyle = "#b8b0a0";
+          ctx.beginPath(); ctx.arc(w * 0.5, 248, 22, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#7a746a"; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = "#4ae080";
+          ctx.beginPath(); ctx.arc(w * 0.5, 248, 5, 0, Math.PI * 2); ctx.fill();
+          // Reset + HDD LED
+          ctx.fillStyle = "#7e786e";
+          ctx.beginPath(); ctx.arc(w * 0.5 + 48, 250, 7, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#e09a38";
+          ctx.fillRect(w * 0.5 - 52, 247, 10, 6);
+          // Front USB / audio flap
+          ctx.fillStyle = "#2b303a";
+          ctx.fillRect(58, 286, 22, 10);
+          ctx.fillRect(88, 286, 22, 10);
+          ctx.fillStyle = "#40a060";
+          ctx.beginPath(); ctx.arc(136, 291, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#d06880";
+          ctx.beginPath(); ctx.arc(154, 291, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#525864";
+          ctx.font = "bold 9px sans-serif";
+          ctx.fillText("USB", 60, 308);
+          ctx.fillText("AUDIO", 128, 308);
+          // Lower horizontal cooling intake louvers
+          for (let ly = 340; ly < 476; ly += 14) {
+            ctx.fillStyle = "#4c4a46";
+            ctx.fillRect(28, ly, w - 56, 6);
+            ctx.fillStyle = "#ede8dc";
+            ctx.fillRect(28, ly + 6, w - 56, 2);
+          }
+        });
+        const pcSideTex = makeTex(256, 256, (ctx, w, h) => {
+          ctx.fillStyle = "#cdc7ba";
+          ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = "#a29a8d";
+          ctx.lineWidth = 3;
+          ctx.strokeRect(10, 10, w - 20, h - 20);
+          // Subtle side vent slot grid near rear-bottom
+          ctx.fillStyle = "#6c6860";
+          for (let vy = 152; vy < 216; vy += 10) {
+            ctx.fillRect(28, vy, 68, 4);
+          }
+        });
+        const kbdTex = makeTex(512, 176, (ctx, w, h) => {
+          ctx.fillStyle = "#ded8cb";
+          ctx.fillRect(0, 0, w, h);
+          const drawKey = (x, y, kw, kh, col = "#ebe6da") => {
+            ctx.fillStyle = "#9d9688";
+            ctx.fillRect(x, y, kw, kh);
+            ctx.fillStyle = col;
+            ctx.fillRect(x + 1.5, y + 1, kw - 3, kh - 3.5);
+          };
+          // Function row
+          drawKey(12, 12, 22, 18, "#d4cec2");
+          for (let i = 0; i < 12; i++) drawKey(44 + i * 24 + Math.floor(i / 4) * 8, 12, 21, 18);
+          // Main block
+          const rows = [14, 13, 12, 10];
+          for (let r = 0; r < 4; r++) {
+            const y = 40 + r * 26;
+            const n = rows[r];
+            let x = 12;
+            const kw0 = r === 0 ? 22 : r === 1 ? 32 : r === 2 ? 38 : 48;
+            drawKey(x, y, kw0, 22, "#d4cec2");
+            x += kw0 + 3;
+            for (let k = 0; k < n - 1; k++) {
+              drawKey(x, y, 22, 22);
+              x += 24;
+            }
+            drawKey(x, y, Math.max(24, 344 - x), 22, "#d4cec2");
+          }
+          // Bottom row + spacebar
+          drawKey(12, 144, 30, 22, "#d4cec2");
+          drawKey(45, 144, 24, 22, "#d4cec2");
+          drawKey(72, 144, 28, 22, "#d4cec2");
+          drawKey(103, 144, 132, 22);
+          drawKey(238, 144, 28, 22, "#d4cec2");
+          drawKey(269, 144, 24, 22, "#d4cec2");
+          drawKey(296, 144, 48, 22, "#d4cec2");
+          // Arrow cluster
+          drawKey(382, 118, 20, 20, "#d4cec2");
+          drawKey(359, 144, 20, 20, "#d4cec2");
+          drawKey(382, 144, 20, 20, "#d4cec2");
+          drawKey(405, 144, 20, 20, "#d4cec2");
+          // Numpad
+          for (let r = 0; r < 5; r++) {
+            for (let c = 0; c < 4; c++) {
+              if (c === 3 && (r === 2 || r === 4)) continue;
+              const hh = (c === 3 && (r === 1 || r === 3)) ? 46 : 20;
+              drawKey(434 + c * 17, 40 + r * 26, 15, hh, (r === 0 || c === 3) ? "#d4cec2" : "#ebe6da");
+            }
+          }
+          // Num/Caps/Scroll tiny green LEDs
+          for (let li = 0; li < 3; li++) {
+            ctx.fillStyle = li === 0 ? "#4cd878" : "#6a6e70";
+            ctx.fillRect(442 + li * 16, 18, 7, 4);
+          }
+        });
+        const spkGrilleTex = makeTex(128, 192, (ctx, w, h) => {
+          ctx.fillStyle = "#2b2f38";
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = "#191c22";
+          for (let y = 10; y < h - 10; y += 8) {
+            for (let x = 10; x < w - 10; x += 8) {
+              ctx.beginPath(); ctx.arc(x + ((y / 8) % 2) * 4, y, 2.2, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+        });
+        const coveWashTex = makeTex(128, 128, (ctx, w, h) => {
+          const g = ctx.createLinearGradient(0, 0, 0, h);
+          g.addColorStop(0.0, "rgba(170,225,255,0.58)");
+          g.addColorStop(0.4, "rgba(155,205,255,0.24)");
+          g.addColorStop(1.0, "rgba(155,205,255,0.0)");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+        });
+        const numMats = ["01", "02", "03", "04", "05", "06"].map((lbl) => {
+          const nt = makeTex(128, 96, (ctx, w, h) => {
+            ctx.fillStyle = "#1e2430";
+            ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = "#8fdcff";
+            ctx.lineWidth = 4;
+            ctx.strokeRect(5, 5, w - 10, h - 10);
+            ctx.fillStyle = "#e8f4fc";
+            ctx.font = "700 44px sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(lbl, w * 0.5, h * 0.53);
+          });
+          return new THREE.MeshStandardMaterial({ map: nt, emissive: 0x3b6c88, emissiveIntensity: 0.35, roughness: 0.32, metalness: 0.35 });
+        });
+        s._l3999PcBoothMats = {
+          fabric: new THREE.MeshStandardMaterial({ map: fabTex, color: 0xffffff, roughness: 0.90, metalness: 0.03 }),
+          chairFabric: new THREE.MeshStandardMaterial({ color: 0x3b4456, roughness: 0.90, metalness: 0.03 }),
+          trimAlum: new THREE.MeshStandardMaterial({ color: 0xd0d6e0, roughness: 0.22, metalness: 0.84, envMapIntensity: 2.1 }),
+          baseboard: new THREE.MeshStandardMaterial({ color: 0x2b303c, roughness: 0.55, metalness: 0.25 }),
+          deskTop: new THREE.MeshStandardMaterial({ color: 0xd8dbe0, roughness: 0.36, metalness: 0.06, envMapIntensity: 0.85 }),
+          deskEdge: new THREE.MeshStandardMaterial({ color: 0x3b414e, roughness: 0.56, metalness: 0.12 }),
+          pcFront: new THREE.MeshStandardMaterial({ map: pcFrontTex, roughness: 0.56, metalness: 0.05 }),
+          pcSide: new THREE.MeshStandardMaterial({ map: pcSideTex, color: 0xbcbab6, roughness: 0.88, metalness: 0.03 }),
+          crtBezel: new THREE.MeshStandardMaterial({ color: 0xd0cbc0, roughness: 0.64, metalness: 0.04 }),
+          crtGlass: new THREE.MeshPhysicalMaterial({ map: s._l3999CrtSheenTex || null, color: 0xffffff, roughness: 0.02, metalness: 0.28, clearcoat: 1.0, transparent: true, opacity: s._l3999CrtSheenTex ? 0.72 : 0.26, envMapIntensity: 5.6, depthWrite: false }),
+          kbd: new THREE.MeshStandardMaterial({ map: kbdTex, roughness: 0.62, metalness: 0.02 }),
+          spkGrille: new THREE.MeshStandardMaterial({ map: spkGrilleTex, roughness: 0.82, metalness: 0.08 }),
+          chairMetal: new THREE.MeshStandardMaterial({ color: 0x465066, roughness: 0.36, metalness: 0.56 }),
+          chairSpine: new THREE.MeshStandardMaterial({ color: 0x5c667c, roughness: 0.32, metalness: 0.64 }),
+          casterRubber: new THREE.MeshStandardMaterial({ color: 0x262b36, roughness: 0.78, metalness: 0.05 }),
+          coveLed: new THREE.MeshBasicMaterial({ color: 0xaee6ff }),
+          coveWash: new THREE.MeshBasicMaterial({ map: coveWashTex, transparent: true, depthWrite: false }),
+          ledGreen: new THREE.MeshBasicMaterial({ color: 0x45e885 }),
+          mousePad: new THREE.MeshStandardMaterial({ color: 0x3b485e, roughness: 0.86, metalness: 0.02 }),
+          cable: new THREE.MeshStandardMaterial({ color: 0x1f2228, roughness: 0.68, metalness: 0.12 }),
+          numMats,
+        };
+      }
+      const pm = s._l3999PcBoothMats;
+      const pg = new THREE.Group();
+      pg.position.set(prop.x, 0, prop.z);
+      pg.rotation.y = prop.rotY || 0;
+      const boothIdx = Math.abs(Math.round(((prop.z || 0) - 9.6) / 1.52)) % 6;
+
+      // Grounded Contact AO strictly above the 0.024m arcade carpet
+      const aoFloor = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
+      aoFloor.rotation.x = -Math.PI / 2; aoFloor.position.set(0, 0.027, 0.05); aoFloor.scale.set(1.94, 1.82, 1);
+      const aoUnderDesk = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
+      aoUnderDesk.rotation.x = -Math.PI / 2; aoUnderDesk.position.set(0, 0.028, -0.32); aoUnderDesk.scale.set(1.48, 0.92, 1);
+      const aoChair = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
+      aoChair.rotation.x = -Math.PI / 2; aoChair.position.set(-0.04, 0.028, 0.45); aoChair.scale.set(0.96, 0.96, 1);
+      const aoChair2 = new THREE.Mesh(SHARED_GEOS.plane, new THREE.MeshBasicMaterial({ color: 0x03050c, transparent: true, opacity: 0.72, depthWrite: false }));
+      aoChair2.rotation.x = -Math.PI / 2; aoChair2.position.set(-0.04, 0.029, 0.45); aoChair2.scale.set(0.68, 0.68, 1);
+      pg.add(aoFloor, aoUnderDesk, aoChair, aoChair2);
+
+      // U-shaped fabric cubicle panels (uniform height 1.82m, flush baseboards & mitered continuous aluminum top cap)
+      const sideH = 1.82;
+      for (const sx of [-0.725, 0.725]) {
+        const panel = new THREE.Mesh(getSharedBoxGeo(0.07, sideH, 1.32, 1.0), pm.fabric);
+        panel.position.set(sx, sideH * 0.5, 0); panel.castShadow = true; panel.receiveShadow = true;
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.036, 1.388), pm.trimAlum);
+        cap.position.set(sx, sideH + 0.018, 0.002);
+        const frontPost = new THREE.Mesh(new THREE.BoxGeometry(0.090, sideH, 0.044), pm.trimAlum);
+        frontPost.position.set(sx, sideH * 0.5, 0.67);
+        const bb = new THREE.Mesh(new THREE.BoxGeometry(0.084, 0.11, 1.33), pm.baseboard);
+        bb.position.set(sx, 0.055, 0);
+        const cornerBead = new THREE.Mesh(new THREE.BoxGeometry(0.024, sideH, 0.024), pm.trimAlum);
+        cornerBead.position.set(sx > 0 ? 0.688 : -0.688, sideH * 0.5, -0.588);
+        pg.add(panel, cap, frontPost, bb, cornerBead);
+      }
+      const backPanel = new THREE.Mesh(getSharedBoxGeo(1.52, sideH, 0.07, 1.0), pm.fabric);
+      backPanel.position.set(0, sideH * 0.5, -0.625); backPanel.castShadow = true; backPanel.receiveShadow = true;
+      const backCap = new THREE.Mesh(new THREE.BoxGeometry(1.545, 0.036, 0.095), pm.trimAlum);
+      backCap.position.set(0, sideH + 0.018, -0.625);
+      const backBb = new THREE.Mesh(new THREE.BoxGeometry(1.525, 0.11, 0.084), pm.baseboard);
+      backBb.position.set(0, 0.055, -0.625);
+      pg.add(backPanel, backCap, backBb);
+
+      // Unambiguous centered booth number plate mounted INSIDE each bay on upper back panel (zero shared-post confusion!)
+      const numPlate = new THREE.Mesh(
+        new THREE.BoxGeometry(0.145, 0.105, 0.010),
+        [pm.trimAlum, pm.trimAlum, pm.trimAlum, pm.trimAlum, pm.numMats[boothIdx], pm.trimAlum]
+      );
+      numPlate.position.set(0, 1.56, -0.580);
+      pg.add(numPlate);
+
+      // Subtle corner AO vertical strips inside booth + pale ice-cyan indirect LED cove bar
+      const cornerAoMat = new THREE.MeshBasicMaterial({ color: 0x10141e, transparent: true, opacity: 0.34, depthWrite: false });
+      for (const cxAo of [-0.675, 0.675]) {
+        const cao = new THREE.Mesh(new THREE.PlaneGeometry(0.11, sideH - 0.12), cornerAoMat);
+        cao.position.set(cxAo, sideH * 0.5, -0.584);
+        pg.add(cao);
+      }
+      const ledBar = new THREE.Mesh(new THREE.BoxGeometry(1.34, 0.016, 0.018), new THREE.MeshBasicMaterial({ color: 0x9ceaff }));
+      ledBar.position.set(0, 1.72, -0.576);
+      // Light-tight rear corner seals strictly BELOW desk top (y=0..0.74!) + clean brushed aluminum backsplash trim!
+      const sealL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.74, 0.12), pm.baseboard); sealL.position.set(-0.675, 0.37, -0.585);
+      const sealR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.74, 0.12), pm.baseboard); sealR.position.set(0.675, 0.37, -0.585);
+      const rearTrimBar = new THREE.Mesh(new THREE.BoxGeometry(1.50, 0.024, 0.024), pm.trimAlum); rearTrimBar.position.set(0, 0.772, -0.582);
+      pg.add(sealL, sealR, rearTrimBar);
+      const ledWash = new THREE.Mesh(SHARED_GEOS.plane, pm.coveWash);
+      ledWash.position.set(0, 1.44, -0.586); ledWash.scale.set(1.36, 0.58, 1);
+      pg.add(ledBar, ledWash);
+
+      // Desk top (thick 40mm white melamine, dark front edge banding, side support legs, modesty panel, cable grommet + subtle CRT bounce glow)
+      const deskTop = new THREE.Mesh(getSharedBoxGeo(1.38, 0.040, 0.70, 1.0), pm.deskTop);
+      deskTop.position.set(0, 0.74, -0.24); deskTop.castShadow = true; deskTop.receiveShadow = true;
+      const deskFrontBand = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.042, 0.012), pm.deskEdge);
+      deskFrontBand.position.set(0, 0.74, 0.114);
+      if (!s._l3999CrtDeskSpillMat) {
+        const dc = document.createElement("canvas"); dc.width = 128; dc.height = 128;
+        const dx = dc.getContext("2d");
+        const dg = dx.createRadialGradient(64, 64, 4, 64, 64, 56);
+        dg.addColorStop(0.0, "rgba(114,218,182,0.62)"); dg.addColorStop(0.55, "rgba(92,185,220,0.24)"); dg.addColorStop(1.0, "rgba(0,0,0,0)");
+        dx.fillStyle = dg; dx.fillRect(0, 0, 128, 128);
+        const dt = new THREE.CanvasTexture(dc); dt.colorSpace = THREE.SRGBColorSpace;
+        s._l3999CrtDeskSpillMat = new THREE.MeshBasicMaterial({ map: dt, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+      }
+      const crtSpillDesk = new THREE.Mesh(SHARED_GEOS.plane, s._l3999CrtDeskSpillMat);
+      crtSpillDesk.rotation.x = -Math.PI / 2; crtSpillDesk.position.set(-0.08, 0.761, -0.14); crtSpillDesk.scale.set(0.66, 0.42, 1);
+      pg.add(crtSpillDesk);
+      const modesty = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.42, 0.024), pm.baseboard);
+      modesty.position.set(0, 0.51, -0.535);
+      for (const lx of [-0.665, 0.665]) {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.72, 0.64), pm.deskEdge);
+        leg.position.set(lx, 0.36, -0.24);
+        pg.add(leg);
+      }
+      const grommetOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.008, 16), pm.chairMetal);
+      grommetOuter.position.set(0.22, 0.762, -0.47);
+      const grommetHole = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.010, 16), pm.casterRubber);
+      grommetHole.position.set(0.22, 0.763, -0.47);
+      // Clean dark cables from CRT & PC tower into grommet
+      const c1 = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.30, 6), pm.cable);
+      c1.rotation.z = Math.PI / 2; c1.rotation.y = 0.25; c1.position.set(0.08, 0.765, -0.45);
+      const c2 = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.26, 6), pm.cable);
+      c2.rotation.z = Math.PI / 2; c2.rotation.y = -0.22; c2.position.set(0.35, 0.765, -0.44);
+      pg.add(deskTop, deskFrontBand, modesty, grommetOuter, grommetHole, c1, c2);
+
+      // Tight desk equipment contact AO planes (top of desk is strictly y = 0.760)
+      for (const [ax, az, sw, sd] of [
+        [-0.05, -0.30, 0.42, 0.40], // CRT
+        [0.48, -0.28, 0.30, 0.52],  // PC Tower
+        [-0.34, -0.29, 0.14, 0.15], // Left speaker
+        [0.23, -0.29, 0.14, 0.15],  // Right speaker
+        [-0.06, -0.01, 0.52, 0.22], // Keyboard
+        [0.28, -0.01, 0.26, 0.28],  // Mousepad
+      ]) {
+        const dAo = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
+        dAo.rotation.x = -Math.PI / 2; dAo.position.set(ax, 0.762, az); dAo.scale.set(sw, sd, 1);
+        pg.add(dAo);
+      }
+
+      // Detailed Beige Mini-Tower PC (optical DVD/CD drives, floppy bay, USB/audio, power/reset buttons, LEDs, vents, feet)
+      const pcMats = [pm.pcSide, pm.pcSide, pm.pcSide, pm.pcSide, pm.pcFront, pm.pcSide];
+      const pcTower = new THREE.Mesh(new THREE.BoxGeometry(0.195, 0.415, 0.42), pcMats);
+      pcTower.position.set(0.48, 0.975, -0.28); pcTower.castShadow = true; pcTower.receiveShadow = true;
+      const pcBezel = new THREE.Mesh(new THREE.BoxGeometry(0.200, 0.419, 0.022), pm.crtBezel);
+      pcBezel.position.set(0.48, 0.975, -0.072);
+      const pcFace = new THREE.Mesh(new THREE.PlaneGeometry(0.196, 0.412), pm.pcFront);
+      pcFace.position.set(0.48, 0.975, -0.060);
+      for (const [fx, fz] of [[-0.07, -0.16], [0.07, -0.16], [-0.07, 0.15], [0.07, 0.15]]) {
+        const ft = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.008, 8), pm.casterRubber);
+        ft.position.set(0.48 + fx, 0.764, -0.28 + fz);
+        pg.add(ft);
+      }
+      pg.add(pcTower, pcBezel, pcFace);
+
+      // Detailed CRT Monitor with swivel pedestal stand, tilt neck, beveled frame, XP screen, glass sheen & power LED
+      const crtBase = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.125, 0.024, 18), pm.crtBezel);
+      crtBase.position.set(-0.05, 0.772, -0.30);
+      const crtNeck = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.052, 0.095), pm.crtBezel);
+      crtNeck.position.set(-0.05, 0.806, -0.30);
+      // Smooth beveled rounded-corner stepped Trinitron-style CRT rear housing (ZERO blocky corners or twisted axes!)
+      const makeCrtShell = (w, h, r, d, bev = 0.016) => {
+        const s0 = new THREE.Shape(); const hw = w * 0.5, hh = h * 0.5;
+        s0.moveTo(-hw + r, -hh); s0.lineTo(hw - r, -hh); s0.quadraticCurveTo(hw, -hh, hw, -hh + r);
+        s0.lineTo(hw, hh - r); s0.quadraticCurveTo(hw, hh, hw - r, hh);
+        s0.lineTo(-hw + r, hh); s0.quadraticCurveTo(-hw, hh, -hw, hh - r);
+        s0.lineTo(-hw, -hh + r); s0.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
+        const g = new THREE.ExtrudeGeometry(s0, { depth: d, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 3 });
+        g.translate(0, 0, -d * 0.5); return g;
+      };
+      const crtRearMid = new THREE.Mesh(makeCrtShell(0.32, 0.255, 0.045, 0.13, 0.018), pm.crtBezel);
+      crtRearMid.position.set(-0.05, 0.985, -0.375);
+      const crtRear = new THREE.Mesh(makeCrtShell(0.22, 0.180, 0.036, 0.11, 0.016), pm.crtBezel);
+      crtRear.position.set(-0.05, 0.975, -0.495);
+      for (let vy = 0; vy < 4; vy++) {
+        const vs = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.006, 0.010), pm.deskEdge);
+        vs.position.set(-0.05, 1.07 + vy * 0.016, -0.375); pg.add(vs);
+      }
+      pg.add(crtRearMid);
+      const crtBody = new THREE.Mesh(new THREE.BoxGeometry(0.425, 0.365, 0.185), pm.crtBezel);
+      crtBody.position.set(-0.05, 0.995, -0.22); crtBody.castShadow = true;
+      const crtRecess = new THREE.Mesh(new THREE.BoxGeometry(0.372, 0.302, 0.020), pm.deskEdge);
+      crtRecess.position.set(-0.05, 1.005, -0.124);
+      const crtScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.348, 0.276), s.l3999PcScreenMat);
+      crtScreen.position.set(-0.05, 1.005, -0.112);
+      const crtGlass = new THREE.Mesh(new THREE.PlaneGeometry(0.352, 0.280), pm.crtGlass);
+      crtGlass.position.set(-0.05, 1.005, -0.109);
+      if (!s._l3999HardGlassSheenTex) {
+        const hsC = document.createElement("canvas"); hsC.width = 256; hsC.height = 256;
+        const hx = hsC.getContext("2d");
+        hx.clearRect(0, 0, 256, 256);
+        hx.save(); hx.translate(128, 128); hx.rotate(-0.42);
+        const hg = hx.createLinearGradient(0, -190, 0, 190);
+        hg.addColorStop(0.0, "rgba(255,250,242,0.40)"); hg.addColorStop(0.24, "rgba(225,244,255,0.22)");
+        hg.addColorStop(0.28, "rgba(255,255,255,0.0)"); hg.addColorStop(0.35, "rgba(225,242,255,0.14)");
+        hg.addColorStop(0.45, "rgba(255,255,255,0.0)"); hg.addColorStop(1.0, "rgba(255,255,255,0.0)");
+        hx.fillStyle = hg; hx.fillRect(-240, -240, 480, 480); hx.restore();
+        s._l3999HardGlassSheenTex = new THREE.CanvasTexture(hsC); s._l3999HardGlassSheenTex.colorSpace = THREE.SRGBColorSpace;
+      }
+      const crtSheen = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.348, 0.276),
+        new THREE.MeshBasicMaterial({ map: s._l3999HardGlassSheenTex, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      crtSheen.position.set(-0.05, 1.005, -0.106);
+      const crtLed = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.008, 0.008), pm.ledGreen);
+      crtLed.position.set(0.115, 0.838, -0.122);
+      const crtLogo = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.010, 0.006), pm.deskEdge);
+      crtLogo.position.set(-0.05, 0.838, -0.123);
+      pg.add(crtBase, crtNeck, crtRear, crtBody, crtRecess, crtScreen, crtGlass, crtSheen, crtLed, crtLogo);
+
+      // Stereo desk speakers (slightly toed-in, acoustic dotted mesh grille, volume dial, green LED)
+      for (const [spkX, toeY] of [[-0.34, 0.14], [0.23, -0.14]]) {
+        const sg = new THREE.Group();
+        sg.position.set(spkX, 0.76, -0.29);
+        sg.rotation.y = toeY;
+        const sb = new THREE.Mesh(new THREE.BoxGeometry(0.088, 0.165, 0.095), pm.crtBezel);
+        sb.position.set(0, 0.0825, 0); sb.castShadow = true;
+        const sgr = new THREE.Mesh(new THREE.PlaneGeometry(0.068, 0.108), pm.spkGrille);
+        sgr.position.set(0, 0.100, 0.049);
+        const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, 0.014, 10), pm.deskEdge);
+        knob.rotation.x = Math.PI / 2; knob.position.set(0.018, 0.025, 0.050);
+        const sLed = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.008, 0.008), pm.ledGreen);
+        sLed.position.set(-0.020, 0.025, 0.049);
+        sg.add(sb, sgr, knob, sLed);
+        pg.add(sg);
+      }
+
+      // Keyboard (104-key legend canvas, slight ergonomic tilt) + stitched mousepad + rounded mouse w/ scroll wheel
+      const kbd = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.022, 0.155), [pm.crtBezel, pm.crtBezel, pm.kbd, pm.crtBezel, pm.crtBezel, pm.crtBezel]);
+      kbd.position.set(-0.06, 0.775, -0.01); kbd.rotation.x = 0.075;
+      const mPad = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.006, 0.23), pm.mousePad);
+      mPad.position.set(0.28, 0.763, -0.01);
+      const mouseBody = new THREE.Mesh(new THREE.SphereGeometry(0.036, 14, 10), pm.crtBezel);
+      mouseBody.scale.set(0.84, 0.48, 1.32); mouseBody.position.set(0.28, 0.775, -0.01);
+      const mouseWheel = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.012, 0.020), pm.deskEdge);
+      mouseWheel.position.set(0.28, 0.790, -0.032);
+      pg.add(kbd, mPad, mouseBody, mouseWheel);
+
+      // Ergonomic 5-dual-caster swivel office chair (grounded casters, tilt box, lever, curved steel spine, darker navy-charcoal fabric)
+      const cg = new THREE.Group();
+      cg.position.set(-0.04, 0, 0.45);
+      for (let sp = 0; sp < 5; sp += 1) {
+        const sa = (sp / 5) * Math.PI * 2 + 0.2;
+        const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.026, 0.030), pm.trimAlum);
+        spoke.position.set(Math.cos(sa) * 0.135, 0.068, Math.sin(sa) * 0.135);
+        spoke.rotation.y = -sa;
+        spoke.rotation.z = -0.10;
+        // Dual-wheel caster fork + two grounded wheels (carpet top y=0.024 -> wheel bottom y=0.002!)
+        const wx = Math.cos(sa) * 0.258;
+        const wz = Math.sin(sa) * 0.258;
+        const fork = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.034, 0.030), pm.chairMetal);
+        fork.position.set(wx, 0.046, wz); fork.rotation.y = -sa;
+        for (const off of [-0.018, 0.018]) {
+          const wMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.031, 0.031, 0.014, 14), pm.casterRubber);
+          wMesh.rotation.x = Math.PI / 2;
+          wMesh.position.set(wx - Math.sin(sa) * off, 0.035, wz + Math.cos(sa) * off);
+          cg.add(wMesh);
+        }
+        cg.add(spoke, fork);
+      }
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.050, 0.062, 12), pm.chairMetal);
+      hub.position.set(0, 0.088, 0);
+      const shroud = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.036, 0.145, 10), pm.chairMetal);
+      shroud.position.set(0, 0.185, 0);
+      const piston = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.18, 10), pm.trimAlum);
+      piston.position.set(0, 0.315, 0);
+      // Tilt-control box + height adjustment paddle
+      const tiltBox = new THREE.Mesh(new THREE.BoxGeometry(0.185, 0.062, 0.21), pm.chairMetal);
+      tiltBox.position.set(0, 0.40, 0.01);
+      const leverRod = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.14, 6), pm.chairMetal);
+      leverRod.rotation.z = Math.PI / 2; leverRod.position.set(0.145, 0.39, -0.02);
+      const leverPad = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.012, 0.056), pm.casterRubber);
+      leverPad.position.set(0.215, 0.39, -0.02);
+      // Contoured ergonomic beveled backrest + molded rounded rear shell + rounded seat cushion (ZERO sharp rectangular boxes!)
+      const makeRoundedRectGeo = (w, h, r, d, bev = 0.014) => {
+        const s0 = new THREE.Shape();
+        const hw = w * 0.5, hh = h * 0.5;
+        s0.moveTo(-hw + r, -hh);
+        s0.lineTo(hw - r, -hh); s0.quadraticCurveTo(hw, -hh, hw, -hh + r);
+        s0.lineTo(hw, hh - r); s0.quadraticCurveTo(hw, hh, hw - r, hh);
+        s0.lineTo(-hw + r, hh); s0.quadraticCurveTo(-hw, hh, -hw, hh - r);
+        s0.lineTo(-hw, -hh + r); s0.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
+        const g = new THREE.ExtrudeGeometry(s0, { depth: d, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 3 });
+        g.translate(0, 0, -d * 0.5);
+        return g;
+      };
+      const seatPan = new THREE.Mesh(makeRoundedRectGeo(0.43, 0.40, 0.055, 0.016, 0.008), pm.chairMetal);
+      seatPan.rotation.x = Math.PI / 2; seatPan.position.set(0, 0.432, 0);
+      const seatCush = new THREE.Mesh(makeRoundedRectGeo(0.44, 0.41, 0.065, 0.038, 0.016), pm.chairFabric);
+      seatCush.rotation.x = Math.PI / 2; seatCush.position.set(0, 0.468, -0.005); seatCush.castShadow = true;
+      // Curved L-shaped steel backrest spine connecting tilt box -> behind backrest!
+      const spineHoriz = new THREE.Mesh(new THREE.BoxGeometry(0.064, 0.022, 0.21), pm.chairSpine);
+      spineHoriz.position.set(0, 0.415, 0.155);
+      const spineBend = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.095, 0.028), pm.chairSpine);
+      spineBend.position.set(0, 0.462, 0.246); spineBend.rotation.x = 0.24;
+      const spineVert = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.24, 0.022), pm.chairSpine);
+      spineVert.position.set(0, 0.612, 0.246); spineVert.rotation.x = 0.075;
+      const backShell = new THREE.Mesh(makeRoundedRectGeo(0.39, 0.38, 0.075, 0.018, 0.012), pm.chairMetal);
+      backShell.position.set(0, 0.72, 0.232); backShell.rotation.x = 0.075; backShell.castShadow = true;
+      const backCush = new THREE.Mesh(makeRoundedRectGeo(0.40, 0.38, 0.075, 0.032, 0.016), pm.chairFabric);
+      backCush.position.set(0, 0.72, 0.198); backCush.rotation.x = 0.075;
+      cg.add(hub, shroud, piston, tiltBox, leverRod, leverPad, seatPan, seatCush, spineHoriz, spineBend, spineVert, backShell, backCush);
+      // T-shaped curved armrests anchored underneath the seat with rounded urethane pads
+      for (const armX of [-0.245, 0.245]) {
+        const aUnder = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.018, 0.036), pm.chairMetal);
+        aUnder.position.set(armX * 0.85, 0.432, 0.01);
+        const aPost = new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.20, 0.040), pm.chairMetal);
+        aPost.position.set(armX, 0.532, 0.01);
+        const aPad = new THREE.Mesh(makeRoundedRectGeo(0.056, 0.24, 0.024, 0.016, 0.008), pm.casterRubber);
+        aPad.rotation.x = Math.PI / 2; aPad.position.set(armX, 0.640, -0.01);
+        cg.add(aUnder, aPost, aPad);
+      }
+      pg.add(cg);
+      group.add(pg);
+    } else if (prop.kind === "L3999_HOTEL_ROOM_DOOR") {
+      // Futuristic soundproof Rosatin Hotel suite door: recessed dark-titanium aluminum frame, inner LED cove slit,
+      // crisp architectural inlaid acoustic door leaf, brushed champagne-steel hardware, 3 hinges, door closer, RFID lock,
+      // machined aluminum threshold strip, razor-sharp bottom gap & high-res glowing room plaque!
+      const rot = prop.rotY || 0;
+      const is01 = prop.roomSlot === "01";
+      // Match key-board odd/even neon parity (39911 odd = magenta, 39912 even = cyan!)
+      const accHex = is01 ? 0xf47ce4 : 0x6ce8ff;
+      const accStr = is01 ? "#f688e8" : "#7ceaff";
+      const dg = new THREE.Group(); dg.position.set(prop.x, 0, prop.z); dg.rotation.y = rot;
+      const rmDoor = getL3999RosatinCanonMats(s);
+      // Subtle tight architectural contact AO strictly beneath threshold (ZERO oversized dark puddle!)
+      const dAoBase = new THREE.Mesh(SHARED_GEOS.plane, rmDoor.rosatinAoMat);
+      dAoBase.rotation.x = -Math.PI / 2; dAoBase.position.set(0, 0.017, -0.05); dAoBase.scale.set(1.26, 0.18, 1);
+      const dAoIn = new THREE.Mesh(SHARED_GEOS.plane, rmDoor.rosatinAoMat);
+      dAoIn.rotation.x = -Math.PI / 2; dAoIn.position.set(0, 0.017, 0.05); dAoIn.scale.set(1.26, 0.18, 1);
+      const dGap = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.005, 0.04), new THREE.MeshBasicMaterial({ color: 0x161822 }));
+      dGap.position.set(0, 0.021, -0.02);
+      // Deep stepped satin-anodized architectural architrave + crisp cool brushed stainless steel hardware!
+      const frameMat = new THREE.MeshStandardMaterial({ color: 0xe2e6ee, roughness: 0.34, metalness: 0.28, envMapIntensity: 1.05 });
+      const champMat = new THREE.MeshStandardMaterial({ color: 0xeef2f8, roughness: 0.16, metalness: 0.84, envMapIntensity: 2.35 });
+      // Clean crisp architectural contrast: warm-grey concrete wall vs cool bright alabaster satin door leaf
+      const leafMat = new THREE.MeshPhysicalMaterial({ color: 0xfdfdff, roughness: 0.30, metalness: 0.04, clearcoat: 0.32, clearcoatRoughness: 0.26, envMapIntensity: 0.85 });
+      const grooveMat = new THREE.MeshStandardMaterial({ color: 0x7c8496, roughness: 0.26, metalness: 0.62, envMapIntensity: 1.65 });
+      if (!s._l3999BrushKickMatV3) {
+        const kc = document.createElement("canvas"); kc.width = 256; kc.height = 64;
+        const kx = kc.getContext("2d");
+        const kg = kx.createLinearGradient(0, 0, 0, 64);
+        kg.addColorStop(0.0, "#f8fbff"); kg.addColorStop(0.36, "#cfd7e4"); kg.addColorStop(0.56, "#eef4fc"); kg.addColorStop(1.0, "#aeb8c8");
+        kx.fillStyle = kg; kx.fillRect(0, 0, 256, 64);
+        kx.fillStyle = "rgba(255,255,255,0.34)";
+        for (let y = 2; y < 64; y += 3) kx.fillRect(0, y, 256, 1);
+        const kt = new THREE.CanvasTexture(kc); kt.colorSpace = THREE.SRGBColorSpace;
+        s._l3999BrushKickMatV3 = new THREE.MeshStandardMaterial({ map: kt, color: 0xf2f6fc, roughness: 0.16, metalness: 0.84, envMapIntensity: 2.30 });
+      }
+      // Deep stepped protruding outer architrave frame + recessed inner stop rabbet
+      for (const jx of [-0.630, 0.630]) {
+        const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.098, 2.320, 0.335), frameMat); jamb.position.set(jx, 1.160, 0); jamb.castShadow = true; jamb.receiveShadow = true;
+        const trimEdge = new THREE.Mesh(new THREE.BoxGeometry(0.024, 2.320, 0.352), champMat); trimEdge.position.set(jx + Math.sign(jx) * 0.038, 1.160, 0);
+        const innerStop = new THREE.Mesh(new THREE.BoxGeometry(0.022, 2.315, 0.16), grooveMat); innerStop.position.set(jx - Math.sign(jx) * 0.045, 1.1575, 0.01);
+        dg.add(jamb, trimEdge, innerStop);
+      }
+      const header = new THREE.Mesh(new THREE.BoxGeometry(1.360, 0.112, 0.335), frameMat); header.position.set(0, 2.376, 0);
+      const headerCap = new THREE.Mesh(new THREE.BoxGeometry(1.380, 0.024, 0.352), champMat); headerCap.position.set(0, 2.426, 0);
+      // Visible raised brushed-aluminum threshold saddle strip sitting cleanly ABOVE carpet (y=0.020!)
+      const sill = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.022, 0.36), s._l3999BrushKickMatV3); sill.position.set(0, 0.031, 0);
+      for (const sxB of [-1.25, 1.25]) {
+        const wAo = new THREE.Mesh(SHARED_GEOS.plane, rmDoor.rosatinAoMat);
+        wAo.rotation.x = -Math.PI / 2; wAo.position.set(sxB, 0.018, -0.05); wAo.scale.set(1.25, 0.18, 1);
+        dg.add(wAo);
+      }
+      // Ultra-soft Gaussian feathered architectural grazing light wash (ZERO sharp triangle/bowtie decal edges!)
+      if (!s._l3999SconceWashMatsV3) {
+        const mkSoftWash = (hex) => {
+          const wc = document.createElement("canvas"); wc.width = 160; wc.height = 320;
+          const wx = wc.getContext("2d");
+          const g1 = wx.createRadialGradient(80, 118, 6, 80, 74, 72);
+          g1.addColorStop(0.0, hex + "96"); g1.addColorStop(0.45, hex + "38"); g1.addColorStop(1.0, hex + "00");
+          wx.fillStyle = g1; wx.fillRect(0, 0, 160, 160);
+          const g2 = wx.createRadialGradient(80, 202, 6, 80, 246, 72);
+          g2.addColorStop(0.0, hex + "96"); g2.addColorStop(0.45, hex + "38"); g2.addColorStop(1.0, hex + "00");
+          wx.fillStyle = g2; wx.fillRect(0, 160, 160, 160);
+          const wt = new THREE.CanvasTexture(wc); wt.colorSpace = THREE.SRGBColorSpace;
+          return new THREE.MeshBasicMaterial({ map: wt, transparent: true, opacity: 0.62, blending: THREE.NormalBlending, depthWrite: false });
+        };
+        s._l3999SconceWashMatsV3 = { pink: mkSoftWash("#ff6ee0"), cyan: mkSoftWash("#4ee8ff") };
+      }
+      // Gradient frosted-core glass diffuser texture on sconces (bright white filament fading to pink/cyan rim!)
+      if (!s._l3999SconceDiffMats) {
+        const mkDiff = (edgeHex) => {
+          const dc = document.createElement("canvas"); dc.width = 64; dc.height = 128;
+          const dx = dc.getContext("2d");
+          const dg0 = dx.createLinearGradient(0, 0, 64, 0);
+          dg0.addColorStop(0.0, edgeHex); dg0.addColorStop(0.5, "#ffffff"); dg0.addColorStop(1.0, edgeHex);
+          dx.fillStyle = dg0; dx.fillRect(0, 0, 64, 128);
+          const dt = new THREE.CanvasTexture(dc); dt.colorSpace = THREE.SRGBColorSpace;
+          return new THREE.MeshBasicMaterial({ map: dt });
+        };
+        s._l3999SconceDiffMats = { pink: mkDiff("#ff7ad8"), cyan: mkDiff("#64ecff") };
+      }
+      const sconceBodyMat = new THREE.MeshStandardMaterial({ color: 0x8e96a6, roughness: 0.24, metalness: 0.78, envMapIntensity: 1.65 });
+      const sconceLensMat = is01 ? s._l3999SconceDiffMats.pink : s._l3999SconceDiffMats.cyan;
+      const scWashMat = is01 ? s._l3999SconceWashMatsV3.pink : s._l3999SconceWashMatsV3.cyan;
+      for (const sxS of [-1.06, 1.06]) {
+        const scWash = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 1.48), scWashMat); scWash.position.set(sxS, 1.88, -0.123); scWash.rotation.y = Math.PI;
+        const scAo = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat); scAo.position.set(sxS, 1.88, -0.122); scAo.scale.set(0.14, 0.56, 1); scAo.rotation.y = Math.PI;
+        const scMount = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.48, 0.024), grooveMat); scMount.position.set(sxS, 1.88, -0.132);
+        const scBody = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.52, 0.064), sconceBodyMat); scBody.position.set(sxS, 1.88, -0.155);
+        const scLens = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.46, 0.070), sconceLensMat); scLens.position.set(sxS, 1.88, -0.160);
+        const scCapT = new THREE.Mesh(new THREE.BoxGeometry(0.084, 0.026, 0.076), champMat); scCapT.position.set(sxS, 2.145, -0.157);
+        const scCapB = new THREE.Mesh(new THREE.BoxGeometry(0.084, 0.026, 0.076), champMat); scCapB.position.set(sxS, 1.615, -0.157);
+        dg.add(scWash, scAo, scMount, scBody, scLens, scCapT, scCapB);
+      }
+      // Subtle perimeter doorway frame AO creases + crisp strike plate detail + visible right-jamb concealed-hinge shadow gap
+      for (const sxJ of [-0.695, 0.695]) {
+        const jAo = new THREE.Mesh(SHARED_GEOS.plane, rmDoor.rosatinAoMat);
+        jAo.position.set(sxJ, 1.16, -0.122); jAo.scale.set(0.09, 2.38, 1); jAo.rotation.y = Math.PI;
+        dg.add(jAo);
+      }
+      // Architectural wall pilasters, horizontal reveal grooves, DND touch panel, vestibule accent & full-width base AO!
+      const wallPilasterMat = new THREE.MeshStandardMaterial({ color: 0xe8eaf2, roughness: 0.36, metalness: 0.24, envMapIntensity: 0.72 });
+      const wallGrooveMat = new THREE.MeshStandardMaterial({ color: 0xb4bac8, roughness: 0.58, metalness: 0.14 });
+      const cornerSign = is01 ? 1 : -1;
+      // Sleek vertical architectural pilasters with grounded plinth blocks framing the 4.02m suite wall facade!
+      for (const pxOff of [-1.95, 1.95]) {
+        const pil = new THREE.Mesh(new THREE.BoxGeometry(0.11, 4.44, 0.29), wallPilasterMat);
+        pil.position.set(pxOff, 2.22, 0);
+        const pilEdge = new THREE.Mesh(new THREE.BoxGeometry(0.022, 4.44, 0.305), champMat);
+        pilEdge.position.set(pxOff - Math.sign(pxOff) * 0.048, 2.22, 0);
+        const pilPlinth = new THREE.Mesh(new THREE.BoxGeometry(0.135, 0.145, 0.318), grooveMat);
+        pilPlinth.position.set(pxOff, 0.0725, 0);
+        dg.add(pil, pilEdge, pilPlinth);
+      }
+      // Horizontal wall reveal channels split cleanly around door opening (ZERO line crossing door leaf!)
+      for (const ryW of [0.98, 2.48, 3.68]) {
+        if (ryW < 2.44) {
+          for (const [rxSeg, rwSeg] of [[-1.31, 1.26], [1.31, 1.26]]) {
+            const rSeg = new THREE.Mesh(new THREE.BoxGeometry(rwSeg, 0.010, 0.012), wallGrooveMat);
+            rSeg.position.set(rxSeg, ryW, -0.123);
+            dg.add(rSeg);
+          }
+        } else {
+          const rLine = new THREE.Mesh(new THREE.BoxGeometry(3.88, 0.010, 0.012), wallGrooveMat);
+          rLine.position.set(0, ryW, -0.123);
+          dg.add(rLine);
+        }
+      }
+      // Matching baseboard & thinner subtle horizontal reveal grooves along room monolith side return face (angle.png!)
+      const sideXFace = is01 ? 2.005 : -2.005;
+      const sideBase = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.12, 2.98), rmDoor.baseboardMat);
+      sideBase.position.set(sideXFace, 0.06, 1.61);
+      dg.add(sideBase);
+      for (const ryS of [0.98, 2.48, 3.68]) {
+        const srLine = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.010, 2.98), wallGrooveMat);
+        srLine.position.set(sideXFace, ryS, 1.61);
+        dg.add(srLine);
+      }
+      // Tight high-contrast base contact AO crease across entire room wall frontage
+      const fullBaseAo = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
+      fullBaseAo.rotation.x = -Math.PI / 2; fullBaseAo.position.set(0, 0.021, -0.17); fullBaseAo.scale.set(4.18, 0.18, 1);
+      // Continuous U-shaped futuristic neon portal frame hairline reaching cleanly down to threshold!
+      const portalLedMat = new THREE.MeshBasicMaterial({ color: accHex });
+      for (const sxN of [-0.594, 0.594]) {
+        const vLed = new THREE.Mesh(new THREE.BoxGeometry(0.011, 2.28, 0.012), portalLedMat);
+        vLed.position.set(sxN, 1.18, -0.168);
+        dg.add(vLed);
+      }
+      const hLedTop = new THREE.Mesh(new THREE.BoxGeometry(1.198, 0.011, 0.012), portalLedMat);
+      hLedTop.position.set(0, 2.32, -0.168);
+      dg.add(hLedTop);
+      // Crisp dark perimeter recessed clearance gap around door leaf (top + sides) + strike plate + concealed-hinge knuckles
+      const topGap = new THREE.Mesh(new THREE.BoxGeometry(1.168, 0.012, 0.036), new THREE.MeshBasicMaterial({ color: 0x181c26 })); topGap.position.set(0, 2.306, -0.02);
+      const strikePlate = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.112, 0.044), champMat); strikePlate.position.set(0.578, 1.07, -0.025);
+      const hingeReveal = new THREE.Mesh(new THREE.BoxGeometry(0.012, 2.29, 0.032), new THREE.MeshBasicMaterial({ color: 0x1e222e })); hingeReveal.position.set(-0.577, 1.16, -0.024);
+      const latchReveal = new THREE.Mesh(new THREE.BoxGeometry(0.010, 2.29, 0.032), new THREE.MeshBasicMaterial({ color: 0x1e222e })); latchReveal.position.set(0.577, 1.16, -0.024);
+      dg.add(fullBaseAo, dAoBase, dAoIn, dGap, headerCap, topGap, strikePlate, hingeReveal, latchReveal);
+      // High-res 512x128 backlit illuminated room number plaque
+      if (!s._l3999HotelPlaqueMatsV2) s._l3999HotelPlaqueMatsV2 = {};
+      if (!s._l3999HotelPlaqueMatsV2[prop.roomSlot]) {
+        const pc = document.createElement("canvas"); pc.width = 512; pc.height = 128;
+        const px = pc.getContext("2d");
+        const bg = px.createLinearGradient(0, 0, 512, 128);
+        bg.addColorStop(0.0, "#141824"); bg.addColorStop(0.5, "#1f2436"); bg.addColorStop(1.0, "#141824");
+        px.fillStyle = bg; px.fillRect(0, 0, 512, 128);
+        px.strokeStyle = accStr; px.lineWidth = 6; px.strokeRect(8, 8, 496, 112);
+        px.fillStyle = "#f6f8ff"; px.font = "800 58px sans-serif"; px.textAlign = "center"; px.textBaseline = "middle";
+        px.fillText(`ROOM 399-${is01 ? "11" : "12"}`, 256, 67);
+        const pt = new THREE.CanvasTexture(pc); pt.colorSpace = THREE.SRGBColorSpace; pt.anisotropy = 16;
+        s._l3999HotelPlaqueMatsV2[prop.roomSlot] = new THREE.MeshPhysicalMaterial({
+          map: pt,
+          emissive: 0xffffff,
+          emissiveMap: pt,
+          emissiveIntensity: 0.94,
+          roughness: 0.10,
+          metalness: 0.08,
+          clearcoat: 0.94,
+          clearcoatRoughness: 0.06,
+          envMapIntensity: 1.5,
+        });
+      }
+      const pMat = s._l3999HotelPlaqueMatsV2[prop.roomSlot];
+      // Vivid localized hue-pure neon LED wall spill + beveled aluminum backlit sign box
+      const glowHex = is01 ? "#ff38c4" : "#2ce0ff";
+      const bounceTexC = document.createElement("canvas"); bounceTexC.width = 128; bounceTexC.height = 128;
+      const bctx = bounceTexC.getContext("2d");
+      const bg0 = bctx.createRadialGradient(64, 64, 10, 64, 64, 60);
+      bg0.addColorStop(0.0, glowHex + "d4"); bg0.addColorStop(0.45, glowHex + "58"); bg0.addColorStop(1.0, glowHex + "00");
+      bctx.fillStyle = bg0; bctx.fillRect(0, 0, 128, 128);
+      const bounceMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bounceTexC), transparent: true, opacity: 0.88, blending: THREE.NormalBlending, depthWrite: false });
+      for (const sgnP of [-1, 1]) {
+        const sAo = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
+        sAo.position.set(0, 2.63, sgnP * 0.141); sAo.scale.set(0.96, 0.28, 1); if (sgnP < 0) sAo.rotation.y = Math.PI;
+        const sBez = new THREE.Mesh(new THREE.BoxGeometry(0.80, 0.20, 0.044), champMat); sBez.position.set(0, 2.66, sgnP * 0.162);
+        const sFace = new THREE.Mesh(new THREE.PlaneGeometry(0.74, 0.16), pMat); sFace.position.set(0, 2.66, sgnP * 0.186);
+        if (sgnP < 0) sFace.rotation.y = Math.PI;
+        const sBounce = new THREE.Mesh(new THREE.PlaneGeometry(2.55, 1.50), bounceMat); sBounce.position.set(0, 2.54, sgnP * 0.143);
+        if (sgnP < 0) sBounce.rotation.y = Math.PI;
+        dg.add(sAo, sBez, sFace, sBounce);
+      }
+      dg.add(header, sill);
+      group.add(dg);
+      // Recessed soundproof door leaf (shifted slightly inward inside deep frame!)
+      const doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.295, 0.072), leafMat);
+      for (const zf of [-0.039, 0.039]) {
+        // Real 3D proud beveled raised architectural panel narrowed cleanly so RFID lock/handle sit on flat outer stile!
+        const sgnZ = Math.sign(zf);
+        const innerPanel = new THREE.Mesh(new THREE.BoxGeometry(0.56, 1.74, 0.022), leafMat); innerPanel.position.set(0, 0.08, zf + sgnZ * 0.008);
+        const innerLip = new THREE.Mesh(new THREE.BoxGeometry(0.59, 1.77, 0.014), champMat); innerLip.position.set(0, 0.08, zf + sgnZ * 0.002);
+        const stileL = new THREE.Mesh(new THREE.BoxGeometry(0.034, 1.84, 0.026), grooveMat); stileL.position.set(-0.302, 0.08, zf);
+        const stileR = new THREE.Mesh(new THREE.BoxGeometry(0.034, 1.84, 0.026), grooveMat); stileR.position.set(0.302, 0.08, zf);
+        const railT = new THREE.Mesh(new THREE.BoxGeometry(0.638, 0.034, 0.026), grooveMat); railT.position.set(0, 0.99, zf);
+        const railB = new THREE.Mesh(new THREE.BoxGeometry(0.638, 0.034, 0.026), grooveMat); railB.position.set(0, -0.83, zf);
+        const kick = new THREE.Mesh(new THREE.BoxGeometry(1.148, 0.20, 0.018), s._l3999BrushKickMatV3); kick.position.set(0, -1.047, zf);
+        doorLeaf.add(innerLip, innerPanel, stileL, stileR, railT, railB, kick);
+      }
+      // 3 concealed-style brushed hinges & hydraulic door closer mounted strictly on INTERIOR (+Z) side (canon inward-swinging hotel door!)
+      for (const hy of [-0.82, 0.0, 0.82]) {
+        const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.12, 12), champMat);
+        hinge.position.set(-0.570, hy, 0.046); doorLeaf.add(hinge);
+      }
+      // Articulated overhead hydraulic door closer strictly on interior (+Z) side!
+      const closer = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.062, 0.052), frameMat); closer.position.set(-0.30, 1.07, 0.058);
+      const closerTrack = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.026, 0.036), frameMat); closerTrack.position.set(-0.22, 1.155, 0.068);
+      const closerPivot = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.030, 10), champMat); closerPivot.position.set(-0.38, 1.11, 0.072);
+      const closerArm = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.014, 0.022), champMat); closerArm.position.set(-0.27, 1.125, 0.074); closerArm.rotation.z = 0.22;
+      // Prominent beveled brushed-chrome peephole flange + crisp dark optical lens
+      const peepRing = new THREE.Mesh(new THREE.CylinderGeometry(0.040, 0.044, 0.112, 20), champMat); peepRing.rotation.x = Math.PI / 2; peepRing.position.set(0, 0.44, 0);
+      const peepCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.116, 16), grooveMat); peepCollar.rotation.x = Math.PI / 2; peepCollar.position.set(0, 0.44, 0);
+      const peepLens = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.122, 12), new THREE.MeshBasicMaterial({ color: 0x090b10 })); peepLens.rotation.x = Math.PI / 2; peepLens.position.set(0, 0.44, 0);
+      // Sleek chamfered RFID smart-lock escutcheon + LED status bar + bright brushed-steel tubular lever handles!
+      const lockPlate = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.28, 0.098), champMat); lockPlate.position.set(0.45, -0.08, 0);
+      const lockBevel = new THREE.Mesh(new THREE.BoxGeometry(0.078, 0.292, 0.084), grooveMat); lockBevel.position.set(0.45, -0.08, 0);
+      const rfidPad = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.096, 0.108), new THREE.MeshPhysicalMaterial({ color: 0x1a2030, roughness: 0.06, metalness: 0.55, clearcoat: 1.0, clearcoatRoughness: 0.04 })); rfidPad.position.set(0.45, 0.00, 0);
+      const rfidLed = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.010, 0.112), new THREE.MeshBasicMaterial({ color: 0x56f0b2 })); rfidLed.position.set(0.45, 0.03, 0);
+      const rfidBar2 = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.008, 0.112), new THREE.MeshBasicMaterial({ color: accHex })); rfidBar2.position.set(0.45, -0.025, 0);
+      const leverMat = new THREE.MeshStandardMaterial({ color: 0xf0f4fa, roughness: 0.16, metalness: 0.86, envMapIntensity: 2.4 });
+      doorLeaf.add(peepCollar, rfidBar2);
+      // Sculpted ADA tubular lever handles with return bends + key-override cylinder + visible corridor-edge hinge knuckles!
+      for (const hyK of [-0.78, 0.0, 0.78]) {
+        const knuckle = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.11, 10), champMat);
+        knuckle.position.set(-0.576, hyK, -0.044); doorLeaf.add(knuckle);
+      }
+      const keyCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.098, 12), leverMat); keyCyl.rotation.x = Math.PI / 2; keyCyl.position.set(0.45, -0.22, 0);
+      const neckL = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.022, 0.072, 12), leverMat); neckL.rotation.x = Math.PI / 2; neckL.position.set(0.45, -0.14, -0.072);
+      const neckR = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.022, 0.072, 12), leverMat); neckR.rotation.x = Math.PI / 2; neckR.position.set(0.45, -0.14, 0.072);
+      const handleL = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.165, 10), leverMat); handleL.rotation.z = Math.PI / 2; handleL.position.set(0.382, -0.14, -0.106);
+      const handleR = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.165, 10), leverMat); handleR.rotation.z = Math.PI / 2; handleR.position.set(0.382, -0.14, 0.106);
+      const retL = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.036, 10), leverMat); retL.rotation.x = Math.PI / 2; retL.position.set(0.302, -0.14, -0.090);
+      const retR = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.036, 10), leverMat); retR.rotation.x = Math.PI / 2; retR.position.set(0.302, -0.14, 0.090);
+      doorLeaf.add(keyCyl, retL, retR, closer, closerTrack, closerPivot, closerArm, peepRing, peepLens, lockPlate, lockBevel, rfidPad, rfidLed, neckL, neckR, handleL, handleR);
+      doorLeaf.position.set(prop.x, 1.185, prop.z - 0.045);
+      doorLeaf.rotation.y = rot;
+      doorLeaf.userData = { roomSlot: prop.roomSlot, baseX: prop.x, baseZ: prop.z + 0.015, baseRot: rot };
+      group.add(doorLeaf);
+      l3999RoomDoorMeshes.push(doorLeaf);
     } else if (prop.kind === "L188_COURTYARD_LAYOUT") {
       // Photo-faithful diagonal (~32deg) olive turf quadrants, central circular wood deck medallion, sweeping East patio & glass rail
       const centerT = { x: 10.6, z: 11.2 };
@@ -13427,9 +15952,12 @@ function buildChunkGroup(chunkData) {
       batch.add(SHARED_GEOS.box, s.l188LitWhiteMat, { x: lt.x, y: lt.y - 0.01, z: lt.z, ry, sx: 0.36, sy: 0.05, sz: 0.36 });
     } else if (chunkData.levelId === "level_3999") {
       if (lt.panelColor === "pink" || lt.panelColor === "cyan") {
-        const panelMat = lt.panelColor === "pink" ? s.l3999PinkLightMat : s.l3999CyanLightMat;
-        batch.add(SHARED_GEOS.box, s.l4WhitePillarMat, { x: lt.x, y: lt.y + 0.02, z: lt.z, sx: 1.52, sy: 0.06, sz: 1.52 });
-        batch.add(SHARED_GEOS.box, panelMat, { x: lt.x, y: lt.y - 0.01, z: lt.z, sx: 1.38, sy: 0.05, sz: 1.38 });
+        // Rosatin Hotel renders flush 12x12 acoustic T-bar diffuser tiles inside populateRosatinCanonCeilingAndCove()
+        if (chunkData.areaId !== "rosatin_hotel") {
+          const panelMat = lt.panelColor === "pink" ? s.l3999PinkLightMat : s.l3999CyanLightMat;
+          batch.add(SHARED_GEOS.box, s.l4WhitePillarMat, { x: lt.x, y: lt.y + 0.02, z: lt.z, sx: 1.52, sy: 0.06, sz: 1.52 });
+          batch.add(SHARED_GEOS.box, panelMat, { x: lt.x, y: lt.y - 0.01, z: lt.z, sx: 1.38, sy: 0.05, sz: 1.38 });
+        }
       } else if (!(lt.z >= 5.0 && lt.z <= 7.0)) {
         // Real 3D recessed architectural downlight + periodic ceiling HVAC diffuser grille (eliminates plain flat grid!)
         batch.add(getSharedPipeGeometry(0.26, 0.05, 18), s.l3999SoffitWallMat, { x: lt.x, y: lt.y + 0.015, z: lt.z });
@@ -13547,7 +16075,7 @@ function updateL3999CubeEnv() {
     if (l3999CubeEnvTex && l3999CubeEnvTex !== prevEnv) l3999CubeEnvTex.dispose();
     l3999CubeEnvTex = newEnv;
     scene.environment = l3999CubeEnvTex;
-    scene.environmentIntensity = 1.1;
+    scene.environmentIntensity = 0.82;
   } catch (err) {
     console.warn("[L3999] CubeCamera env capture skipped:", err?.message || err);
   }
@@ -14088,6 +16616,9 @@ function refreshL3999RosatinWindows() {
   if (l3999NatPortalDoorMesh) {
     l3999NatPortalDoorMesh.visible = !state.l3999NatPortalOpen;
   }
+  if (l3999NatatoriumGroup) {
+    l3999NatatoriumGroup.visible = !window.__brAerialClear && Boolean(state.l3999NatPortalOpen);
+  }
   const southChunk = chunkManager.chunks.get("level_3999:0:2");
   if (southChunk?.propColliders) {
     const portalCol = southChunk.propColliders.find((c) => c.kind === "L3999_NAT_PORTAL_BLOCK");
@@ -14095,6 +16626,236 @@ function refreshL3999RosatinWindows() {
       portalCol.minY = state.l3999NatPortalOpen ? 100 : 0;
     }
   }
+}
+
+function getL3999RosatinCanonMats(s) {
+  if (s._l3999RosatinCanonMats) return s._l3999RosatinCanonMats;
+  const makeTex = (w, h, draw) => {
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const ctx = c.getContext("2d"); draw(ctx, w, h);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    return t;
+  };
+  // 12x12 white acoustic T-bar drop-ceiling grid (matches File:The_promised_Land.png tile proportions!)
+  const ceilTex = makeTex(1024, 1024, (ctx, w, h) => {
+    ctx.fillStyle = "#f2eaf2"; ctx.fillRect(0, 0, w, h);
+    const step = w / 12;
+    let seed = 4201;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return (seed & 0xffff) / 65536; };
+    for (let i = 0; i < 4800; i += 1) {
+      const px = rnd() * w, py = rnd() * h;
+      ctx.fillStyle = rnd() > 0.5 ? "rgba(255,255,255,0.22)" : "rgba(148,124,148,0.10)";
+      ctx.fillRect(px, py, 2, 2);
+    }
+    for (let i = 0; i <= 12; i += 1) {
+      const p = i * step;
+      // Subtle satin-silver acoustic T-bar grid lines (matches File:The_promised_Land.png — NOT heavy dark stripes!)
+      ctx.fillStyle = "#b8a8b8"; ctx.fillRect(p - 2, 0, 4, h); ctx.fillRect(0, p - 2, w, 4);
+      ctx.fillStyle = "#efe6ef"; ctx.fillRect(p - 1, 0, 2, h); ctx.fillRect(0, p - 1, w, 2);
+    }
+  });
+  const pinkDiffTex = makeTex(512, 512, (ctx, w, h) => {
+    // Crisp backlit acrylic troffer matching File:The_promised_Land.png (even luminous diffusion + subtle pink core bloom!)
+    ctx.fillStyle = "#e8d6ea"; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(14, 14, w - 28, h - 28);
+    const gr = ctx.createRadialGradient(w * 0.5, h * 0.5, w * 0.08, w * 0.5, h * 0.5, w * 0.46);
+    gr.addColorStop(0.0, "#ff78e2"); gr.addColorStop(0.55, "#ffcff4");
+    gr.addColorStop(0.86, "#fff8fe"); gr.addColorStop(1.0, "#ffffff");
+    ctx.fillStyle = gr; ctx.fillRect(14, 14, w - 28, h - 28);
+    ctx.strokeStyle = "#b8a8bc"; ctx.lineWidth = 14; ctx.strokeRect(7, 7, w - 14, h - 14);
+  });
+  const cyanDiffTex = makeTex(512, 512, (ctx, w, h) => {
+    // Clean uniform luminous icy-cyan LED acrylic diffuser (ZERO muddy dark-blue bullseye border!)
+    ctx.fillStyle = "#a8b4f0"; ctx.fillRect(0, 0, w, h);
+    const gr = ctx.createRadialGradient(w * 0.5, h * 0.5, w * 0.14, w * 0.5, h * 0.5, w * 0.54);
+    gr.addColorStop(0.0, "#e6fcff"); gr.addColorStop(0.68, "#94eeff");
+    gr.addColorStop(0.92, "#76c8ff"); gr.addColorStop(1.0, "#7c98f0");
+    ctx.fillStyle = gr; ctx.fillRect(14, 14, w - 28, h - 28);
+    ctx.strokeStyle = "#887ed0"; ctx.lineWidth = 14; ctx.strokeRect(7, 7, w - 14, h - 14);
+  });
+  const ventTex = makeTex(256, 256, (ctx, w, h) => {
+    // Soft grey HVAC return louvers matching File:The_promised_Land.png (NOT harsh pitch-black rectangles!)
+    ctx.fillStyle = "#9a8a9a"; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "#766676"; ctx.lineWidth = 10; ctx.strokeRect(5, 5, w - 10, h - 10);
+    for (let y = 26; y < h - 22; y += 16) {
+      ctx.fillStyle = "#625462"; ctx.fillRect(20, y, w - 40, 8);
+      ctx.fillStyle = "#b4a4b4"; ctx.fillRect(20, y + 8, w - 40, 3);
+    }
+  });
+  const wallWashTex = makeTex(64, 256, (ctx, w, h) => {
+    const gr = ctx.createLinearGradient(0, 0, 0, h);
+    gr.addColorStop(0.0, "#ff48c4ee"); gr.addColorStop(0.16, "#ff5eccaa");
+    gr.addColorStop(0.45, "#ff7cd84c"); gr.addColorStop(0.82, "#ff96e012"); gr.addColorStop(1.0, "#ff96e000");
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h);
+  });
+  const spkrTex = makeTex(128, 128, (ctx, w, h) => {
+    ctx.fillStyle = "#ebe2eb"; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "#a89aa8"; ctx.beginPath(); ctx.arc(64, 64, 56, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#7a6d7a"; ctx.beginPath(); ctx.arc(64, 64, 48, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#564a56";
+    for (let y = 24; y <= 104; y += 7) {
+      for (let x = 24; x <= 104; x += 7) {
+        if ((x - 64) ** 2 + (y - 64) ** 2 < 42 ** 2) ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
+      }
+    }
+  });
+  // 3 DISTINCT rich dark-matte framed plaques matching File:The_promised_Land.png column prints (ZERO duplicate circles!)
+  const makePlaque = (title, sub, c0, c1, motif) => new THREE.MeshBasicMaterial({
+    map: makeTex(256, 320, (ctx, w, h) => {
+      ctx.fillStyle = "#ede8ee"; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#221a28"; ctx.fillRect(10, 10, w - 20, h - 20);
+      const pg = ctx.createLinearGradient(22, 22, w - 22, h - 90);
+      pg.addColorStop(0.0, c0); pg.addColorStop(1.0, c1);
+      ctx.fillStyle = pg; ctx.fillRect(22, 22, w - 44, h - 108);
+      if (motif === "arch") {
+        ctx.fillStyle = "rgba(255,214,242,0.55)";
+        ctx.fillRect(58, 70, 140, 120);
+        ctx.fillStyle = "#2a1a36";
+        ctx.fillRect(88, 96, 80, 94);
+        ctx.fillStyle = "rgba(128,232,255,0.65)"; ctx.fillRect(112, 118, 32, 42);
+      } else if (motif === "clouds") {
+        ctx.fillStyle = "rgba(255,244,250,0.82)";
+        ctx.beginPath(); ctx.ellipse(104, 152, 58, 22, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(162, 134, 48, 20, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgba(255,152,208,0.85)";
+        ctx.fillRect(22, 166, w - 44, 46);
+      } else {
+        ctx.strokeStyle = "rgba(255,180,235,0.75)"; ctx.lineWidth = 4;
+        for (let i = 0; i < 4; i++) ctx.strokeRect(48 + i * 16, 48 + i * 16, 160 - i * 32, 140 - i * 32);
+        ctx.fillStyle = "#8ceaff"; ctx.font = "900 42px sans-serif"; ctx.textAlign = "center"; ctx.fillText("399", 128, 134);
+      }
+      ctx.fillStyle = "#f4edf6"; ctx.font = "800 20px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(title, 128, 256);
+      ctx.fillStyle = "#e8a8d8"; ctx.font = "600 13px sans-serif";
+      ctx.fillText(sub, 128, 282);
+    }),
+  });
+  const plaqueMats = [
+    makePlaque("LOBBY 1F", "THE FINAL ARCADE", "#6b3864", "#241b36", "arch"),
+    makePlaque("CLOUD SEA", "FLOORS 2 – 399", "#3c88d8", "#d87eb8", "clouds"),
+    makePlaque("ROSATIN", "3,999 ROOMS", "#282246", "#5e2a62", "grid"),
+  ];
+  const plaqueTex = plaqueMats[0].map;
+  s._l3999RosatinCanonMats = {
+    dropCeilMat: new THREE.MeshStandardMaterial({ map: ceilTex, color: 0xf6edf4, emissive: 0x3b1232, emissiveIntensity: 0.48, roughness: 0.99, metalness: 0.0, envMapIntensity: 0.04 }),
+    pinkDiffMat: new THREE.MeshBasicMaterial({ map: pinkDiffTex }),
+    cyanDiffMat: new THREE.MeshBasicMaterial({ map: cyanDiffTex }),
+    ventMat: new THREE.MeshStandardMaterial({ map: ventTex, color: 0xffffff, emissive: 0x423042, emissiveIntensity: 0.46, roughness: 0.85, metalness: 0.08 }),
+    speakerMat: new THREE.MeshStandardMaterial({ map: spkrTex, roughness: 0.78, metalness: 0.12 }),
+    coveLedMat: new THREE.MeshBasicMaterial({ color: 0xff3cb8 }),
+    coveCoreMat: new THREE.MeshBasicMaterial({ color: 0xffb8ec }),
+    wallWashMat: new THREE.MeshBasicMaterial({ map: wallWashTex, transparent: true, blending: THREE.NormalBlending, depthWrite: false, side: THREE.DoubleSide }),
+    whiteMullionMat: new THREE.MeshStandardMaterial({ color: 0xf4eff4, roughness: 0.48, metalness: 0.12, envMapIntensity: 0.42 }),
+    baseboardMat: new THREE.MeshStandardMaterial({ color: 0xc9bfc9, roughness: 0.58, metalness: 0.08, envMapIntensity: 0.36 }),
+    pillarMat: new THREE.MeshStandardMaterial({ color: 0xf2ecf2, emissive: 0x2c0e26, emissiveIntensity: 0.26, roughness: 0.82, metalness: 0.02, envMapIntensity: 0.18 }),
+    potLightMat: new THREE.MeshBasicMaterial({ color: 0xfff6e8 }),
+    rosatinAoMat: new THREE.MeshBasicMaterial({
+      map: createDetailTexture("contact_ao_soft", 1, 1),
+      transparent: true,
+      opacity: 0.56,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+    }),
+    plaqueMat: plaqueMats[0],
+    plaqueMats,
+    hdrSignMat: (() => {
+      const hc = document.createElement("canvas"); hc.width = 1024; hc.height = 192;
+      const hx = hc.getContext("2d");
+      const hg = hx.createLinearGradient(0, 0, 1024, 192);
+      hg.addColorStop(0.0, "#1c1828"); hg.addColorStop(0.5, "#2d1b3b"); hg.addColorStop(1.0, "#1c1828");
+      hx.fillStyle = hg; hx.fillRect(0, 0, 1024, 192);
+      hx.strokeStyle = "#f876d4"; hx.lineWidth = 6; hx.strokeRect(10, 10, 1004, 172);
+      hx.fillStyle = "#ffffff"; hx.font = "800 72px sans-serif"; hx.textAlign = "center"; hx.textBaseline = "middle";
+      hx.fillText("ROSATIN HOTEL", 512, 78);
+      hx.fillStyle = "#8ceaff"; hx.font = "600 30px sans-serif";
+      hx.fillText("ROOM KEYS  •  FLOORS 1 – 399  •  3,999 ROOMS", 512, 144);
+      const ht = new THREE.CanvasTexture(hc); ht.colorSpace = THREE.SRGBColorSpace; ht.anisotropy = 8;
+      return new THREE.MeshBasicMaterial({ map: ht });
+    })(),
+  };
+  return s._l3999RosatinCanonMats;
+}
+
+function populateRosatinCanonCeilingAndCove(batch, grp, s, rm, cx, cz, yCeil, yBase, tw, td, withPillar = true) {
+  const innerW = tw - 0.36;
+  const innerD = td - 0.36;
+  const gridN = 12;
+  const cellW = innerW / gridN;
+  const cellD = innerD / gridN;
+  // White acoustic T-bar drop-ceiling slab
+  batch.add(SHARED_GEOS.plane, rm.dropCeilMat, { x: cx, y: yCeil - 0.02, z: cz, rx: Math.PI / 2, sx: innerW, sy: innerD });
+  const cellPos = (gx, gz) => [
+    cx - innerW * 0.5 + (gx + 0.5) * cellW,
+    cz - innerD * 0.5 + (gz + 0.5) * cellD,
+  ];
+  // Alternating square backlit pink-center & cyan-center diffusers (snapped EXACTLY inside T-bar cells!)
+  const fixtures = [
+    [2, 2, "pink"], [5, 2, "cyan"], [8, 2, "pink"],
+    [1, 5, "cyan"], [4, 5, "pink"], [7, 5, "cyan"], [10, 5, "pink"],
+    [2, 8, "pink"], [5, 8, "cyan"], [9, 8, "pink"],
+    [3, 10, "cyan"], [8, 10, "cyan"],
+    [6, 3, "vent"], [3, 6, "vent"], [9, 6, "vent"], [6, 9, "vent"],
+    [4, 2, "spkr"], [9, 3, "spkr"], [2, 9, "spkr"], [7, 7, "spkr"],
+  ];
+  for (const [gx, gz, kind] of fixtures) {
+    const [fx, fz] = cellPos(gx, gz);
+    if (kind === "pink" || kind === "cyan") {
+      batch.add(SHARED_GEOS.plane, kind === "pink" ? rm.pinkDiffMat : rm.cyanDiffMat, {
+        x: fx, y: yCeil - 0.036, z: fz, rx: Math.PI / 2, sx: cellW * 0.94, sy: cellD * 0.94,
+      });
+    } else if (kind === "vent") {
+      batch.add(SHARED_GEOS.plane, rm.ventMat, {
+        x: fx, y: yCeil - 0.034, z: fz, rx: Math.PI / 2, sx: cellW * 0.92, sy: cellD * 0.92,
+      });
+    } else if (kind === "spkr") {
+      batch.add(getSharedPipeGeometry(0.24, 0.024, 20), rm.speakerMat, {
+        x: fx, y: yCeil - 0.034, z: fz,
+      });
+    }
+  }
+  // Architectural recessed satin-white cove valance ledge + hot-pink LED strip + smooth vertical wall wash (ALL 4 walls!)
+  const coveY = yCeil - 0.11;
+  const washH = Math.min(2.6, (yCeil - yBase) * 0.56);
+  const washY = yCeil - 0.14 - washH * 0.5;
+  for (const [wx, wz, ry, span] of [
+    [cx, cz - innerD * 0.5 + 0.04, 0, innerW],             // North wall facing south (+Z)
+    [cx, cz + innerD * 0.5 - 0.04, Math.PI, innerW],       // South wall facing north (-Z)
+    [cx - innerW * 0.5 + 0.04, cz, Math.PI / 2, innerD],   // West wall facing east (+X)
+    [cx + innerW * 0.5 - 0.04, cz, -Math.PI / 2, innerD],  // East wall facing west (-X)
+  ]) {
+    const valOffX = Math.sin(ry) * 0.08, valOffZ = Math.cos(ry) * 0.08;
+    batch.add(SHARED_GEOS.box, rm.whiteMullionMat, { x: wx + valOffX, y: yCeil - 0.075, z: wz + valOffZ, ry, sx: span, sy: 0.07, sz: 0.18 });
+    batch.add(SHARED_GEOS.box, rm.coveLedMat, { x: wx + valOffX * 0.35, y: coveY - 0.02, z: wz + valOffZ * 0.35, ry, sx: span, sy: 0.045, sz: 0.06 });
+    batch.add(SHARED_GEOS.box, rm.coveCoreMat, { x: wx + valOffX * 0.35, y: coveY - 0.03, z: wz + valOffZ * 0.35, ry, sx: span - 0.08, sy: 0.020, sz: 0.07 });
+    batch.add(SHARED_GEOS.plane, rm.wallWashMat, { x: wx, y: washY, z: wz, ry, sx: span, sy: washH });
+  }
+  // Sleek articulated structural white square pillar (wider canonical proportions matching File:The_promised_Land.png!)
+  if (withPillar) {
+    const px = cx + 4.2, pz = cz - 1.4;
+    const colH = yCeil - yBase;
+    batch.add(SHARED_GEOS.plane, rm.rosatinAoMat, { x: px, y: yBase + 0.024, z: pz, rx: -Math.PI / 2, sx: 1.24, sy: 1.24 });
+    batch.add(getSharedBoxGeo(0.84, colH, 0.84, 1.5), rm.pillarMat, { x: px, y: yBase + colH * 0.5, z: pz, castShadow: true, receiveShadow: true });
+    batch.add(getSharedBoxGeo(0.90, 0.12, 0.90, 1.0), rm.baseboardMat, { x: px, y: yBase + 0.06, z: pz });
+    batch.add(getSharedBoxGeo(0.92, 0.08, 0.92, 1.0), rm.whiteMullionMat, { x: px, y: yCeil - 0.04, z: pz });
+    for (let pi = 0; pi < 3; pi += 1) {
+      const py = yBase + 1.45 + pi * 0.56;
+      const pMatI = (rm.plaqueMats && rm.plaqueMats[pi]) || rm.plaqueMat;
+      batch.add(SHARED_GEOS.box, rm.whiteMullionMat, { x: px - 0.43, y: py, z: pz, sx: 0.032, sy: 0.44, sz: 0.36 });
+      batch.add(SHARED_GEOS.plane, pMatI, { x: px - 0.450, y: py, z: pz, ry: -Math.PI / 2, sx: 0.32, sy: 0.40 });
+      batch.add(SHARED_GEOS.box, rm.whiteMullionMat, { x: px, y: py, z: pz - 0.43, sx: 0.36, sy: 0.44, sz: 0.032 });
+      batch.add(SHARED_GEOS.plane, pMatI, { x: px, y: py, z: pz - 0.450, ry: Math.PI, sx: 0.32, sy: 0.40 });
+    }
+  }
+  // Dual-tone interior practical illumination (placed off walls/ceiling to prevent specular point orbs!)
+  const eastPink = new THREE.PointLight(0xff38b0, 6.4, 22, 1.35);
+  eastPink.position.set(cx + 3.6, yCeil - 1.9, cz + 1.4);
+  const westCyan = new THREE.PointLight(0x5ae2ff, 2.8, 16, 1.5);
+  westCyan.position.set(cx - 3.6, yCeil - 1.9, cz - 1.0);
+  const midRose = new THREE.PointLight(0xff84dc, 2.0, 18, 1.5);
+  midRose.position.set(cx - 0.8, yCeil - 2.2, cz - 0.4);
+  grp.add(eastPink, westCyan, midRose);
 }
 
 function buildL3999RosatinUpperSpace() {
@@ -14264,16 +17025,7 @@ function buildL3999RosatinUpperSpace() {
       b.add(getSharedPipeGeometry(0.020, 0.65, 6), s.rimMat, { x: nx0 + rOff, y: 7.28, z: 3.4 });
     }
   }
-  // Rosatin central tower SOLID interior core shaft + ceiling/floor slabs + 4-SIDED mullions (ZERO empty sky bleeding through!)
-  b.add(getSharedBoxGeo(11.4, 3.5, 11.4, 2.0), s.l3999MullionMat, { x: cx, y: skyY + 2.58, z: cz });
-  b.add(getSharedBoxGeo(14.0, 0.24, 14.0, 2.0), new THREE.MeshStandardMaterial({ color: 0xede6f0, emissive: 0x422b47, emissiveIntensity: 0.48, roughness: 0.82 }), { x: cx, y: skyY + 4.18, z: cz });
-  for (const [mxOff] of [[-5.6], [-3.6], [-1.8], [0.0], [1.8], [3.6], [5.6]]) {
-    b.add(getSharedBoxGeo(0.16, 3.4, 0.26, 1.0), s.l3999MullionMat, { x: cx + mxOff, y: skyY + 2.58, z: 29.0 });
-    b.add(getSharedBoxGeo(0.16, 3.4, 0.26, 1.0), s.l3999MullionMat, { x: cx + mxOff, y: skyY + 2.58, z: 43.0 });
-    // East & West wrap-around sky-lobby mullions so angle.png right corner matches front!
-    b.add(getSharedBoxGeo(0.26, 3.4, 0.16, 1.0), s.l3999MullionMat, { x: 5.0, y: skyY + 2.58, z: cz + mxOff });
-    b.add(getSharedBoxGeo(0.26, 3.4, 0.16, 1.0), s.l3999MullionMat, { x: 19.0, y: skyY + 2.58, z: cz + mxOff });
-  }
+  // 2F+ Rosatin Sky Lobby uses the open 7.6m canonical ceiling & white mullions below (ZERO legacy 4.18m slab or dark duplicate bars!)
   // High-contrast backlit dark-slate "ROSATIN HOTEL • 399 FLOORS" architectural fascia sign w/ metallic bezel frame!
   const rosatinSignTex = new THREE.TextureLoader().load(`./assets/textures/tex_l3999_rosatin_sign.png?v=${APP_VERSION.version}`);
   rosatinSignTex.colorSpace = THREE.SRGBColorSpace;
@@ -14309,9 +17061,9 @@ function buildL3999RosatinUpperSpace() {
   cloudFloor.position.set(cx, cloudY, cz);
   cloudGrp.add(cloudFloor);
 
-  // Soft enveloping blue-to-pink sky horizon ring high above the cloud sea
+  // Lower skyRing so vivid sky-blue top fills the upper half of every 2F window above the fluffy pink Cloud Sea!
   const skyRing = new THREE.Mesh(new THREE.CylinderGeometry(138.0, 138.0, 68.0, 48, 1, true), s.l3999PinkCloudMat);
-  skyRing.position.set(cx, cloudY + 22.0, cz);
+  skyRing.position.set(cx, cloudY + 2.5, cz);
   cloudGrp.add(skyRing);
 
   // Wide low rolling cloud mist banks in the mid-distance (no chunky stacked spheres right outside the glass!)
@@ -14326,9 +17078,11 @@ function buildL3999RosatinUpperSpace() {
   grp.add(cloudGrp);
   l3999CloudSeaSubGroup = cloudGrp;
 
-  // Real physical 2F+ Rosatin Hotel Sky Lobby (y = 22.0m..29.6m) with 4-sided panoramic Cloud Sea windows!
+  // Real physical 2F+ Rosatin Hotel Sky Lobby (4.45m drop ceiling matching 1F & File:The_promised_Land.png!)
+  const rmUp = getL3999RosatinCanonMats(s);
+  const rosH2 = 4.45;
   b.add(getSharedBoxGeo(14.0, 0.36, 14.0, 2.4), s.l3999RosatinCarpetMat, { x: cx, y: skyY - 0.18, z: cz });
-  b.add(getSharedBoxGeo(14.0, 0.36, 14.0, 2.4), s.l3999SoffitWallMat, { x: cx, y: skyY + h + 0.18, z: cz });
+  b.add(getSharedBoxGeo(14.0, 0.36, 14.0, 2.4), rmUp.whiteMullionMat, { x: cx, y: skyY + rosH2 + 0.18, z: cz });
   for (const [wx, wz, ww, wd, isEW] of [
     [cx, 29.0, 14.0, 0.36, true],
     [cx, 43.0, 14.0, 0.36, true],
@@ -14336,23 +17090,81 @@ function buildL3999RosatinUpperSpace() {
     [19.0, cz, 0.36, 13.64, false],
   ]) {
     b.add(getSharedBoxGeo(ww, 0.95, wd, 2.0), s.l3999RosatinWallMat, { x: wx, y: skyY + 0.475, z: wz });
-    b.add(getSharedBoxGeo(ww, h - 4.2, wd, 2.0), s.l3999RosatinWallMat, { x: wx, y: skyY + 4.2 + (h - 4.2) * 0.5, z: wz });
+    b.add(getSharedBoxGeo(ww, rosH2 - 4.2, wd, 2.0), s.l3999RosatinWallMat, { x: wx, y: skyY + 4.2 + (rosH2 - 4.2) * 0.5, z: wz });
     b.add(SHARED_GEOS.box, s.l3999RosatinClearGlassMat, { x: wx, y: skyY + 2.58, z: wz, sx: isEW ? ww - 0.4 : 0.08, sy: 3.25, sz: isEW ? 0.08 : wd - 0.4 });
-    b.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: wx, y: skyY + 0.98, z: wz, sx: isEW ? ww : 0.44, sy: 0.08, sz: isEW ? 0.44 : wd });
-    b.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: wx, y: skyY + 4.18, z: wz, sx: isEW ? ww : 0.44, sy: 0.08, sz: isEW ? 0.44 : wd });
-    b.add(SHARED_GEOS.box, s.l3999MagentaCoveMat, { x: wx, y: skyY + h - 0.14, z: wz, sx: isEW ? ww : 0.42, sy: 0.08, sz: isEW ? 0.42 : wd });
+    b.add(SHARED_GEOS.box, rmUp.whiteMullionMat, { x: wx, y: skyY + 0.98, z: wz, sx: isEW ? ww : 0.44, sy: 0.09, sz: isEW ? 0.44 : wd });
+    b.add(SHARED_GEOS.box, rmUp.whiteMullionMat, { x: wx, y: skyY + 4.18, z: wz, sx: isEW ? ww : 0.44, sy: 0.09, sz: isEW ? 0.44 : wd });
+    b.add(SHARED_GEOS.box, rmUp.whiteMullionMat, { x: wx, y: skyY + 3.05, z: wz, sx: isEW ? ww : 0.40, sy: 0.075, sz: isEW ? 0.40 : wd });
+    // Vertical satin-white window mullions & warm soffit pot-lights matching 1F & The_promised_Land.png
+    for (const mFrac of [-0.35, -0.12, 0.12, 0.35]) {
+      const mOff = mFrac * (isEW ? ww : wd);
+      b.add(SHARED_GEOS.box, rmUp.whiteMullionMat, { x: wx + (isEW ? mOff : 0), y: skyY + 2.58, z: wz + (isEW ? 0 : mOff), sx: isEW ? 0.10 : 0.42, sy: 3.25, sz: isEW ? 0.42 : 0.10 });
+      b.add(getSharedPipeGeometry(0.085, 0.025, 12), rmUp.potLightMat, { x: wx + (isEW ? mOff * 0.72 : 0), y: skyY + 4.13, z: wz + (isEW ? 0 : mOff * 0.72) });
+    }
   }
-  // Upper lobby alternating glowing pink & cyan ceiling panels
-  for (const [lx, lz, isPink] of [
-    [8.2, 32.2, true], [12.0, 32.2, false], [15.8, 32.2, true],
-    [8.2, 36.0, false], [12.0, 36.0, true], [15.8, 36.0, false],
-    [8.2, 39.8, true], [15.8, 39.8, true],
-  ]) {
-    b.add(SHARED_GEOS.plane, isPink ? s.l3999PinkLightMat : s.l3999CyanLightMat, { x: lx, y: skyY + h - 0.05, z: lz, rx: Math.PI / 2, sx: 1.8, sy: 1.8 });
+  // Canonical 4.45m T-bar acoustic drop ceiling, white pillar w/ framed plaques, alternating diffusers, vents & cove valance!
+  populateRosatinCanonCeilingAndCove(b, grp, s, rmUp, cx, cz, skyY + rosH2, skyY, 14.0, 14.0, true);
+  // Floor-to-ceiling integrated hotel elevator shaft at (16.8, skyY, 30.0) facing south (+Z)
+  const e2Sur = new THREE.MeshStandardMaterial({ color: 0xd2c9d6, roughness: 0.36, metalness: 0.22, envMapIntensity: 0.9 });
+  const e2Door = new THREE.MeshStandardMaterial({ color: 0xe8e2ea, roughness: 0.16, metalness: 0.88, envMapIntensity: 2.2 });
+  b.add(getSharedBoxGeo(2.38, rosH2 + 0.06, 1.68, 1.5), e2Sur, { x: 16.8, y: skyY + (rosH2 + 0.06) * 0.5, z: 29.78 });
+  b.add(SHARED_GEOS.box, e2Door, { x: 16.36, y: skyY + 1.19, z: 30.63, sx: 0.88, sy: 2.34, sz: 0.05 });
+  b.add(SHARED_GEOS.box, e2Door, { x: 17.24, y: skyY + 1.19, z: 30.63, sx: 0.88, sy: 2.34, sz: 0.05 });
+  b.add(SHARED_GEOS.box, rmUp.baseboardMat, { x: 16.8, y: skyY + 1.19, z: 30.65, sx: 0.02, sy: 2.34, sz: 0.03 });
+  b.add(SHARED_GEOS.box, rmUp.whiteMullionMat, { x: 16.8, y: skyY + 2.74, z: 30.64, sx: 1.36, sy: 0.28, sz: 0.06 });
+  if (s._l3999ElevDispTex?.hotel) {
+    const d2f = new THREE.Mesh(new THREE.PlaneGeometry(1.26, 0.22), s._l3999ElevDispTex.hotel);
+    d2f.position.set(16.8, skyY + 2.74, 30.675); grp.add(d2f);
   }
-  // Matching elevator cab & sign at (16.8, skyY, 30.0) facing south (+Z)
-  b.add(getSharedBoxGeo(2.3, 3.1, 1.2, 1.5), s.l4GlassFrameMat, { x: 16.8, y: skyY + 1.55, z: 30.0 });
-  b.add(SHARED_GEOS.box, s.l3999MagentaCoveMat, { x: 16.8, y: skyY + 2.66, z: 30.64, sx: 1.4, sy: 0.26, sz: 0.08 });
+  // Symmetric boutique hotel lobby lounge clusters in 2F+ Sky Lobby (rich plum-slate velvet + rounded cushions + plinth feet!)
+  const sfMat2 = new THREE.MeshStandardMaterial({ color: 0x6f5878, roughness: 0.90, metalness: 0.02 });
+  const sfCush2 = new THREE.MeshStandardMaterial({ color: 0x826a8a, roughness: 0.88, metalness: 0.02 });
+  const pilMat2 = new THREE.MeshStandardMaterial({ color: 0xefe9f2, roughness: 0.84, metalness: 0.02 });
+  const tbMat2 = new THREE.MeshStandardMaterial({ color: 0xf6f3f8, roughness: 0.22, metalness: 0.16 });
+  const legMat2 = new THREE.MeshStandardMaterial({ color: 0x3b3642, roughness: 0.36, metalness: 0.68 });
+  const pilGeo2F = new THREE.SphereGeometry(1, 14, 10);
+  for (const [sx2, sSign] of [[7.3, 1], [16.7, -1]]) {
+    const sz2 = 38.0;
+    b.add(SHARED_GEOS.plane, s.l3999ContactAoMat, { x: sx2 + sSign * 0.45, y: skyY + 0.016, z: sz2, rx: -Math.PI / 2, sx: 3.15, sy: 3.35 });
+    // Dark recessed steel base plinth + 4 legs
+    b.add(getSharedBoxGeo(0.76, 0.08, 2.22, 1.0), legMat2, { x: sx2, y: skyY + 0.08, z: sz2 });
+    for (const [fx, fz] of [[-0.34, -1.04], [0.34, -1.04], [-0.34, 1.04], [0.34, 1.04]]) {
+      b.add(getSharedPipeGeometry(0.022, 0.08, 8), legMat2, { x: sx2 + fx, y: skyY + 0.04, z: sz2 + fz });
+    }
+    // Lower deck + 3 distinct seat cushions + sloped backrest + rounded bolster armrests + softly rounded pillows
+    b.add(getSharedBoxGeo(0.86, 0.18, 2.34, 1.0), sfMat2, { x: sx2, y: skyY + 0.21, z: sz2 });
+    for (const czOff of [-0.66, 0.0, 0.66]) {
+      b.add(getSharedBoxGeo(0.72, 0.14, 0.64, 1.0), sfCush2, { x: sx2 + sSign * 0.04, y: skyY + 0.36, z: sz2 + czOff });
+      b.add(getSharedBoxGeo(0.20, 0.44, 0.64, 1.0), sfCush2, { x: sx2 - sSign * 0.30, y: skyY + 0.60, z: sz2 + czOff, rz: sSign * 0.12 });
+    }
+    b.add(getSharedBoxGeo(0.22, 0.56, 2.34, 1.0), sfMat2, { x: sx2 - sSign * 0.36, y: skyY + 0.56, z: sz2 });
+    for (const az of [-1.08, 1.08]) {
+      b.add(getSharedBoxGeo(0.84, 0.34, 0.18, 1.0), sfMat2, { x: sx2, y: skyY + 0.46, z: sz2 + az });
+      b.add(getSharedPipeGeometry(0.09, 0.84, 10), sfCush2, { x: sx2, y: skyY + 0.63, z: sz2 + az, rz: Math.PI / 2 });
+    }
+    for (const pzP of [-0.72, 0.72]) {
+      const pilM = new THREE.Mesh(pilGeo2F, pilMat2);
+      pilM.scale.set(0.068, 0.165, 0.185);
+      pilM.position.set(sx2 - sSign * 0.10, skyY + 0.54, sz2 + pzP);
+      pilM.rotation.set(0, (pzP < 0 ? 1 : -1) * sSign * 0.28, sSign * 0.18);
+      grp.add(pilM);
+    }
+    // Matching beveled coffee table w/ brushed aluminum inset rim, dark steel apron & crisp leg contact AO
+    const tx2 = sx2 + sSign * 1.14;
+    b.add(SHARED_GEOS.plane, s.l3999ContactAoMat, { x: tx2, y: skyY + 0.017, z: sz2, rx: -Math.PI / 2, sx: 1.05, sy: 1.72 });
+    b.add(getSharedBoxGeo(0.70, 0.06, 1.40, 1.0), tbMat2, { x: tx2, y: skyY + 0.39, z: sz2 });
+    b.add(getSharedBoxGeo(0.72, 0.018, 1.42, 1.0), s.rimMat, { x: tx2, y: skyY + 0.37, z: sz2 });
+    b.add(getSharedBoxGeo(0.58, 0.05, 1.24, 1.0), legMat2, { x: tx2, y: skyY + 0.34, z: sz2 });
+    for (const [lx, lz] of [[-0.28, -0.60], [0.28, -0.60], [-0.28, 0.60], [0.28, 0.60]]) {
+      b.add(getSharedPipeGeometry(0.022, 0.36, 8), legMat2, { x: tx2 + lx, y: skyY + 0.18, z: sz2 + lz });
+      b.add(getSharedPipeGeometry(0.032, 0.015, 8), s.rimMat, { x: tx2 + lx, y: skyY + 0.01, z: sz2 + lz });
+    }
+  }
+  // Glowing red EXIT signs mounted above both 2F north & south window bays (matches File:The_promised_Land.png!)
+  b.add(SHARED_GEOS.box, rmUp.whiteMullionMat, { x: cx, y: skyY + 3.68, z: 29.24, sx: 0.96, sy: 0.36, sz: 0.09 });
+  b.add(SHARED_GEOS.box, s.l3999ExitSignMat, { x: cx, y: skyY + 3.68, z: 29.24, sx: 0.88, sy: 0.30, sz: 0.12 });
+  b.add(SHARED_GEOS.box, rmUp.whiteMullionMat, { x: cx, y: skyY + 3.68, z: 42.76, sx: 0.96, sy: 0.36, sz: 0.09 });
+  b.add(SHARED_GEOS.box, s.l3999ExitSignMat, { x: cx, y: skyY + 3.68, z: 42.76, sx: 0.88, sy: 0.30, sz: 0.12 });
   // Global exterior ground horizon apron (360x360m at y=-0.44) eliminating ALL floating diorama edges!
   b.add(getSharedBoxGeo(360.0, 0.2, 360.0, 48.0), s.l3999AsphaltMat, { x: 12.0, y: -0.44, z: 12.0 });
   // Crisp high-res backlit "399 / THE FINAL ARCADE" canopy fascia sign proud on double-tier canopy + bollards
@@ -14365,30 +17177,88 @@ function buildL3999RosatinUpperSpace() {
     b.add(getSharedPipeGeometry(0.108, 0.06, 14), s.l3999NeonCoreWarm, { x: bx, y: 0.94, z: -1.78 });
     b.add(getSharedPipeGeometry(0.095, 0.04, 14), s.l3999CarTrimMat, { x: bx, y: 1.03, z: -1.78 });
   }
-  // Grounded architectural reception desk + short brushed-aluminum countertop risers framing sign (no rods piercing ceiling!)
-  b.add(getSharedBoxGeo(3.6, 0.12, 0.7, 1.5), s.fanBodyMat, { x: cx, y: skyY + 0.06, z: 39.2 });
-  b.add(getSharedBoxGeo(3.6, 0.92, 0.72, 1.5), s.l3999MallMarbleMat, { x: cx, y: skyY + 0.58, z: 39.2 });
-  b.add(getSharedBoxGeo(3.74, 0.08, 0.86, 1.5), s.l3999SoffitWallMat, { x: cx, y: skyY + 1.06, z: 39.2 });
-  b.add(SHARED_GEOS.box, s.l3999GlowPurple, { x: cx, y: skyY + 0.14, z: 38.82, sx: 3.4, sy: 0.08, sz: 0.04 });
-  for (const postOff of [-1.22, 1.22]) {
-    b.add(getSharedPipeGeometry(0.036, 1.84, 10), s.rimMat, { x: cx + postOff, y: skyY + 1.98, z: 39.56 });
+  // Clean brushed stainless threshold transition strip closing 1F doorway floor seam (x=12, z=29.0)
+  b.add(SHARED_GEOS.box, s.rimMat, { x: cx, y: 0.016, z: 29.0, sx: 4.5, sy: 0.018, sz: 0.24 });
+  // Canonical 2F+ Rosatin Floor-to-Ceiling Shadow-Box White Room-Key Monument (ZERO gap above cornice!)
+  const k2H = rosH2;
+  const k2Trim = new THREE.MeshStandardMaterial({ color: 0xe6e8ee, roughness: 0.26, metalness: 0.78, envMapIntensity: 1.5 });
+  const k2Slat = new THREE.MeshStandardMaterial({ color: 0xe6e8f0, roughness: 0.30, metalness: 0.32, envMapIntensity: 0.85 });
+  const k2Dark = new THREE.MeshStandardMaterial({ color: 0x2a2e38, roughness: 0.72, metalness: 0.25 });
+  b.add(SHARED_GEOS.plane, s.l3999ContactAoMat, { x: cx, y: skyY + 0.016, z: 39.44, rx: -Math.PI / 2, sx: 4.45, sy: 1.32 });
+  b.add(getSharedBoxGeo(3.60, k2H, 0.36, 1.5), rmUp.whiteMullionMat, { x: cx, y: skyY + k2H * 0.5, z: 39.52 });
+  b.add(getSharedBoxGeo(3.74, 0.10, 0.44, 1.0), k2Trim, { x: cx, y: skyY + k2H - 0.05, z: 39.50 });
+  b.add(getSharedBoxGeo(3.56, 0.14, 0.42, 1.0), rmUp.baseboardMat, { x: cx, y: skyY + 0.07, z: 39.48 });
+  // Satin-brushed anodized horizontal fascia slats over dark recessed backing
+  b.add(SHARED_GEOS.box, k2Dark, { x: cx, y: skyY + 0.45, z: 39.335, sx: 3.52, sy: 0.52, sz: 0.024 });
+  for (const sySlat of [0.26, 0.39, 0.52, 0.65]) {
+    b.add(SHARED_GEOS.box, k2Slat, { x: cx, y: skyY + sySlat, z: 39.318, sx: 3.48, sy: 0.105, sz: 0.032 });
+    b.add(SHARED_GEOS.box, k2Trim, { x: cx, y: skyY + sySlat + 0.052, z: 39.314, sx: 3.50, sy: 0.010, sz: 0.034 });
   }
-  b.add(SHARED_GEOS.box, s.fanBodyMat, { x: cx, y: skyY + 2.38, z: 39.56, sx: 2.48, sy: 0.96, sz: 0.1 });
-  b.add(SHARED_GEOS.box, s.l3999RosatinMat, { x: cx, y: skyY + 2.38, z: 39.50, sx: 2.3, sy: 0.86, sz: 0.04 });
-  b.add(SHARED_GEOS.box, s.l4WhitePillarMat, { x: cx, y: skyY + 1.58, z: 39.54, sx: 2.36, sy: 0.52, sz: 0.06 });
-  // Subtle room perimeter baseboard trim & soft ceiling light wash for tonal depth
+  // Recessed lightbox bezel + crisp header sign
+  b.add(SHARED_GEOS.box, k2Trim, { x: cx, y: skyY + 2.50, z: 39.33, sx: 3.16, sy: 0.54, sz: 0.056 });
+  const hdrUp = new THREE.Mesh(new THREE.PlaneGeometry(3.04, 0.46), rmUp.hdrSignMat);
+  hdrUp.position.set(cx, skyY + 2.50, 39.298); hdrUp.rotation.y = Math.PI;
+  grp.add(hdrUp);
+  // Crisp 2048x1024 white enamel 6x4 room-key board (reuses 1F V5 texture or builds lazily!)
+  if (!s._l3999KeyBoardTexV5) {
+    const kc = document.createElement("canvas"); kc.width = 2048; kc.height = 1024;
+    const kx = kc.getContext("2d");
+    kx.fillStyle = "#fbfafc"; kx.fillRect(0, 0, 2048, 1024);
+    kx.strokeStyle = "#b8b0c4"; kx.lineWidth = 10; kx.strokeRect(5, 5, 2038, 1014);
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 6; c++) {
+        const cxK = 1024 + (c - 2.5) * 316.0;
+        const cyK = 136 + r * 248;
+        kx.fillStyle = "#f2eff6"; kx.fillRect(cxK - 134, cyK - 104, 268, 212);
+        kx.fillStyle = "rgba(50,38,68,0.12)"; kx.fillRect(cxK - 134, cyK - 104, 268, 10);
+        kx.fillStyle = "rgba(50,38,68,0.08)"; kx.fillRect(cxK - 134, cyK - 104, 8, 212);
+        kx.strokeStyle = "#bdb4ca"; kx.lineWidth = 4; kx.strokeRect(cxK - 134, cyK - 104, 268, 212);
+        kx.fillStyle = "rgba(28,18,40,0.16)"; kx.beginPath(); kx.ellipse(cxK, cyK + 12, 13, 8, 0, 0, Math.PI * 2); kx.fill();
+        kx.fillStyle = "#161220"; kx.font = "900 58px sans-serif"; kx.textAlign = "center";
+        kx.fillText(`399${r + 1}${c + 1}`, cxK, cyK - 48);
+        kx.fillStyle = "#7e8494"; kx.beginPath(); kx.arc(cxK, cyK - 4, 12, 0, Math.PI * 2); kx.fill();
+        kx.fillStyle = "#d8dce6"; kx.beginPath(); kx.arc(cxK - 2, cyK - 6, 5, 0, Math.PI * 2); kx.fill();
+      }
+    }
+    s._l3999KeyBoardTexV5 = new THREE.CanvasTexture(kc); s._l3999KeyBoardTexV5.colorSpace = THREE.SRGBColorSpace; s._l3999KeyBoardTexV5.anisotropy = 16;
+  }
+  b.add(SHARED_GEOS.box, k2Trim, { x: cx, y: skyY + 1.44, z: 39.335, sx: 3.22, sy: 1.48, sz: 0.052 });
+  const kbUp = new THREE.Mesh(new THREE.PlaneGeometry(3.10, 1.38), new THREE.MeshStandardMaterial({ map: s._l3999KeyBoardTexV5, color: 0xffffff, emissive: 0x241826, emissiveIntensity: 0.10, roughness: 0.78, metalness: 0.0, envMapIntensity: 0.14 }));
+  kbUp.position.set(cx, skyY + 1.44, 39.302); kbUp.rotation.y = Math.PI;
+  grp.add(kbUp);
+  for (const [bxL, byL, bwL, bhL] of [[0, 2.15, 3.22, 0.052], [0, 0.73, 3.22, 0.052], [-1.584, 1.44, 0.052, 1.48], [1.584, 1.44, 0.052, 1.48]]) {
+    b.add(SHARED_GEOS.box, k2Trim, { x: cx + bxL, y: skyY + byL, z: 39.286, sx: bwL, sy: bhL, sz: 0.052 });
+  }
+  const fPink2 = new THREE.MeshBasicMaterial({ color: 0xff54cc });
+  const fCyan2 = new THREE.MeshBasicMaterial({ color: 0x42e8ff });
+  for (let row = 0; row < 4; row += 1) {
+    const ky2 = skyY + 1.44 + (0.5 - (68 + row * 124 - 2) / 512) * 1.38;
+    for (let col = 0; col < 6; col += 1) {
+      const kx2 = cx - ((512 + (col - 2.5) * 158.0) / 1024 - 0.5) * 3.10;
+      // Upturned J-hook peg visible in EVERY slot (including checked-out column 3!)
+      b.add(getSharedPipeGeometry(0.009, 0.095, 8), k2Trim, { x: kx2, y: ky2, z: 39.258, rx: Math.PI / 2 });
+      b.add(getSharedPipeGeometry(0.007, 0.022, 6), k2Trim, { x: kx2, y: ky2 + 0.011, z: 39.214 });
+      if (col === 2) continue; // Canon: column 3 checked out by another wanderer!
+      const isOdd2 = col % 2 === 0;
+      const tilt2 = (((row * 7 + col * 13) % 9) - 4) * 0.016;
+      b.add(SHARED_GEOS.plane, rmUp.rosatinAoMat, { x: kx2 + 0.016, y: ky2 - 0.088, z: 39.298, ry: Math.PI, sx: 0.11, sy: 0.16 });
+      b.add(SHARED_GEOS.box, isOdd2 ? fPink2 : fCyan2, { x: kx2, y: ky2 - 0.072, z: 39.236, rz: tilt2, sx: 0.072, sy: 0.112, sz: 0.016 });
+      b.add(getSharedPipeGeometry(0.012, 0.048, 8), k2Trim, { x: kx2 + 0.020, y: ky2 - 0.086, z: 39.222, rz: tilt2 + 0.12 });
+    }
+  }
+  // Subtle directional cool-blue sky bounce light near 2F cloud-sea windows (breaks lower-half flat pastel!)
+  const skyBounce2F = new THREE.PointLight(0xc2dcff, 2.4, 18, 1.45);
+  skyBounce2F.position.set(cx - 3.0, skyY + 2.2, 32.2);
+  grp.add(skyBounce2F);
+  // Subtle clean pale-lilac room perimeter baseboard trim
   for (const [bx, bz, bw, bd] of [
     [cx, 29.2, 13.6, 0.06], [cx, 42.8, 13.6, 0.06],
     [5.2, cz, 0.06, 13.6], [18.8, cz, 0.06, 13.6],
   ]) {
-    b.add(SHARED_GEOS.box, s.fanBodyMat, { x: bx, y: skyY + 0.07, z: bz, sx: bw, sy: 0.14, sz: bd });
+    b.add(SHARED_GEOS.box, rmUp.baseboardMat, { x: bx, y: skyY + 0.07, z: bz, sx: bw, sy: 0.14, sz: bd });
   }
-  b.add(SHARED_GEOS.plane, s.l3999GlowPurple, { x: cx, y: skyY + h - 0.08, z: cz, rx: Math.PI / 2, sx: 13.2, sy: 13.2 });
 
   b.flushTo(grp);
-  const upLight = new THREE.PointLight(0xff8be0, 3.6, 28, 1.2);
-  upLight.position.set(cx, skyY + 5.2, cz);
-  grp.add(upLight);
   scene.add(grp);
   l3999RosatinUpperGroup = grp;
 }
@@ -14600,14 +17470,14 @@ function buildL3999NatatoriumSpace() {
   batch.add(getSharedBoxGeo(4.0, 0.22, 0.7, 1.4), s.l3999PoolTileMat, { x: 0, y: -0.33, z: poolMaxZ - 0.35 });
   batch.add(getSharedBoxGeo(4.0, 0.22, 0.7, 1.4), s.l3999PoolTileMat, { x: 0, y: -0.54, z: poolMaxZ - 1.05 });
 
-  // Waterline neon LEDs + Custom GLSL Schlick Fresnel Dark Mirror Water Shader (zero static tape bands!)
+  // Waterline neon LEDs + Custom GLSL Schlick Fresnel Luminous Mirror Water Shader (matching File:Level_6999!)
   for (const [px, pz, sxN, szN, matN] of [
-    [0, poolMinZ + 0.04, 10.8, 0.06, s.neonColors[0]],
-    [0, poolMaxZ - 0.04, 10.8, 0.06, s.l3999MagentaCoveMat],
-    [poolMinX + 0.04, -14.5, 0.06, 9.8, s.neonColors[0]],
-    [poolMaxX - 0.04, -14.5, 0.06, 9.8, s.l3999MagentaCoveMat],
+    [0, poolMinZ + 0.04, 10.8, 0.07, s.l3999NeonCoreCyan],
+    [0, poolMaxZ - 0.04, 10.8, 0.07, s.l3999NeonCoreMagenta],
+    [poolMinX + 0.04, -14.5, 0.07, 9.8, s.l3999NeonCoreCyan],
+    [poolMaxX - 0.04, -14.5, 0.07, 9.8, s.l3999NeonCoreMagenta],
   ]) {
-    batch.add(SHARED_GEOS.box, matN, { x: px, y: -0.14, z: pz, sx: sxN, sy: 0.06, sz: szN });
+    batch.add(SHARED_GEOS.box, matN, { x: px, y: -0.13, z: pz, sx: sxN, sy: 0.065, sz: szN });
   }
   const natWaterMat = new THREE.ShaderMaterial({
     transparent: true,
@@ -14633,32 +17503,36 @@ function buildL3999NatatoriumSpace() {
         vec3 N = normalize(vec3((w1 * 0.008 + w2 * 0.005), 1.0, (w1 * 0.007 - w2 * 0.006)));
         vec3 V = normalize(cameraPosition - vWorldPos);
         float ndv = clamp(dot(N, V), 0.0, 1.0);
-        // Calm glassy mirror Fresnel matching File:Level_6999: clear azure body + sharp magenta cove & white mullion reflections
-        float fresnel = 0.22 + 0.78 * pow(1.0 - ndv, 2.6);
+        // Calm glassy mirror Fresnel matching File:Level_6999: luminous clear azure Paradis Water + crisp vivid magenta cove reflections!
+        float fresnel = 0.24 + 0.76 * pow(1.0 - ndv, 2.2);
         vec3 R = reflect(-V, N);
         vec2 lp = vec2(12.0 - vWorldPos.x, 72.0 - vWorldPos.z);
         vec2 lR = vec2(-R.x, -R.z);
-        float tHit = max(0.0, (7.6 - vWorldPos.y) / max(0.08, R.y));
+        float tHit = max(0.0, (7.6 - vWorldPos.y) / max(0.12, R.y));
         vec2 hit = lp + lR * tHit;
-        float inRoom0 = step(-26.0, hit.y) * step(hit.y, 0.0);
-        float bandMag0 = smoothstep(0.95, 0.08, abs(abs(hit.x) - 6.5)) * step(-21.0, hit.y) * step(hit.y, -8.2);
-        float bandMag0B = smoothstep(0.95, 0.08, abs(abs(hit.y + 14.5) - 5.5)) * step(abs(hit.x), 7.8);
-        float bandSoft0 = smoothstep(4.2, 0.6, abs(hit.x)) * step(-21.0, hit.y) * step(hit.y, -8.0);
-        float tSide = max(0.0, (9.8 - abs(lp.x)) / max(0.08, abs(lR.x)));
+        float bandMag = smoothstep(0.75, 0.06, abs(abs(hit.x) - 6.5)) * step(-20.4, hit.y) * step(hit.y, -8.6);
+        float bandMagB = smoothstep(0.75, 0.06, abs(abs(hit.y + 14.5) - 5.5)) * step(abs(hit.x), 6.9);
+        float coveGlow = smoothstep(5.5, 0.4, abs(hit.x)) * smoothstep(6.2, 0.4, abs(hit.y + 14.5));
+        float tSide = max(0.0, (9.8 - abs(lp.x)) / max(0.12, abs(lR.x)));
         vec2 sideHit = lp + lR * tSide;
-        float mullionRef = smoothstep(0.18, 0.04, abs(mod(sideHit.y + 1.5, 3.0) - 1.5)) * step(-26.0, sideHit.y) * step(sideHit.y, 0.0);
-        float inExtra = step(hit.y, -26.0);
-        float rIdx = floor((-26.0 - hit.y) / 28.0) + 1.0;
-        float rCenter = -40.0 - (rIdx - 1.0) * 28.0;
-        float extraBand = smoothstep(1.1, 0.1, abs(hit.y - rCenter)) * step(abs(hit.x), 8.2) * inExtra;
-        float extraSide = smoothstep(1.0, 0.12, abs(abs(hit.x) - 5.8)) * step(abs(hit.y - rCenter), 5.6) * inExtra;
-        vec3 deepCol = vec3(0.07, 0.34, 0.72);
-        vec3 reflCol = vec3(0.14, 0.24, 0.56);
-        reflCol += vec3(0.92, 0.28, 0.98) * (max(bandMag0, bandMag0B) * inRoom0 * 1.15 + extraBand * 0.95);
-        reflCol += vec3(0.58, 0.24, 0.88) * (bandSoft0 * inRoom0 * 0.42 + extraSide * 0.45);
-        reflCol += vec3(0.68, 0.76, 0.96) * mullionRef * 0.35;
+        float mullionRef = smoothstep(0.15, 0.03, abs(mod(sideHit.y + 1.5, 3.0) - 1.5)) * step(-26.0, sideHit.y) * step(sideHit.y, 0.0);
+        vec3 deepCol = vec3(0.10, 0.40, 0.96);
+        vec3 reflCol = vec3(0.32, 0.14, 0.68);
+        // Scale ceiling-cove reflection so the iconic magenta rectangle lands cleanly across the calm main pool from normal eye height (matching File:Level_6999!)
+        float tHitPool = max(0.0, (2.35 - vWorldPos.y) / max(0.24, R.y));
+        vec2 hitPool = lp + lR * tHitPool;
+        float bmX = smoothstep(0.62, 0.08, abs(abs(hitPool.x) - 4.4)) * step(-18.6, hitPool.y) * step(hitPool.y, -10.4);
+        float bmZ = smoothstep(0.62, 0.08, abs(abs(hitPool.y + 14.5) - 4.0)) * step(abs(hitPool.x), 4.8);
+        float poolCoveGlow = smoothstep(4.6, 0.6, abs(hitPool.x)) * smoothstep(4.4, 0.6, abs(hitPool.y + 14.5));
+        float bandPeak = max(max(bandMag, bandMagB), max(bmX, bmZ));
+        float irid = 0.5 + 0.5 * sin(vWorldPos.x * 0.45 + vWorldPos.z * 0.35 + uTime * 0.5);
+        vec3 iridTint = mix(vec3(0.32, 0.72, 1.0), vec3(0.95, 0.36, 1.0), irid);
+        reflCol += vec3(1.00, 0.28, 0.98) * bandPeak * 1.15;
+        reflCol += vec3(0.76, 0.22, 1.00) * max(coveGlow, poolCoveGlow) * 0.46;
+        reflCol += iridTint * 0.22;
+        reflCol += vec3(0.78, 0.84, 1.00) * mullionRef * 0.16;
         vec3 col = mix(deepCol, reflCol, fresnel);
-        float alpha = clamp(0.42 + fresnel * 0.36, 0.42, 0.78);
+        float alpha = clamp(0.32 + fresnel * 0.40, 0.32, 0.72);
         gl_FragColor = vec4(col, alpha);
       }
     `,
@@ -14669,8 +17543,8 @@ function buildL3999NatatoriumSpace() {
   waterMesh.position.set(0, -0.06, -14.5);
   grp.add(waterMesh);
 
-  // Enclosing walls + ceiling flush with South Plaza doorway at lz=0 (world z=72.0)!
-  batch.add(getSharedBoxGeo(20.0, 0.36, 26.0, 3.0), s.l3999SoffitWallMat, { x: 0, y: h + 0.18, z: -13.0 });
+  // Enclosing walls + matte acoustic ceiling flush with South Plaza doorway at lz=0 (world z=72.0)!
+  batch.add(getSharedBoxGeo(20.0, 0.36, 26.0, 3.0), s.l3999NatCeilMat, { x: 0, y: h + 0.18, z: -13.0 });
   for (const sxW of [-9.8, 9.8]) {
     batch.add(getSharedBoxGeo(0.4, 0.95, 26.0, 2.0), s.l3999NatWallMat, { x: sxW, y: 0.475, z: -13.0 });
     batch.add(getSharedBoxGeo(0.4, Math.max(0.4, h - 4.8), 26.0, 2.0), s.l3999NatWallMat, { x: sxW, y: 4.8 + Math.max(0.4, h - 4.8) * 0.5, z: -13.0 });
@@ -14692,47 +17566,85 @@ function buildL3999NatatoriumSpace() {
   }
   batch.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: 0, y: h - 0.08, z: -25.6, sx: 19.0, sy: 0.1, sz: 0.34 });
   batch.add(SHARED_GEOS.box, s.l3999MagentaCoveMat, { x: 0, y: h - 0.16, z: -25.6, sx: 18.8, sy: 0.12, sz: 0.22 });
-  // Extremely faint distant star specks behind dark mirror glass (no uniform game skybox!)
+  // Subtle distant pinpoint star specks behind dark mirror glass (no blurry skybox bleed!)
   const starDotTex = createGlowSpriteTexture("#ffffff");
-  for (const [layerX, count, sz, col] of [[-12.6, 55, 0.055, 0xd8c8f0], [12.6, 55, 0.055, 0xc2d8ee]]) {
+  for (const [layerX, count, sz, col] of [[-10.18, 42, 0.04, 0xd8c8f0], [10.18, 42, 0.04, 0xc2d8ee]]) {
     const starPos = new Float32Array(count * 3);
     for (let si = 0; si < count; si += 1) {
-      starPos[si * 3] = layerX + (layerX < 0 ? -((si * 13) % 24) / 10 : ((si * 13) % 24) / 10);
-      starPos[si * 3 + 1] = -0.3 + (((si * 47) % 85) / 10);
+      starPos[si * 3] = layerX + (layerX < 0 ? -((si * 13) % 8) / 40 : ((si * 13) % 8) / 40);
+      starPos[si * 3 + 1] = 0.8 + (((si * 47) % 42) / 10);
       starPos[si * 3 + 2] = -0.5 - (((si * 89) % 250) / 10);
     }
     const starGeo = new THREE.BufferGeometry();
     starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
-    grp.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ map: starDotTex, color: col, size: sz, transparent: true, opacity: 0.28, depthWrite: false, blending: THREE.AdditiveBlending })));
+    grp.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ map: starDotTex, color: col, size: sz, transparent: true, opacity: 0.14, depthWrite: false, blending: THREE.AdditiveBlending })));
   }
-  // Seamless single-plane ceiling indirect cove wash + flush glowing perimeter strip (zero overlapping corner rectangles!)
+  // Seamless single-plane ceiling indirect cove wash + flush recessed glowing magenta cove strip
+  const natCoveStripMat = new THREE.MeshBasicMaterial({ color: 0xff70ff });
   for (const [cx0, cz0, sw, sd] of [
-    [0, -9.0, 13.0, 0.16],
-    [0, -20.0, 13.0, 0.16],
-    [-6.5, -14.5, 0.16, 11.0],
-    [6.5, -14.5, 0.16, 11.0],
+    [0, -9.0, 13.0, 0.18],
+    [0, -20.0, 13.0, 0.18],
+    [-6.5, -14.5, 0.18, 11.0],
+    [6.5, -14.5, 0.18, 11.0],
   ]) {
-    batch.add(SHARED_GEOS.box, s.l3999NeonCoreMagenta, { x: cx0, y: h - 0.06, z: cz0, sx: sw, sy: 0.05, sz: sd });
+    batch.add(SHARED_GEOS.box, natCoveStripMat, { x: cx0, y: h - 0.06, z: cz0, sx: sw, sy: 0.05, sz: sd });
   }
-  batch.add(SHARED_GEOS.plane, s.l3999NatCoveWashMat, { x: 0, y: h - 0.03, z: -14.5, rx: Math.PI / 2, sx: 18.6, sy: 17.6 });
+  batch.add(SHARED_GEOS.plane, s.l3999NatCoveWashMat, { x: 0, y: h - 0.03, z: -14.5, rx: Math.PI / 2, sx: 18.8, sy: 17.8 });
 
-  // Real 3D hollowed circular Hot Tub (Jacuzzi): donut rim (y=0..0.68) + basin floor (y=0.06) + lower water (y=0.52) = ZERO Z-fighting!
+  // Real 3D hollowed circular Hot Tub (Jacuzzi): smooth 64-seg beveled rim, recessed toe-kick, contact AO, curved 2-tier arc steps & flush neon rim LED!
   const tubShape = new THREE.Shape();
   tubShape.absarc(0, 0, 2.15, 0, Math.PI * 2, false);
   const tubHole = new THREE.Path();
-  tubHole.absarc(0, 0, 1.72, 0, Math.PI * 2, true);
+  tubHole.absarc(0, 0, 1.70, 0, Math.PI * 2, true);
   tubShape.holes.push(tubHole);
-  const tubGeo = new THREE.ExtrudeGeometry(tubShape, { depth: 0.68, bevelEnabled: false, curveSegments: 28 });
+  const tubGeo = new THREE.ExtrudeGeometry(tubShape, { depth: 0.62, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.030, bevelSegments: 4, curveSegments: 64 });
   tubGeo.rotateX(-Math.PI / 2);
+  const natSoftAoMat = getL3999RosatinCanonMats(s).rosatinAoMat;
+  const tubPlinthMat = new THREE.MeshStandardMaterial({ color: 0xb4acc0, roughness: 0.42, metalness: 0.06, envMapIntensity: 0.85 });
+  const tubAo = new THREE.Mesh(SHARED_GEOS.plane, natSoftAoMat);
+  tubAo.rotation.x = -Math.PI / 2; tubAo.position.set(-7.2, 0.014, -5.5); tubAo.scale.set(5.4, 5.4, 1);
+  const tubPlinth = new THREE.Mesh(new THREE.CylinderGeometry(2.14, 2.15, 0.065, 64), tubPlinthMat);
+  tubPlinth.position.set(-7.2, 0.0325, -5.5);
   const tubMesh = new THREE.Mesh(tubGeo, s.l3999NatDeckMat);
-  tubMesh.position.set(-7.2, 0.0, -5.5);
-  grp.add(tubMesh);
-  batch.add(getSharedPipeGeometry(1.72, 0.08, 24), s.l3999PoolTileMat, { x: -7.2, y: 0.06, z: -5.5 });
-  const tubWater = new THREE.Mesh(new THREE.CircleGeometry(1.7, 28), natWaterMat);
+  tubMesh.position.set(-7.2, 0.06, -5.5); tubMesh.castShadow = true; tubMesh.receiveShadow = true;
+  // Fine blue mosaic exterior collar band wrapped seamlessly beneath overhanging white coping lip (square UVs matching File:Level_6999!)
+  const tubWrapGeo = new THREE.CylinderGeometry(2.192, 2.192, 0.46, 64, 1, true);
+  const twUv = tubWrapGeo.attributes.uv;
+  for (let i = 0; i < twUv.count; i += 1) {
+    twUv.setXY(i, twUv.getX(i) * 9.0, twUv.getY(i) * 0.65);
+  }
+  const tubMosaicWrap = new THREE.Mesh(tubWrapGeo, s.l3999PoolTileMat);
+  tubMosaicWrap.position.set(-7.2, 0.295, -5.5);
+  grp.add(tubMosaicWrap);
+  // Curved concentric 2-tier arc steps wrapping cleanly around the pool-facing arc!
+  const makeArcStep = (rIn, rOut, hStep) => {
+    const sh = new THREE.Shape();
+    sh.absarc(0, 0, rOut, -0.45, 0.45, false);
+    sh.absarc(0, 0, rIn, 0.45, -0.45, true);
+    sh.closePath();
+    const g = new THREE.ExtrudeGeometry(sh, { depth: hStep, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.012, bevelSegments: 2, curveSegments: 24 });
+    g.rotateX(-Math.PI / 2);
+    return g;
+  };
+  const stepLow = new THREE.Mesh(makeArcStep(2.14, 2.74, 0.16), s.l3999NatDeckMat); stepLow.position.set(-7.2, 0.0, -5.5); stepLow.rotation.y = 0;
+  const stepHi = new THREE.Mesh(makeArcStep(2.14, 2.44, 0.34), s.l3999NatDeckMat); stepHi.position.set(-7.2, 0.0, -5.5); stepHi.rotation.y = 0;
+  const outerLed = new THREE.Mesh(new THREE.TorusGeometry(2.185, 0.020, 8, 64), new THREE.MeshBasicMaterial({ color: 0x6ceeff }));
+  outerLed.rotation.x = Math.PI / 2; outerLed.position.set(-7.2, 0.56, -5.5);
+  const tubRingAo = new THREE.Mesh(SHARED_GEOS.plane, natSoftAoMat);
+  tubRingAo.rotation.x = -Math.PI / 2; tubRingAo.position.set(-7.2, 0.016, -5.5); tubRingAo.scale.set(4.78, 4.78, 1);
+  grp.add(tubRingAo);
+  // Flush brushed stainless jacuzzi control panel nested smoothly on top coping rim
+  const tubCtrl = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.025, 0.30), s.rimMat);
+  tubCtrl.position.set(-5.30, 0.72, -5.5);
+  const tubCtrlLed = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.012, 0.14), s.l3999NeonCoreCyan);
+  tubCtrlLed.position.set(-5.30, 0.734, -5.5);
+  grp.add(tubAo, tubPlinth, tubMesh, stepLow, stepHi, outerLed, tubCtrl, tubCtrlLed);
+  batch.add(getSharedPipeGeometry(1.72, 0.08, 40), s.l3999PoolTileMat, { x: -7.2, y: 0.06, z: -5.5 });
+  const tubWater = new THREE.Mesh(new THREE.CircleGeometry(1.7, 48), natWaterMat);
   tubWater.rotation.x = -Math.PI / 2;
   tubWater.position.set(-7.2, 0.52, -5.5);
   grp.add(tubWater);
-  const tubLed = new THREE.Mesh(new THREE.TorusGeometry(1.7, 0.035, 8, 28), s.l3999MagentaCoveMat);
+  const tubLed = new THREE.Mesh(new THREE.TorusGeometry(1.7, 0.035, 10, 48), s.l3999MagentaCoveMat);
   tubLed.rotation.x = Math.PI / 2;
   tubLed.position.set(-7.2, 0.44, -5.5);
   grp.add(tubLed);
@@ -14751,92 +17663,220 @@ function buildL3999NatatoriumSpace() {
   grp.add(showerStream);
   l3999NatatoriumShowerStream = showerStream;
 
-  // Chrome pool ladder along east pool edge with curved top handrails onto deck
+  // Chrome pool ladder along east pool edge with stainless deck escutcheon flanges & curved top handrails
   for (const lzOff of [-0.26, 0.26]) {
     batch.add(getSharedPipeGeometry(0.025, 1.45, 8), s.rimMat, { x: poolMaxX - 0.12, y: 0.05, z: -14.5 + lzOff });
     batch.add(getSharedPipeGeometry(0.025, 0.55, 8), s.rimMat, { x: poolMaxX + 0.14, y: 0.77, z: -14.5 + lzOff, rz: Math.PI / 2 });
     batch.add(getSharedPipeGeometry(0.025, 0.77, 8), s.rimMat, { x: poolMaxX + 0.4, y: 0.385, z: -14.5 + lzOff });
+    batch.add(getSharedPipeGeometry(0.072, 0.026, 12), s.rimMat, { x: poolMaxX + 0.4, y: 0.013, z: -14.5 + lzOff });
   }
   for (const ryR of [-0.45, -0.2, 0.05]) {
     batch.add(getSharedPipeGeometry(0.018, 0.52, 8), s.rimMat, { x: poolMaxX - 0.12, y: ryR, z: -14.5, rx: Math.PI / 2 });
   }
-  // Neon-trimmed Pool Slide tower & sculpted wet trough chute with architectural base/top trim!
-  batch.add(getSharedBoxGeo(2.04, 0.12, 2.04, 1.4), s.fanBodyMat, { x: -7.2, y: 0.06, z: -19.2 });
-  batch.add(getSharedBoxGeo(2.0, 2.68, 2.0, 1.4), s.l3999NatDeckMat, { x: -7.2, y: 1.46, z: -19.2 });
+  // Open 4-column structural brushed-steel Water Slide tower + neon-lined FRP chute (Level 399 canon!)
+  const tAo = new THREE.Mesh(SHARED_GEOS.plane, s.l3999ContactAoMat);
+  tAo.rotation.x = -Math.PI / 2; tAo.position.set(-7.2, 0.016, -19.2); tAo.scale.set(3.2, 3.2, 1);
+  grp.add(tAo);
+  for (const [tx, tz] of [[-8.1, -20.1], [-6.3, -20.1], [-8.1, -18.3], [-6.3, -18.3]]) {
+    batch.add(getSharedPipeGeometry(0.085, 2.76, 12), s.rimMat, { x: tx, y: 1.38, z: tz });
+    batch.add(getSharedPipeGeometry(0.145, 0.05, 14), s.l3999BaffleDarkMat, { x: tx, y: 0.025, z: tz });
+  }
+  // Cross-bracing struts
+  batch.add(getSharedBoxGeo(1.8, 0.08, 0.08, 1.0), s.rimMat, { x: -7.2, y: 1.4, z: -20.1 });
+  batch.add(getSharedBoxGeo(0.08, 0.08, 1.8, 1.0), s.rimMat, { x: -8.1, y: 1.4, z: -19.2 });
   batch.add(getSharedBoxGeo(2.24, 0.16, 2.24, 1.4), s.l3999NatDeckMat, { x: -7.2, y: 2.84, z: -19.2 });
   batch.add(SHARED_GEOS.box, s.l3999MagentaCoveMat, { x: -7.2, y: 2.94, z: -19.2, sx: 2.26, sy: 0.06, sz: 2.26 });
-  // Visible safety rails on tower deck
-  for (const [rxR, rzR, sxR, szR] of [[-8.2, -19.2, 0.06, 2.0], [-7.2, -20.2, 2.0, 0.06]]) {
-    batch.add(SHARED_GEOS.box, s.rimMat, { x: rxR, y: 3.45, z: rzR, sx: sxR, sy: 0.06, sz: szR });
+  // Visible thickened safety rails + mid-rails on tower deck
+  for (const [rxR, rzR, sxR, szR] of [[-8.2, -19.2, 0.085, 2.04], [-7.2, -20.2, 2.04, 0.085]]) {
+    batch.add(SHARED_GEOS.box, s.rimMat, { x: rxR, y: 3.52, z: rzR, sx: sxR, sy: 0.075, sz: szR });
+    batch.add(SHARED_GEOS.box, s.rimMat, { x: rxR, y: 3.20, z: rzR, sx: sxR * 0.9, sy: 0.048, sz: szR * 0.9 });
   }
-  for (const [pxR, pzR] of [[-8.18, -20.18], [-8.18, -18.22], [-6.22, -20.18]]) {
-    batch.add(getSharedPipeGeometry(0.03, 0.62, 8), s.rimMat, { x: pxR, y: 3.18, z: pzR });
+  for (const [pxR, pzR] of [[-8.18, -20.18], [-8.18, -18.22], [-6.22, -20.18], [-8.18, -19.20], [-7.20, -20.18]]) {
+    batch.add(getSharedPipeGeometry(0.036, 0.66, 10), s.rimMat, { x: pxR, y: 3.21, z: pzR });
   }
   // Bright chrome access ladder standing clearly proud of south tower face (z=-18.02!)
   for (const lxOff of [-0.32, 0.32]) {
-    batch.add(getSharedPipeGeometry(0.032, 3.35, 8), s.rimMat, { x: -7.2 + lxOff, y: 1.675, z: -18.02 });
+    batch.add(getSharedPipeGeometry(0.034, 3.35, 10), s.rimMat, { x: -7.2 + lxOff, y: 1.675, z: -18.02 });
     batch.add(getSharedPipeGeometry(0.025, 0.22, 6), s.rimMat, { x: -7.2 + lxOff, y: 2.8, z: -18.14, rx: Math.PI / 2 });
   }
   for (let ry = 0.38; ry <= 2.7; ry += 0.38) {
-    batch.add(getSharedPipeGeometry(0.022, 0.64, 8), s.rimMat, { x: -7.2, y: ry, z: -18.02, rz: Math.PI / 2 });
+    batch.add(getSharedPipeGeometry(0.024, 0.64, 10), s.rimMat, { x: -7.2, y: ry, z: -18.02, rz: Math.PI / 2 });
   }
-  // Launch collar bridging tower east face cleanly into chute head
-  batch.add(getSharedBoxGeo(0.55, 0.2, 1.24, 1.0), s.l3999SoffitWallMat, { x: -6.15, y: 2.7, z: -18.8 });
-  const slideStart = new THREE.Vector3(-6.05, 2.7, -18.8);
-  const slideEnd = new THREE.Vector3(-2.45, -0.14, -16.25);
-  const slideVec = slideEnd.clone().sub(slideStart);
-  const slideLen = slideVec.length();
-  const slideGroup = new THREE.Group();
-  slideGroup.position.copy(slideStart).addScaledVector(slideVec, 0.5);
-  slideGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), slideVec.clone().normalize());
-  const chuteDeck = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.16, slideLen), s.l3999SlideWhiteMat);
-  const chuteWaterBed = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.04, slideLen - 0.06), s.l3999SlideWhiteMat);
-  chuteWaterBed.position.set(0, 0.09, 0);
-  const chuteRailL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.42, slideLen), s.l3999SlideWhiteMat);
-  chuteRailL.position.set(-0.56, 0.22, 0);
-  const chuteRailR = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.42, slideLen), s.l3999SlideWhiteMat);
-  chuteRailR.position.set(0.56, 0.22, 0);
-  slideGroup.add(chuteDeck, chuteWaterBed, chuteRailL, chuteRailR);
-  grp.add(slideGroup);
+  // Launch collar bridging tower east face cleanly into curved U-trough FRP water slide chute!
+  batch.add(getSharedBoxGeo(0.55, 0.22, 1.28, 1.0), s.l3999SoffitWallMat, { x: -6.15, y: 2.70, z: -18.8 });
+  const slideNeonC = new THREE.MeshBasicMaterial({ color: 0x5ef0ff });
+  const slideNeonM = new THREE.MeshBasicMaterial({ color: 0xff5ce6 });
+  // Smooth S-flared curved descent path with horizontal splash-out lip right above the water surface!
+  const slideCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-6.05, 2.70, -18.80),
+    new THREE.Vector3(-5.25, 2.22, -18.22),
+    new THREE.Vector3(-4.15, 1.05, -17.44),
+    new THREE.Vector3(-3.08, 0.22, -16.68),
+    new THREE.Vector3(-2.18, 0.04, -16.04),
+  ]);
+  const slideSegs = 22;
+  const uProf = new THREE.Shape();
+  uProf.moveTo(-0.62, 0.42);
+  uProf.quadraticCurveTo(-0.64, 0.02, -0.40, -0.02);
+  uProf.lineTo(0.40, -0.02);
+  uProf.quadraticCurveTo(0.64, 0.02, 0.62, 0.42);
+  uProf.lineTo(0.50, 0.42);
+  uProf.quadraticCurveTo(0.50, 0.12, 0.34, 0.08);
+  uProf.lineTo(-0.34, 0.08);
+  uProf.quadraticCurveTo(-0.50, 0.12, -0.50, 0.42);
+  uProf.closePath();
+  const buildSlideRibbon = (pts, wHalf, yOff, mat) => {
+    const pos = [], idx = [];
+    for (let i = 0; i < pts.length; i += 1) {
+      const p = pts[i];
+      const tan = slideCurve.getTangent(i / (pts.length - 1)).normalize();
+      const right = new THREE.Vector3().crossVectors(tan, new THREE.Vector3(0, 1, 0)).normalize();
+      const up = new THREE.Vector3().crossVectors(right, tan).normalize();
+      const c = p.clone().addScaledVector(up, yOff);
+      const l = c.clone().addScaledVector(right, -wHalf);
+      const r = c.clone().addScaledVector(right, wHalf);
+      pos.push(l.x, l.y, l.z, r.x, r.y, r.z);
+      if (i > 0) {
+        const a = (i - 1) * 2, b = a + 1, cc = i * 2, d = cc + 1;
+        idx.push(a, b, cc, b, d, cc);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    return new THREE.Mesh(g, mat);
+  };
+  const slideFrames = slideCurve.getPoints(slideSegs);
+  const slideSideGeo = new THREE.ExtrudeGeometry(uProf, { steps: slideSegs, bevelEnabled: false, extrudePath: slideCurve });
+  // Build custom upward-aligned swept U-trough (avoids Frenet twist!)
+  const profPts = uProf.getPoints(16);
+  const tPos = [], tIdx = [];
+  const pLen = profPts.length;
+  for (let i = 0; i <= slideSegs; i += 1) {
+    const t = i / slideSegs;
+    const p = slideCurve.getPoint(t);
+    const tan = slideCurve.getTangent(t).normalize();
+    const right = new THREE.Vector3().crossVectors(tan, new THREE.Vector3(0, 1, 0)).normalize();
+    const up = new THREE.Vector3().crossVectors(right, tan).normalize();
+    for (let j = 0; j < pLen; j += 1) {
+      const vp = p.clone().addScaledVector(right, profPts[j].x).addScaledVector(up, profPts[j].y);
+      tPos.push(vp.x, vp.y, vp.z);
+      if (i > 0 && j < pLen - 1) {
+        const a = (i - 1) * pLen + j, b = a + 1, cc = i * pLen + j, d = cc + 1;
+        tIdx.push(a, cc, b, b, cc, d);
+      }
+    }
+  }
+  const troughGeo = new THREE.BufferGeometry();
+  troughGeo.setAttribute("position", new THREE.Float32BufferAttribute(tPos, 3));
+  troughGeo.setIndex(tIdx);
+  troughGeo.computeVertexNormals();
+  const troughMat = s.l3999SlideWhiteMat.clone();
+  troughMat.side = THREE.DoubleSide;
+  const troughMesh = new THREE.Mesh(troughGeo, troughMat);
+  troughMesh.castShadow = true; troughMesh.receiveShadow = true;
+  slideSideGeo.dispose();
+  grp.add(troughMesh);
+  // Continuous glowing neon tubes BOTH on top rims AND bright luminous inner trough floor strips (canon Level 399!)
+  for (const [xOff, yOff, rTube, matTube] of [
+    [-0.56, 0.43, 0.036, slideNeonC],
+    [0.56, 0.43, 0.036, slideNeonM],
+    [-0.36, 0.14, 0.028, slideNeonC],
+    [0.36, 0.14, 0.028, slideNeonM],
+    [0.0, 0.10, 0.020, slideNeonM],
+  ]) {
+    const rPts = [];
+    for (let i = 0; i <= slideSegs; i += 1) {
+      const t = i / slideSegs;
+      const p = slideCurve.getPoint(t);
+      const tan = slideCurve.getTangent(t).normalize();
+      const right = new THREE.Vector3().crossVectors(tan, new THREE.Vector3(0, 1, 0)).normalize();
+      const up = new THREE.Vector3().crossVectors(right, tan).normalize();
+      rPts.push(p.clone().addScaledVector(right, xOff).addScaledVector(up, yOff));
+    }
+    grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rPts), 24, rTube, 8, false), matTube));
+  }
+  // Center water film shimmer inside curved chute
+  const waterFilm = buildSlideRibbon(slideFrames, 0.34, 0.095, new THREE.MeshBasicMaterial({ color: 0x70e8ff, transparent: true, opacity: 0.38, side: THREE.DoubleSide, depthWrite: false }));
+  grp.add(waterFilm);
   // Twin vertical stainless steel A-frame support legs grounded strictly onto the pool basin floor (y=-0.65)
-  const midX = (slideStart.x + slideEnd.x) * 0.5;
-  const midZ = (slideStart.z + slideEnd.z) * 0.5;
-  const midY = (slideStart.y + slideEnd.y) * 0.5 - 0.06;
-  const legH = midY - (-0.65);
-  for (const lOff of [-0.36, 0.36]) {
-    batch.add(getSharedPipeGeometry(0.055, legH, 10), s.rimMat, { x: midX - lOff * 0.58, y: -0.65 + legH * 0.5, z: midZ + lOff * 0.82 });
+  const midPt = slideCurve.getPoint(0.46);
+  const legH = midPt.y - 0.02 - (-0.65);
+  for (const lOff of [-0.42, 0.42]) {
+    batch.add(getSharedPipeGeometry(0.062, legH, 12), s.rimMat, { x: midPt.x - lOff * 0.58, y: -0.65 + legH * 0.5, z: midPt.z + lOff * 0.82 });
   }
-  batch.add(getSharedPipeGeometry(0.04, 0.84, 8), s.rimMat, { x: midX, y: 0.45, z: midZ, rx: Math.PI / 2, ry: -0.6 });
+  batch.add(getSharedPipeGeometry(0.044, 0.94, 10), s.rimMat, { x: midPt.x, y: 0.56, z: midPt.z, rx: Math.PI / 2, ry: -0.6 });
 
-  // Poolside deck chairs with slim side rails, coral cushions & draped white pool towels facing pool
+  // Sculpted resort poolside lounge chairs (beveled plush slate-taupe cushions + tucked oval headrest + thicker frame + contact AO!)
+  const calmCushionMat = new THREE.MeshStandardMaterial({ color: 0x8e869c, roughness: 0.72, metalness: 0.04 });
+  const cushSeamMat = new THREE.MeshStandardMaterial({ color: 0x6f687c, roughness: 0.78, metalness: 0.02 });
+  const pillowMat = new THREE.MeshStandardMaterial({ color: 0xebe6f0, roughness: 0.82, metalness: 0.02 });
+  const makeBevelCush = (w, h, d, r = 0.032) => {
+    const sh = new THREE.Shape();
+    sh.moveTo(-w * 0.5 + r, -d * 0.5);
+    sh.lineTo(w * 0.5 - r, -d * 0.5);
+    sh.quadraticCurveTo(w * 0.5, -d * 0.5, w * 0.5, -d * 0.5 + r);
+    sh.lineTo(w * 0.5, d * 0.5 - r);
+    sh.quadraticCurveTo(w * 0.5, d * 0.5, w * 0.5 - r, d * 0.5);
+    sh.lineTo(-w * 0.5 + r, d * 0.5);
+    sh.quadraticCurveTo(-w * 0.5, d * 0.5, -w * 0.5, d * 0.5 - r);
+    sh.lineTo(-w * 0.5, -d * 0.5 + r);
+    sh.quadraticCurveTo(-w * 0.5, -d * 0.5, -w * 0.5 + r, -d * 0.5);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: true, bevelThickness: 0.022, bevelSize: 0.018, bevelSegments: 3 });
+    g.rotateX(-Math.PI / 2);
+    return g;
+  };
+  const seatCushGeo = makeBevelCush(0.58, 0.085, 1.02);
+  const backCushGeo = makeBevelCush(0.58, 0.085, 0.68);
+  const pillowGeo = new THREE.SphereGeometry(1, 16, 12);
   for (const dcX of [-3.4, 0, 3.4]) {
-    for (const [lx, lz] of [[-0.28, -0.68], [0.28, -0.68], [-0.28, 0.68], [0.28, 0.68]]) {
-      batch.add(getSharedPipeGeometry(0.022, 0.22, 6), s.rimMat, { x: dcX + lx, y: 0.11, z: -7.2 + lz });
+    const cg = new THREE.Group(); cg.position.set(dcX, 0, -7.2);
+    const dAo = new THREE.Mesh(SHARED_GEOS.plane, natSoftAoMat);
+    dAo.rotation.x = -Math.PI / 2; dAo.position.set(0, 0.014, 0); dAo.scale.set(1.28, 2.28, 1);
+    cg.add(dAo);
+    for (const [lx, lz] of [[-0.29, -0.68], [0.29, -0.68], [-0.29, 0.68], [0.29, 0.68]]) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.024, 0.22, 12), s.rimMat); leg.position.set(lx, 0.11, lz);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.022, 12), s.l3999BaffleDarkMat); cap.position.set(lx, 0.011, lz);
+      cg.add(leg, cap);
     }
-    batch.add(SHARED_GEOS.box, s.rimMat, { x: dcX, y: 0.22, z: -7.2, sx: 0.7, sy: 0.06, sz: 1.65 });
-    for (const arX of [-0.33, 0.33]) {
-      batch.add(SHARED_GEOS.box, s.rimMat, { x: dcX + arX, y: 0.275, z: -7.2, sx: 0.04, sy: 0.05, sz: 1.56 });
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.70, 0.064, 1.68), s.rimMat); frame.position.set(0, 0.22, 0); cg.add(frame);
+    for (const arX of [-0.335, 0.335]) {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.056, 1.64), s.rimMat); rail.position.set(arX, 0.272, 0); cg.add(rail);
     }
-    batch.add(SHARED_GEOS.box, s.l3999RedSeatMat, { x: dcX, y: 0.29, z: -7.4, sx: 0.6, sy: 0.08, sz: 1.08 });
-    batch.add(SHARED_GEOS.box, s.l3999RedSeatMat, { x: dcX, y: 0.52, z: -6.7, rx: -0.55, sx: 0.6, sy: 0.08, sz: 0.7 });
-    // Draped crisp white pool towel across seat
-    batch.add(SHARED_GEOS.box, s.l4WhitePillarMat, { x: dcX, y: 0.34, z: -7.32, sx: 0.52, sy: 0.02, sz: 0.44 });
+    // Contoured beveled leg cushion with subtle stitched tuft seam
+    const seatC = new THREE.Mesh(seatCushGeo, calmCushionMat); seatC.position.set(0, 0.252, -0.28); seatC.castShadow = true; cg.add(seatC);
+    const seam = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.016, 0.022), cushSeamMat); seam.position.set(0, 0.354, -0.32); cg.add(seam);
+    // Hinged backrest pivoting cleanly from rear edge of seat cushion
+    const pivot = new THREE.Group(); pivot.position.set(0, 0.255, 0.24); pivot.rotation.x = -0.58;
+    const backC = new THREE.Mesh(backCushGeo, calmCushionMat); backC.position.set(0, 0.008, 0.34); backC.castShadow = true;
+    const backFrame = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.040, 0.70), s.rimMat); backFrame.position.set(0, -0.012, 0.34);
+    const pillow = new THREE.Mesh(pillowGeo, pillowMat); pillow.scale.set(0.24, 0.046, 0.11); pillow.position.set(0, 0.118, 0.56);
+    pivot.add(backFrame, backC, pillow);
+    cg.add(pivot);
+    // Twin angled brushed-steel ratchet support struts
+    for (const sxB of [-0.24, 0.24]) {
+      const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.25, 10), s.rimMat);
+      strut.position.set(sxB, 0.345, 0.62); strut.rotation.x = -0.35; cg.add(strut);
+    }
+    grp.add(cg);
   }
 
   // Poolside vending machine (Mixologist's Delight / Moth Jelly per Wiki!) & feathered organic sand patch (Level 290)
   batch.add(getSharedBoxGeo(1.06, 2.04, 0.84, 1.5), s.l3999AttendantUniformMat, { x: 8.6, y: 1.02, z: -13.5, ry: -Math.PI / 2 });
   batch.add(SHARED_GEOS.box, s.l3999VendingMat, { x: 8.17, y: 1.12, z: -13.5, ry: -Math.PI / 2, sx: 0.94, sy: 1.48, sz: 0.05 });
-  batch.add(SHARED_GEOS.plane, s.l3999SandAlphaMat, { x: -7.8, y: 0.012, z: -12.6, rx: -Math.PI / 2, sx: 2.3, sy: 2.0 });
+  // Subtle clean pale sand ripple accent tucked far behind slide (zero muddy brown stain appearance on spotless deck!)
+  // (Kept minimal so sterile tile deck preserves pure Level 6999 cleanliness.)
 
-  // Open side lattice windows looking out to endless Void starfields + seamless repeating -Z corridor portal!
-  for (const [rxSide, zSpan] of [[-9.8, -11.0], [9.8, -11.0]]) {
+  // Open side lattice windows sealed flush behind glass against endless Void starfields (zero skyDome leak at grazing angles!)
+  for (const [rxSide, zSpan] of [[-9.8, -13.0], [9.8, -13.0]]) {
     batch.add(SHARED_GEOS.plane, s.l3999VoidStarMat, {
-      x: rxSide + (rxSide < 0 ? -4.5 : 4.5),
+      x: rxSide + (rxSide < 0 ? -0.35 : 0.35),
       y: h * 0.48,
       z: zSpan,
       ry: rxSide < 0 ? Math.PI / 2 : -Math.PI / 2,
-      sx: 30.0,
-      sy: 10.0,
+      sx: 27.0,
+      sy: 8.6,
     });
   }
 
@@ -14861,12 +17901,16 @@ function buildL3999NatatoriumSpace() {
   batch.add(getSharedBoxGeo(0.55, 0.36, 1.1, 1.2), s.l3999NatDeckMat, { x: -5.2, y: 0.18, z: -5.5 });
 
   batch.flushTo(grp);
-  // Infinite corridor: pool hallway lights scale smoothly with room index!
-  const pl1 = new THREE.PointLight(0xe842ff, 4.2, 24, 1.3);
-  pl1.position.set(0, 5.2, -14.5);
-  const pl2 = new THREE.PointLight(0x4ee8ff, 3.2, 20, 1.4);
-  pl2.position.set(0, 4.2, -4.5);
-  grp.add(pl1, pl2);
+  // Split lateral cove lights + soft underwater azure fill (eliminates central floor magenta specular hotspot under right lounge chair!)
+  const plL = new THREE.PointLight(0xe438ff, 2.8, 26, 1.45);
+  plL.position.set(-6.0, 5.8, -14.5);
+  const plR = new THREE.PointLight(0xe438ff, 2.8, 26, 1.45);
+  plR.position.set(6.0, 5.8, -14.5);
+  const plPool = new THREE.PointLight(0x3a8aff, 2.2, 16, 1.5);
+  plPool.position.set(0, 0.55, -14.5);
+  const plEntry = new THREE.PointLight(0x9a6eff, 1.8, 18, 1.6);
+  plEntry.position.set(-4.8, 4.4, -4.5);
+  grp.add(plL, plR, plPool, plEntry);
 
   scene.add(grp);
   l3999NatatoriumGroup = grp;
@@ -14929,7 +17973,7 @@ function buildL3999NatatoriumSpace() {
     wm.rotation.x = -Math.PI / 2;
     wm.position.set(0, -0.06, pzC);
     hGrp.add(wm);
-    hb.add(getSharedBoxGeo(20.0, 0.36, 28.0, 3.0), s.l3999NatWallMat, { x: 0, y: h + 0.18, z: pzC });
+    hb.add(getSharedBoxGeo(20.0, 0.36, 28.0, 3.0), s.l3999NatCeilMat, { x: 0, y: h + 0.18, z: pzC });
     for (const sxW of [-9.8, 9.8]) {
       hb.add(getSharedBoxGeo(0.4, 0.95, 28.0, 2.0), s.l3999NatWallMat, { x: sxW, y: 0.475, z: pzC });
       hb.add(getSharedBoxGeo(0.4, Math.max(0.4, h - 4.8), 28.0, 2.0), s.l3999NatWallMat, { x: sxW, y: 4.8 + Math.max(0.4, h - 4.8) * 0.5, z: pzC });
@@ -14938,22 +17982,22 @@ function buildL3999NatatoriumSpace() {
       }
       hb.add(SHARED_GEOS.plane, s.l3999NightMirrorGlassMat, { x: sxW + (sxW < 0 ? 0.06 : -0.06), y: 2.88, z: pzC, ry: sxW < 0 ? Math.PI / 2 : -Math.PI / 2, sx: 28.0, sy: 3.86 });
       hb.add(SHARED_GEOS.plane, s.l3999VoidStarMat, {
-        x: sxW + (sxW < 0 ? -4.5 : 4.5),
+        x: sxW + (sxW < 0 ? -0.35 : 0.35),
         y: h * 0.48,
         z: pzC,
         ry: sxW < 0 ? Math.PI / 2 : -Math.PI / 2,
-        sx: 28.0,
-        sy: 10.0,
+        sx: 28.8,
+        sy: 8.6,
       });
     }
     hb.add(SHARED_GEOS.box, s.l4GlassFrameMat, { x: 0, y: h - 0.04, z: pzC, sx: 13.2, sy: 0.08, sz: 0.28 });
-    hb.add(SHARED_GEOS.box, idx % 2 === 0 ? s.l3999MagentaCoveMat : s.neonColors[0], { x: 0, y: h - 0.11, z: pzC, sx: 13.0, sy: 0.08, sz: 0.18 });
+    hb.add(SHARED_GEOS.box, idx % 2 === 0 ? s.l3999MagentaCoveMat : s.l3999NeonCoreCyan, { x: 0, y: h - 0.11, z: pzC, sx: 13.0, sy: 0.08, sz: 0.18 });
     if (idx === 2) {
-      // Soft nocturnal end-haze backdrop preventing distant sunset sky leak at the horizon of the corridor
-      hb.add(getSharedBoxGeo(20.0, h, 0.4, 2.0), s.l3999NatWallMat, { x: 0, y: h * 0.5, z: pzC - 13.9 });
+      // Soft nocturnal end-haze backdrop completely sealing far window corners (zero skyDome sliver leak!)
+      hb.add(getSharedBoxGeo(21.4, h + 0.4, 0.6, 2.0), s.l3999NatCeilMat, { x: 0, y: h * 0.5, z: pzC - 13.7 });
     }
-    const hLight = new THREE.PointLight(idx % 2 === 0 ? 0xe842ff : 0x4ee8ff, 4.0, 28, 1.3);
-    hLight.position.set(0, h - 1.2, pzC);
+    const hLight = new THREE.PointLight(idx % 2 === 0 ? 0xd838ff : 0x5c6eff, 2.8, 28, 1.45);
+    hLight.position.set(0, h - 2.6, pzC);
     hGrp.add(hLight);
     hb.flushTo(hGrp);
     return hGrp;
@@ -15763,23 +18807,25 @@ function updateAtmosphere(dt, elapsedSec) {
     const b = state.l3999FogBlend;
     const hb = state.l3999HotelBlend;
     if (!window.__brAerialClear && (Math.abs(b) > 0.001 || Math.abs(hb) > 0.001 || inCloudAltitude > 0.001)) {
-      const rMix = (0x1e * (1 - hb) + 0x52 * hb) * (1 - b) + 0x28 * b;
-      const gMix = (0x14 * (1 - hb) + 0x22 * hb) * (1 - b) + 0x0d * b;
-      const bMix = (0x32 * (1 - hb) + 0x48 * hb) * (1 - b) + 0x42 * b;
+      const rMix = (0x1e * (1 - hb) + 0x52 * hb) * (1 - b) + 0x1e * b;
+      const gMix = (0x14 * (1 - hb) + 0x22 * hb) * (1 - b) + 0x07 * b;
+      const bMix = (0x32 * (1 - hb) + 0x48 * hb) * (1 - b) + 0x38 * b;
       const cr = rMix * (1 - inCloudAltitude) + 0xf2 * inCloudAltitude;
       const cg = gMix * (1 - inCloudAltitude) + 0xa6 * inCloudAltitude;
       const cb = bMix * (1 - inCloudAltitude) + 0xd8 * inCloudAltitude;
       if (scene.fog) {
         scene.fog.color.setRGB(cr / 255, cg / 255, cb / 255);
-        scene.fog.density = 0.011 + b * 0.022 + hb * 0.003 + inCloudAltitude * 0.002;
+        scene.fog.density = (0.011 + b * 0.020 + hb * 0.003) * (1 - inCloudAltitude) + 0.0028 * inCloudAltitude;
       }
       if (scene.background) scene.background.setRGB(cr / 255, cg / 255, cb / 255);
-      const ar = (0x3b * (1 - hb) + 0xff * hb) * (1 - b) + 0x9a * b;
-      const ag = (0x2a * (1 - hb) + 0x92 * hb) * (1 - b) + 0x36 * b;
-      const ab = (0x58 * (1 - hb) + 0xd8 * hb) * (1 - b) + 0xff * b;
+      const ar = (0x3b * (1 - hb) + 0xf8 * hb) * (1 - b) + 0x9c * b;
+      const ag = (0x2a * (1 - hb) + 0x6e * hb) * (1 - b) + 0x24 * b;
+      const ab = (0x58 * (1 - hb) + 0xc8 * hb) * (1 - b) + 0xff * b;
       ambientLight.color.setRGB(ar / 255, ag / 255, ab / 255);
-      ambientLight.intensity = 0.24 + hb * 0.26 + b * 0.14 + inCloudAltitude * 0.22;
-      sunsetDirLight.intensity = 3.1 * (1 - b * 0.92) * (1 - hb * 0.7);
+      // Dynamic environmentIntensity eliminates bright cream-peach sunset PMREM bleaching inside Rosatin & Natatorium!
+      scene.environmentIntensity = (0.82 * (1 - hb * 0.48) * (1 - b * 0.72)) * (1 - inCloudAltitude) + 0.52 * inCloudAltitude;
+      ambientLight.intensity = 0.12 + hb * 0.08 + b * 0.02 + inCloudAltitude * 0.08;
+      sunsetDirLight.intensity = 2.6 * (1 - b * 0.96) * (1 - hb * 0.68);
     }
     if (l3999NatatoriumWaterMat?.uniforms?.uTime) {
       l3999NatatoriumWaterMat.uniforms.uTime.value = elapsedSec;
