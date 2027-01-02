@@ -202,6 +202,9 @@ function defaultSpawnFor(targetLevelId) {
   if (targetLevelId === "level_3999") {
     return { x: 11.2, z: 9.2 };
   }
+  if (targetLevelId === "level_37") {
+    return { x: 10.6, z: 13.8 };
+  }
   return { x: 1.5, z: 1.5 };
 }
 

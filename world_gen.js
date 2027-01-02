@@ -20,6 +20,53 @@ export const L0_SUB_SIZE = CHUNK_WORLD_SIZE / L0_SUB_CELLS; // 3.0 meters
 export const L0_WALL_THICK = 0.24;
 export const L0_SUB_FOR_MACRO = Object.freeze({ 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6 });
 
+export const L37_PORTALS = Object.freeze([
+  Object.freeze({
+    id: "l37_p_atrium_south",
+    pairId: "l37_p_colonnade_south",
+    x: 16.0,
+    y: 0.0,
+    z: 19.69,
+    rotY: Math.PI, // normal faces -Z (North, into atrium)
+    w: 2.1,
+    h: 2.1,
+    label: "丸角大円柱の回廊へ",
+  }),
+  Object.freeze({
+    id: "l37_p_colonnade_south",
+    pairId: "l37_p_atrium_south",
+    x: -6.0,
+    y: 0.0,
+    z: 23.14,
+    rotY: Math.PI, // normal faces -Z (North, looking across bullnose colonnade)
+    w: 2.1,
+    h: 2.1,
+    label: "螺旋アトリウムへ",
+  }),
+  Object.freeze({
+    id: "l37_p_descent_east",
+    pairId: "l37_p_tunnels_south",
+    x: 47.14,
+    y: 0.0,
+    z: 7.2,
+    rotY: -Math.PI / 2, // normal faces -X (West, into shaft hall)
+    w: 2.1,
+    h: 2.1,
+    label: "曲線S字水路へ",
+  }),
+  Object.freeze({
+    id: "l37_p_tunnels_south",
+    pairId: "l37_p_descent_east",
+    x: 6.4,
+    y: 0.0,
+    z: 47.14,
+    rotY: Math.PI, // normal faces -Z (North, into curved S-bend tunnel)
+    w: 2.1,
+    h: 2.1,
+    label: "深淵螺旋縦穴の間へ",
+  }),
+]);
+
 export const CELL_TYPES = Object.freeze({
   EMPTY: "EMPTY",
   WALL: "WALL",
@@ -2882,7 +2929,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         addOBBCollider(ax + lx * cosR, az - lx * sinR, pillarW * 0.5 + 0.02, hd, rotY, height, kind);
       }
     };
-    const addLowDarkArchColliders = (ax, az, w = 3.4, archH = 2.1, rotY = 0) => {
+    const addLowDarkArchColliders = (ax, az, w = 3.4, archH = 2.1, rotY = 0, isPortal = false) => {
       const cosR = Math.cos(rotY);
       const sinR = Math.sin(rotY);
       const hwTotal = w * 0.5;
@@ -2893,8 +2940,10 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         const lx = sgn * (hr + jambW * 0.5);
         addOBBCollider(ax + lx * cosR, az - lx * sinR, jambW * 0.5, 0.36, rotY, hTotal, "L37_LOW_DARK_ARCH");
       }
-      // Pitch-black recessed back closure matching src/main.js (local z = -0.58)
-      addOBBCollider(ax - sinR * 0.58, az - cosR * 0.58, hr * 1.05, 0.07, rotY, archH, "L37_LOW_DARK_ARCH");
+      // Pitch-black recessed back closure (skipped when arch hosts a walkable seamless portal!)
+      if (!isPortal) {
+        addOBBCollider(ax - sinR * 0.58, az - cosR * 0.58, hr * 1.05, 0.07, rotY, archH, "L37_LOW_DARK_ARCH");
+      }
     };
     const addFloorSlotColliders = (sx, sz, w = 1.75, sh = 0.66, rotY = 0) => {
       const cosR = Math.cos(rotY);
@@ -2941,6 +2990,7 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
     //   (0,1):  Level-37-7 "Tunnels" (intimate parallel curved S-bend water corridor)
     //   (-1,0): PoolroomsThemeBg / Poolrooms-4 "Halls" (bullnose rounded walls + round column + low waterline dark slot)
     const orthoParity = (Math.abs(cx) + Math.abs(cz)) % 2;
+    const isOuterMaze = Math.abs(cx) + Math.abs(cz) >= 2;
     const archetype =
       cx === 0 && cz === 0
         ? 0
@@ -2950,13 +3000,15 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
             ? 6
             : cx === -1 && cz === 0
               ? 7
-              : orthoParity === 1 && roll100 >= 78
-                ? 4
-                : orthoParity === 0 && roll100 >= 62 && roll100 < 88
-                  ? 2
-                  : roll100 < 36
-                    ? 1
-                    : 3;
+              : isOuterMaze && roll100 >= 90
+                ? 8
+                : orthoParity === 1 && roll100 >= 78
+                  ? 4
+                  : orthoParity === 0 && roll100 >= 62 && roll100 < 88
+                    ? 2
+                    : roll100 < 36
+                      ? 1
+                      : 3;
 
     if (archetype === 0) {
       // Multi-story sunlit atrium with walkable spiral stair, 2F upper gallery, overpass bridge, sunken basin, curved corners & diagonal beams
@@ -2965,7 +3017,9 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       addWallBox(prebuiltWalls, px + 4.0, px + 10.4, pz + 4.0, pz + 4.55, h37);
       addWallBox(prebuiltWalls, px + 14.2, px + 20.6, pz + 4.0, pz + 4.55, h37);
       addWallBox(prebuiltWalls, px + 4.0, px + 10.4, pz + 20.05, pz + 20.6, h37);
-      addWallBox(prebuiltWalls, px + 14.2, px + 20.6, pz + 20.05, pz + 20.6, h37);
+      addWallBox(prebuiltWalls, px + 14.2, px + 14.8, pz + 20.05, pz + 20.6, h37);
+      addWallBox(prebuiltWalls, px + 14.8, px + 17.2, pz + 20.05, pz + 20.6, h37 - 3.0, "solid", CELL_TYPES.WALL, 3.0);
+      addWallBox(prebuiltWalls, px + 17.2, px + 20.6, pz + 20.05, pz + 20.6, h37);
       addWallBox(prebuiltWalls, px + 4.0, px + 4.55, pz + 4.55, pz + 10.4, h37);
       addWallBox(prebuiltWalls, px + 4.0, px + 4.55, pz + 14.2, pz + 17.4, h37, "solid", cx === 0 && cz === 0 ? CELL_TYPES.GLITCH_WALL : CELL_TYPES.WALL);
       addWallBox(prebuiltWalls, px + 4.0, px + 4.55, pz + 17.4, pz + 20.05, h37);
@@ -3062,12 +3116,23 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         props.push({ kind: "L37_ARCH_TUNNEL", x: ax, z: az, w: 3.8, d: 0.62, rotY: rot });
         addArchTunnelColliders(ax, az, 3.8, 0.62, rot, h37);
       }
-      // Low semicircular dark tunnel arch tucked cleanly on South straight wall (zero clip with SE curved corner)
-      props.push({ kind: "L37_LOW_DARK_ARCH", x: px + 16.0, z: pz + 19.69, w: 3.2, archH: 2.1, rotY: Math.PI });
-      addLowDarkArchColliders(px + 16.0, pz + 19.69, 3.2, 2.1, Math.PI);
-      props.push({ kind: "L37_DEEP_PIT", x: px + 8.9, z: pz + 18.45, r: 1.35 });
+      // Low semicircular portal arch on South straight wall (links seamlessly to (-1,0) bullnose colonnade!)
+      props.push({ kind: "L37_LOW_DARK_ARCH", x: px + 16.0, z: pz + 19.69, w: 3.2, archH: 2.1, rotY: Math.PI, isPortal: true, portalId: "l37_p_atrium_south" });
+      addLowDarkArchColliders(px + 16.0, pz + 19.69, 3.2, 2.1, Math.PI, true);
+      props.push({ kind: "L37_DEEP_PIT", x: px + 8.9, z: pz + 18.45, r: 1.35, depth: 4.2, steps: 24 });
+      subZones.push({
+        kind: "spiral_ramp",
+        cx: px + 8.9,
+        cz: pz + 18.45,
+        rMin: 0.72,
+        rMax: 1.32,
+        startAng: 0.0,
+        endAng: Math.PI * 2.2,
+        startY: -0.04,
+        endY: -3.89,
+      });
 
-      // Structural ceiling beams flush to ceiling underside (h37=7.2) anchored into East/West walls, avoiding spiral opening
+      // Structural ceiling beams flush to matte plaster ceiling underside (h37=5.6) anchored into East/West walls, avoiding spiral opening
       props.push({ kind: "L37_DIAGONAL_BEAM", x: px + 12.3, z: pz + 7.55, len: 16.0, rotY: 0, y: h37 - 0.28 });
       props.push({ kind: "L37_DIAGONAL_BEAM", x: px + 12.3, z: pz + 17.05, len: 16.0, rotY: 0, y: h37 - 0.28 });
       props.push({ kind: "L37_DIAGONAL_BEAM", x: px + 7.1, z: pz + 12.3, len: 16.0, rotY: Math.PI / 2, y: h37 - 0.28 });
@@ -3077,8 +3142,8 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       props.push({ kind: "L37_SUN_PATCH", x: px + 14.8, z: pz + 13.8 });
       props.push({ kind: "L37_SUN_BEAM", x: px + 10.2, z: pz + 9.8, y: h37 * 0.5 });
       props.push({ kind: "L37_SUN_BEAM", x: px + 14.8, z: pz + 13.8, y: h37 * 0.5 });
-      // Asymmetric sunlit oasis lights so far arch corners drop cleanly into shadow
-      for (const [skX, skZ] of [[10.2, 9.8], [14.8, 13.8], [14.8, 9.8]]) {
+      // Asymmetric sunlit oasis skylights positioned clearly outside circular skywell drum (12.3, 11.2, r=1.66)
+      for (const [skX, skZ] of [[8.4, 9.2], [15.8, 13.8], [16.0, 9.2]]) {
         lights.push({ x: px + skX, y: h37 - 0.04, z: pz + skZ, rotY: 0, flickerPhase: 0 });
       }
     } else if (archetype === 1) {
@@ -3209,9 +3274,9 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       props.push({ kind: "L37_SLOPE_RAMP", x: px + 12.0, z: pz + 19.1, w: 2.2, d: 5.0, startY: 0.0, endY: brY, axis: "z", dir: -1, hasRail: true });
       subZones.push({ kind: "stair_ramp", axis: "z", minX: px + 10.9, maxX: px + 13.1, minZ: pz + 16.6, maxZ: pz + 21.6, startZ: pz + 21.6, endZ: pz + 16.6, startY: 0.0, endY: brY });
 
-      // Structural ceiling beams flush to ceiling underside anchored cleanly into perimeter walls (no floating ends)
-      props.push({ kind: "L37_DIAGONAL_BEAM", x: px + 12.0, z: pz + 12.0, len: 23.4, rotY: 0, y: h37 - 0.28 });
-      props.push({ kind: "L37_DIAGONAL_BEAM", x: px + 12.0, z: pz + 12.0, len: 23.4, rotY: Math.PI / 2, y: h37 - 0.28 });
+      // Structural ceiling beams flush to ceiling underside anchored cleanly into solid N/S perimeter walls (never jutting into open border ports!)
+      props.push({ kind: "L37_DIAGONAL_BEAM", x: px + 6.8, z: pz + 12.0, len: 23.6, rotY: Math.PI / 2, y: h37 - 0.28 });
+      props.push({ kind: "L37_DIAGONAL_BEAM", x: px + 17.2, z: pz + 12.0, len: 23.6, rotY: Math.PI / 2, y: h37 - 0.28 });
       for (const [cxP, czP] of [[9.1, 9.1], [14.9, 14.9]]) {
         props.push({ kind: "L37_ROUND_PILLAR", x: px + cxP, z: pz + czP });
         addRoundPillarCollider(px + cxP, pz + czP, 0.60, h37);
@@ -3379,11 +3444,14 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       props.push({ kind: "L37_SLOPE_RAMP", x: px + 12.0, z: pz + 13.9, w: 2.2, d: 2.6, startY: 0.0, endY: 0.72, axis: "z", dir: -1 });
       subZones.push({ kind: "stair_ramp", axis: "z", minX: px + 10.9, maxX: px + 13.1, minZ: pz + 12.6, maxZ: pz + 15.2, startZ: pz + 15.2, endZ: pz + 12.6, startY: 0.0, endY: 0.72 });
 
-      for (const [sc, sr] of [[2, 2], [chunkHash % 2 === 0 ? 1 : 3, 1]]) {
+      // Sparse ceiling lights in labyrinthine maze so dark corners & arch recesses invite flashlight use
+      const isDarkMaze = (chunkHash % 3) === 0;
+      const mazeLightCells = isDarkMaze ? [[2, 2]] : [[2, 2], [chunkHash % 2 === 0 ? 1 : 3, 1]];
+      for (const [sc, sr] of mazeLightCells) {
         const sx = px + (sc + 0.5) * L37_CELL;
         const sz = pz + (sr + 0.5) * L37_CELL;
-        lights.push({ x: sx, y: h37 - 0.04, z: sz, rotY: 0, flickerPhase: 0 });
-        if ((sc + sr + chunkHash) % 2 === 0) {
+        lights.push({ x: sx, y: h37 - 0.04, z: sz, rotY: 0, flickerPhase: 0, lightTint: isDarkMaze ? 0xffe4bc : 0xfff3d4 });
+        if (!isDarkMaze && (sc + sr + chunkHash) % 2 === 0) {
           props.push({ kind: "L37_SUN_PATCH", x: sx, z: sz });
           props.push({ kind: "L37_SUN_BEAM", x: sx, z: sz, y: h37 * 0.52 });
         }
@@ -3399,21 +3467,37 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       }
       for (const [z0, z1] of [[0.50, 9.6], [14.4, 23.50]]) {
         addWallBox(prebuiltWalls, px + 0.0, px + 0.50, pz + z0, pz + z1, h37);
+      }
+      // East wall leaves aperture at z=6.0..8.4 (y=0..3.0) for seamless portal arch (l37_p_descent_east) + solid lintel above
+      for (const [z0, z1] of [[0.50, 6.0], [8.4, 9.6], [14.4, 23.50]]) {
         addWallBox(prebuiltWalls, px + 23.50, px + 24.0, pz + z0, pz + z1, h37);
       }
-      props.push({ kind: "L37_CURVED_CORNER", x: px + 3.0, z: pz + 3.0, radius: 2.45, startAng: Math.PI, endAng: Math.PI * 1.5 });
-      addArcCollider(px + 3.0, pz + 3.0, 2.45, 0.42, Math.PI, Math.PI * 1.5);
-      props.push({ kind: "L37_CURVED_CORNER", x: px + 21.0, z: pz + 3.0, radius: 2.45, startAng: -Math.PI * 0.5, endAng: 0 });
-      addArcCollider(px + 21.0, pz + 3.0, 2.45, 0.42, -Math.PI * 0.5, 0);
-      props.push({ kind: "L37_CURVED_CORNER", x: px + 21.0, z: pz + 21.0, radius: 2.45, startAng: 0, endAng: Math.PI * 0.5 });
-      addArcCollider(px + 21.0, pz + 21.0, 2.45, 0.42, 0, Math.PI * 0.5);
-      props.push({ kind: "L37_CURVED_CORNER", x: px + 3.0, z: pz + 21.0, radius: 2.45, startAng: Math.PI * 0.5, endAng: Math.PI });
-      addArcCollider(px + 3.0, pz + 21.0, 2.45, 0.42, Math.PI * 0.5, Math.PI);
-      // Wide r=2.55m circular shaft plunging -5.2m with 36 continuous inner-wall tiled spiral steps
+      addWallBox(prebuiltWalls, px + 23.50, px + 24.0, pz + 6.0, pz + 8.4, h37 - 3.0, "solid", CELL_TYPES.WALL, 3.0);
+      // Tangent-aligned radius 2.50 corners (0.50 + 2.50 = 3.00) eliminate hairline wall seams!
+      props.push({ kind: "L37_CURVED_CORNER", x: px + 3.0, z: pz + 3.0, radius: 2.50, startAng: Math.PI, endAng: Math.PI * 1.5 });
+      addArcCollider(px + 3.0, pz + 3.0, 2.50, 0.42, Math.PI, Math.PI * 1.5);
+      props.push({ kind: "L37_CURVED_CORNER", x: px + 21.0, z: pz + 3.0, radius: 2.50, startAng: -Math.PI * 0.5, endAng: 0 });
+      addArcCollider(px + 21.0, pz + 3.0, 2.50, 0.42, -Math.PI * 0.5, 0);
+      props.push({ kind: "L37_CURVED_CORNER", x: px + 21.0, z: pz + 21.0, radius: 2.50, startAng: 0, endAng: Math.PI * 0.5 });
+      addArcCollider(px + 21.0, pz + 21.0, 2.50, 0.42, 0, Math.PI * 0.5);
+      props.push({ kind: "L37_CURVED_CORNER", x: px + 3.0, z: pz + 21.0, radius: 2.50, startAng: Math.PI * 0.5, endAng: Math.PI });
+      addArcCollider(px + 3.0, pz + 21.0, 2.50, 0.42, Math.PI * 0.5, Math.PI);
+      // Wide r=2.55m circular shaft plunging -5.2m with 36 continuous inner-wall walkable tiled spiral steps
       props.push({ kind: "L37_DEEP_PIT", x: px + 12.0, z: pz + 12.0, r: 2.55, depth: 5.2, steps: 36 });
-      // Subtle low dark arch tunnel anchored flush on East wall facing West (-Math.PI/2) into the shaft hall
-      props.push({ kind: "L37_LOW_DARK_ARCH", x: px + 23.14, z: pz + 7.2, w: 3.4, archH: 2.1, rotY: -Math.PI / 2 });
-      addLowDarkArchColliders(px + 23.14, pz + 7.2, 3.4, 2.1, -Math.PI / 2);
+      subZones.push({
+        kind: "spiral_ramp",
+        cx: px + 12.0,
+        cz: pz + 12.0,
+        rMin: 1.65,
+        rMax: 2.50,
+        startAng: 0.0,
+        endAng: Math.PI * 3.4,
+        startY: -0.04,
+        endY: -4.89,
+      });
+      // Low dark arch tunnel anchored flush on East wall facing West (-Math.PI/2), hosting seamless portal to (0,1) S-bend!
+      props.push({ kind: "L37_LOW_DARK_ARCH", x: px + 23.14, z: pz + 7.2, w: 3.4, archH: 2.1, rotY: -Math.PI / 2, isPortal: true, portalId: "l37_p_descent_east" });
+      addLowDarkArchColliders(px + 23.14, pz + 7.2, 3.4, 2.1, -Math.PI / 2, true);
       lights.push({ x: px + 10.6, y: h37 - 0.04, z: pz + 10.6, rotY: 0, flickerPhase: 0 });
       props.push({ kind: "L37_SUN_BEAM", x: px + 10.6, y: h37 * 0.52, z: pz + 10.6 });
     } else if (archetype === 6) {
@@ -3423,12 +3507,18 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       props.push({ kind: "L37_WATER_PLANE", x: px + 12.0, z: pz + 12.0, y: 0.28, w: 24.0, d: 24.0 });
       for (const [x0, x1] of [[0.0, 9.6], [14.4, 24.0]]) {
         addWallBox(prebuiltWalls, px + x0, px + x1, pz + 0.0, pz + 0.50, h37);
+      }
+      // South wall leaves aperture at x=5.2..7.6 (y=0..3.0) for seamless portal arch (l37_p_tunnels_south) + solid lintel above
+      for (const [x0, x1] of [[0.0, 5.2], [7.6, 9.6], [14.4, 24.0]]) {
         addWallBox(prebuiltWalls, px + x0, px + x1, pz + 23.50, pz + 24.0, h37);
       }
+      addWallBox(prebuiltWalls, px + 5.2, px + 7.6, pz + 23.50, pz + 24.0, h37 - 3.0, "solid", CELL_TYPES.WALL, 3.0);
       for (const [z0, z1] of [[0.50, 9.6], [14.4, 23.50]]) {
         addWallBox(prebuiltWalls, px + 0.0, px + 0.50, pz + z0, pz + z1, h37);
         addWallBox(prebuiltWalls, px + 23.50, px + 24.0, pz + z0, pz + z1, h37);
       }
+      props.push({ kind: "L37_LOW_DARK_ARCH", x: px + 6.4, z: pz + 23.14, w: 3.2, archH: 2.1, rotY: Math.PI, isPortal: true, portalId: "l37_p_tunnels_south" });
+      addLowDarkArchColliders(px + 6.4, pz + 23.14, 3.2, 2.1, Math.PI, true);
       // Parallel sweeping curved walls creating an intimate ~3.6m curved channel around the chunk
       props.push({ kind: "L37_CURVED_WALL", x: px + 5.6, z: pz + 12.0, radius: 4.0, thickness: 0.56, startAng: -Math.PI * 0.5, endAng: Math.PI * 0.5 });
       addArcCollider(px + 5.6, pz + 12.0, 4.0, 0.56, -Math.PI * 0.5, Math.PI * 0.5);
@@ -3441,14 +3531,18 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
       props.push({ kind: "L37_SUN_PATCH", x: px + 11.4, z: pz + 10.0 });
       props.push({ kind: "L37_SUN_BEAM", x: px + 11.4, z: pz + 10.0, y: h37 * 0.5 });
     } else if (archetype === 7) {
-      // Exact PoolroomsThemeBg.jpg / Poolrooms-4.gif ("Halls"): rounded bullnose wall ends, large columns & low waterline dark slot
+      // Exact PoolroomsThemeBg.jpg / Poolrooms-4.gif ("Halls"): rounded bullnose wall piers, large columns & low waterline dark slot
       areaId = "halls_colonnade";
       areaName = "丸角壁・大円柱と水面際暗穴の間 (Halls — Poolrooms)";
       props.push({ kind: "L37_WATER_PLANE", x: px + 12.0, z: pz + 12.0, y: 0.28, w: 24.0, d: 24.0 });
       for (const [x0, x1] of [[0.0, 9.6], [14.4, 24.0]]) {
         addWallBox(prebuiltWalls, px + x0, px + x1, pz + 0.0, pz + 0.50, h37);
+      }
+      // South wall leaves aperture at x=16.8..19.2 (y=0..3.0) for seamless portal arch (l37_p_colonnade_south) + solid lintel above
+      for (const [x0, x1] of [[0.0, 9.6], [14.4, 16.8], [19.2, 24.0]]) {
         addWallBox(prebuiltWalls, px + x0, px + x1, pz + 23.50, pz + 24.0, h37);
       }
+      addWallBox(prebuiltWalls, px + 16.8, px + 19.2, pz + 23.50, pz + 24.0, h37 - 3.0, "solid", CELL_TYPES.WALL, 3.0);
       for (const [z0, z1] of [[0.50, 9.6], [14.4, 23.50]]) {
         addWallBox(prebuiltWalls, px + 0.0, px + 0.50, pz + z0, pz + z1, h37);
         addWallBox(prebuiltWalls, px + 23.50, px + 24.0, pz + z0, pz + z1, h37);
@@ -3467,15 +3561,53 @@ export function generateChunkData(levelId, cx, cz, worldSeed = 1999, shiftEpoch 
         props.push({ kind: "L37_ROUND_PILLAR", x: px + cxP, z: pz + czP });
         addRoundPillarCollider(px + cxP, pz + czP, 0.60, h37);
       }
-      // Iconic low dark floor-level rectangular slot on far back walls (PoolroomsThemeBg.jpg exact detail!)
+      // Iconic low dark floor-level rectangular slots on far back walls (PoolroomsThemeBg.jpg exact detail!)
       props.push({ kind: "L37_FLOOR_SLOT", x: px + 6.4, z: pz + 0.62, w: 1.75, h: 0.66, rotY: 0 });
       addFloorSlotColliders(px + 6.4, pz + 0.62, 1.75, 0.66, 0);
-      props.push({ kind: "L37_FLOOR_SLOT", x: px + 18.0, z: pz + 23.38, w: 1.75, h: 0.66, rotY: Math.PI });
-      addFloorSlotColliders(px + 18.0, pz + 23.38, 1.75, 0.66, Math.PI);
+      props.push({ kind: "L37_FLOOR_SLOT", x: px + 6.0, z: pz + 23.38, w: 1.75, h: 0.66, rotY: Math.PI });
+      addFloorSlotColliders(px + 6.0, pz + 23.38, 1.75, 0.66, Math.PI);
+      // Seamless portal arch linking South wall of (-1,0) back into (0,0) Atrium!
+      props.push({ kind: "L37_LOW_DARK_ARCH", x: px + 18.0, z: pz + 23.14, w: 3.2, archH: 2.1, rotY: Math.PI, isPortal: true, portalId: "l37_p_colonnade_south" });
+      addLowDarkArchColliders(px + 18.0, pz + 23.14, 3.2, 2.1, Math.PI, true);
       lights.push({ x: px + 10.2, y: h37 - 0.04, z: pz + 12.0, rotY: 0, flickerPhase: 0 });
       props.push({ kind: "L37_SUN_PATCH", x: px + 10.2, z: pz + 12.0 });
       props.push({ kind: "L37_SUN_BEAM", x: px + 10.2, z: pz + 12.0, y: h37 * 0.5 });
-    } else {
+    } else if (archetype === 8) {
+      // Rare canonical anomaly chamber (Level 37.6 "Red Poolrooms" / Level 399 magenta tile cross-ref)
+      // Same pristine white ceramic tiles washed ONLY in subdued crimson-magenta indirect glow!
+      areaId = "red_pool_anomaly";
+      areaName = "深紅の異色プール室 (Sub-Level 37.6 / Magenta Anomaly)";
+      props.push({ kind: "L37_WATER_PLANE", x: px + 12.0, z: pz + 12.0, y: 0.28, w: 24.0, d: 24.0 });
+      for (const [x0, x1] of [[0.0, 9.6], [14.4, 24.0]]) {
+        addWallBox(prebuiltWalls, px + x0, px + x1, pz + 0.0, pz + 0.50, h37);
+        addWallBox(prebuiltWalls, px + x0, px + x1, pz + 23.50, pz + 24.0, h37);
+      }
+      for (const [z0, z1] of [[0.50, 9.6], [14.4, 23.50]]) {
+        addWallBox(prebuiltWalls, px + 0.0, px + 0.50, pz + z0, pz + z1, h37);
+        addWallBox(prebuiltWalls, px + 23.50, px + 24.0, pz + z0, pz + z1, h37);
+      }
+      props.push({ kind: "L37_CURVED_CORNER", x: px + 3.2, z: pz + 3.2, radius: 2.65, startAng: Math.PI, endAng: Math.PI * 1.5 });
+      addArcCollider(px + 3.2, pz + 3.2, 2.65, 0.42, Math.PI, Math.PI * 1.5);
+      props.push({ kind: "L37_CURVED_CORNER", x: px + 20.8, z: pz + 3.2, radius: 2.65, startAng: -Math.PI * 0.5, endAng: 0 });
+      addArcCollider(px + 20.8, pz + 3.2, 2.65, 0.42, -Math.PI * 0.5, 0);
+      props.push({ kind: "L37_CURVED_CORNER", x: px + 20.8, z: pz + 20.8, radius: 2.65, startAng: 0, endAng: Math.PI * 0.5 });
+      addArcCollider(px + 20.8, pz + 20.8, 2.65, 0.42, 0, Math.PI * 0.5);
+      props.push({ kind: "L37_CURVED_CORNER", x: px + 3.2, z: pz + 20.8, radius: 2.65, startAng: Math.PI * 0.5, endAng: Math.PI });
+      addArcCollider(px + 3.2, pz + 20.8, 2.65, 0.42, Math.PI * 0.5, Math.PI);
+      props.push({ kind: "L37_SUNKEN_BASIN", x: px + 12.0, z: pz + 12.0, w: 6.4, d: 6.4, depth: 0.68 });
+      subZones.push({ kind: "sunken_basin", minX: px + 8.8, maxX: px + 15.2, minZ: pz + 8.8, maxZ: pz + 15.2, floorY: -0.68 });
+      props.push({ kind: "L37_POOL_LADDER", x: px + 12.0, z: pz + 8.85, rotY: 0 });
+      for (const [cxP, czP] of [[6.8, 6.8], [17.2, 6.8], [6.8, 17.2], [17.2, 17.2]]) {
+        props.push({ kind: "L37_ROUND_PILLAR", x: px + cxP, z: pz + czP, r: 0.62 });
+        addRoundPillarCollider(px + cxP, pz + czP, 0.62, h37);
+      }
+      props.push({ kind: "L37_ARCH_SERIES", x: px + 12.0, z: pz + 4.4, w: 4.30, rotY: 0, count: 2, warmBacklight: false });
+      for (let ai = 0; ai < 2; ai += 1) {
+        addArchTunnelColliders(px + 12.0, pz + 4.4 + (ai - 0.5) * 1.2, 4.30, 0.42, 0, h37, "L37_ARCH_SERIES");
+      }
+      lights.push({ x: px + 12.0, y: h37 - 0.04, z: pz + 12.0, rotY: 0, flickerPhase: 0, lightTint: 0xa63654 });
+      lights.push({ x: px + 12.0, y: h37 - 0.04, z: pz + 5.6, rotY: 0, flickerPhase: 0, lightTint: 0x8f2d6e });
+    } else if (archetype === 4) {
       // Octagonal stepped coffer chamber with warm-vs-dark dual portals & irregular colonnade (PNG 17 / 18 / 20)
       areaId = "octagonal_coffer_chamber";
       areaName = "八角形コファー＆対比二扉プール室 (Octagonal Coffer Chamber)";
@@ -5538,18 +5670,44 @@ export class ChunkManager {
     };
   }
 
+  ensureChunkLoaded(wx, wz) {
+    const { cx, cz } = this.worldToChunk(wx, wz);
+    const key = chunkKey(this.levelId, cx, cz);
+    if (this.chunks.has(key)) return this.chunks.get(key);
+    const epoch = this.chunkShiftEpochs.get(key) || 0;
+    const chunkData = generateChunkData(
+      this.levelId,
+      cx,
+      cz,
+      this.worldSeed,
+      epoch,
+      this.levelId === "level_1" ? this.l1FloorNumber : null
+    );
+    this.chunks.set(key, chunkData);
+    if (typeof this.onChunkLoad === "function") {
+      this.onChunkLoad(chunkData);
+    }
+    return chunkData;
+  }
+
   /**
-   * Dormant non-Euclidean Level 0 rear-chunk shifter strictly outside player gaze.
+   * Zero-cost out-of-sight non-Euclidean topology shifter for Level 37 & Level 0.
+   * Strictly exempts canonical spawn/portal anchor chunks (0,0), (1,0), (0,1), (-1,0)
+   * and never modifies any chunk inside the player's gaze cone or closer than 4.0m.
    */
   tryNonEuclideanShift(playerX, playerZ, forwardX, forwardZ, opts = {}) {
     const emptyRes = { shifted: false, mode: null, chunkKey: null, shiftEpoch: 0, changedCells: [] };
-    if (this.levelId !== "level_0") return emptyRes;
+    const lv = this.levelId;
+    if (lv !== "level_0" && lv !== "level_37") return emptyRes;
 
     const fLen = Math.hypot(forwardX, forwardZ) || 1;
     const fx = forwardX / fLen;
     const fz = forwardZ / fLen;
     const isPointVisible = typeof opts.isPointVisible === "function" ? opts.isPointVisible : null;
     const { cx: pcx, cz: pcz } = this.worldToChunk(playerX, playerZ);
+
+    const isFixedL37Chunk = (cx, cz) =>
+      (cx === 0 && cz === 0) || (cx === 1 && cz === 0) || (cx === 0 && cz === 1) || (cx === -1 && cz === 0);
 
     const isSampleRear = (px, pz, maxDot) => {
       const dx = px - playerX;
@@ -5562,7 +5720,8 @@ export class ChunkManager {
 
     const rearCandidates = [];
     for (const chunk of this.chunks.values()) {
-      if (chunk.levelId !== "level_0" || !this.visitedChunks.has(chunk.key)) continue;
+      if (chunk.levelId !== lv || !this.visitedChunks.has(chunk.key)) continue;
+      if (lv === "level_37" && isFixedL37Chunk(chunk.cx, chunk.cz)) continue;
       if (Math.max(Math.abs(chunk.cx - pcx), Math.abs(chunk.cz - pcz)) !== 1) continue;
       const centerDistSq =
         (chunk.cx * CHUNK_WORLD_SIZE + 12 - playerX) ** 2 +
@@ -5597,7 +5756,7 @@ export class ChunkManager {
 
       const nextEpoch = (this.chunkShiftEpochs.get(chunk.key) || 0) + 1;
       this.chunkShiftEpochs.set(chunk.key, nextEpoch);
-      const nextChunk = generateChunkData("level_0", chunk.cx, chunk.cz, this.worldSeed, nextEpoch);
+      const nextChunk = generateChunkData(lv, chunk.cx, chunk.cz, this.worldSeed, nextEpoch);
       this.chunks.set(chunk.key, nextChunk);
       this.nonEuclideanShiftCount += 1;
       if (typeof this.onChunkReload === "function") {
@@ -5613,6 +5772,13 @@ export class ChunkManager {
     }
 
     return emptyRes;
+  }
+
+  tryL37NonEuclideanShift(playerX, playerZ, forwardX, forwardZ, opts = {}) {
+    if (this.levelId !== "level_37") {
+      return { shifted: false, mode: null, chunkKey: null, shiftEpoch: 0, changedCells: [] };
+    }
+    return this.tryNonEuclideanShift(playerX, playerZ, forwardX, forwardZ, opts);
   }
 
   /**
@@ -6064,6 +6230,13 @@ export function createProceduralTextureCanvas(
           ctx.fillRect(x, y, 26, 28);
         }
       }
+    }
+  } else if (style === "level37_ceiling") {
+    ctx.fillStyle = "#e3ece8";
+    ctx.fillRect(0, 0, width, height);
+    for (let i = 0; i < 600; i += 1) {
+      ctx.fillStyle = `rgba(180,198,192,${0.03 + rng() * 0.04})`;
+      ctx.fillRect(rng() * width, rng() * height, 4 + rng() * 8, 4 + rng() * 8);
     }
   } else if (style === "level37_tile" || style === "level37_water") {
     ctx.fillStyle = style === "level37_water" ? "#2bb59e" : "#eef4f2";

@@ -22,6 +22,7 @@ import {
   CHUNK_CELLS,
   CHUNK_WORLD_SIZE,
   ChunkManager,
+  L37_PORTALS,
   SOLID_CELL_TYPES,
   createProceduralTextureCanvas,
   hashStringToSeed,
@@ -258,7 +259,115 @@ function getSharedArchedDividerGeo(w, h, d, tileSize = 3.0) {
   return geo;
 }
 
-const L37_TILE_SIZE = 1.8; // tex_l37_white_tile.jpg is 10x10 -> exact 18cm x 18cm square ceramic pool tiles everywhere
+const L37_TILE_SIZE = 1.3; // tex_l37_white_tile.jpg is 10x10 -> crisp 13cm x 13cm square ceramic pool tiles matching PoolroomsThemeBg
+
+const l37TileShaderUniforms = {
+  uTime: { value: 0 },
+  uWaterY: { value: 0.28 },
+  uSunDir: { value: new THREE.Vector3(8, 13.5, -26).normalize() },
+  uCeilH: { value: 5.6 },
+};
+
+function applyL37TileWorldShader(mat) {
+  if (!mat || mat.userData?.l37ShaderApplied) return mat;
+  mat.userData = { ...(mat.userData || {}), l37ShaderApplied: true };
+  mat.customProgramCacheKey = () => "l37_tile_world_fx_v1";
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uL37Time = l37TileShaderUniforms.uTime;
+    shader.uniforms.uL37WaterY = l37TileShaderUniforms.uWaterY;
+    shader.uniforms.uL37SunDir = l37TileShaderUniforms.uSunDir;
+    shader.uniforms.uL37CeilH = l37TileShaderUniforms.uCeilH;
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        "#include <common>",
+        `#include <common>
+        varying vec3 vL37WPos;
+        varying vec3 vL37WNrm;`
+      )
+      .replace(
+        "#include <worldpos_vertex>",
+        `#include <worldpos_vertex>
+        {
+          vec4 l37P = vec4(transformed, 1.0);
+          vec3 l37N = objectNormal;
+          #ifdef USE_INSTANCING
+            l37P = instanceMatrix * l37P;
+            l37N = mat3(instanceMatrix) * l37N;
+          #endif
+          vec4 l37WP = modelMatrix * l37P;
+          vL37WPos = l37WP.xyz;
+          vL37WNrm = normalize(mat3(modelMatrix) * l37N);
+        }`
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "#include <common>",
+        `#include <common>
+        uniform float uL37Time;
+        uniform float uL37WaterY;
+        uniform vec3 uL37SunDir;
+        uniform float uL37CeilH;
+        varying vec3 vL37WPos;
+        varying vec3 vL37WNrm;
+        float l37CaustPattern(vec2 p, float t) {
+          float w1 = sin(p.x * 2.6 + sin(p.y * 1.9 + t * 0.62) * 1.2 + t * 0.42);
+          float w2 = sin(p.y * 2.8 - cos(p.x * 2.0 - t * 0.54) * 1.2 - t * 0.36);
+          float w3 = sin((p.x + p.y) * 1.8 + sin((p.x - p.y) * 2.35 - t * 0.46) * 0.85);
+          float w4 = cos((p.x * 1.7 - p.y * 2.3) + sin(p.x * 3.0 + t * 0.50) * 0.65);
+          float rA = 1.0 - abs(w1 + w2) * 0.50;
+          float rB = 1.0 - abs(w3 + w4) * 0.50;
+          return pow(clamp(rA * 0.58 + rB * 0.52 - 0.16, 0.0, 1.0), 4.6);
+        }`
+      )
+      .replace(
+        "#include <roughnessmap_fragment>",
+        `#include <roughnessmap_fragment>
+        {
+          float l37Wet = 1.0 - smoothstep(uL37WaterY - 0.04, uL37WaterY + 0.28, vL37WPos.y);
+          roughnessFactor = mix(roughnessFactor, 0.07, l37Wet * 0.86);
+        }`
+      )
+      .replace(
+        "#include <opaque_fragment>",
+        `{
+          vec3 l37N = normalize(vL37WNrm);
+          float wy = vL37WPos.y;
+          // Analytical contact AO near floor, ceiling & submerged pool rims (preserves StaticBatch merger!)
+          float floorAO = 0.78 + 0.22 * smoothstep(0.0, 0.48, abs(wy));
+          float ceilAO = 0.84 + 0.16 * smoothstep(uL37CeilH, uL37CeilH - 0.65, wy);
+          float cornerAO = mix(floorAO, 1.0, max(0.0, l37N.y) * 0.85) * mix(ceilAO, 1.0, max(0.0, -l37N.y) * 0.5);
+          // Distinct crisp wet waterline meniscus darkening band matching PoolroomsThemeBg.jpg
+          float bandMask = (1.0 - smoothstep(uL37WaterY + 0.04, uL37WaterY + 0.34, wy))
+                         * smoothstep(uL37WaterY - 0.04, uL37WaterY + 0.04, wy)
+                         * (1.0 - abs(l37N.y) * 0.85);
+          outgoingLight *= cornerAO * (1.0 - bandMask * 0.54);
+
+          float localLum = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
+          float lightGate = smoothstep(0.02, 0.32, localLum);
+          // Fine crisp world-projected submerged caustics on ALL underwater floors, walls, columns, stairs & deep pits
+          if (wy < uL37WaterY + 0.02) {
+            float subDepth = max(0.0, uL37WaterY - wy);
+            vec2 cUV = vL37WPos.xz * 2.15 + vec2(wy * 0.45, -wy * 0.35);
+            float c1 = l37CaustPattern(cUV, uL37Time);
+            float c2 = l37CaustPattern(cUV * 1.42 + vec2(3.1, -1.7), -uL37Time * 0.78);
+            float cAmt = (c1 * 0.62 + c2 * 0.48) * exp(-subDepth * 0.48) * lightGate;
+            float nBoost = 0.55 + 0.45 * max(0.0, dot(l37N, normalize(uL37SunDir)));
+            outgoingLight += vec3(0.28, 0.72, 0.58) * cAmt * nBoost * 0.62;
+          }
+          // Subtle upward bounced waterline caustics on shaded curved walls & piers (PoolroomsThemeBg signature!)
+          if (wy >= uL37WaterY - 0.02 && wy < uL37WaterY + 1.35) {
+            float bounceH = 1.0 - smoothstep(uL37WaterY, uL37WaterY + 1.35, wy);
+            vec2 bUV = vL37WPos.xz * 0.72 + vec2(0.0, wy * 0.85);
+            float bc = l37CaustPattern(bUV, uL37Time * 0.82);
+            float sideMask = 1.0 - abs(l37N.y) * 0.75;
+            outgoingLight += vec3(0.10, 0.30, 0.25) * bc * bounceH * sideMask * (0.35 + 0.65 * lightGate) * 0.32;
+          }
+        }
+        #include <opaque_fragment>`
+      );
+  };
+  return mat;
+}
 
 function applyWorldPlanarUV(geo, tileSize = L37_TILE_SIZE) {
   geo.computeVertexNormals();
@@ -1653,13 +1762,28 @@ function createL37DepthTexture(chunkData, waterY = 0.28) {
   return tex;
 }
 
-function createL37WaterShaderMaterial(depthTex, normalTex, originX, originZ, fogColorHex = 0x1e4441, fogDensity = 0.019) {
+const l37WaterGlobalUniforms = {
+  uReflectTex: { value: null },
+  uUsePlanar: { value: 0.0 },
+  uInLinearRT: { value: 0.0 },
+  uResolution: { value: new THREE.Vector2(960, 540) },
+  uSunDir: { value: new THREE.Vector3(8, 13.5, -26).normalize() },
+  uEnvTex: { value: null },
+  uHasEnv: { value: 0.0 },
+};
+
+function createL37WaterShaderMaterial(depthTex, normalTex, originX, originZ, fogColorHex = 0x0a1c19, fogDensity = 0.024) {
   return new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
     uniforms: {
       uDepthTex: { value: depthTex },
       uNormalTex: { value: normalTex },
+      uReflectTex: l37WaterGlobalUniforms.uReflectTex,
+      uUsePlanar: l37WaterGlobalUniforms.uUsePlanar,
+      uInLinearRT: l37WaterGlobalUniforms.uInLinearRT,
+      uResolution: l37WaterGlobalUniforms.uResolution,
+      uSunDir: l37WaterGlobalUniforms.uSunDir,
       uOriginXZ: { value: new THREE.Vector2(originX, originZ) },
       uTime: { value: 0 },
       uFogColor: { value: new THREE.Color(fogColorHex) },
@@ -1678,6 +1802,11 @@ function createL37WaterShaderMaterial(depthTex, normalTex, originX, originZ, fog
     fragmentShader: `
       uniform sampler2D uDepthTex;
       uniform sampler2D uNormalTex;
+      uniform sampler2D uReflectTex;
+      uniform float uUsePlanar;
+      uniform float uInLinearRT;
+      uniform vec2 uResolution;
+      uniform vec3 uSunDir;
       uniform vec2 uOriginXZ;
       uniform float uTime;
       uniform vec3 uFogColor;
@@ -1689,37 +1818,51 @@ function createL37WaterShaderMaterial(depthTex, normalTex, originX, originZ, fog
         float depthM = texture2D(uDepthTex, depthUV).r * 5.0;
         if (depthM < 0.012) discard;
 
-        // Dual counter-scrolling normal ripples for organic Poolrooms calm surface
-        vec2 uvA = vWorldXZ * 0.14 + vec2(uTime * 0.032, uTime * 0.021);
-        vec2 uvB = vWorldXZ * 0.21 + vec2(-uTime * 0.023, uTime * 0.029);
+        // Dual counter-scrolling normal ripples for organic Poolrooms calm undulating surface
+        vec2 uvA = vWorldXZ * 0.17 + vec2(uTime * 0.026, uTime * 0.018);
+        vec2 uvB = vWorldXZ * 0.27 + vec2(-uTime * 0.019, uTime * 0.024);
         vec3 nA = texture2D(uNormalTex, uvA).rgb * 2.0 - 1.0;
         vec3 nB = texture2D(uNormalTex, uvB).rgb * 2.0 - 1.0;
-        vec3 N = normalize(vec3((nA.x + nB.x) * 0.14, 1.0, (nA.y + nB.y) * 0.14));
+        vec2 ripple = (nA.xy + nB.xy);
+        vec3 N = normalize(vec3(ripple.x * 0.115, 1.0, ripple.y * 0.115));
         vec3 V = normalize(cameraPosition - vWorldPos);
-        float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.6);
+        float ndv = max(dot(N, V), 0.0);
+        float fresnel = clamp(0.05 + 0.95 * pow(1.0 - ndv, 3.2), 0.0, 1.0);
 
-        // Physical Beer-Lambert round-trip spectral absorption (canonical Poolrooms jade-emerald clarity)
-        // Red absorbed fastest, green slowest -> pristine white floor tiles read vivid emerald-turquoise even at 0.28m
-        vec3 sigma = vec3(1.22, 0.14, 0.24);
+        // Crystal-clear rich emerald-turquoise Beer-Lambert absorption (PoolroomsThemeBg vivid jewel clarity!)
+        vec3 sigma = vec3(2.35, 0.24, 0.42);
         vec3 transmittance = exp(-depthM * sigma * 2.0);
-        vec3 shallowTint = vec3(0.08, 0.68, 0.56);
-        vec3 deepScatter = vec3(0.012, 0.19, 0.15);
-        vec3 bodyColor = mix(shallowTint, deepScatter, smoothstep(0.16, 3.8, depthM));
+        vec3 shallowTint = vec3(0.01, 0.58, 0.43);
+        vec3 deepScatter = vec3(0.002, 0.07, 0.055);
+        vec3 bodyColor = mix(shallowTint, deepScatter, smoothstep(0.18, 3.2, depthM));
 
-        // Gentle specular glint from warm cream overhead skylight
-        vec3 L = normalize(vec3(0.55, 0.78, -0.35));
+        // Real-time half-res planar reflection (matched fallback tone for seamless portal interior!)
+        vec3 envRefl = mix(vec3(0.02, 0.10, 0.09), vec3(0.10, 0.22, 0.19), clamp(N.y * 0.5 + 0.5, 0.0, 1.0));
+        if (uUsePlanar > 0.5) {
+          vec2 screenUV = gl_FragCoord.xy / max(vec2(1.0), uResolution);
+          vec2 reflUV = clamp(vec2(screenUV.x, 1.0 - screenUV.y) + ripple * 0.024, vec2(0.004), vec2(0.996));
+          envRefl = texture2D(uReflectTex, reflUV).rgb;
+        }
+
+        // Specular glint synced exactly to sunsetDirLight direction
+        vec3 L = normalize(uSunDir);
         vec3 H = normalize(L + V);
-        float spec = pow(max(dot(N, H), 0.0), 56.0) * 0.44;
+        float spec = pow(max(dot(N, H), 0.0), 84.0) * 0.58;
 
-        // Subtle emerald glaze overlay so shallow submerged white tiles keep crisp dark grout lines
-        vec3 col = bodyColor * (1.0 - transmittance * 0.58) + vec3(0.88, 0.96, 0.92) * fresnel * 0.34 + vec3(1.0, 0.96, 0.86) * spec;
-        float alpha = clamp(0.24 + (1.0 - dot(transmittance, vec3(0.58, 0.24, 0.18))) * 0.74 + fresnel * 0.12, 0.22, 0.96);
+        // Crisp emerald glaze keeping dark floor grout sharply readable & strong wavy column reflections
+        float shoreFade = smoothstep(0.012, 0.075, depthM);
+        vec3 waterCol = mix(bodyColor * (1.0 - transmittance * 0.62), envRefl, fresnel * 0.66) + vec3(1.0, 0.96, 0.84) * spec;
+        float alpha = clamp((0.26 + (1.0 - dot(transmittance, vec3(0.55, 0.23, 0.22))) * 0.68 + fresnel * 0.36) * shoreFade, 0.0, 0.94);
 
         float dist = length(cameraPosition - vWorldPos);
         float fogF = 1.0 - exp(-pow(uFogDensity * dist, 2.0));
-        col = mix(col, uFogColor, clamp(fogF, 0.0, 1.0));
+        waterCol = mix(waterCol, uFogColor, clamp(fogF, 0.0, 1.0));
 
-        gl_FragColor = vec4(col, alpha);
+        gl_FragColor = vec4(waterCol, alpha);
+        if (uInLinearRT < 0.5) {
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }
       }
     `,
   });
@@ -2065,20 +2208,22 @@ class LevelMaterialCache {
         color:
           levelId === "level_4" && slot === "wall"
             ? 0xe3edf0
-            : levelId === "level_37" && (slot === "wall" || slot === "ceiling")
-              ? 0xf4f3ea
-              : levelId === "level_37" && slot === "floor"
-                ? 0xeaf4f0
-                : 0xffffff,
+            : levelId === "level_37" && slot === "wall"
+              ? 0xfaf8f2
+              : levelId === "level_37" && slot === "ceiling"
+                ? 0xe8ece8
+                : levelId === "level_37" && slot === "floor"
+                  ? 0xf7f9f7
+                  : 0xffffff,
         roughness:
           levelId === "level_3999" && slot === "floor"
             ? 0.38
             : levelId === "level_3999" && (slot === "wall" || slot === "ceiling")
               ? 0.72
               : levelId === "level_37" && slot === "floor"
-                ? 0.30
+                ? 0.24
                 : levelId === "level_37" && slot === "ceiling"
-                  ? 0.52
+                  ? 0.94
                   : levelId === "level_37" && slot === "wall"
                     ? 0.32
                     : levelId === "level_4" && slot === "floor"
@@ -2091,20 +2236,22 @@ class LevelMaterialCache {
         metalness:
           levelId === "level_3999" && slot === "floor"
             ? 0.10
-            : levelId === "level_37" && (slot === "wall" || slot === "ceiling" || slot === "floor")
-              ? 0.05
-              : slot === "door" && levelId !== "level_0"
-                ? 0.62
-                : 0.05,
+            : levelId === "level_37" && slot === "ceiling"
+              ? 0.0
+              : levelId === "level_37" && (slot === "wall" || slot === "floor")
+                ? 0.04
+                : slot === "door" && levelId !== "level_0"
+                  ? 0.62
+                  : 0.05,
         envMapIntensity:
           levelId === "level_3999" && slot === "floor"
             ? 1.32
             : levelId === "level_3999" && (slot === "wall" || slot === "ceiling")
               ? 0.65
               : levelId === "level_37" && slot === "ceiling"
-                ? 0.36
+                ? 0.22
                 : levelId === "level_37" && (slot === "wall" || slot === "floor")
-                  ? 0.58
+                  ? 0.56
                   : levelId === "level_4" && slot === "floor"
                     ? 0.65
                     : slot === "door"
@@ -2121,6 +2268,9 @@ class LevelMaterialCache {
       if (levelId === "level_3999" && slot === "ceiling") {
         mat.emissive.setHex(0x28242e);
         mat.emissiveIntensity = 0.48;
+      }
+      if (levelId === "level_37" && (slot === "wall" || slot === "floor")) {
+        applyL37TileWorldShader(mat);
       }
 
       materials[slot] = mat;
@@ -2778,20 +2928,29 @@ class LevelMaterialCache {
           level_3999: makeHubLeafMat(0xd13bf7),
         },
         goldPhiMat: new THREE.MeshStandardMaterial({ color: 0xd9a832, roughness: 0.25, metalness: 0.88, envMapIntensity: 1.3 }),
-        tileL37Mat: new THREE.MeshStandardMaterial({
-          map: createTileGridTexture("#f4f3ea", "#a6aba6"),
-          color: 0xf4f3ea,
+        tileL37Mat: applyL37TileWorldShader(new THREE.MeshStandardMaterial({
+          map: createTileGridTexture("#faf8f2", "#9aa19c"),
+          color: 0xfaf8f2,
           roughness: 0.30,
-          metalness: 0.05,
+          metalness: 0.04,
           envMapIntensity: 0.56,
-          normalScale: new THREE.Vector2(0.88, 0.88),
-        }),
+          normalScale: new THREE.Vector2(0.46, 0.46),
+        })),
+        l37BackSideTileMat: applyL37TileWorldShader(new THREE.MeshStandardMaterial({
+          map: createTileGridTexture("#faf8f2", "#9aa19c"),
+          color: 0xfaf8f2,
+          roughness: 0.30,
+          metalness: 0.04,
+          envMapIntensity: 0.52,
+          normalScale: new THREE.Vector2(0.46, 0.46),
+          side: THREE.BackSide,
+        })),
         l37WaterlineBandMat: new THREE.MeshStandardMaterial({
-          color: 0x3b665d,
+          color: 0x2d544c,
           roughness: 0.14,
-          metalness: 0.08,
+          metalness: 0.06,
           transparent: true,
-          opacity: 0.28,
+          opacity: 0.22,
           depthWrite: false,
           polygonOffset: true,
           polygonOffsetFactor: -1,
@@ -2949,17 +3108,58 @@ class LevelMaterialCache {
         l37PitWallMat: new THREE.MeshStandardMaterial({ color: 0x0d5c55, roughness: 0.42, metalness: 0.06 }),
         l37SteelMat: new THREE.MeshStandardMaterial({ color: 0xd0d8da, roughness: 0.22, metalness: 0.88 }),
         l37WarmGlowMat: new THREE.MeshBasicMaterial({ color: 0xffbc75 }),
-        l37CoolSlitMat: new THREE.MeshBasicMaterial({ color: 0x9fc2ff }),
-        l37DaySlitMat: new THREE.MeshBasicMaterial({ color: 0xfffdf2 }),
+        l37CoolSlitMat: new THREE.ShaderMaterial({
+          uniforms: {
+            uTop: { value: new THREE.Color(0x5274a8) },
+            uBot: { value: new THREE.Color(0xc5dcf2) },
+          },
+          vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+          fragmentShader: "uniform vec3 uTop; uniform vec3 uBot; varying vec2 vUv; void main(){ gl_FragColor = vec4(mix(uBot, uTop, smoothstep(0.0, 1.0, vUv.y)), 1.0); }",
+        }),
+        l37DaySlitMat: new THREE.ShaderMaterial({
+          uniforms: {
+            uTop: { value: new THREE.Color(0xeef5f4) },
+            uBot: { value: new THREE.Color(0xfff5d8) },
+          },
+          vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+          fragmentShader: "uniform vec3 uTop; uniform vec3 uBot; varying vec2 vUv; void main(){ gl_FragColor = vec4(mix(uBot, uTop, smoothstep(0.0, 1.0, vUv.y)), 1.0); }",
+        }),
         l37SkylightMat: new THREE.MeshBasicMaterial({ color: 0xfffef8 }),
-        l37SunBeamMat: new THREE.MeshBasicMaterial({
-          map: createDetailTexture("sunbeam_grad", 1, 1),
-          color: 0xfff6e0,
+        l37SunBeamMat: new THREE.ShaderMaterial({
           transparent: true,
-          opacity: 0.065,
-          blending: THREE.AdditiveBlending,
           depthWrite: false,
+          blending: THREE.AdditiveBlending,
           side: THREE.DoubleSide,
+          uniforms: {
+            uColor: { value: new THREE.Color(0xfff4d6) },
+          },
+          vertexShader: `
+            varying vec2 vUv;
+            varying vec3 vNrm;
+            varying vec3 vWPos;
+            void main() {
+              vUv = uv;
+              vec4 wp = modelMatrix * vec4(position, 1.0);
+              vWPos = wp.xyz;
+              vNrm = normalize(mat3(modelMatrix) * normal);
+              gl_Position = projectionMatrix * viewMatrix * wp;
+            }
+          `,
+          fragmentShader: `
+            uniform vec3 uColor;
+            varying vec2 vUv;
+            varying vec3 vNrm;
+            varying vec3 vWPos;
+            void main() {
+              vec3 V = normalize(cameraPosition - vWPos);
+              float edge = pow(abs(dot(normalize(vNrm), V)), 1.9);
+              float vert = smoothstep(0.0, 0.25, vUv.y) * smoothstep(1.0, 0.35, vUv.y);
+              float horiz = smoothstep(0.0, 0.42, vUv.x) * smoothstep(1.0, 0.58, vUv.x);
+              float a = edge * vert * horiz * 0.085;
+              if (a < 0.002) discard;
+              gl_FragColor = vec4(uColor, a);
+            }
+          `,
         }),
         l37MagentaArchMat: new THREE.MeshStandardMaterial({ color: 0xd938b8, emissive: 0xb01e94, emissiveIntensity: 0.65, roughness: 0.25 }),
         l37SunPatchMat: new THREE.MeshBasicMaterial({
@@ -3534,6 +3734,13 @@ class LevelMaterialCache {
         { repeat: [1, 1], slotName: "l37_white_tile" }
       );
       loadSharedPbr(
+        this.shared.l37BackSideTileMat,
+        "./assets/textures/tex_l37_white_tile.jpg",
+        "./assets/textures/tex_l37_white_tile_nrm.jpg",
+        "./assets/textures/tex_l37_white_tile_rgh.jpg",
+        { repeat: [1, 1], slotName: "l37_white_tile_back" }
+      );
+      loadSharedPbr(
         this.shared.l188CarpetMat,
         "./assets/textures/tex_l188_carpet.jpg",
         "./assets/textures/tex_l188_carpet_nrm.jpg",
@@ -3677,7 +3884,7 @@ class LevelMaterialCache {
 // ---------------------------------------------------------------------------
 // Three.js Scene, PBR Reflections & Shadow-Enabled Renderer Setup
 // ---------------------------------------------------------------------------
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true, powerPreference: "high-performance" });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -3759,16 +3966,16 @@ function getLevelEnvironmentTexture(levelId) {
     }
     disposables.push(stripGeo);
   } else if (levelId === "level_37") {
-    // Canonical Poolrooms bounce: warm cream skylight overhead + deep muted sage-jade shadow walls & emerald water bounce
-    envScene.background = new THREE.Color(0x415952);
+    // Canonical Poolrooms bounce: warm cream skylight overhead + muted pale sage walls & gentle emerald water bounce
+    envScene.background = new THREE.Color(0x6e807b);
     const floorGeo = new THREE.PlaneGeometry(24, 24);
-    const floorMat = new THREE.MeshBasicMaterial({ color: 0x298c7a, side: THREE.DoubleSide });
+    const floorMat = new THREE.MeshBasicMaterial({ color: 0x45786e, side: THREE.DoubleSide });
     const floorBounce = new THREE.Mesh(floorGeo, floorMat);
     floorBounce.position.set(0, -6.0, 0);
     floorBounce.rotation.x = -Math.PI / 2;
     envScene.add(floorBounce);
     const slitGeo = new THREE.PlaneGeometry(14, 2.8);
-    const slitMat = new THREE.MeshBasicMaterial({ color: 0xfff5dc, side: THREE.DoubleSide });
+    const slitMat = new THREE.MeshBasicMaterial({ color: 0xfff8e6, side: THREE.DoubleSide });
     for (const sz of [-3.4, 3.4]) {
       const slit = new THREE.Mesh(slitGeo, slitMat);
       slit.position.set(0, 6.0, sz);
@@ -3866,9 +4073,21 @@ const pointLightPool = Array.from({ length: POINT_LIGHT_POOL_SIZE }, () => {
 const L3999_ACCENT_POOL_SIZE = 6;
 const l3999AccentLightPool = Array.from({ length: L3999_ACCENT_POOL_SIZE }, () => {
   const pt = new THREE.PointLight(0xffffff, 0, 6.2, 2);
-  scene.add(pt);
   return pt;
 });
+let l3999AccentLightsAttached = false;
+function setL3999AccentLightsAttached(attach) {
+  if (attach && !l3999AccentLightsAttached) {
+    for (const pt of l3999AccentLightPool) scene.add(pt);
+    l3999AccentLightsAttached = true;
+  } else if (!attach && l3999AccentLightsAttached) {
+    for (const pt of l3999AccentLightPool) {
+      pt.intensity = 0;
+      scene.remove(pt);
+    }
+    l3999AccentLightsAttached = false;
+  }
+}
 let l3999AccentLights = [];
 let l3999Rosatin2FLights = [];
 let lastAccentPoolState = { x: NaN, y: NaN, z: NaN, chunkVer: -1, inNat: null };
@@ -4794,6 +5013,359 @@ function escapeHtml(str) {
 // Chunk Mesh Builder & Strict Disposal (InstancedMesh Batched)
 // ---------------------------------------------------------------------------
 const l37WaterShaderMats = new Set();
+const l37WaterMeshes = new Set();
+const l37PortalMeshes = new Map(); // portalId -> { mesh, def, mat }
+let l37ReflectRT = null;
+let l37PortalRT = null;
+let l37LastDirSnapX = NaN;
+let l37LastDirSnapZ = NaN;
+let l37ShiftTimer = 0;
+let l37ShiftDistAccum = 0;
+let l37LastChunkKey = "";
+const l37PrevPortalSigned = new Map(); // portalId -> signed dist previous frame
+
+const _l37MirrorCam = new THREE.PerspectiveCamera();
+const _l37PortalCam = new THREE.PerspectiveCamera();
+const _l37TmpMatA = new THREE.Matrix4();
+const _l37TmpMatB = new THREE.Matrix4();
+const _l37RotY180 = new THREE.Matrix4().makeRotationY(Math.PI);
+const _l37TmpVec = new THREE.Vector3();
+const _l37TmpVec2 = new THREE.Vector3();
+const _l37TmpPlane = new THREE.Plane();
+const _l37ClipQ = new THREE.Vector4();
+const _l37ClipC = new THREE.Vector4();
+const _l37PortalFrustum = new THREE.Frustum();
+const _l37PortalProjView = new THREE.Matrix4();
+
+function getL37PortalDef(portalId) {
+  return L37_PORTALS.find((p) => p.id === portalId) || null;
+}
+
+const _l37TmpQuat = new THREE.Quaternion();
+const _l37UpAxis = new THREE.Vector3(0, 1, 0);
+const _l37UnitScale = new THREE.Vector3(1, 1, 1);
+const _l37TmpInvA = new THREE.Matrix4();
+const _l37TmpRotOnly = new THREE.Matrix4();
+
+function getL37PortalMatrix(def, targetMat) {
+  _l37TmpQuat.setFromAxisAngle(_l37UpAxis, def.rotY || 0);
+  _l37TmpVec.set(def.x, def.y + (def.h || 2.1) * 0.5, def.z);
+  targetMat.compose(_l37TmpVec, _l37TmpQuat, _l37UnitScale);
+  return targetMat;
+}
+
+function applyObliqueNearPlane(projMatrix, viewClipPlane) {
+  const e = projMatrix.elements;
+  const c = _l37ClipC.set(
+    viewClipPlane.normal.x,
+    viewClipPlane.normal.y,
+    viewClipPlane.normal.z,
+    viewClipPlane.constant
+  );
+  _l37ClipQ.set(
+    (Math.sign(c.x) + e[8]) / e[0],
+    (Math.sign(c.y) + e[9]) / e[5],
+    -1.0,
+    (1.0 + e[10]) / e[14]
+  );
+  const dot = c.dot(_l37ClipQ);
+  if (Math.abs(dot) < 1e-5) return;
+  c.multiplyScalar(2.0 / dot);
+  e[2] = c.x;
+  e[6] = c.y;
+  e[10] = c.z + 1.0;
+  e[14] = c.w;
+}
+
+function ensureL37RenderTargets() {
+  const w = Math.max(320, renderer.domElement.width || window.innerWidth);
+  const h = Math.max(180, renderer.domElement.height || window.innerHeight);
+  const rw = Math.max(256, Math.floor(w * 0.5));
+  const rh = Math.max(144, Math.floor(h * 0.5));
+  const pw = Math.max(320, Math.floor(w * 0.75));
+  const ph = Math.max(180, Math.floor(h * 0.75));
+  if (!l37ReflectRT || l37ReflectRT.width !== rw || l37ReflectRT.height !== rh) {
+    if (l37ReflectRT) l37ReflectRT.dispose();
+    l37ReflectRT = new THREE.WebGLRenderTarget(rw, rh, {
+      type: THREE.HalfFloatType,
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+      depthBuffer: true,
+    });
+    l37WaterGlobalUniforms.uReflectTex.value = l37ReflectRT.texture;
+  }
+  if (!l37PortalRT || l37PortalRT.width !== pw || l37PortalRT.height !== ph) {
+    if (l37PortalRT) l37PortalRT.dispose();
+    l37PortalRT = new THREE.WebGLRenderTarget(pw, ph, {
+      type: THREE.HalfFloatType,
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+      depthBuffer: true,
+    });
+  }
+  l37WaterGlobalUniforms.uResolution.value.set(w, h);
+}
+
+function disposeL37RenderTargets() {
+  if (l37ReflectRT) {
+    l37ReflectRT.dispose();
+    l37ReflectRT = null;
+  }
+  if (l37PortalRT) {
+    l37PortalRT.dispose();
+    l37PortalRT = null;
+  }
+  l37WaterGlobalUniforms.uReflectTex.value = null;
+  l37WaterGlobalUniforms.uUsePlanar.value = 0.0;
+}
+
+function snapL37DirLight(px, pz) {
+  const gx = Math.round(px / 8) * 8;
+  const gz = Math.round(pz / 8) * 8;
+  if (gx === l37LastDirSnapX && gz === l37LastDirSnapZ) return;
+  l37LastDirSnapX = gx;
+  l37LastDirSnapZ = gz;
+  // Crisp slanted warm-cream Poolrooms sunlight following player region on 8m grid (zero per-frame shadow cost)
+  sunsetDirLight.position.set(gx + 8, 13.5, gz - 26);
+  sunsetDirLight.target.position.set(gx, 0, gz);
+  sunsetDirLight.target.updateMatrixWorld();
+  invalidateStaticShadows();
+}
+
+function createL37PortalSurfaceMaterial() {
+  return new THREE.ShaderMaterial({
+    depthWrite: true,
+    transparent: false,
+    uniforms: {
+      uPortalTex: { value: null },
+      uResolution: { value: new THREE.Vector2(960, 540) },
+      uReady: { value: 0.0 },
+    },
+    vertexShader: `
+      void main() {
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform sampler2D uPortalTex;
+      uniform vec2 uResolution;
+      uniform float uReady;
+      void main() {
+        if (uReady < 0.5) {
+          gl_FragColor = vec4(0.01, 0.045, 0.04, 1.0);
+          return;
+        }
+        vec2 suv = clamp(gl_FragCoord.xy / max(vec2(1.0), uResolution), vec2(0.002), vec2(0.998));
+        gl_FragColor = vec4(texture2D(uPortalTex, suv).rgb, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `,
+  });
+}
+
+function renderL37WaterReflection() {
+  if (state.currentLevelId !== "level_37" || l37WaterMeshes.size === 0) {
+    l37WaterGlobalUniforms.uUsePlanar.value = 0.0;
+    return;
+  }
+  const eyeY = state.player.feetY + state.player.eyeHeight;
+  if (eyeY <= L37_WATER_SURFACE_Y + 0.03) {
+    l37WaterGlobalUniforms.uUsePlanar.value = 0.0;
+    return;
+  }
+  ensureL37RenderTargets();
+  const prevTarget = renderer.getRenderTarget();
+  const prevShadowAuto = renderer.shadowMap.autoUpdate;
+  renderer.shadowMap.autoUpdate = false;
+
+  // Hide water planes & portal quads to avoid self-reflection / recursion
+  const hidden = [];
+  for (const wm of l37WaterMeshes) {
+    if (wm.visible) {
+      wm.visible = false;
+      hidden.push(wm);
+    }
+  }
+  for (const p of l37PortalMeshes.values()) {
+    if (p.mesh.visible) {
+      p.mesh.visible = false;
+      hidden.push(p.mesh);
+    }
+  }
+
+  camera.updateMatrixWorld();
+  camera.getWorldDirection(_l37TmpVec);
+  const ry = 2.0 * L37_WATER_SURFACE_Y - camera.position.y;
+  _l37MirrorCam.fov = camera.fov;
+  _l37MirrorCam.aspect = camera.aspect;
+  _l37MirrorCam.near = camera.near;
+  _l37MirrorCam.far = camera.far;
+  _l37MirrorCam.position.set(camera.position.x, ry, camera.position.z);
+  _l37MirrorCam.up.set(0, 1, 0);
+  _l37MirrorCam.lookAt(
+    camera.position.x + _l37TmpVec.x * 12.0,
+    ry - _l37TmpVec.y * 12.0,
+    camera.position.z + _l37TmpVec.z * 12.0
+  );
+  _l37MirrorCam.updateMatrixWorld();
+  _l37MirrorCam.updateProjectionMatrix();
+
+  // Clip underwater geometry below water plane so reflection contains only above-water architecture
+  _l37TmpPlane.set(new THREE.Vector3(0, 1, 0), -(L37_WATER_SURFACE_Y - 0.02));
+  _l37TmpPlane.applyMatrix4(_l37MirrorCam.matrixWorldInverse);
+  applyObliqueNearPlane(_l37MirrorCam.projectionMatrix, _l37TmpPlane);
+
+  renderer.setRenderTarget(l37ReflectRT);
+  renderer.clear();
+  renderer.render(scene, _l37MirrorCam);
+  renderer.setRenderTarget(prevTarget);
+  renderer.shadowMap.autoUpdate = prevShadowAuto;
+
+  for (const obj of hidden) obj.visible = true;
+  l37WaterGlobalUniforms.uUsePlanar.value = 1.0;
+}
+
+function renderL37Portals() {
+  if (state.currentLevelId !== "level_37" || l37PortalMeshes.size === 0) return;
+  camera.updateMatrixWorld();
+  _l37PortalProjView.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  _l37PortalFrustum.setFromProjectionMatrix(_l37PortalProjView);
+  camera.getWorldDirection(_l37TmpVec);
+
+  let best = null;
+  let bestDistSq = 26.0 * 26.0;
+  for (const entry of l37PortalMeshes.values()) {
+    entry.mat.uniforms.uReady.value = 0.0;
+    const { def, mesh } = entry;
+    const dx = def.x - camera.position.x;
+    const dy = (def.y + (def.h || 2.1) * 0.5) - camera.position.y;
+    const dz = def.z - camera.position.z;
+    const distSq = dx * dx + dy * dy + dz * dz;
+    if (distSq > bestDistSq) continue;
+    // Front-side visibility check (normal faces outward toward approaching player)
+    const nx = Math.sin(def.rotY || 0);
+    const nz = Math.cos(def.rotY || 0);
+    const camDot = (camera.position.x - def.x) * nx + (camera.position.z - def.z) * nz;
+    if (camDot <= 0.02) continue;
+    const lookDot = (dx * _l37TmpVec.x + dy * _l37TmpVec.y + dz * _l37TmpVec.z) / Math.max(0.01, Math.sqrt(distSq));
+    if (lookDot < -0.15) continue;
+    if (!_l37PortalFrustum.intersectsObject(mesh)) continue;
+    bestDistSq = distSq;
+    best = entry;
+  }
+  if (!best) return;
+
+  const pairDef = getL37PortalDef(best.def.pairId);
+  if (!pairDef) return;
+  ensureL37RenderTargets();
+  // Ensure destination chunk stays loaded in memory before drawing portal view
+  chunkManager.ensureChunkLoaded?.(pairDef.x, pairDef.z);
+
+  getL37PortalMatrix(best.def, _l37TmpMatA);
+  getL37PortalMatrix(pairDef, _l37TmpMatB);
+  _l37TmpInvA.copy(_l37TmpMatA).invert();
+  _l37PortalCam.fov = camera.fov;
+  _l37PortalCam.aspect = camera.aspect;
+  _l37PortalCam.near = camera.near;
+  _l37PortalCam.far = camera.far;
+  _l37PortalCam.matrixAutoUpdate = false;
+  _l37PortalCam.matrixWorld.copy(_l37TmpMatB).multiply(_l37RotY180).multiply(_l37TmpInvA).multiply(camera.matrixWorld);
+  _l37PortalCam.matrixWorldInverse.copy(_l37PortalCam.matrixWorld).invert();
+  _l37PortalCam.projectionMatrix.copy(camera.projectionMatrix);
+  // Extract world position so water shader Fresnel/fog uses virtual camera position
+  _l37PortalCam.position.setFromMatrixPosition(_l37PortalCam.matrixWorld);
+
+  // Oblique near-plane clipping strictly along exit portal B's plane facing outward (+Z_B)
+  const bNx = Math.sin(pairDef.rotY || 0);
+  const bNz = Math.cos(pairDef.rotY || 0);
+  const bPlanePt = _l37TmpVec2.set(pairDef.x + bNx * 0.04, pairDef.y + 1.0, pairDef.z + bNz * 0.04);
+  _l37TmpPlane.setFromNormalAndCoplanarPoint(_l37TmpVec.set(bNx, 0, bNz), bPlanePt);
+  _l37TmpPlane.applyMatrix4(_l37PortalCam.matrixWorldInverse);
+  if (_l37TmpPlane.constant < -0.02) {
+    applyObliqueNearPlane(_l37PortalCam.projectionMatrix, _l37TmpPlane);
+  }
+
+  const prevTarget = renderer.getRenderTarget();
+  const prevShadowAuto = renderer.shadowMap.autoUpdate;
+  const prevReflect = l37WaterGlobalUniforms.uUsePlanar.value;
+  renderer.shadowMap.autoUpdate = false;
+  // Disable recursive planar reflection & prevent double-tonemapping water inside linear portal RT
+  l37WaterGlobalUniforms.uUsePlanar.value = 0.0;
+  l37WaterGlobalUniforms.uInLinearRT.value = 1.0;
+  best.mesh.visible = false;
+  const pairEntry = l37PortalMeshes.get(pairDef.id);
+  const pairWasVis = pairEntry ? pairEntry.mesh.visible : false;
+  if (pairEntry) pairEntry.mesh.visible = false;
+
+  renderer.setRenderTarget(l37PortalRT);
+  renderer.clear();
+  renderer.render(scene, _l37PortalCam);
+  renderer.setRenderTarget(prevTarget);
+  renderer.shadowMap.autoUpdate = prevShadowAuto;
+  l37WaterGlobalUniforms.uUsePlanar.value = prevReflect;
+  l37WaterGlobalUniforms.uInLinearRT.value = 0.0;
+  best.mesh.visible = true;
+  if (pairEntry) pairEntry.mesh.visible = pairWasVis;
+
+  const w = Math.max(320, renderer.domElement.width || window.innerWidth);
+  const h = Math.max(180, renderer.domElement.height || window.innerHeight);
+  best.mat.uniforms.uPortalTex.value = l37PortalRT.texture;
+  best.mat.uniforms.uResolution.value.set(w, h);
+  best.mat.uniforms.uReady.value = 1.0;
+}
+
+function checkL37PortalTraversal() {
+  if (state.currentLevelId !== "level_37" || state.spectatorMode || L37_PORTALS.length === 0) return false;
+  for (const def of L37_PORTALS) {
+    const nx = Math.sin(def.rotY || 0);
+    const nz = Math.cos(def.rotY || 0);
+    const rx = Math.cos(def.rotY || 0);
+    const rz = -Math.sin(def.rotY || 0);
+    const dx = state.player.x - def.x;
+    const dz = state.player.z - def.z;
+    const signed = dx * nx + dz * nz;
+    const localX = dx * rx + dz * rz;
+    const prev = l37PrevPortalSigned.has(def.id) ? l37PrevPortalSigned.get(def.id) : signed;
+    l37PrevPortalSigned.set(def.id, signed);
+    const insideAperture =
+      Math.abs(localX) <= (def.w || 2.1) * 0.56 &&
+      state.player.feetY >= def.y - 0.3 &&
+      state.player.feetY <= def.y + (def.h || 2.1) - 0.1;
+    if (insideAperture && prev > 0.02 && signed <= 0.02 && signed >= -0.65) {
+      const pairDef = getL37PortalDef(def.pairId);
+      if (!pairDef) continue;
+      getL37PortalMatrix(def, _l37TmpMatA);
+      getL37PortalMatrix(pairDef, _l37TmpMatB);
+      const xform = _l37TmpMatB.clone().multiply(_l37RotY180).multiply(_l37TmpMatA.clone().invert());
+      const pVec = new THREE.Vector3(state.player.x, state.player.feetY, state.player.z).applyMatrix4(xform);
+      const bNx = Math.sin(pairDef.rotY || 0);
+      const bNz = Math.cos(pairDef.rotY || 0);
+      state.player.x = pVec.x + bNx * 0.28;
+      state.player.z = pVec.z + bNz * 0.28;
+      state.player.feetY = Math.max(0, pairDef.y + (state.player.feetY - def.y));
+      // Rotate look yaw by portal transform
+      const fwd = new THREE.Vector3(-Math.sin(state.player.yaw), 0, -Math.cos(state.player.yaw));
+      const rotOnly = new THREE.Matrix4().extractRotation(xform);
+      fwd.applyMatrix4(rotOnly).normalize();
+      state.player.yaw = Math.atan2(-fwd.x, -fwd.z);
+      // Reset previous signed distances so destination portal does not immediately bounce player back
+      l37PrevPortalSigned.clear();
+      for (const p2 of L37_PORTALS) {
+        const n2x = Math.sin(p2.rotY || 0);
+        const n2z = Math.cos(p2.rotY || 0);
+        l37PrevPortalSigned.set(p2.id, (state.player.x - p2.x) * n2x + (state.player.z - p2.z) * n2z);
+      }
+      chunkManager.update(state.player.x, state.player.z);
+      updateChunkVisibility();
+      snapL37DirLight(state.player.x, state.player.z);
+      updateHudTelemetry();
+      addLog(`[NON-EUCLIDEAN] アーチをくぐり抜けると、${pairDef.label} 空間が途切れなく繋がっていた……`);
+      return true;
+    }
+  }
+  return false;
+}
 let chunkVersion = 0;
 let lastLightPoolState = { x: NaN, y: NaN, z: NaN, level: "", isolated: null, chunkVer: -1, lightHex: -1, candidates: [] };
 let lastL3999Atmos = { b: NaN, hb: NaN, cloud: NaN, aerial: null };
@@ -5035,6 +5607,10 @@ function disposeChunkGroup(group) {
     }
     if (obj.userData?.isL37WaterShader && obj.material) {
       l37WaterShaderMats.delete(obj.material);
+      l37WaterMeshes.delete(obj);
+    }
+    if (obj.userData?.l37PortalId) {
+      l37PortalMeshes.delete(obj.userData.l37PortalId);
     }
     if (obj.userData?.ownDepthTex) {
       obj.userData.ownDepthTex.dispose();
@@ -5719,12 +6295,6 @@ function buildChunkGroup(chunkData) {
         const inCut = rectCutouts.some((c) => mx >= c.minX && mx <= c.maxX && mz >= c.minZ && mz <= c.maxZ);
         if (!inCut) {
           batch.add(getSharedBoxGeo(sw, 0.08, sd, L37_TILE_SIZE), mats.floor, { x: mx, y: -0.04, z: mz, receiveShadow: true });
-          if (s.l37CausticsMat) {
-            batch.add(SHARED_GEOS.plane, s.l37CausticsMat, { x: mx, y: 0.012, z: mz, rx: -Math.PI / 2, sx: sw, sy: sd });
-          }
-          if (s.l37CausticsMatB) {
-            batch.add(SHARED_GEOS.plane, s.l37CausticsMatB, { x: mx, y: 0.018, z: mz, rx: -Math.PI / 2, sx: sw, sy: sd });
-          }
         }
       }
     }
@@ -5749,7 +6319,7 @@ function buildChunkGroup(chunkData) {
         }
         capUv.needsUpdate = true;
         const capMesh = new THREE.Mesh(capGeo, s.tileL37Mat);
-        capMesh.position.set(c.cx, 0.002, c.cz);
+        capMesh.position.set(c.cx, 0.0, c.cz);
         capMesh.receiveShadow = true;
         group.add(capMesh);
       }
@@ -5998,14 +6568,17 @@ function buildChunkGroup(chunkData) {
           ceilMesh.position.set(centerX, h, centerZ);
           ceilMesh.receiveShadow = true;
           group.add(ceilMesh);
-          // Hollow vertical tiled shaft wall rising upward inside the ceiling opening (exact 18cm square tiles!)
-          const holeShaftGeo = getL37CylinderGeo(holeR, 2.2, 32, true);
-          const holeShaftMat = s.tileL37Mat.clone();
-          holeShaftMat.side = THREE.BackSide;
-          const holeShaft = new THREE.Mesh(holeShaftGeo, holeShaftMat);
-          holeShaft.position.set(sp.x, h + 1.1, sp.z);
-          holeShaft.userData = { ownMaterial: true };
+          // Hollow vertical tiled shaft wall rising upward into a bright OPEN cream-white sky well (Level-37-1.gif!)
+          const holeShaftGeo = getL37CylinderGeo(holeR, 2.8, 32, true);
+          const holeShaft = new THREE.Mesh(holeShaftGeo, s.l37BackSideTileMat);
+          holeShaft.position.set(sp.x, h + 1.4, sp.z);
+          holeShaft.userData = { sharedGeo: true };
           group.add(holeShaft);
+          const skyWellGeo = new THREE.CircleGeometry(holeR + 0.02, 32);
+          skyWellGeo.rotateX(Math.PI / 2);
+          const skyWell = new THREE.Mesh(skyWellGeo, s.l37SkylightMat);
+          skyWell.position.set(sp.x, h + 2.75, sp.z);
+          group.add(skyWell);
         } else {
           const ceilTile = chunkData.levelId === "level_37" ? L37_TILE_SIZE : 3.0;
           batch.add(getSharedBoxGeo(CHUNK_WORLD_SIZE, slabT, CHUNK_WORLD_SIZE, ceilTile), mats.ceiling, {
@@ -8665,6 +9238,7 @@ function buildChunkGroup(chunkData) {
       wMesh.scale.set(prop.w || 24.0, prop.d || 24.0, 1);
       wMesh.userData = { ownMaterial: true, ownDepthTex: depthTex, isL37WaterShader: true };
       l37WaterShaderMats.add(waterShaderMat);
+      l37WaterMeshes.add(wMesh);
       group.add(wMesh);
     } else if (prop.kind === "L37_CURVED_WALL") {
       const span = Math.abs((prop.endAng ?? Math.PI * 0.5) - (prop.startAng ?? 0));
@@ -8894,15 +9468,13 @@ function buildChunkGroup(chunkData) {
         }
       } else {
         // Real recessed white-tiled floor slab at y=-depth + 4 vertical basin walls (-depth..0.0)
+        // Caustics now project dynamically onto floor & all 4 submerged basin walls via tileL37Mat.onBeforeCompile!
         batch.add(getSharedBoxGeo(bw, 0.08, bd, L37_TILE_SIZE), s.tileL37Mat, {
           x: prop.x,
           y: -depth - 0.04,
           z: prop.z,
           receiveShadow: true,
         });
-        if (s.l37CausticsMat) {
-          batch.add(SHARED_GEOS.plane, s.l37CausticsMat, { x: prop.x, y: -depth + 0.014, z: prop.z, rx: -Math.PI / 2, sx: bw - 0.08, sy: bd - 0.08 });
-        }
         for (const [rx, rz, rw, rd] of [
           [0, -bd * 0.5, bw + 0.08, 0.12],
           [0, bd * 0.5, bw + 0.08, 0.12],
@@ -8996,7 +9568,7 @@ function buildChunkGroup(chunkData) {
           receiveShadow: true,
         });
       }
-      batch.add(getSharedBoxGeo(2.78, 0.36, 0.56, 2.0), s.tileL37Mat, {
+      batch.add(getSharedBoxGeo(2.78, 0.36, 0.56, L37_TILE_SIZE), s.tileL37Mat, {
         x: prop.x,
         y: 2.72,
         z: prop.z,
@@ -9054,10 +9626,10 @@ function buildChunkGroup(chunkData) {
           receiveShadow: true,
         });
       }
-      // Spiral stair column rises cleanly through the real open circular hole in the ceiling (no cap blocking hole!)
-      batch.add(getL37CylinderGeo(1.66, 0.24, 32, false), s.tileL37Mat, {
+      // Spiral stair column rises openly into the glowing circular sky well overhead (no solid cap lid!)
+      batch.add(getL37CylinderGeo(0.46, 0.16, 28, false), s.tileL37Mat, {
         x: prop.x,
-        y: h + 2.2,
+        y: h + 0.08,
         z: prop.z,
       });
     } else if (prop.kind === "L37_DEEP_PIT") {
@@ -9067,19 +9639,17 @@ function buildChunkGroup(chunkData) {
       const pitDepth = prop.depth || 4.2;
       const stepCount = prop.steps || 24;
       const shaftGeo = getL37CylinderGeo(shaftR, pitDepth, 36, true);
-      const shaftMat = s.tileL37Mat.clone();
-      shaftMat.side = THREE.BackSide;
-      const shaftMesh = new THREE.Mesh(shaftGeo, shaftMat);
+      const shaftMesh = new THREE.Mesh(shaftGeo, s.l37BackSideTileMat);
       shaftMesh.position.set(prop.x, -pitDepth * 0.5, prop.z);
-      shaftMesh.userData = { ownMaterial: true };
+      shaftMesh.userData = { sharedGeo: true };
       group.add(shaftMesh);
-      // Wet waterline meniscus band inside the upper lip of the abyssal shaft (Level-37-6.gif contrast edge)
-      const lipGeo = new THREE.CylinderGeometry(shaftR - 0.004, shaftR - 0.004, 0.34, 36, 1, true);
+      // Wet waterline meniscus band inside the upper lip of the abyssal shaft (submerged flush below y=0.28!)
+      const lipGeo = getL37CylinderGeo(shaftR - 0.004, 0.24, 36, true);
       const lipMat = s.l37WaterlineBandMat.clone();
       lipMat.side = THREE.BackSide;
       const lipMesh = new THREE.Mesh(lipGeo, lipMat);
-      lipMesh.position.set(prop.x, 0.14, prop.z);
-      lipMesh.userData = { ownMaterial: true };
+      lipMesh.position.set(prop.x, 0.06, prop.z);
+      lipMesh.userData = { sharedGeo: true, ownMaterial: true };
       group.add(lipMesh);
       batch.add(getSharedPipeGeometry(shaftR + 0.04, 0.16, 32), s.l37PitVoidMat, {
         x: prop.x,
@@ -9131,16 +9701,40 @@ function buildChunkGroup(chunkData) {
       aMesh.castShadow = true;
       aMesh.receiveShadow = true;
       group.add(aMesh);
-      // Pitch-black recessed back closure creating depth inside the low arch tunnel
-      batch.add(SHARED_GEOS.box, s.l37PitVoidMat, {
-        x: prop.x - sinR * 0.58,
-        y: ah * 0.5,
-        z: prop.z - cosR * 0.58,
-        ry: rot,
-        sx: hr * 2.1,
-        sy: ah,
-        sz: 0.14,
-      });
+      if (prop.isPortal && prop.portalId) {
+        const pDef = getL37PortalDef(prop.portalId);
+        if (pDef) {
+          const pMat = createL37PortalSurfaceMaterial();
+          const pShape = new THREE.Shape();
+          pShape.moveTo(-(hr + 0.02), 0);
+          pShape.lineTo(-(hr + 0.02), ah - hr);
+          pShape.absarc(0, ah - hr, hr + 0.02, Math.PI, 0, true);
+          pShape.lineTo(hr + 0.02, 0);
+          pShape.closePath();
+          const pGeo = new THREE.ShapeGeometry(pShape, 24);
+          const pMesh = new THREE.Mesh(pGeo, pMat);
+          // Inset portal surface cleanly inside center of thick 0.72m arch soffit (no hollow double rim!)
+          const pSin = Math.sin(pDef.rotY || 0);
+          const pCos = Math.cos(pDef.rotY || 0);
+          pMesh.position.set(pDef.x - pSin * 0.18, pDef.y, pDef.z - pCos * 0.18);
+          pMesh.rotation.y = pDef.rotY || 0;
+          pMesh.renderOrder = 6;
+          pMesh.userData = { noBatch: true, ownMaterial: true, l37PortalId: pDef.id };
+          group.add(pMesh);
+          l37PortalMeshes.set(pDef.id, { mesh: pMesh, def: pDef, mat: pMat });
+        }
+      } else {
+        // Pitch-black recessed back closure creating depth inside the low arch tunnel
+        batch.add(SHARED_GEOS.box, s.l37PitVoidMat, {
+          x: prop.x - sinR * 0.58,
+          y: ah * 0.5,
+          z: prop.z - cosR * 0.58,
+          ry: rot,
+          sx: hr * 2.1,
+          sy: ah,
+          sz: 0.14,
+        });
+      }
     } else if (prop.kind === "L37_FLOOR_SLOT") {
       // Exact PoolroomsThemeBg.jpg / Poolrooms-4.gif iconic low dark rectangular opening right above waterline
       const rot = prop.rotY || 0;
@@ -9238,25 +9832,27 @@ function buildChunkGroup(chunkData) {
         });
       }
     } else if (prop.kind === "L37_SUN_PATCH") {
+      // Submerged sunlight boost below water surface (zero hovering decal above water!)
       batch.add(SHARED_GEOS.plane, s.l37SunPatchMat, {
         x: prop.x,
-        y: 0.31,
+        y: 0.008,
         z: prop.z,
         rx: -Math.PI / 2,
-        sx: 4.8,
-        sy: 4.8,
+        sx: 4.4,
+        sy: 4.4,
       });
     } else if (prop.kind === "L37_SUN_BEAM") {
-      // Soft crossed gradient sunbeam planes scaled cleanly to ceiling height
-      for (const ryBeam of [0, Math.PI / 2]) {
+      // Soft Fresnel-faded light shaft aligned precisely to sunsetDirLight direction (8, 13.5, -26)
+      for (const ryBeam of [0.22, Math.PI * 0.5 + 0.22]) {
         batch.add(SHARED_GEOS.plane, s.l37SunBeamMat, {
           x: prop.x,
-          y: h * 0.46,
+          y: h * 0.48,
           z: prop.z,
+          rx: 0.28,
           ry: ryBeam,
-          rz: -0.26,
-          sx: 2.4,
-          sy: h * 0.88,
+          rz: -0.18,
+          sx: 2.3,
+          sy: h * 0.92,
         });
       }
     } else if (prop.kind === "L178E_COURTYARD_GROUND") {
@@ -16275,13 +16871,14 @@ function buildChunkGroup(chunkData) {
         [-1.14, 0, 0.2, 2.08],
         [1.14, 0, 0.2, 2.08],
       ]) {
-        batch.add(getSharedBoxGeo(fw, 0.24, fd, 1.5), s.tileL37Mat, {
+        batch.add(getSharedBoxGeo(fw, 0.24, fd, L37_TILE_SIZE), s.tileL37Mat, {
           x: lt.x + fx,
           y: lt.y - 0.04,
           z: lt.z + fz,
         });
       }
-      batch.add(SHARED_GEOS.box, s.l37SkylightMat, { x: lt.x, y: lt.y + 0.02, z: lt.z, ry, sx: 2.1, sy: 0.06, sz: 2.1 });
+      batch.add(SHARED_GEOS.box, s.l37SkylightMat, { x: lt.x, y: lt.y + 0.08, z: lt.z, ry, sx: 2.1, sy: 0.06, sz: 2.1 });
+      continue; // Skip flat sprite halo cutting across recessed skylight well!
     } else if (chunkData.levelId === "level_178_eta") {
       // Wikidot Photos 1 & 2 hanging paper lanterns suspended on cords from cedar ceiling
       batch.add(getSharedPipeGeometry(0.015, 0.46, 6), s.gantryMat, { x: lt.x, y: lt.y - 0.23, z: lt.z });
@@ -16441,10 +17038,18 @@ function applyLevelEnvironment(levelId) {
   const levelData = getLevelData(levelId);
   const env = levelData.environment;
 
+  // Detach unused Level 3999 accent lights outside level_3999 to halve point-light shader loops!
+  setL3999AccentLightsAttached(levelId === "level_3999");
+
   scene.background = new THREE.Color(env.fogColor);
   scene.fog = new THREE.FogExp2(env.fogColor, env.fogDensity);
   scene.environment = getLevelEnvironmentTexture(levelId);
+  renderer.toneMapping = levelId === "level_37" ? THREE.AgXToneMapping : THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = env.exposure ?? 1.05;
+  if (ui.camcorderVignette) {
+    // Respect user directive: Level 37 must be crisp naked-eye architecture with zero camera vignette overlay
+    ui.camcorderVignette.classList.toggle("hidden", levelId === "level_37" ? true : !state.camcorderVisible);
+  }
   camera.far =
     levelId === "level_3999"
       ? 420
@@ -16495,13 +17100,16 @@ function applyLevelEnvironment(levelId) {
     sunsetDirLight.intensity = 0.72;
     sunsetDirLight.castShadow = false;
   } else if (levelId === "level_37") {
-    // Crisp slanted warm-cream sunlight casting stark oasis-vs-jade-shadow across white ceramic columns & spiral stairs
-    sunsetDirLight.color.setHex(0xfff3d4);
-    sunsetDirLight.position.set(18, 13.5, -14);
-    sunsetDirLight.target.position.set(10, 0, 12);
-    sunsetDirLight.intensity = 2.65;
+    // Crisp slanted warm-cream sunlight casting stark oasis-vs-pine-shadow across white ceramic columns & spiral stairs
+    sunsetDirLight.color.setHex(0xffeec2);
+    sunsetDirLight.intensity = 4.4;
     sunsetDirLight.castShadow = true;
-    invalidateStaticShadows();
+    l37LastDirSnapX = NaN;
+    l37LastDirSnapZ = NaN;
+    snapL37DirLight(state.player.x, state.player.z);
+    const sunDir = new THREE.Vector3(8, 13.5, -26).normalize();
+    l37TileShaderUniforms.uSunDir.value.copy(sunDir);
+    l37WaterGlobalUniforms.uSunDir.value.copy(sunDir);
   } else {
     sunsetDirLight.intensity = 0;
     sunsetDirLight.castShadow = false;
@@ -16615,6 +17223,17 @@ function switchLevel(targetLevelId, spawnPos = { x: 1.5, z: 1.5 }, reason = "", 
   state.l3999VendingCooldownUntil = 0;
   if (state.l3999NatatoriumRooms) state.l3999NatatoriumRooms.clear();
   l37WaterShaderMats.clear();
+  l37WaterMeshes.clear();
+  l37PortalMeshes.clear();
+  l37PrevPortalSigned.clear();
+  l37LastDirSnapX = NaN;
+  l37LastDirSnapZ = NaN;
+  l37ShiftTimer = 0;
+  l37ShiftDistAccum = 0;
+  l37LastChunkKey = "";
+  if (targetLevelId !== "level_37") {
+    disposeL37RenderTargets();
+  }
   chunkVersion += 1;
   lastLightPoolState.chunkVer = -1;
   lastL3999Atmos.b = NaN;
@@ -16647,6 +17266,24 @@ function switchLevel(targetLevelId, spawnPos = { x: 1.5, z: 1.5 }, reason = "", 
   updateChunkVisibility();
   audio.setLevelAmbience(targetLevelId);
 
+  if (state.currentLevelId === "level_37") {
+    // Open monumental atrium vista framing (clear of overpass slab, looking NE across glassy water toward spiral skywell!)
+    if (spawnPos.x === 1.5 && spawnPos.z === 1.5) {
+      state.player.x = 10.6;
+      state.player.z = 13.8;
+      chunkManager.update(state.player.x, state.player.z);
+      updateChunkVisibility();
+    }
+    state.player.yaw = -0.45;
+    state.player.pitch = 0.08;
+    snapL37DirLight(state.player.x, state.player.z);
+    for (const pDef of L37_PORTALS) {
+      const nx = Math.sin(pDef.rotY || 0);
+      const nz = Math.cos(pDef.rotY || 0);
+      l37PrevPortalSigned.set(pDef.id, (state.player.x - pDef.x) * nx + (state.player.z - pDef.z) * nz);
+    }
+    ensureL37RenderTargets();
+  }
   if (state.currentLevelId === "level_3999") {
     state.player.yaw = 0; // face north directly across empty sunset lobby, curved neon & parking lot
     buildL3999NatatoriumSpace();
@@ -18762,6 +19399,9 @@ window.addEventListener("resize", () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  if (state.currentLevelId === "level_37") {
+    ensureL37RenderTargets();
+  }
 });
 
 ui.btnEnter.addEventListener("click", () => {
@@ -19292,13 +19932,15 @@ function updateAtmosphere(dt, elapsedSec) {
     s.l37CausticsTexB.offset.y = (elapsedSec * 0.024) % 1;
   }
   if (state.currentLevelId === "level_37") {
+    l37TileShaderUniforms.uTime.value = elapsedSec;
     for (const wMat of l37WaterShaderMats) {
       if (wMat.uniforms?.uTime) wMat.uniforms.uTime.value = elapsedSec;
     }
-    // Underwater jade fog, abyss darkening, vignette & dampened acoustics when eyes drop below waterline inside deep pit/basin
+    // Underwater jade fog, abyss darkening, vignette & dampened acoustics for ALL submerged basins & deep pits!
     const eyeY = state.player.feetY + state.player.eyeHeight;
-    const inPitSub = getL37DeepPitAt(state.player.x, state.player.z) !== null;
-    const submergedDepth = inPitSub ? Math.max(0, L37_WATER_SURFACE_Y - eyeY) : 0;
+    const activeGround = getLevelGroundY("level_37", state.player.x, state.player.z, state.player.feetY);
+    const inSubmergedZone = getL37DeepPitAt(state.player.x, state.player.z) !== null || activeGround < -0.05;
+    const submergedDepth = inSubmergedZone ? Math.max(0, L37_WATER_SURFACE_Y - eyeY) : 0;
     const env = LEVELS.level_37.environment;
     if (submergedDepth > 0.01 && scene.fog) {
       const tDepth = Math.min(1, submergedDepth / 4.2);
@@ -19313,11 +19955,21 @@ function updateAtmosphere(dt, elapsedSec) {
       }
       audio.setUnderwater(true, submergedDepth);
     } else if (scene.fog) {
-      scene.fog.color.setHex(env.fogColor);
-      scene.fog.density = window.__brAerialClear ? 0.0011 : env.fogDensity;
-      if (scene.background?.isColor) scene.background.setHex(env.fogColor);
+      const { cx: aCx, cz: aCz } = chunkManager.worldToChunk(state.player.x, state.player.z);
+      const curCh = chunkManager.chunks.get(`level_37:${aCx}:${aCz}`);
+      const isRedZone = curCh?.areaId === "red_pool_anomaly";
+      const isDarkMaze = curCh?.areaId === "winding_corridors" && (curCh?.lights?.length || 0) <= 1;
+      if (isRedZone) {
+        scene.fog.color.setHex(0x280d18);
+        scene.fog.density = window.__brAerialClear ? 0.0011 : 0.028;
+      } else {
+        scene.fog.color.setHex(env.fogColor);
+        scene.fog.density = window.__brAerialClear ? 0.0011 : isDarkMaze ? 0.028 : env.fogDensity;
+      }
+      if (scene.background?.isColor) scene.background.copy(scene.fog.color);
       if (ui.underwaterVignette) ui.underwaterVignette.style.opacity = "0";
       if (audio.underwaterActive) audio.setUnderwater(false, 0);
+      audio.setL37AcousticZone(isDarkMaze || isRedZone);
     }
   }
   if (state.currentLevelId === "level_3999" && state.player.z >= L3999_NAT_ANCHOR_Z) {
@@ -19662,6 +20314,11 @@ function animate(now) {
         state.player.x = nextX;
         state.player.z = nextZ;
 
+        if (state.currentLevelId === "level_37") {
+          checkL37PortalTraversal();
+          snapL37DirLight(state.player.x, state.player.z);
+        }
+
         if (!(state.currentLevelId === "level_3999" && state.player.z >= L3999_NAT_ANCHOR_Z)) {
           const streamRes = chunkManager.update(state.player.x, state.player.z);
           if (streamRes.loadedKeys.length > 0 || streamRes.unloadedKeys.length > 0) {
@@ -19711,6 +20368,49 @@ function animate(now) {
         }
       } else if (ui.natatoriumCharge && !ui.natatoriumCharge.classList.contains("hidden")) {
         ui.natatoriumCharge.classList.add("hidden");
+      }
+
+      // Zero-cost out-of-sight non-Euclidean topology shifts in Level 37 labyrinth (fixed spawn/portal chunks exempt!)
+      if (state.currentLevelId === "level_37" && !state.spectatorMode) {
+        l37ShiftTimer += dt;
+        l37ShiftDistAccum += Math.hypot(state.player.x - prevPlayerX, state.player.z - prevPlayerZ);
+        const curC37 = chunkManager.worldToChunk(state.player.x, state.player.z);
+        const curK37 = `${curC37.cx}:${curC37.cz}`;
+        const crossed37 = l37LastChunkKey !== "" && curK37 !== l37LastChunkKey;
+        l37LastChunkKey = curK37;
+        if (l37ShiftTimer >= 4.5 && (l37ShiftDistAccum >= 5.0 || crossed37)) {
+          camera.position.set(
+            state.player.x,
+            state.player.feetY + state.player.eyeHeight + state.player.landDip + state.player.hazardDip,
+            state.player.z
+          );
+          camera.rotation.order = "YXZ";
+          camera.rotation.y = state.player.yaw;
+          camera.rotation.x = state.player.pitch;
+          camera.updateMatrixWorld();
+          shiftProjMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+          shiftFrustum.setFromProjectionMatrix(shiftProjMatrix);
+          const isVis37 = (wx, wz) => {
+            for (const py of [0.2, 2.0, 4.8]) {
+              shiftProbeVec.set(wx, py, wz);
+              if (shiftFrustum.containsPoint(shiftProbeVec)) return true;
+            }
+            return false;
+          };
+          const sRes = chunkManager.tryL37NonEuclideanShift(
+            state.player.x,
+            state.player.z,
+            -Math.sin(state.player.yaw),
+            -Math.cos(state.player.yaw),
+            { isPointVisible: isVis37 }
+          );
+          if (sRes.shifted) {
+            l37ShiftTimer = 0;
+            l37ShiftDistAccum = 0;
+            invalidateStaticShadows();
+            addLog("[NON-EUCLIDEAN] 背後で通過した水路の繋がりが静かに変わった気がする……");
+          }
+        }
       }
 
       if (ENABLE_L0_NON_EUCLIDEAN_SHIFT && state.currentLevelId === "level_0") {
@@ -19858,7 +20558,8 @@ function animate(now) {
         if (state.player.stepAccum >= (isCrouching ? 1.6 : 2.15)) {
           state.player.stepAccum = 0;
           steppedFoot = true;
-          audio.playFootstep(state.currentLevelId);
+          const isWetStep = state.currentLevelId === "level_37" ? groundY < L37_WATER_SURFACE_Y - 0.02 : true;
+          audio.playFootstep(state.currentLevelId, isWetStep);
         }
       } else if (!moving) {
         state.player.bobPhase = 0;
@@ -20002,6 +20703,10 @@ function animate(now) {
     }
   }
 
+  if (state.currentLevelId === "level_37") {
+    renderL37WaterReflection();
+    renderL37Portals();
+  }
   renderer.render(scene, camera);
 }
 
@@ -20044,6 +20749,11 @@ window.__brDebug = {
     camera.rotation.x = pitch;
     if (doRender) {
       updateAtmosphere(0.5, 1.5);
+      if (state.currentLevelId === "level_37") {
+        snapL37DirLight(x, z);
+        renderL37WaterReflection();
+        renderL37Portals();
+      }
       renderer.render(scene, camera);
     }
   },
@@ -20108,8 +20818,54 @@ window.__brDebug = {
   renderFrames(n = 1) {
     for (let i = 0; i < n; i += 1) {
       updateAtmosphere(0.25, 1.5 + i * 0.25);
+      if (state.currentLevelId === "level_37") {
+        renderL37WaterReflection();
+        renderL37Portals();
+      }
       renderer.render(scene, camera);
     }
+  },
+  getL37Info() {
+    return {
+      portals: L37_PORTALS,
+      portalMeshCount: l37PortalMeshes.size,
+      waterMeshCount: l37WaterMeshes.size,
+      hasReflectRT: Boolean(l37ReflectRT),
+      hasPortalRT: Boolean(l37PortalRT),
+      accentAttached: l3999AccentLightsAttached,
+      toneMapping: renderer.toneMapping,
+      player: { x: state.player.x, feetY: state.player.feetY, z: state.player.z, yaw: state.player.yaw, pitch: state.player.pitch },
+    };
+  },
+  getRenderStats() {
+    return {
+      calls: renderer.info.render.calls,
+      triangles: renderer.info.render.triangles,
+      geometries: renderer.info.memory.geometries,
+      textures: renderer.info.memory.textures,
+      programs: renderer.info.programs?.length || 0,
+    };
+  },
+  traverseL37Portal(portalId) {
+    const def = getL37PortalDef(portalId);
+    const pairDef = def ? getL37PortalDef(def.pairId) : null;
+    if (!def || !pairDef) return false;
+    const nx = Math.sin(def.rotY || 0);
+    const nz = Math.cos(def.rotY || 0);
+    l37PrevPortalSigned.set(def.id, 0.25);
+    state.player.x = def.x - nx * 0.12;
+    state.player.z = def.z - nz * 0.12;
+    state.player.feetY = def.y;
+    const travOk = checkL37PortalTraversal();
+    if (travOk) {
+      state.player.y = state.player.feetY + state.player.eyeHeight;
+      camera.position.set(state.player.x, state.player.y, state.player.z);
+      camera.rotation.order = "YXZ";
+      camera.rotation.y = state.player.yaw;
+      camera.rotation.x = state.player.pitch;
+      camera.updateMatrixWorld();
+    }
+    return travOk;
   },
 };
 updateHudTelemetry();

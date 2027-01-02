@@ -19,9 +19,9 @@ export const LICENSE_INFO = Object.freeze({
 });
 
 export const APP_VERSION = Object.freeze({
-  version: "v0.16.2",
-  updatedAt: "2026-12-27",
-  summary: "Level 399 駐車場10チャンク＆上層部＆追加プールホールの静的メッシュ統合漏れ修正＋局所アクセントライト6スロットプール化＋Natatorium進入時Rosatin 2FライトOFF（shadowCasters 4,937→747 / objects 16,177→4,318 / mats 6,077→787 / progs 124→98 / 画質完全維持）",
+  version: "v0.17.0",
+  updatedAt: "2027-01-02",
+  summary: "Level 37 (Sublimity / Poolrooms) 全面再設計：原典 PoolroomsThemeBg 準拠の平滑マット漆喰天井・緻密13cm白磁タイル・ワールド投影コースティクス/濡れグラデーション/コンタクトAO・半解像度平面反射＆屈折水シェーダー・開放天窓＆軟質ボリューメトリック光柱・非ユークリッド空間（シームレスポータル2基＋視界外トポロジー差し替え）・乾湿足音＆吸音音響・未使用L3999ライト切離し＆影追従（カメラ風演出なし）",
 });
 
 export const LEVELS = Object.freeze({
@@ -886,16 +886,16 @@ export const LEVELS = Object.freeze({
     mmoInstanceMode: "solo_isolated",
     environment: {
       ceilingHeight: 5.6,
-      fogColor: 0x18302b,
-      fogDensity: 0.020,
-      ambientColor: 0xd6e2dc,
-      ambientIntensity: 0.28,
-      hemiSkyColor: 0xf7f1dc,
-      hemiGroundColor: 0x1d7a69,
-      hemiIntensity: 0.25,
-      lightColor: 0xfff3d4,
-      lightIntensity: 2.05,
-      exposure: 1.04,
+      fogColor: 0x05100e,
+      fogDensity: 0.028,
+      ambientColor: 0xdce6e0,
+      ambientIntensity: 0.10,
+      hemiSkyColor: 0xfff5dc,
+      hemiGroundColor: 0x3b5951,
+      hemiIntensity: 0.22,
+      lightColor: 0xffeec2,
+      lightIntensity: 2.35,
+      exposure: 1.12,
       lightFlicker: false,
       blackoutIntervalSec: 0,
       blackoutDurationSec: 0,
@@ -903,7 +903,7 @@ export const LEVELS = Object.freeze({
       temperatureC: 29.0,
       humidity: "Lukewarm Epsom-salt turquoise water / dampened acoustics",
       description:
-        "通称「Poolrooms」。傷一つない純白の小格子セラミックタイルに覆われた空間と、絶えずさざ波立つエメラルド〜ターコイズ色のぬるま湯（エプソム塩含有）が広がる。円柱に巻き付く水中螺旋階段や暗い半円アーチ通路、深い螺旋ピットが存在し、音は奇妙に減衰する。",
+        "通称「Poolrooms」。傷一つない純白の小格子セラミックタイルと平滑なマット漆喰天井に覆われた空間に、絶えずさざ波立つエメラルド〜ターコイズ色のぬるま湯（エプソム塩含有）が広がる。円柱に巻き付く水中螺旋階段や暗い半円アーチ通路、深い螺旋ピット、非ユークリッドに連なる水路が交錯し、音は奇妙に減衰する。",
     },
     textures: {
       wall: {
@@ -912,7 +912,7 @@ export const LEVELS = Object.freeze({
         bundledPath: "./assets/textures/tex_l37_white_tile.jpg",
         normalPath: "./assets/textures/tex_l37_white_tile_nrm.jpg",
         roughnessPath: "./assets/textures/tex_l37_white_tile_rgh.jpg",
-        normalScale: 0.95,
+        normalScale: 0.45,
         aiRegenerated: true,
         proceduralStyle: "level37_tile",
       },
@@ -922,19 +922,19 @@ export const LEVELS = Object.freeze({
         bundledPath: "./assets/textures/tex_l37_white_tile.jpg",
         normalPath: "./assets/textures/tex_l37_white_tile_nrm.jpg",
         roughnessPath: "./assets/textures/tex_l37_white_tile_rgh.jpg",
-        normalScale: 0.92,
+        normalScale: 0.42,
         aiRegenerated: true,
         proceduralStyle: "level37_tile",
       },
       ceiling: {
-        wikiFile: "File:Poolrooms-4.gif",
-        datasetPath: "dataset/images/Poolrooms_4__77a8d5d52e.gif",
-        bundledPath: "./assets/textures/tex_l37_white_tile.jpg",
-        normalPath: "./assets/textures/tex_l37_white_tile_nrm.jpg",
-        roughnessPath: "./assets/textures/tex_l37_white_tile_rgh.jpg",
-        normalScale: 0.85,
+        wikiFile: "File:PoolroomsThemeBg.jpg",
+        datasetPath: "dataset/images/PoolroomsThemeBg__75b147667a.jpg",
+        bundledPath: "./assets/textures/tex_l37_ceiling.jpg",
+        normalPath: "./assets/textures/tex_l37_ceiling_nrm.jpg",
+        roughnessPath: "./assets/textures/tex_l37_ceiling_rgh.jpg",
+        normalScale: 0.22,
         aiRegenerated: true,
-        proceduralStyle: "level37_tile",
+        proceduralStyle: "level37_ceiling",
       },
       door: {
         wikiFile: "File:Hubdoor.png",

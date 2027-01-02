@@ -19,6 +19,8 @@ export class BackroomsAudio {
     this.activeNodes = [];
     this.currentLevelId = null;
     this.underwaterActive = false;
+    this.l37WaterGain = null;
+    this.l37DampFilter = null;
     this.muted = false;
     this.initialized = false;
   }
@@ -388,36 +390,51 @@ export class BackroomsAudio {
       groan.start(now);
       this.activeNodes.push(wind, bp, sweep, swg, wg, groan, gg);
     } else if (levelId === "level_37") {
-      // Dampened eerie Poolrooms water lapping + soft wave LFO + muted cavernous resonance
+      // Canonical Poolrooms acoustics: dampened/muted water lapping alternating calm vs obtrusive, zero booming cavern echo
       const water = this.ctx.createBufferSource();
       water.buffer = this._createNoiseBuffer(3);
       water.loop = true;
       const lp = this.ctx.createBiquadFilter();
       lp.type = "lowpass";
-      lp.frequency.value = 520;
+      lp.frequency.value = 460;
       const lfo = this.ctx.createOscillator();
-      lfo.frequency.value = 0.22;
+      lfo.frequency.value = 0.16;
       const lfoG = this.ctx.createGain();
-      lfoG.gain.value = 180;
+      lfoG.gain.value = 170;
       lfo.connect(lfoG);
       lfoG.connect(lp.frequency);
       const wg = this.ctx.createGain();
-      wg.gain.value = 0.22;
+      wg.gain.value = 0.18;
+      // Slow tidal calm-vs-obtrusive amplitude modulation per Wiki description
+      const ampLfo = this.ctx.createOscillator();
+      ampLfo.frequency.value = 0.08;
+      const ampLfoG = this.ctx.createGain();
+      ampLfoG.gain.value = 0.075;
+      ampLfo.connect(ampLfoG);
+      ampLfoG.connect(wg.gain);
+      const damp = this.ctx.createBiquadFilter();
+      damp.type = "lowpass";
+      damp.frequency.value = 2600;
+      damp.Q.value = 0.55;
       water.connect(lp);
-      lp.connect(wg);
+      lp.connect(damp);
+      damp.connect(wg);
       wg.connect(this.ambientGain);
       water.start(now);
       lfo.start(now);
+      ampLfo.start(now);
 
       const res = this.ctx.createOscillator();
       res.type = "sine";
-      res.frequency.value = 84;
+      res.frequency.value = 78;
       const rg = this.ctx.createGain();
-      rg.gain.value = 0.055;
+      rg.gain.value = 0.042;
       res.connect(rg);
       rg.connect(this.ambientGain);
       res.start(now);
-      this.activeNodes.push(water, lp, lfo, lfoG, wg, res, rg);
+      this.l37WaterGain = wg;
+      this.l37DampFilter = damp;
+      this.activeNodes.push(water, lp, lfo, lfoG, ampLfo, ampLfoG, damp, wg, res, rg);
     } else if (levelId === "level_178_eta") {
       // Gentle courtyard Almond Water stream trickle + soft tranquil Japanese pentatonic flute drone
       const stream = this.ctx.createBufferSource();
@@ -512,10 +529,38 @@ export class BackroomsAudio {
     }
   }
 
-  playFootstep(levelId = "level_0") {
+  setL37AcousticZone(inDarkEnclosed = false) {
+    if (!this.ctx || !this.l37DampFilter || !this.l37WaterGain) return;
+    const t = this.ctx.currentTime;
+    // Canonical sudden dampening in dark enclosed corridors vs gently open sunlit pools
+    this.l37DampFilter.frequency.setTargetAtTime(inDarkEnclosed ? 640 : 2600, t, 0.35);
+    this.l37WaterGain.gain.setTargetAtTime(inDarkEnclosed ? 0.11 : 0.19, t, 0.35);
+  }
+
+  playFootstep(levelId = "level_0", isWet = true) {
     if (!this.init() || this.muted) return;
     if (levelId === "level_37") {
-      this.playPuddleSplash();
+      if (isWet) {
+        this.playPuddleSplash();
+        return;
+      }
+      // Dry glazed ceramic tile tap on upper galleries, bridges, ledges & spiral stairs (dampened)
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const lp = this.ctx.createBiquadFilter();
+      const g = this.ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(165 + Math.random() * 28, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.055);
+      lp.type = "lowpass";
+      lp.frequency.value = 920;
+      g.gain.setValueAtTime(0.11, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+      osc.connect(lp);
+      lp.connect(g);
+      g.connect(this.sfxGain);
+      osc.start(now);
+      osc.stop(now + 0.075);
       return;
     }
     const now = this.ctx.currentTime;
